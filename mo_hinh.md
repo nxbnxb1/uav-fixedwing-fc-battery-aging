@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*12/12/2026. v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*12/12/2026. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -207,6 +207,10 @@ I_eff = I·(p₀/p_amb)^γ,   V_st = V_st,0(I_eff),   γ ∈ [1; 1,8], danh ngh�
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
 | Điện áp danh định / dung lượng / năng lượng | 22,8 V / 32 Ah / 729,6 Wh | 🟢 Q25 §2.6 |
+| Pack cụ thể | Tattu 6S1P HV 32000 mAh 22,8 V 10C | 🟡 Q25 không nêu hãng. Đây là pack duy nhất tìm được khớp đúng cả bốn số 6S / 22,8 V / 32 Ah / 729,6 Wh ([Tat]) |
+| Khối lượng / kích thước | 3420 g; 218 × 121 × 63 mm | 🟢 [Tat]. Một trang bán lẻ ghi 3575 g, nhưng trang đó không mở được nên không dùng |
+| Điện áp sạc tối đa | 4,35 V/cell (LiHV), tức 26,1 V | 🟢 [Tat] (dòng Tattu HV). Xác nhận pack là **LiHV**: đường v_OC của [CR06] (tối đa 4,10 V) chưa đúng ở vùng SOC cao |
+| C-rate liên tục | 10C | 🟢 [Tat]. Nhà sản xuất không công bố điện trở trong và giới hạn nhiệt độ |
 | SOC ban đầu | 100% | 🟢 Q25 Table 5 |
 | Cấu trúc mô hình | R-int: V_OC(SOC) phụ thuộc SOC, R hằng số | 🟢 G23 Eq. 6. [Sa25] (pack 6S 16 Ah, §3–4) xác nhận R chỉ thay đổi ≤ 9% quanh giá trị trung bình, và V_OC(SOC) là yếu tố quan trọng nhất |
 
@@ -230,7 +234,41 @@ V_bat = 6·v_OC(SOC) − R_pack·I_bat
   - **0,30**: ngưỡng hạ cánh trong [Ku18].
   - **0,40**: G23 (§2.3).
   - SOC_max = 0,9 (🟢 G23) khi pin được sạc từ FC trong lúc bay.
-- **Nhiệt độ pin:** cố định 25 °C (🟢 giả thiết của Q25). Hạn chế: ở nhiệt độ thấp R tăng, mới có bằng chứng định tính ([ZZL19]; [Ho24] §8.1).
+- **Nhiệt độ pin:** v0.3 cố định 25 °C (🟢 giả thiết của Q25). Từ v0.4 dùng mô hình nhiệt ở §5.3.
+
+### 5.3 Mô hình nhiệt pin (đề xuất v0.4, chưa cài code)
+
+**Lý do cần:** lão hoá pin trong [CA15] phụ thuộc nhiệt độ theo Arrhenius, nhưng Q25, G23 và K26 đều cố định 25 °C. Tính từ E_a của [CA15] (🟡): pin nóng thêm 5 K làm tốc độ mất dung lượng tăng khoảng 16% và tốc độ tăng điện trở tăng khoảng 41%.
+
+**Dạng mô hình: một khối nhiệt (lumped)** (🟢 [Bx20] Eq. 5; [Al18]):
+```
+m·c_p·dT/dt = I²·R + I·T·n_s·(dU/dT) − h·A·(T − T_amb)
+```
+- Lý do chọn một khối: hằng số thời gian của pack lớn hơn nhiều so với các pha VTOL (xem ước lượng dưới), và không có số liệu để dựng mô hình nhiều nút.
+- Số hạng thuận nghịch I·T·dU/dT để **tuỳ chọn**: [Sp23] §4.2 cho thấy nó chỉ đáng kể ở dòng thấp (≤ 2C); ở 4,5C nhiệt Joule chiếm ưu thế.
+
+| Tham số | Giá trị | Nguồn |
+|---|---|---|
+| m | 3,42 kg | 🟢 [Tat] |
+| A | 0,0955 m² (toàn bộ bề mặt hộp 218 × 121 × 63 mm) | 🟡 tính từ [Tat]. Phần mặt tiếp xúc giá đỡ sẽ làm A thực nhỏ hơn |
+| c_p | 🔵 912–1168 J/(kg·K), danh nghĩa 1100 | [St22] Table 6, Fig. 4a (tổng hợp các phép đo): **1168** là trung vị cell pouch (12 phép đo); **912** là trung vị cell trụ; cell pouch LCO duy nhất đo được **1091 ± 45**. Danh nghĩa 1100 gần giá trị LCO pouch |
+| h trong thân, ít gió | 🔵 8–18 W/(m²·K), danh nghĩa 8 | **8,09**: đối lưu tự nhiên, đã tách bức xạ ([Al18] §7.1). **18**: buồng có thông gió ([Sp23] §3.1) |
+| h khi có luồng gió cưỡng bức | ≈ 48 W/(m²·K) | 🟢 [Al18] §7.2 (có quạt). Dùng nếu pack đặt ở chỗ có luồng gió cánh quạt. Vị trí pin trên Mugin là **tham số kịch bản** |
+| dU/dT mỗi cell | 🔵 −1,0 đến +0,3 mV/K theo SOC | 🟢 [Sp23] §4.1, Fig. 4 (cell pouch LCO 6,55 Ah): âm mạnh ở SOC thấp, khoảng 0 quanh 60%, dương ở 70–80% |
+| R(T) | ⚪ chưa có | Chỉ có nhận xét định tính rằng R giảm theo Arrhenius khi nóng lên ([Sp23] §1). Cần năng lượng kích hoạt từ Troxler 2014 (bài 19, cần tải). Trong lúc chờ, giữ R hằng như §5.2 |
+| T_amb | từ khí quyển §7 (+ dT ngày nóng/lạnh) | 🟢 [US76] |
+
+**Ước lượng độ lớn** (🟡, R = 15–23 mΩ, h = 8):
+- Hằng số thời gian m·c_p/(h·A) ≈ 4900 s, nên các pha VTOL (tổng khoảng 130 s) gần như **đoạn nhiệt**.
+- Nhiệt sinh ra ở các pha VTOL của nhiệm vụ chuẩn ≈ 12–18 kJ nếu pin cấp gần hết công suất VTOL (FC tăng công suất chậm), tức pack nóng thêm **khoảng 3–5 K**.
+- Khi hết H₂ và pin gánh hành trình (khoảng 33 A), nhiệt sinh khoảng 16 W. Sau 40 phút pack nóng thêm **khoảng 8 K**. Như vậy nhiệt độ quan trọng nhất ở phần cuối các nhiệm vụ dài, đúng lúc SOC thấp.
+
+**Hạn chế:**
+- Chưa có bài nào kiểm chứng mô hình nhiệt của **pack LiPo UAV trong lúc bay**.
+  - [TAR24] chỉ có số đo trong buồng nhiệt: pack 3S tăng 22,6 → 36,7 °C trong 5 phút, nhưng không ghi dòng điện.
+  - [Bi23] có nhiệt độ theo profile eVTOL, nhưng là cell trụ 18650 và chỉ có trong bộ dữ liệu.
+- Các giá trị h đo trên cell trong phòng thí nghiệm, không đo trên UAV, nên để ở dạng siêu tham số.
+- Mô hình nhiệt của FC: v0.4 chưa thêm. [13] Fig. 8a cho stack ở 40–45 °C khi tải cao; hệ số lão hoá của [8] không có phần phụ thuộc nhiệt độ.
 
 ## 6. Lão hoá
 
@@ -335,6 +373,7 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
    - R_pack, SOC_min, Ratio
    - v_ss, v_mid, dạng v_chg, k
    - γ (độ cao), k_amb (nhiệt độ/độ ẩm)
+   - c_p, h, dU/dT của mô hình nhiệt pin (khi cài v0.4)
 
 ### 8.5 Lựa chọn khi cài đặt code (v0.3, thư mục `uavsim/`)
 
@@ -372,10 +411,12 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 
 | # | Mục | Trạng thái | Cách giải quyết |
 |---|---|---|---|
-| 1 | V_OC(SOC) của pack 32 Ah, có phải LiHV không | ⚪ | Datasheet pack (Tattu/Mugin): bạn có không? |
+| 1 | V_OC(SOC) của pack 32 Ah | ⚪ (một phần) | Đã xác định là Tattu 6S HV (LiHV, 4,35 V/cell). Nhà sản xuất không công bố đường V_OC; cần đo hoặc tìm bài có đường V_OC của cell LiHV |
 | 2 | Độ cao hành trình | ⚪ | Tham số kịch bản; cần biết nhiệm vụ mục tiêu của nhóm |
 | 3 | ~~Định nghĩa chu kỳ chuyển tải trong Chen 2015~~ | **đã giải quyết** | [8] §2: stack 10 kW; một chu kỳ = idle ↔ định mức |
 | 4 | ~~Mô hình lão hoá pin sát hơn~~ | đã xét | Bài 11 không dùng được (§6.2); giữ [CA15] |
 | 5 | ~~C_D0 cho UAV cánh bằng cỡ này~~ | **đã giải quyết** | Bài 12 xác nhận khoảng 0,045–0,055 (§3) |
 | 6 | Công suất quạt theo độ cao: ρ/ρ₀ hay (ρ₀/ρ)² | ⚪ | Cần nguồn đo quạt FC ở áp suất thấp |
 | 7 | ~~Hệ số 4,881 µV/h của Q25~~ | **đã xét** | Không có trong [15] và F16; giữ v_mid là siêu tham số 1–6 µV/h |
+| 8 | R(T) của pin | ⚪ | Năng lượng kích hoạt từ Troxler 2014 (bài 19, cần tải) |
+| 9 | Vị trí đặt pin trên Mugin (quyết định h) | ⚪ | Tham số kịch bản; h quét 8–48 W/(m²·K) (§5.3) |

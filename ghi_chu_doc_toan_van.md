@@ -324,6 +324,14 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - Pmax giảm tuyến tính theo thời gian sử dụng. Phân bổ tải giữa các stack theo RUL bằng tối ưu lồi (Mirror Prox).
 - 3 stack ở tải 40%: thời gian vận hành 1745 h so với 1147 h (Fig. 5–6).
 
+## W25: Wu et al. 2025, *Aerospace* 12(12):1097 (tổng quan)
+- Đọc mục 1–3.3, thảo luận, kết luận và tài liệu 80–123 (tài liệu 1–79 chưa đọc).
+- Bài UAV có lão hoá được dẫn: Ma 2023 IEEE TIE (bài 16), G23 (đã có), Yan 2025 IEEE TTE (bài 17), Cheng 2021 IJES (có thể là bài 18).
+- Kết luận chính: các EMS UAV hiện nay "health-unaware". Hàm mục tiêu đề xuất J = w1·H₂ + w2·Bat_deg + w3·FC_age nhưng không định nghĩa hai số hạng sau.
+
+## Rostami et al. 2025, *Sci. Rep.* (loại)
+- UAV cánh bằng FC/pin, EMS fuzzy + RL + Harris Hawk. Không có mô hình lão hoá. Eq. 29: E_demand = P_load(1 + 0,01·V_wind + 0,005·T + 0,002·H), hệ số "đặt trong code". Bài tự nhận profile công suất hằng hoặc tuyến tính, L/D hằng, không kiểm chứng bay thật.
+
 ## Nhóm liên quan thấp: S21, K26b, A24, G16, S25
 
 Tóm tắt ý dùng được đã ghi trong bảng A3 của file tổng quan.
@@ -364,6 +372,19 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **Da18** Table 2: autopilot + DAQ 5 W; TX1 10 W; camera 0,73 W; FLIR 3,3 W.
 
 ## Pin
+
+### Mô hình nhiệt pin (đợt đọc 13/12/2026)
+- **[Tat] Grepow / Tattu:** 3420 g, 218 × 121 × 63 mm, 10C, ≥ 150 chu kỳ, khoảng 240 Wh/kg; dòng HV sạc tới 4,35 V/cell. Không có điện trở trong, giới hạn nhiệt độ, đường V_OC. Các trang gensace, rcdrone, genstattu không mở được (429/403/404).
+- **[St22] Steinhardt 2022 (§2–2.4):** c_p toàn cell 795–1720 J/(kg·K) trên mọi dạng cell; trung vị pouch 1168 (12 phép đo), trụ 912, lăng trụ 1041; LCO pouch 1091 ± 45 (Table 6, No. 41). c_p tăng khoảng 0,2%/K; SOC làm đổi −4 đến +7%.
+- **[Al18] Allafi 2018:** cell lăng trụ LFP 10 Ah trong buồng nhiệt. h = 8,09 W/(m²·K) khi mô hình hoá bức xạ riêng (ε = 0,70), 13,0 nếu gộp bức xạ vào h (§7.1). Có quạt: h ≈ 48, đỉnh 52 (§7.2, Fig. 7D). Mô hình một khối được kiểm chứng bằng đo đạc.
+- **[Sp23] Spitthoff 2023:** cell pouch LCO Melasta 6,55 Ah. dU/dT ≈ −1,0 đến +0,3 mV/K theo SOC (Fig. 4). Ở đầu đời, nhiệt thuận nghịch (khoảng 2 kJ mỗi lần xả) lớn hơn nhiệt không thuận nghịch ở 1C; ở 2C chỉ khi 15–45 °C (Fig. 5). h buồng thông gió 18 (bài ghi nhầm đơn vị W/mK).
+- **[Bx20] Bills 2020 (arXiv v2, bản HTML):** Eq. 5 dT/dt = [I²R + I·(∂U/∂T)/(nF) − hA(T − T_amb)]/(m·c_p). Số hạng entropy in ra thiếu thừa số T và chia nF không đúng thứ nguyên; dạng chuẩn là I·T·∂U/∂T. hA gộp thành một tham số, fit bằng simulated annealing; sai số nhiệt độ lớn nhất < 8 °C (Table 1). Phụ lục có giá trị tham số chưa đọc. Lão hoá: SEI + mạ lithium + mất vật liệu hoạt động + tăng R tuyến tính theo |I| (Eq. 8a–d), cộng mạng nơ-ron hiệu chỉnh.
+- **[TAR24] Shcherban & Eremenko 2024:** kiểm định thống kê mô hình xả (ISO 5725). Pack LiPo 3S trong buồng 25 °C, bề mặt 22,6 → 36,7 °C trong 5 phút rồi giảm còn 34,7 °C ở phút 8 (Table 3, 9). Không có dòng điện, dung lượng, tham số nhiệt.
+- **[Bi23] (đọc lại):** cell VTC6 18650, 22 cell, 21.392 chu kỳ; dừng khi < 2,5 V hoặc > 70 °C; nghỉ đến < 27 °C sau xả. Nhiệt độ chỉ có trong Fig. 7 và bộ dữ liệu (CC BY 4.0, doi:10.1184/R1/14226830). Có thể dùng bộ dữ liệu để **kiểm chứng định tính** mô hình nhiệt + lão hoá trên profile kiểu VTOL.
+
+### Lão hoá pin trên UAV
+- **R26 Robin 2026:** GEE + rừng ngẫu nhiên trên dữ liệu [Bi23]. Dung lượng giảm 2,468 điểm % mỗi 100 chu kỳ nhiệm vụ, cong mạnh. 20/21 cell bị giới hạn bởi điện trở trước dung lượng. Eq. 22 (DoD, C-rate sạc, Arrhenius) **không công bố hệ số**. Phần lớn bài là lập lịch đội pin, không phải mô hình vật lý.
+
 - **CA15:**
   - Cell 15 Ah NMC-LMO/graphite; nhiệt độ 30 và 45 °C dùng để fit, số liệu 10 °C bị loại; SOC_min 25–45%; sạc tới 5C.
   - Eq. 10–12: z = 0,48, E_a = 22406 J/mol; a_C như trong mo_hinh. Eq. 8 (chỉ fit theo Ratio) dùng 145 thay cho 137.

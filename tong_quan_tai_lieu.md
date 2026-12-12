@@ -44,6 +44,8 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | A24 | Alcibar J. et al. (2024). Hybrid Probabilistic Battery Health Management for Inspection Drones. arXiv:2405.00055 | Giám sát sức khoẻ pin có ước lượng bất định |
 | G16 | Goebel K., Saha B. Prognostics Applied to Electric Propulsion UAV. NASA NTRS 20160009528 | Dự báo EOD trực tuyến bằng particle filter trên UAV cánh bằng Edge 540T |
 | B19 [2] | Boukoberine M.N., Zhou Z., Benbouzid M. (2019). A critical review on UAV power supply and energy management. *Applied Energy* 255:113823 | Nền tảng về kiến trúc FC/pin cho UAV. Gần như không nói gì về lão hoá, tức "tuổi thọ là mục tiêu được nêu nhưng chưa được giải quyết" |
+| R26 | Robin L.G., Remmi S.K., Mariprasath T., Zewdu M.Z. (2026). Dual-health protocol modelling of Li-ion battery degradation for UAVs. *Sci. Rep.* 16:40095. doi:10.1038/s41598-026-70252-8 | Phân tích thống kê trên bộ dữ liệu [Bi23]: 20/21 cell bị giới hạn bởi **tăng điện trở** (mất khả năng cấp công suất) trước khi chạm ngưỡng dung lượng. Luận cứ cho việc mô hình lão hoá pin phải có tăng điện trở (đã có trong [CA15]). Eq. 22 không công bố hệ số nên không dùng làm mô hình |
+| W25 | Wu S., Lv M., Ning Z., Guo S., Chen Y. (2025). Advancements in EMS for hydrogen FC hybrid UAVs. *Aerospace* 12(12):1097. doi:10.3390/aerospace12121097 | Bài tổng quan. Kết luận "health-unaware" của các EMS UAV ủng hộ khoảng trống D1. Không có mô hình lão hoá cụ thể; một số con số (rủi ro tăng 20–30%, ngưỡng 60 °C) không có nguồn |
 | S25 | Sperlì C. et al. (2025). HUMS for UAV hybrid power system using digital twin and AI. PHM Society 2025 | Đúng nền tảng UAV PV + pin + FC, nhưng chỉ chẩn đoán lỗi, không có EMS theo lão hoá |
 
 ## B. Đã đọc toàn văn và LOẠI (không liên quan hoặc chất lượng kém)
@@ -54,6 +56,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | Pourrahmani H. et al. (2022). *Batteries* 8(7):73 | EMS ngưỡng đơn giản, không có lão hoá, nhiều lỗi vật lý (255 cell ở 24 V, định nghĩa C-rate sai) |
 | Rakhtala Rostami S.M. et al. (2024). *Sci. Rep.* 14:30917 | Xe ô tô, không có mô hình lão hoá dù khẳng định tăng tuổi thọ |
 | Salem N.M. et al. (2024). *Sci. Rep.* 14:27475 | Chỉ ước lượng tham số mô hình PEMFC, không có EMS |
+| Rostami M., Farajollahi A. et al. (2025). Power management of hybrid FC fixed-wing UAVs using fuzzy RL optimized with meta-heuristic methods. *Sci. Rep.* doi:10.1038/s41598-025-32313-2 | UAV cánh bằng nhưng **không có mô hình lão hoá** FC hay pin. Ảnh hưởng gió, nhiệt độ, độ ẩm là hệ số tuyến tính đặt tuỳ ý "trong code" (Eq. 29). H₂ tiêu thụ 0,947 kg cho một chuyến 3 h, không hợp lý với UAV cỡ này |
 | [3] Boukoberine M.N. et al. (2021). *Energy Conv. Manag.* 236:113987 | Quadcopter, không có mô hình lão hoá. Số liệu mâu thuẫn: FC chạy 800 W trong khi công suất liên tục tối đa chỉ 650 W; profile tải lấy từ drone khác |
 
 ## C. CHƯA ĐỌC: cần tải (số thứ tự = tên file trong thư mục `papers/`; thư mục này chỉ nằm trên máy, không đẩy lên GitHub)
@@ -77,7 +80,15 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | 14 | Pratt J.W., Brouwer J., Samuelsen G.S. (2007). Performance of PEM fuel cells at reduced pressure for aircraft. *J. Propulsion & Power* 23(2). doi:10.2514/1.20535 | CC BY trên eScholarship, nhưng máy này chặn tên miền escholarship.org | **Đã đọc**: siêu tham số γ cho độ cao (mo_hinh §5.1) |
 | 15 | Zhou Y., Ravey A., Péra M.-C. (2021). *Energy Convers. Manag.* 229:113721. doi:10.1016/j.enconman.2020.113721 | Trả phí | **Đã đọc**: không có hệ số 4,881 µV/h và ngưỡng P_max/3 mà Q25 dẫn; xác nhận ΔV_EoL ≈ 60 mV |
 
-Hiện không còn bài nào cần tải.
+Bài cần tải (đợt 13/12/2026):
+
+| Số | Tài liệu | Truy cập | Lý do cần |
+|---|---|---|---|
+| 16 | Ma R., Song J., Zhang Y., Zhang H., Yuan M. (2023). Lifetime-optimized energy management strategy for fuel cell unmanned aircraft vehicle hybrid power system. *IEEE Trans. Ind. Electron.* 70(9):9046–9056. doi:10.1109/TIE.2022.3206687 | Trả phí | **Cao.** EMS cho UAV FC có tối ưu tuổi thọ, đúng chủ đề. [W25] mô tả mâu thuẫn với tiêu đề, cần đọc gốc |
+| 17 | Yan Y. et al. (2025). Novel synergistic framework design and optimization for hydrogen-electric hybrid power system in UAV applications. *IEEE Trans. Transp. Electrif.* 11:337–347. doi:10.1109/TTE.2024.3390175 | Trả phí | **Trung bình.** Có thử nghiệm HIL trên PEMFC 1,2 kW, báo cáo giảm tốc độ suy giảm stack 4,86% ([W25]). Một trong ít bài có số liệu thực nghiệm |
+| 18 | Energy Management for Fuel Cell/Battery Hybrid Unmanned Aerial Vehicle. *Int. J. Electrochem. Sci.* (2023). https://www.sciencedirect.com/science/article/pii/S1452398123032418 | Open access, nhưng ScienceDirect chặn IP của máy này | **Trung bình.** UAV FC/pin, có thể là bản của Cheng Z. et al. (2021, 16:210919) mà [W25] dẫn: PMP có phạt tốc độ thay đổi công suất FC |
+| 19 | Troxler Y. et al. (2014). The effect of thermal gradients on the performance of lithium-ion batteries. *J. Power Sources* 247:1018–1025. doi:10.1016/j.jpowsour.2013.06.084 | Trả phí | **Cao cho mô hình nhiệt.** Năng lượng kích hoạt của điện trở ohm và điện trở chuyển điện tích theo nhiệt độ, tức R(T) (mo_hinh §5.3, ⚪ #8) |
+| 20 | Maleki H. et al. (1999). Thermal properties of lithium-ion battery and components. *J. Electrochem. Soc.* 146(3):947. doi:10.1149/1.1391704 | Trả phí | **Thấp, tuỳ chọn.** Đo trực tiếp c_p của cell LCO. Hiện đã có [St22], nên chỉ cần nếu muốn thu hẹp khoảng c_p |
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
@@ -116,6 +127,12 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | TD09 | Tremblay, Dessaint (2009). *WEVJ* 3(2):289. doi:10.3390/wevj3020289 | Phương pháp fit từ datasheet |
 | Sm17 | Smith et al. (2017). Life prediction model for grid-connected Li-ion BESS. ACC 2017, NREL/CP-5400-67102 | Mô hình lịch + chu kỳ (cho bản sau) |
 | Sx20 | Saxena S. (2020). Luận án TS, Univ. Maryland: graphite/LiCoO₂ degradation | Mô hình LCO thay thế |
+| Tat | Grepow, trang sản phẩm Tattu 6S 32000 mAh 22,8 V 10C và trang "Tattu 6S High Voltage" (truy cập 13/12/2026) | Khối lượng, kích thước, LiHV 4,35 V/cell |
+| St22 | Steinhardt M. et al. (2022). Meta-analysis of experimental results for heat capacity and thermal conductivity in lithium-ion batteries. *J. Power Sources* 522:230829. doi:10.1016/j.jpowsour.2021.230829 (bản accepted manuscript ở Coventry) | c_p theo dạng cell (Table 6, Fig. 4a) |
+| Al18 | Allafi W. et al. (2018). A lumped thermal model of lithium-ion battery cells considering radiative heat transfer. *Appl. Therm. Eng.* 143:472–481 (bản ở White Rose) | Dạng mô hình một khối; h đối lưu tự nhiên 8,09 và cưỡng bức ≈ 48 W/(m²·K) |
+| Sp23 | Spitthoff L. et al. (2023). *Batteries* 9:249. doi:10.3390/batteries9050249 | dU/dT của cell pouch LCO theo SOC; khi nào nhiệt thuận nghịch đáng kể; h buồng thông gió 18 |
+| Bx20 | Bills A. et al. (2020). Universal battery performance and degradation model for electric aircraft. arXiv:2008.01527 (v2) | Chỉ dùng **dạng** phương trình nhiệt (Eq. 5). Đã đọc phần chính; phụ lục chứa giá trị tham số chưa đọc, nên không dùng số |
+| TAR24 | Shcherban V., Eremenko S. (2024). *Trans. Aerospace Res.* doi:10.2478/tar-2024-0024 | Chỉ để đối chiếu thô: nhiệt độ bề mặt pack LiPo 3S trong buồng nhiệt |
 | Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Dữ liệu: DoD là yếu tố chính quyết định tuổi thọ |
 
 Đã đọc nhưng **chưa dùng**: He et al. 2023 (*Sensors* 23:6429), vì đường "fast-OCV" lệch OCV thật; Sharma & Atkins 2021 (đã có trong A3 là S21); Bills arXiv:2008.01527, vì không có giá trị tham số.
@@ -150,9 +167,11 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
+
 1. **Chưa có EMS nào cho UAV cánh bằng dùng SOH tích luỹ cả đời (dưới dạng suy giảm vật lý: µV của FC, dung lượng của pin) của cả FC lẫn pin trong vòng lặp điều khiển.** [5] (xe điện) chỉ đưa RUL của pin vào EMS và cập nhật một lần. Gần nhất là [6] (quadrotor): ứng suất FC tích luỹ nằm trong state RL, nhưng bị đặt về 0 mỗi chuyến, và không có lão hoá pin. Q25 có mô hình lão hoá cho cả hai nguồn nhưng chỉ dùng làm chỉ số đánh giá. G23 đưa chi phí lão hoá của cả hai nguồn vào reward, nhưng chỉ tính trong một chuyến bay; SOH không có trong state, nên chính sách không đổi khi hệ đã lão hoá. B19 (2019) cho thấy vấn đề lão hoá hầu như chưa được đề cập. M24 (§5) và A25 (§4.3, §5) đều xác nhận đây là khoảng trống.
 2. **Có đánh đổi giữa tiết kiệm H₂ và lão hoá FC** (Q25, Fig. 18; F16). EMS cần trọng số thích nghi theo SOH và theo mục tiêu nhiệm vụ.
 3. **Lão hoá phụ thuộc lẫn nhau giữa FC và pin** (A25 §5): làm trơn công suất FC sẽ đẩy dòng quá độ sang pin, mà dòng quá độ làm pin lão hoá nhanh (K26b). Chưa bài nào tối ưu đồng thời hai chi phí lão hoá này.
 4. **Thích nghi nhiệm vụ và quỹ đạo theo SOH** cho UAV hydro chưa có nghiên cứu nào (C25). Mẫu RL có điều kiện theo sức khoẻ (M24b) mới chỉ làm cho pin trên multirotor.
 5. **Điều kiện môi trường** (độ cao, độ ẩm, nhiệt độ) làm PEMFC open-cathode của UAV cánh bằng suy giảm mạnh (M24, Bảng 3–4), nhưng chưa được đưa vào EMS.
 6. **Thiếu kiểm chứng thực nghiệm**: các bài đã đọc đều chỉ mô phỏng, trừ L22 có HIL trên mặt đất.
+7. **Chưa có EMS UAV FC/pin nào ghép mô hình nhiệt pin với lão hoá pin.** Q25, G23, K26 cố định nhiệt độ pin; Rostami 2025 chỉ dùng hệ số tuyến tính tuỳ ý. Trong khi đó, chính mô hình lão hoá Arrhenius mà các bài này dùng lại phụ thuộc nhiệt độ (mo_hinh §5.3).
