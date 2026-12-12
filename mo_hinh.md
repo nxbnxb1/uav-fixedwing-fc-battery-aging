@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*13/12/2026. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -234,16 +234,17 @@ V_bat = 6·v_OC(SOC) − R_pack·I_bat
   - **0,30**: ngưỡng hạ cánh trong [Ku18].
   - **0,40**: G23 (§2.3).
   - SOC_max = 0,9 (🟢 G23) khi pin được sạc từ FC trong lúc bay.
-- **Nhiệt độ pin:** v0.3 cố định 25 °C (🟢 giả thiết của Q25). Từ v0.4 dùng mô hình nhiệt ở §5.3.
+- **Nhiệt độ pin:** v0.3 cố định 25 °C (🟢 giả thiết của Q25). Từ v0.4 dùng mô hình nhiệt ở §5.3 (`batt.on = True`); tắt đi (`batt.on = False`) để tái tạo Q25.
 
-### 5.3 Mô hình nhiệt pin (đề xuất v0.4, chưa cài code)
+### 5.3 Mô hình nhiệt pin (v0.4, đã cài trong `uavsim/battery.py`)
 
 **Lý do cần:** lão hoá pin trong [CA15] phụ thuộc nhiệt độ theo Arrhenius, nhưng Q25, G23 và K26 đều cố định 25 °C. Tính từ E_a của [CA15] (🟡): pin nóng thêm 5 K làm tốc độ mất dung lượng tăng khoảng 16% và tốc độ tăng điện trở tăng khoảng 41%.
 
 **Dạng mô hình: một khối nhiệt (lumped)** (🟢 [Bx20] Eq. 5; [Al18]):
 ```
-m·c_p·dT/dt = I²·R + I·T·n_s·(dU/dT) − h·A·(T − T_amb)
+m·c_p·dT/dt = I²·R(T) − I·T·n_s·(dU/dT) − h·A·(T − T_amb)      (I > 0 khi xả)
 ```
+- **Dấu của số hạng thuận nghịch** (sửa ở v0.4): theo dạng Bernardi, khi xả nhiệt thuận nghịch là −I·T·dU/dT, nên dU/dT âm (SOC thấp, [Sp23] Fig. 4) làm pin **nóng thêm**. Bản v0.3.1 ghi dấu cộng là sai; [Bx20] Eq. 5 cũng in thiếu thừa số T.
 - Lý do chọn một khối: hằng số thời gian của pack lớn hơn nhiều so với các pha VTOL (xem ước lượng dưới), và không có số liệu để dựng mô hình nhiều nút.
 - Kiểm tra số Biot (🟡): Bi = h·L/k, với L = 31,5 mm (nửa bề dày pack 63 mm) và k xuyên lớp = 3,4 W/(m·K) ([Ma99] Table IVa, kết luận; chồng điện cực có điện phân). h = 8 cho Bi ≈ 0,07 < 0,1, nên một khối là hợp lệ. Với h = 48 (gió cưỡng bức) thì Bi ≈ 0,44: chênh nhiệt trong pack không còn bỏ qua được, mô hình một khối sẽ đánh giá thấp nhiệt độ lõi. k thực của pack 6 cell còn thấp hơn vì có mặt tiếp xúc giữa các cell, nên trường hợp gió cưỡng bức phải ghi rõ là hạn chế.
 - Số hạng thuận nghịch I·T·dU/dT để **tuỳ chọn**: [Sp23] §4.2 cho thấy nó chỉ đáng kể ở dòng thấp (≤ 2C); ở 4,5C nhiệt Joule chiếm ưu thế.
@@ -414,6 +415,31 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
   - Ảnh hưởng lớn nhất: k_env (1050 nhiệm vụ ở 1,72) và v_ss (2900 nhiệm vụ ở 0,164).
   - e, η_tot, γ không đổi gì ở hành trình ổn định mực nước biển, đúng như §3 dự đoán. v_mid và dạng v_chg cũng gần như không ảnh hưởng, vì EMS bám tải giữ FC ở vùng cao và công suất hành trình phẳng.
   - Khi có rối (u₂₀ = 15–45 kt ở 200 m), số hạng chuyển tải tăng lên 6–9 µV/nhiệm vụ 30 phút. Như vậy hệ số chuyển tải chỉ quan trọng khi có rối hoặc khi EMS cho FC dao động.
+
+### 8.7 Kết quả mô hình nhiệt pin (v0.4, [ket_qua/nhiet_pin.txt](ket_qua/nhiet_pin.txt), [nhiet_pin.png](ket_qua/nhiet_pin.png))
+
+Cách ghép vào code (🟡):
+- Nhiệt độ pack tích phân Euler cùng bước dt của nhiệm vụ. Lúc cất cánh pack bằng nhiệt độ môi trường ISA ở mặt đất (+ dT ngày nóng/lạnh, + `batt.dT0`). Giả thiết pack nguội hẳn giữa hai chuyến (hằng số thời gian khoảng 1,4 h).
+- Điện trở dùng trong mô hình R-int là R(T) nhân với phần tăng do lão hoá: R = R0·(1 + R_inc)·f(T).
+- Lão hoá [CA15] cần một nhiệt độ cho mỗi nhiệm vụ. Dùng **nhiệt độ tương đương Arrhenius** có trọng số theo throughput |I|·dt, tính riêng cho mất dung lượng (E_S) và tăng điện trở (E_R). Với R_inc (tuyến tính theo Ah) cách này đúng; với S_loss (mũ 0,48) là gần đúng.
+- Lưu ý: so với v0.3, pin mặc định không còn ở 25 °C mà ở nhiệt độ ISA (15 °C ở mực nước biển). Lão hoá pin danh nghĩa vì thế chậm hơn v0.3.
+
+Kết quả (EMS bám tải, so với pin đẳng nhiệt ở nhiệt độ môi trường lúc cất cánh; lão hoá sau 100 nhiệm vụ):
+
+| Trường hợp | T_max | T_cuối | Mất dung lượng | Tăng điện trở |
+|---|---|---|---|---|
+| 2 h, ngày chuẩn (15 °C), h = 8 | 18,3 °C | 15,8 °C | +7% | +16% |
+| 3 h (hết H₂ ở phút 138, pin gánh phần cuối) | 25,2 °C | 25,2 °C | +21% | +57% |
+| 2 h, ngày nóng +15 K | 31,8 °C | 30,5 °C | +3% | +6% |
+| 2 h, gió cưỡng bức h = 48 | 18,2 °C | 15,1 °C | +6% | +15% |
+| 2 h, dU/dT = −1 mV/K (đầu nhiệt thuận nghịch lớn nhất) | 21,2 °C | 16,7 °C | +11% | +29% |
+
+Nhận xét:
+- Pha VTOL làm pack nóng thêm khoảng 3 K trong khoảng 2 phút, khớp ước lượng §5.3 (3–5 K). Sau đó pack nguội chậm suốt hành trình vì FC gánh hết tải.
+- Khi hết H₂, pin gánh hành trình khoảng 33 A, pack nóng thêm khoảng 10 K trong 45 phút. Lúc này SOC đã thấp, nên đây là chỗ nhiệt và lão hoá tác động mạnh nhất.
+- Ngày nóng chỉ nóng thêm khoảng 1,8 K (so với 3,3 K ngày chuẩn), vì R(T) giảm khi pin nóng: đúng hiệu ứng ngược chiều nêu ở §5.3.
+- h = 48 hầu như không đổi đỉnh nhiệt VTOL (pha này gần như đoạn nhiệt) mà chỉ làm pack nguội nhanh hơn. Nhắc lại hạn chế số Biot: với h = 48, lõi pack nóng hơn kết quả của mô hình một khối.
+- Độ nhạy một biến 2 h ([ket_qua/do_nhay_2h.txt](ket_qua/do_nhay_2h.txt)): các siêu tham số nhiệt không đổi tuổi thọ, vì ở nhiệm vụ 2 h FC chạm EoL trước pin (khoảng 1750 nhiệm vụ). Mô hình nhiệt chỉ có ý nghĩa với các nhiệm vụ mà pin gánh nhiều (nhiệm vụ dài, H₂ ít, hoặc EMS đẩy tải sang pin để bảo vệ FC).
 
 ## 9. Những điểm còn mở
 

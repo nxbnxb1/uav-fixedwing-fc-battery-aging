@@ -8,7 +8,8 @@ import pytest
 from uavsim import Params, Scenario, build_profile, System, run_mission, ems, aero
 from uavsim.atmosphere import isa, DrydenGust, dryden_low_alt
 from uavsim.fuelcell import FuelCellStack, FCDegradation, G_PER_AS
-from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, wang2011_qloss
+from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
+from uavsim.sim import apply_aging
 
 P = Params()
 
@@ -106,3 +107,51 @@ def test_mission_energy_balance():
     out, s = run_mission(System(P), prof, ems.LoadFollowing())
     assert np.allclose(out["P_load"], P.fc.eta_dc * out["P_fc"] + out["P_bat"])
     assert s["H2_g"] > 0 and 0 < s["SOC_end"] <= 1
+
+
+# ---- §5.3 mô hình nhiệt pin và R(T) ----
+
+def test_R_T_factor():
+    b = BatteryPack(P, T_amb=298.15)
+    assert abs(b.R - P.bat.R0) < 1e-12                 # tại T_ref: R = R0
+    b.T = 303.15
+    assert abs(b.R / P.bat.R0 - 0.848) < 0.005         # +5 K, f_ct 0,36 (mo_hinh §5.3)
+    b.T = 288.15
+    assert abs(b.R / P.bat.R0 - 1.596) < 0.01          # −10 K
+    off = BatteryPack(P.with_(**{"batt.on": False}), T_amb=320.0)
+    off.T = 330.0
+    assert off.R == P.bat.R0                           # tắt nhiệt: R hằng như v0.3
+
+
+def test_thermal_adiabatic_and_steady():
+    pa = P.with_(**{"batt.h": 0.0})
+    b = BatteryPack(pa, T_amb=298.15)
+    I, dt = 100.0, 1.0
+    E = 0.0
+    for _ in range(60):
+        E += b.heat(I) * dt
+        b.step_thermal(I, 298.15, dt)
+    assert abs((b.T - 298.15) - E / (pa.batt.m * pa.batt.cp)) < 1e-9   # đoạn nhiệt: ΔT = ∫Q/(m·c_p)
+    b2 = BatteryPack(P, T_amb=298.15)
+    for _ in range(200000):                            # chạy rất lâu tới trạng thái dừng
+        b2.step_thermal(33.0, 298.15, 1.0)
+    assert abs(b2.heat(33.0) - P.batt.h * P.batt.A * (b2.T - 298.15)) < 1e-3
+
+
+def test_arrhenius_T_eq():
+    assert abs(arrhenius_T_eq([1, 1], [300.0, 300.0], 50000) - 300.0) < 1e-9
+    Te = arrhenius_T_eq([1, 1], [300.0, 310.0], 50000)
+    assert 305.0 < Te < 310.0                          # nghiêng về phía nóng
+
+
+def test_mission_heats_battery_and_ages_faster():
+    prof = build_profile(P, Scenario(t_cruise=1200))
+    _, s_on = run_mission(System(P), prof, ems.LoadFollowing(), record=False)
+    T_amb = isa(prof["z_msl"][0])[0]
+    assert s_on["T_bat_max_K"] > T_amb + 0.5
+    Poff = P.with_(**{"batt.on": False, "bat.T_cell": T_amb})
+    _, s_off = run_mission(System(Poff), prof, ems.LoadFollowing(), record=False)
+    sa, sb = System(P), System(Poff)
+    apply_aging(sa, s_on, 100)
+    apply_aging(sb, s_off, 100)
+    assert sa.bat_aging.R_inc > sb.bat_aging.R_inc     # nóng lên → điện trở tăng nhanh hơn ([CA15])

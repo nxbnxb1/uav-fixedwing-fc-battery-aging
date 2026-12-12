@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.2.3.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.4.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn
@@ -88,7 +88,23 @@ class Battery:
     SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
     SOC_max: float = 0.90       # 🟢 G23 (khi sạc từ FC trong lúc bay)
     eta_charge: float = 0.95    # 🟢 Q25 Eq. 6
-    T_cell: float = 298.15      # K, 🟢 giả thiết 25 °C của Q25
+    T_cell: float = 298.15      # K, 🟢 giả thiết 25 °C của Q25; chỉ dùng khi BatThermal.on = False
+
+
+@dataclass(frozen=True)
+class BatThermal:
+    """§5.3. Mô hình nhiệt một khối của pack và R(T)."""
+    on: bool = True             # False = đẳng nhiệt T_cell như v0.3 (dùng để tái tạo Q25)
+    m: float = 3.42             # kg, 🟢 [Tat]
+    A: float = 0.0955           # m², 🟡 bề mặt hộp 218×121×63 mm, [Tat]
+    cp: float = 1100.0          # J/(kg·K), 🔵 912–1168, [St22]; đối chiếu [Ma99]
+    h: float = 8.0              # W/(m²·K), 🔵 8–18 trong thân ([Al18], [Sp23]); 48 = kịch bản gió cưỡng bức
+    dUdT: float = 0.0           # V/K mỗi cell, 🔵 −1,0e-3…+0,3e-3 ([Sp23] Fig. 4); 0 = bỏ nhiệt thuận nghịch
+    E_ct: float = 65470.0       # J/mol, 🟢 [Tr14] Eq. 1
+    E_s: float = 6000.0         # J/mol, 🔵 5000–8000, 🟡 đọc [Tr14] Fig. 9
+    f_ct: float = 0.36          # 🔵 0,25–0,8, tỉ phần R_ct trong R0 ở 25 °C (mo_hinh §5.3)
+    T_ref: float = 298.15       # K, nhiệt độ tham chiếu của R0 và [Tr14]
+    dT0: float = 0.0            # K, 🔵 tham số kịch bản: pack lúc cất cánh nóng hơn môi trường bao nhiêu
 
 
 @dataclass(frozen=True)
@@ -126,6 +142,7 @@ class Params:
     bat: Battery = field(default_factory=Battery)
     fca: FCAging = field(default_factory=FCAging)
     bata: BatAging = field(default_factory=BatAging)
+    batt: BatThermal = field(default_factory=BatThermal)
 
     def with_(self, **kw):
         """Đổi tham số theo dạng 'nhom.ten', ví dụ p.with_(**{'aero.e': 0.6})."""
@@ -152,4 +169,9 @@ HYPER = {
     "fca.chg_mode": ("kW", "tuong_doi", "cat"),
     "fca.k_env": (1.0, 1.72, "lin"),
     "bata.Ratio": (0.0, 1.0, "lin"),
+    "batt.cp": (912.0, 1168.0, "lin"),
+    "batt.h": (8.0, 18.0, "lin"),
+    "batt.dUdT": (-1.0e-3, 0.3e-3, "lin"),
+    "batt.E_s": (5000.0, 8000.0, "lin"),
+    "batt.f_ct": (0.25, 0.80, "lin"),
 }

@@ -86,4 +86,4 @@ def build_profile(p, sc: Scenario):
 
     n = len(P)
     return {"t": np.arange(n) * dt, "P_load": np.array(P), "z_msl": np.array(Z), "phase": np.array(PH),
-            "dt": dt}
+            "dt": dt, "dT": sc.dT}

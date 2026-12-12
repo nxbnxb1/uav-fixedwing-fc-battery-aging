@@ -2,7 +2,7 @@
 import numpy as np
 from .atmosphere import isa
 from .fuelcell import FuelCellStack, FCDegradation
-from .battery import BatteryPack, BatDegradation
+from .battery import BatteryPack, BatDegradation, arrhenius_T_eq
 
 
 class System:
@@ -30,8 +30,9 @@ def run_mission(sys_, profile, ems, record=True):
     dt = profile["dt"]
     stack = FuelCellStack(p)
     stack.dV_cell_uV = sys_.fc_dV
-    bat = BatteryPack(p)
-    bat.Q, bat.R = sys_.bat_aging.Q(), sys_.bat_aging.R()
+    dT_day = profile.get("dT", 0.0)
+    bat = BatteryPack(p, T_amb=isa(profile["z_msl"][0], dT_day)[0])
+    bat.Q, bat.R25 = sys_.bat_aging.Q(), sys_.bat_aging.R()
     deg = FCDegradation(p)
     deg.start()                          # một lần khởi động FC mỗi nhiệm vụ ([15] §4.3.3)
 
@@ -48,7 +49,8 @@ def run_mission(sys_, profile, ems, record=True):
     n = len(profile["P_load"])
     P_rated_tot = f.n_stack * f.P_rated
     h2_left = f.H2_mass
-    out = {k: np.zeros(n) for k in ("P_fc", "P_bat", "I_fc", "V_fc", "I_bat", "V_bat", "soc", "h2")}
+    out = {k: np.zeros(n) for k in ("P_fc", "P_bat", "I_fc", "V_fc", "I_bat", "V_bat", "soc", "h2", "T_bat")}
+    w_Ah, T_hist = np.zeros(n), np.zeros(n)
     P_prev, fc_on = 0.0, True
     soc_min = bat.soc
     Ah, t_dis, t_chg, chg_Ah = 0.0, 0.0, 0.0, 0.0
@@ -78,6 +80,8 @@ def run_mission(sys_, profile, ems, record=True):
         if not ok:
             t_infeasible += dt
         bat.step(I_bat, dt)
+        w_Ah[k], T_hist[k] = abs(I_bat) * dt, bat.T
+        bat.step_thermal(I_bat, isa(profile["z_msl"][k], dT_day)[0], dt)
         soc_min = min(soc_min, bat.soc)
         Ah += abs(I_bat) * dt / 3600
         if I_bat > 0:
@@ -87,7 +91,7 @@ def run_mission(sys_, profile, ems, record=True):
             chg_Ah += -I_bat * dt / 3600
         if record:
             for key, v in (("P_fc", P_fc), ("P_bat", P_bat), ("I_fc", I_fc), ("V_fc", V_fc), ("I_bat", I_bat),
-                           ("V_bat", bat.V_term(I_bat)), ("soc", bat.soc), ("h2", f.H2_mass - h2_left)):
+                           ("V_bat", bat.V_term(I_bat)), ("soc", bat.soc), ("h2", f.H2_mass - h2_left), ("T_bat", T_hist[k])):
                 out[key][k] = v
 
     cr_eq = (chg_Ah / (t_chg / 3600)) / bat.Q if t_chg > 0 else 0.0
@@ -104,6 +108,11 @@ def run_mission(sys_, profile, ems, record=True):
         "fc_dV_uV": deg.dV(),
         "fc_breakdown_uV": deg.breakdown(),
         "fc_hours": {"thap": deg.t_low, "trung_binh": deg.t_mid, "cao": deg.t_high},
+        "T_bat_max_K": float(T_hist.max()),
+        "T_bat_end_K": float(bat.T),
+        # Nhiệt độ tương đương Arrhenius cho hai cơ chế lão hoá của [CA15] (🟡 §5.3)
+        "T_eq_S_K": arrhenius_T_eq(w_Ah, T_hist, p.bata.Ea_S) if p.batt.on else b.T_cell,
+        "T_eq_R_K": arrhenius_T_eq(w_Ah, T_hist, p.bata.Ea_R) if p.batt.on else b.T_cell,
         "I_bat_peak_C": float(np.max(out["I_bat"]) / bat.Q) if record else None,
     }
     if record:
@@ -115,7 +124,8 @@ def apply_aging(sys_, summary, n_repeat=1):
     """Cộng lão hoá của n_repeat nhiệm vụ giống nhau (🟡 ngoại suy theo khối, vì lão hoá chậm so với một nhiệm vụ)."""
     sys_.fc_dV += n_repeat * summary["fc_dV_uV"]
     sys_.bat_aging.apply_mission(n_repeat * summary["Ah_throughput"], summary["SOC_min"],
-                                 summary["Ratio"], summary["CR_eq"])
+                                 summary["Ratio"], summary["CR_eq"],
+                                 T=summary["T_eq_S_K"], T_R=summary["T_eq_R_K"])
     sys_.n_missions += n_repeat
 
 
@@ -127,7 +137,7 @@ def run_lifetime(p, profile, ems, missions_per_block=50, max_missions=20000):
         _, s = run_mission(sys_, profile, ems, record=False)
         hist.append({"mission": sys_.n_missions, "SOH_fc": sys_.SOH_fc, "SOH_bat": sys_.SOH_bat,
                      "H2_g": s["H2_g"], "SOC_min": s["SOC_min"], "SOC_violation": s["SOC_violation"],
-                     "fc_dV_uV": s["fc_dV_uV"]})
+                     "fc_dV_uV": s["fc_dV_uV"], "T_bat_max_K": s["T_bat_max_K"]})
         apply_aging(sys_, s, missions_per_block)
     hist.append({"mission": sys_.n_missions, "SOH_fc": sys_.SOH_fc, "SOH_bat": sys_.SOH_bat})
     return sys_, hist

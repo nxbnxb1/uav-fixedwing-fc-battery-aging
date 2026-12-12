@@ -18,7 +18,7 @@ Thư mục [uavsim/](uavsim/) cài đặt đúng mo_hinh.md v0.3. Mỗi tham s�
 | `aero.py` | Polar parabol, chế độ chuẩn tĩnh 3-DOF, công suất pusher và VTOL, vế phải 3-DOF đầy đủ |
 | `mission.py` | Kịch bản nhiệm vụ Q25 → profile công suất |
 | `fuelcell.py` | Đường phân cực, độ cao, H₂, lão hoá FC (đếm điều kiện vận hành) |
-| `battery.py` | Pin R-int, lão hoá Cordoba-Arenas 2015; Wang 2011 để kiểm chứng |
+| `battery.py` | Pin R-int với R(T), mô hình nhiệt một khối, lão hoá Cordoba-Arenas 2015 theo nhiệt độ tương đương; Wang 2011 để kiểm chứng |
 | `ems.py` | EMS cơ sở (bám tải, công suất hằng). EMS nghiên cứu sẽ thêm sau |
 | `sim.py` | Mô phỏng một nhiệm vụ và vòng đời nhiều nhiệm vụ có phản hồi lão hoá |
 
@@ -29,6 +29,7 @@ pip install -r requirements.txt
 python -m pytest tests                 # kiểm tra mô hình khớp các số trong mo_hinh.md
 python scripts/kiem_chung_q25.py       # tái tạo Q25 Fig. 5, kiểm tra H₂, nhiệm vụ 3 h
 python scripts/do_nhay_mot_bien.py 2   # độ nhạy một biến cho mọi siêu tham số (hành trình 2 h)
+python scripts/nhiet_pin.py            # nhiệt độ pack và ảnh hưởng lên lão hoá pin (mo_hinh §8.7)
 ```
 
 Ví dụ dùng:

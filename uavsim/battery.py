@@ -13,11 +13,35 @@ def v_oc_cell(soc):
 class BatteryPack:
     """Mô hình R-int (🟢 G23 Eq. 6; [Sa25]); SOC theo 🟢 Q25 Eq. 6."""
 
-    def __init__(self, p):
+    def __init__(self, p, T_amb=None):
         self.b = p.bat
+        self.th = p.batt
         self.Q = p.bat.Q0          # Ah, giảm theo lão hoá
-        self.R = p.bat.R0          # Ω, tăng theo lão hoá
+        self.R25 = p.bat.R0        # Ω ở T_ref, tăng theo lão hoá
         self.soc = p.bat.SOC0
+        T0 = p.bat.T_cell if T_amb is None else T_amb
+        self.T = T0 + p.batt.dT0 if p.batt.on else p.bat.T_cell
+
+    @property
+    def R(self):
+        """R(T) §5.3: phần chuyển điện tích theo E_ct ([Tr14]), phần còn lại theo E_s."""
+        th = self.th
+        if not th.on:
+            return self.R25
+        x = 1.0 / self.T - 1.0 / th.T_ref
+        return self.R25 * (th.f_ct * math.exp(th.E_ct / R_GAS * x)
+                           + (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x))
+
+    def heat(self, I):
+        """Nhiệt sinh (W), I > 0 khi xả: Joule I²R − I·T·n_s·dU/dT (dạng Bernardi, [Bx20] Eq. 5 sửa dấu và thừa số T)."""
+        return I * I * self.R - I * self.T * self.b.n_series * self.th.dUdT
+
+    def step_thermal(self, I, T_amb, dt):
+        """§5.3: m·c_p·dT/dt = Q_gen − h·A·(T − T_amb). Euler hiện; ổn định vì dt ≪ m·c_p/(h·A) ≈ 4900 s."""
+        th = self.th
+        if not th.on:
+            return
+        self.T += (self.heat(I) - th.h * th.A * (self.T - T_amb)) * dt / (th.m * th.cp)
 
     def V_oc(self, soc=None):
         return self.b.n_series * v_oc_cell(self.soc if soc is None else soc)
@@ -63,9 +87,11 @@ class BatDegradation:
         self.S_loss = 0.0      # %
         self.R_inc = 0.0       # %
 
-    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None):
+    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None):
+        """T: nhiệt độ tương đương cho mất dung lượng; T_R: cho tăng điện trở (mặc định = T)."""
         a = self.a
         T = self.b.T_cell if T is None else T
+        T_R = T if T_R is None else T_R
         if soc_min < 0.25:
             soc_min = 0.25   # ngoài miền hợp lệ của [CA15] Table 1; kẹp và báo ở kết quả nhiệm vụ
         if a.Ratio >= 0:
@@ -74,7 +100,7 @@ class BatDegradation:
         kS = ca15_aC(ratio, soc_min) * math.exp(-a.Ea_S / (R_GAS * T))
         Ah_eq = (self.S_loss / kS) ** (1 / a.z_S) if self.S_loss > 0 else 0.0
         self.S_loss = kS * (Ah_eq + Ah_n) ** a.z_S
-        self.R_inc += ca15_aR(soc_min, cr_eq) * math.exp(-a.Ea_R / (R_GAS * T)) * Ah_n
+        self.R_inc += ca15_aR(soc_min, cr_eq) * math.exp(-a.Ea_R / (R_GAS * T_R)) * Ah_n
 
     @property
     def SOH(self):
@@ -85,6 +111,20 @@ class BatDegradation:
 
     def R(self):
         return self.b.R0 * (1 + self.R_inc / 100)
+
+
+def arrhenius_T_eq(w, T, Ea):
+    """Nhiệt độ tương đương theo Arrhenius, trọng số w = |I|·dt (🟡 §5.3).
+
+    [CA15] cho tốc độ lão hoá theo Ah tỉ lệ exp(−E_a/RT); lấy trung bình exp(−E_a/RT) theo throughput rồi
+    đổi ngược ra T. Đúng cho R_inc (tuyến tính theo Ah), gần đúng cho S_loss (mũ 0,48).
+    """
+    w = np.asarray(w, float)
+    T = np.asarray(T, float)
+    if w.sum() <= 0:
+        return float(T.mean())
+    k = np.sum(w * np.exp(-Ea / (R_GAS * T))) / w.sum()
+    return float(-Ea / (R_GAS * np.log(k)))
 
 
 # ---- Wang 2011 [10]: chỉ dùng để kiểm chứng (tái tạo Q25 Fig. 17–18), §6.2 ----
