@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.2)
 
-*12/12/2026. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*12/12/2026. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -228,25 +228,29 @@ SOH_fc = 1 − ΔV_cell/ΔV_EoL
 V_st(I) = V_st,0(I) − n_cell·ΔV_cell                       (phản hồi về mô hình nguồn)
 ```
 
-**Chỗ lệch hệ số giữa Q25 và G23 đã giải quyết được.** Nguyên nhân là nhầm đơn vị và nguồn, không phải hai phép đo khác nhau ([fc] mục E):
-- Chen 2015 ghi các tốc độ tính trên mỗi cell, cho **mỗi chu kỳ** hoặc **mỗi giờ**.
+**Chỗ lệch hệ số giữa Q25 và G23 đã giải quyết**, sau khi đọc toàn văn bài gốc [8] Chen 2015 và [9] Pei 2008. Nguyên nhân là nhầm đơn vị và nguồn khi chép lại, không phải hai phép đo khác nhau:
+- [8] Table 1 ghi tốc độ suy giảm điện áp **mỗi cell**: start-stop 13,79 µV/chu kỳ; idling 8,662 µV/h; chuyển tải **0,4185 µV/chu kỳ**; công suất cao 10,00 µV/h.
+- Đơn vị "mỗi chu kỳ" được kiểm chứng qua [8] Eq. 3: 1×13,79 + (13/60)×8,662 + 56×0,4185 + (14/60)×10 = 41,44 µV/h, đúng như bài ghi.
+- Stack thử nghiệm: 10 kW, 100 A, 100 cell × 274 cm² ([8] §2). Một chu kỳ chuyển tải là idle → công suất định mức → idle ([8] §2; [9] §3.3.3, Fig. 7).
 - Các giá trị 0,0441 µV/ΔkW (F16, xe 4,8 kW, nguồn gốc không giải thích: [De24] §3.3.3), 0,04185 µV/kW ([Hu20] Table II, bằng 0,4185/10 kW) và 1,79 µV/kW ([Sh25] Table III, không ghi nguồn) đều là cách quy đổi về theo kW. Chúng gắn với stack 5–100 kW và mâu thuẫn nhau.
-- Giá trị 0,4815 µV/(kW/s) của G23 Table 1 không có trong nguồn mở nào khác. Có thể là đảo chữ số của 0,4185, nhưng đó chỉ là phỏng đoán, **không dùng**.
+- G23 Table 1 dẫn [8] nhưng ghi 0,4815 µV/(kW/s) và 8,622 µV/h. [8] không có hai giá trị này, cũng không có đơn vị theo kW/s. Đây là **lỗi chép** của G23 (đảo chữ số 0,4185 và 8,662), **không dùng**.
 
 | Hệ số | Giá trị | Nguồn |
 |---|---|---|
-| v_ss (start-stop, không purge N₂) | 13,79 µV/chu kỳ | 🟢 Chen 2015 qua [De24] Table 3.1, [Sh25] Table III, [Al17] §2. Chọn giá trị không purge vì stack UAV không có purge N₂, và với stack open-cathode nhỏ start-stop không kiểm soát là nguyên nhân chính gây hỏng ([SG14]) |
-| v_low (P < 0,2·P_max) | 8,662 µV/h | 🟢 [De24] Table 3.1; [Hu20] Table II. G23 ghi 8,622, là lỗi chép |
-| v_high (P ≥ 0,8·P_max) | 10 µV/h | 🟢 [De24]; [Hu20]; [Sh25] |
-| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | 🟢 [De24] Table 3.1 (tổng hợp de Bruijn 2008, Wu 2008). Giá trị 4,881 µV/h của Q25 nằm trong khoảng nhưng chưa kiểm chứng được |
-| v_chg (chuyển tải) | 🔵 xem dưới | |
-| Ngưỡng vùng công suất | 0,2 / 0,8 P_max | 🟢 [Hu20] Table II, [Sh25] Eq. 13–16: đi cùng các tốc độ của Chen. Ngưỡng P_max/3 của Q25 đi với hệ số 4,881 chưa kiểm chứng, nên không dùng |
-| ΔV_EoL | 10% điện áp cell danh định ≈ 70 mV/cell | 🟢 [Wa19] Eq. 7, [Hu20], [Sh25]. 0,7 V/cell là điện áp cơ sở của Pei ([De24] §3.3). "ΔV = 0,7 V" trong Q25 nhiều khả năng là lỗi: đó là cả điện áp cell, 10% phải là 0,07 V |
+| v_ss (start-stop) | 🔵 0,164–13,79 µV/chu kỳ, danh nghĩa 13,79 | **13,79**: [8] Table 1, thử với quy trình dừng thông thường: purge H₂ bằng N₂ rồi **chờ điện áp tự về 0**, khi đó điện áp hở mạch còn > 0,8 V/cell trong khoảng 5 phút ([9] §3.3.1, §4, Fig. 11). **0,164**: [9] Fig. 12, khi điện áp hở mạch được xả nhanh sau khi dừng (0,0000234 %/chu kỳ × 0,7 V). Danh nghĩa 13,79 vì stack open-cathode nhỏ không có quy trình dừng kiểm soát ([SG14]). [Wa19] mô tả giá trị thấp là "có purge", nhưng thực ra cả hai đều purge; khác nhau ở chỗ có xả điện áp hở mạch hay không. Với 1–2 lần khởi động mỗi nhiệm vụ, hệ số này ít ảnh hưởng đến EMS |
+| v_low (idling) | 8,662 µV/h | 🟢 [8] Table 1. Điều kiện thử: 10 mA/cm², điện áp cell ≤ 0,9 V ([9] §3.3.2). Áp cho vùng P < 0,2·P_max theo [Hu20] |
+| v_high (công suất cao) | 10,00 µV/h | 🟢 [8] Table 1. Điều kiện thử: công suất định mức ở điện áp giới hạn 0,7 V/cell ([9] §3.2, §3.3.4). Áp cho vùng P ≥ 0,8·P_max theo [Hu20] |
+| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | [8] và [9] không đo vùng này. Khoảng lấy từ [De24] Table 3.1 (tổng hợp de Bruijn 2008, Wu 2008). Giá trị 4,881 µV/h của Q25 nằm trong khoảng; nguồn của nó (bài 15) chưa đọc |
+| Ngưỡng vùng công suất | 0,2 / 0,8 P_max | 🟢 [Hu20] Table II, [Sh25] Eq. 13–16: đi cùng các tốc độ của [8] |
+| Hệ số môi trường k | 🔵 1,0–1,72, danh nghĩa 1,0 | **1,72**: tỉ số suy giảm xe chạy thực tế / phòng thí nghiệm, đo trên xe buýt ([9] §3.2; [8] Eq. 5). **1,0**: điều kiện phòng thí nghiệm. Shuai et al. 2024 ghi k_p = 1,47 là lỗi chép: 0,00147 là hệ số công suất cao P′₄ của [9] |
+| ΔV_EoL | 10% điện áp cell **tại dòng định mức** = 0,1 × 23,8/40 ≈ **59,5 mV/cell** | 🟡 định nghĩa EoL của [9] §3.2 và [8] Table 2 (giảm 10% tại dòng định mức), áp vào điểm 12,2 A, 23,8 V của Q25 Fig. 6. "ΔV = 0,7 V" trong Q25 là lỗi: 0,7 V là điện áp giới hạn của [9], không phải độ giảm |
 
 **Chuyển tải, siêu tham số dạng mô hình** (🔵, quét cả hai đầu):
-- Chen định nghĩa 0,419 µV cho **một chu kỳ idle → định mức → idle**, tức Σ|ΔP| = 2·P_rated ([De24] Table 3.1; [Al17] ghi 0,4185).
-- **Đầu trên, quy đổi tương đối:** N_chg,eq = Σ|ΔP|/(2·P_rated), v_chg = 0,419 µV. Giả thiết: hư hại tỉ lệ với biên độ dao động tải tương đối.
-- **Đầu dưới, quy đổi tuyệt đối:** v_chg = 0,04185 µV/kW × Σ|ΔP| ([Hu20] Table II). Với stack 300 W, giá trị này nhỏ hơn đầu trên khoảng 33 lần.
+- [8] định nghĩa 0,4185 µV cho **một chu kỳ idle → định mức → idle**, tức Σ|ΔP| = 2·P_rated.
+- **Danh nghĩa, quy đổi tương đối** (🟡): N_chg,eq = Σ|ΔP|/(2·P_rated), v_chg = 0,4185 µV.
+  - Lý do: cả [8] và [9] đều tính tốc độ suy giảm **trên mỗi cell**, và chu kỳ được định nghĩa bằng điểm làm việc của cell (10 mA/cm² ↔ 0,7 V/cell), không phụ thuộc kích thước stack.
+  - Giả thiết còn lại: một nửa biên độ thì gây một nửa hư hại (tuyến tính theo biên độ). [8], [9] chỉ thử chu kỳ toàn biên độ.
+- **Đầu dưới, quy đổi tuyệt đối** (🟢 [Hu20] Table II): v_chg = 0,04185 µV/kW × Σ|ΔP|, tức 0,4185 µV chia cho 10 kW định mức của [8]. Với stack 300 W, giá trị này nhỏ hơn danh nghĩa khoảng 33 lần. Q25 dùng cách tương tự với 0,0441 µV/ΔkW của F16 (xe 4,8 kW).
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
 
 ### 6.2 Lão hoá pin
@@ -271,7 +275,11 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
   - Với UAV, ánh xạ sang tỉ lệ thời gian SOC giảm ròng. Cách ánh xạ này là lựa chọn của chúng ta, nên quét cả miền.
 - **CR_eq:** C-rate sạc khi pin được FC sạc trong lúc bay; CR_eq = 0 nếu không sạc ([CA15] Eq. 23).
 - **Hạn chế:** mô hình fit ở 30–45 °C; chạy ở 25 °C là **ngoại suy nhẹ**. Hoá học là NMC-LMO, không phải LCO.
-- **Wang 2011** vẫn giữ, nhưng **chỉ để kiểm chứng**: dùng để tái tạo Q25 Fig. 17–18 (§8), vì Q25 và G23 dùng mô hình này. Chỗ lệch E_a (370,3 hay 307,3) chỉ cần giải quyết cho mục đích đó (bài 10).
+- **Wang 2011** ([10], đã đọc toàn văn) vẫn giữ, nhưng **chỉ để kiểm chứng**: dùng để tái tạo Q25 Fig. 17–18 (§8), vì Q25 và G23 dùng mô hình này.
+  - [10] Eq. 7: E_a = 31700 − 370,3·C (J/mol), z = 0,55. Như vậy **Q25 đúng**, G23 chép sai thành 307,3.
+  - Table 3: B = 31630 / 21681 / 12934 / 15512 tại C/2, 2C, 6C, 10C (bài gọi là "A values").
+  - Ah = số chu kỳ × DOD × 2 Ah, tức **chỉ tính throughput xả** trên cell A123 26650 (2,2 Ah, hạ định mức xuống 2 Ah). Quy đổi cho pack: Ah_n = Ah_xả,pack × 2/32.
+  - Mô hình fit ở 15–60 °C; số liệu 0 °C bị loại vì cơ chế lão hoá có thể khác ([10] §3.1).
 - **Phương án thay thế để phân tích độ nhạy:** mô hình LCO-pouch của [Sx20] Ch. 3 Eq. 3.2. Mô hình NREL ([Sm17]) đầy đủ hơn (lịch + chu kỳ), nhưng cần hàm thế anode U₋(SOC) mà bài không cho. Để dành cho bản sau.
 
 ## 7. Môi trường
@@ -303,7 +311,8 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
 3. **Tái tạo xu hướng Q25 Fig. 17–18** bằng mô hình Wang 2011 (giống Q25), rồi so với mô hình [CA15] mới.
 4. **Phân tích độ nhạy** với tất cả siêu tham số 🔵. Liệt kê:
    - e, η_tot,cr, P_avionics, P_aux,fc, k_purge
-   - R_pack, SOC_min, v_mid, dạng v_chg, Ratio
+   - R_pack, SOC_min, Ratio
+   - v_ss, v_mid, dạng v_chg, k
 
 ## 9. Những điểm còn mở
 
@@ -311,6 +320,6 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
 |---|---|---|---|
 | 1 | V_OC(SOC) của pack 32 Ah, có phải LiHV không | ⚪ | Datasheet pack (Tattu/Mugin): bạn có không? |
 | 2 | Độ cao hành trình | ⚪ | Tham số kịch bản; cần biết nhiệm vụ mục tiêu của nhóm |
-| 3 | Xác nhận định nghĩa chu kỳ chuyển tải và công suất định mức trong Chen 2015 (10 kW hay 60 kW, [Wa19] ghi khác [De24]) | đang là 🔵 | Bài 8, bài 9 |
-| 4 | Mô hình lão hoá pin sát hơn (NMC 20 Ah, có cả lịch lẫn chu kỳ) | tuỳ chọn | Bài 13 (de Hoog 2017) |
-| 5 | C_D0 có nguồn trực tiếp cho UAV cánh bằng 10–40 kg | tuỳ chọn | Bài 11 (Götten 2021) |
+| 3 | ~~Định nghĩa chu kỳ chuyển tải trong Chen 2015~~ | **đã giải quyết** | [8] §2: stack 10 kW; một chu kỳ = idle ↔ định mức |
+| 4 | Mô hình lão hoá pin sát hơn (NMC 20 Ah, có cả lịch lẫn chu kỳ) | tuỳ chọn | Bài 11 (de Hoog 2017) |
+| 5 | C_D0 có nguồn trực tiếp cho UAV cánh bằng 10–40 kg | tuỳ chọn | Bài 12 (Götten 2021) |

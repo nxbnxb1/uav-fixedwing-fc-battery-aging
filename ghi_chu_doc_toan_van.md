@@ -47,6 +47,65 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - (3) Hệ số của Gao **khác Q25**: tải quá độ 0,4815 µV/(kW/s) so với 0,0441 µV/ΔkW; idling 8,622 so với 8,662 µV/h; Ea 307,3 so với 370,3. Cần đọc **Chen 2015** và **Wang 2011** gốc để biết bên nào đúng trước khi dùng các hệ số này.
 - **Liên quan: CAO.** Đây là bài duy nhất đã đọc có UAV cánh bằng + FC + pin, với chi phí lão hoá của **cả hai** nguồn nằm trong hàm mục tiêu của EMS.
 
+## [9] Pei, Chang, Tang 2008, *IJHE* 33:3829 (đã đọc toàn văn)
+- **Eq. 3:** T_f = ΔP / [k_p(P′₁n₁ + P′₂n₂ + P′₃t₁ + P′₄t₂)]. ΔP = 10%: cell giảm 10% điện áp tại dòng giới hạn (dòng ứng với 0,7 V/cell lúc mới), §3.2.
+- **Xe buýt pin nhiên liệu:** 43000 km; 5 stack, mỗi stack 100 cell × 280 cm² (Chen 2015 ghi 274 cm²). Hết tuổi thọ sau khoảng 1100 h.
+- **Phổ tải của xe:** 56 lần chuyển tải/h, start-stop 0,99/h, idle 13 min/h, công suất cao 14 min/h (§3.1). Bài in nhầm "n1 = 0,99"; phải là n₂.
+- **k_p = 1,72** (§3.2): tỉ số giữa suy giảm khi xe chạy thực tế và khi chạy cùng chu trình trong phòng thí nghiệm (0,00534 %/h).
+- **Start-stop** (§3.3.1): khởi động → idle 1 phút ở 10 mA/cm² → dừng → purge H₂ bằng N₂ → chờ điện áp về 0. Kết quả **0,00196 %/chu kỳ**.
+- **Idle** (§3.3.2): 10 mA/cm², ≤ 0,9 V/cell, ≤ 60 °C, tỉ lượng không khí 2,5, H₂ 1,2. Kết quả **0,00126 %/h** sau khi trừ ảnh hưởng start-stop.
+- **Chuyển tải** (§3.3.3): idle ↔ công suất định mức, 2000 chu kỳ/ngày. Đo được 0,0000606 %/chu kỳ, còn **0,0000593 %/chu kỳ** sau khi trừ ảnh hưởng idle và start-stop.
+- **Công suất cao** (§3.3.4): công suất định mức ở điện áp giới hạn. Đo được 0,00199%, còn **0,00147 %/h** sau hiệu chỉnh.
+- **Kiểm chứng:** tính ra T_f ≈ 1000 h, so với 1100 h thực tế (§3.4). Đóng góp vào suy giảm: chuyển tải 56%, start-stop khoảng 1/3 (Fig. 10).
+- **Xả điện áp hở mạch nhanh sau khi dừng:** start-stop chỉ còn 0,0000234 %/chu kỳ, tuổi thọ khoảng 1500 h (§4, Fig. 12). Không xả thì điện áp hở mạch còn > 0,8 V/cell khoảng 5 phút (Fig. 11).
+
+## [8] Chen, Pei, Song 2015, *Applied Energy* 142:154 (đã đọc toàn văn)
+- **Stack** (§2): 10 kW, 100 A, 100 cell × 274 cm², 60 °C, áp suất khí quyển; dùng trên xe buýt Olympic 2008.
+- **Table 1** (µV mỗi cell): start-stop 13,79/chu kỳ; idling 8,662/h; chuyển tải **0,4185/chu kỳ**; công suất cao 10,00/h; cả chu trình lái 42,16/h.
+- **Eq. 3:** phổ tải × Table 1 = 41,44 µV/h, lệch 1,7% so với đo. Kiểm tra lại cho kết quả đúng, nên đơn vị "mỗi chu kỳ" là chắc chắn.
+- **Eq. 5:** T_f = ΔV/[k·(n̄₁V′₁ + t̄₁U′₁ + n̄₂V′₂ + t̄₂U′₂)], k ≈ 1,72. Eq. 7–8 là dạng tổng quát cho mọi ứng dụng, với điều kiện suy giảm tuyến tính.
+- **Table 2:** hai xe buýt, tuổi thọ dự báo 2600 h và 1900 h. EoL = giảm 10% điện áp tại dòng định mức.
+- **§3:** dự báo tuổi thọ còn lại trực tuyến (Eq. 9–23). Cập nhật k hằng tuần và các tốc độ suy giảm mỗi 4 tuần theo điện áp đo. **Có thể dùng làm khung ước lượng SOH_fc trong EMS.**
+- **§4:** tuổi thọ kinh tế (Eq. 24–40). Table 4: 50 $/kW, 88 kW, k = 1,5, 6 µV/h; kết quả 5581 h.
+- **Lỗi trong bài:** Table 4 dùng k = 1,5 thay vì 1,72; Eq. 17 bị chèn lệch trang; §4.1 trỏ sai số phương trình.
+- **Không có** giá trị 0,4815 µV/(kW/s) hay 8,622 µV/h. Hai giá trị này trong G23 Table 1 là lỗi chép.
+
+## [10] Wang J. et al. 2011, *J. Power Sources* 196:3942 (đã đọc toàn văn)
+- **Cell:** A123 26650 LiFePO₄/graphite, 2,2 Ah, hạ định mức xuống 2 Ah.
+- **Ma trận thử:** −30…60 °C, DOD 10–90%, xả C/2…10C.
+- Ở C/2, DOD gần như không ảnh hưởng khi vẽ theo thời gian (Fig. 3–4).
+- **Eq. 5 (C/2):** Q_loss = 30330·exp(−31500/(8,314T))·Ah^0,552. **Table 1:** mô hình riêng cho từng C-rate.
+- **Eq. 7, mô hình tổng quát:** Q_loss = B·exp[(−31700 + 370,3·C)/(RT)]·Ah^0,55.
+- **Table 3:** B = 31630 (C/2), 21681 (2C), 12934 (6C), 15512 (10C). Ah = số chu kỳ × DOD × 2, tức chỉ tính throughput xả.
+- **Nhiệt độ:** fit ở 15–60 °C; số liệu 0 °C bị loại (§3.1). Ở C-rate cao, dùng nhiệt độ bề mặt cell (Table 2).
+- **Kết luận:** Q25 ghi 370,3 là đúng; G23 ghi 307,3 là sai. Tác giả cho rằng mô hình áp được cho Li-ion khác "nếu cơ chế lão hoá tương tự" (§4).
+
+## [6] Deng et al. 2026, *GEIT* 100465, bản pre-proof (đã đọc toàn văn) → liên quan TRUNG BÌNH
+- **Nền tảng:** UAV **quadrotor**, không ghi khối lượng. Ba nguồn: PEMFC 9 kW + pin 48 V 40 Ah + siêu tụ, mỗi nguồn có DC/DC riêng (Table A1).
+- **Nhiệm vụ:** profile tổng hợp 360 s; bản thử có nhiễu, gió giật và bước tải khẩn cấp.
+- **EMS:** chia tần số bằng hai bộ lọc EMA có tần số cắt thích nghi theo SOC (Eq. 26–32) + baseline luật vật lý cho FC (Eq. 33–44) + SAC hiệu chỉnh ±10% (Eq. 46–48).
+- **Hàm mục tiêu:** H₂ + ứng suất FC + vi phạm SOC + vi phạm siêu tụ + làm mát (Eq. 23). Các trọng số không công bố.
+- **Suy giảm FC:** chỉ là đại lượng thay thế (proxy), không phải mô hình suy giảm điện áp: α_fc tích luỹ |ΔP| và phần công suất vượt ngưỡng (Eq. 22). Không có start-stop, idle hay đơn vị µV.
+- **Pin:** không có mô hình lão hoá, chỉ có chỉ số C-rate.
+- **SOH trong EMS:** α_fc là phần tử thứ 6 của state SAC (Eq. 45), nhưng **bị đặt về 0 đầu mỗi nhiệm vụ** (Algorithm 1). Đó là ứng suất trong một chuyến, không phải SOH tích luỹ cả đời.
+- **Kết quả:** chỉ có hình. Ví dụ Fig. 15: H₂ khoảng 20–21,5 g. Không có bảng số.
+- **Lỗi:**
+  - Thiếu tham số (trọng số, k1/k2, λ_cool, σ_fc, tốc độ ramp), nên không tái lập được.
+  - Một quadrotor dùng FC 9 kW nhưng lại có pha "hành trình".
+  - Số phương trình trỏ lệch; còn sót mẫu "Nuclear Physics B".
+  - Cân bằng năng lượng đáng ngờ (ước tính của agent, chưa kiểm chứng).
+- **Ý nghĩa cho khoảng trống nghiên cứu:** không mâu thuẫn, nhưng buộc câu chữ phải chính xác: đây là bài đã đưa một đại lượng ứng suất FC tích luỹ (trong một chuyến) vào state của EMS.
+
+## [7] Boukoberine, Donateo, Benbouzid 2022, *IEEE TEC* 37(3):2080 (đã đọc toàn văn; các bảng là ảnh) → liên quan THẤP
+- **Nền tảng:** multirotor DJI M100 + module FC Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của hexacopter Y6, lặp 5 lần (khoảng 1000 s).
+- **EMS:** chia tần số + luật (FSRB). Tham số tối ưu offline bằng thuật toán di truyền đa mục tiêu: H₂ và độ lệch SOC theo các chế độ CS/CD/CI (Eq. 5).
+- **Lão hoá:** **không** mô hình hoá cho cả FC lẫn pin.
+- **Kết quả:** chiến lược CS tốn 10,76 g H₂ so với 11,35 g của RB-EMS (−5,2%; bài ghi 5,1%). Phép so sánh không công bằng vì RB-EMS sạc pin từ 70% lên 79%.
+- **Lỗi:**
+  - FC "cấp 800 W" trong khi định mức 650 W.
+  - Eq. 7 thiếu khối lượng mol và hệ số 2 trong công thức H₂.
+  - Con số tiết kiệm €1450 dùng số liệu của Ballard, không phải của module đang thử.
+
 ## [3] Boukoberine, Zia, Benbouzid, Zhou, Donateo 2021, *Energy Conv. Manag.* 236:113987 (bản HAL, đã đọc toàn văn) → LOẠI
 
 - Nền tảng: quadcopter DJI M100 với module Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của một hexacopter Y6 1,9 kg chạy pin (260 s), lặp lại thành 42 phút.

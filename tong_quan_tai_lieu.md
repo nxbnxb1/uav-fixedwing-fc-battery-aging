@@ -58,25 +58,26 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 ## C. CHƯA ĐỌC: cần tải (số thứ tự = tên file trong thư mục `papers/`; thư mục này chỉ nằm trên máy, không đẩy lên GitHub)
 
-Đã nhận và đọc: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021.
+Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [8] Chen 2015, [9] Pei 2008, [10] Wang 2011, [6] Deng 2026, [7] Boukoberine 2022 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
+
+**Thư mục `papers/` hiện có:** 1, 2, 3, 5, 6, 7, 8, 9, 10. Bài mới đánh số tiếp từ **11**, theo thứ tự ưu tiên tải.
 
 | Số | Tài liệu | Truy cập | Lý do cần |
 |---|---|---|---|
 | 4 | Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090 | **Không tìm được** (12/12/2026): web tạp chí không trả lời, bạn cũng không tìm thấy. **Tạm bỏ**; giữ nguyên số 4 để các số sau không bị lệch | UAV cánh bằng + ECMS. Theo abstract thì không có mô hình lão hoá tường minh |
-| 5 | Yue M., Jemei S., Gouriveau R., Zerhouni N. (2018). Developing a health-conscious EMS based on prognostics for a battery/FC HEV. IEEE VPPC. https://hal.science/hal-02130789 | Miễn phí trên HAL | EMS dựa trên prognostics cho cả FC và pin |
-| 6 | Deng Z. et al. (2026). A Physics-Guided Adaptive Frequency-Decoupling EMS for Multi-Source UAVs. *GEIT* 100465. doi:10.1016/j.geits.2026.100465 | Gold OA | SAC với reward có suy giảm PEMFC |
-| 7 | Boukoberine M.N. et al. (2022). IEEE Trans. Energy Conversion. doi:10.1109/TEC.2022.3152351 | Trả phí | Ưu tiên thấp: bài [3] cùng nhóm tác giả không có lão hoá |
-| 8 | Chen H., Pei P., Song M. (2015). Lifetime prediction and the economic lifetime of PEMFCs. *Applied Energy* 142:154. doi:10.1016/j.apenergy.2014.12.062 | Trả phí | Nguồn trực tiếp của hệ số lão hoá FC trong G23. Cần để giải quyết chỗ lệch với Q25 |
-| 9 | Pei P., Chang Q., Tang T. (2008). A quick evaluating method for automotive fuel cell lifetime. *IJHE* 33(14):3829. doi:10.1016/j.ijhydene.2008.04.048 | Trả phí | Bài gốc của mô hình lão hoá FC |
-| 10 | Wang J. et al. (2011). Cycle-life model for graphite-LiFePO₄ cells. *J. Power Sources* 196:3942. doi:10.1016/j.jpowsour.2010.11.134 | Trả phí | Bài gốc của mô hình lão hoá pin. Hệ số Ea là 307,3 trong G23 nhưng 370,3 trong Q25 |
+| 5 | Yue M., Jemei S., Gouriveau R., Zerhouni N. (2018). Developing a health-conscious EMS based on prognostics for a battery/FC HEV. IEEE VPPC. doi:10.1109/VPPC.2018.8604987 | **Cần tải lại**: tệp 5.pdf hiện có chỉ là trang tóm tắt 8 KB của HAL (abstract + số phương trình), không có toàn văn. Cần bản IEEE (trả phí) | EMS dựa trên prognostics cho cả FC và pin |
+| 6 | Deng Z. et al. (2026). A Physics-Guided Adaptive Frequency-Decoupling EMS for Multi-Source UAVs. *GEIT* 100465. doi:10.1016/j.geits.2026.100465 | **Đã đọc**: TRUNG BÌNH | Quadrotor 3 nguồn; ứng suất FC tích luỹ trong một chuyến nằm trong state SAC; không có lão hoá pin |
+| 7 | Boukoberine M.N. et al. (2022). IEEE Trans. Energy Conversion. doi:10.1109/TEC.2022.3152351 | **Đã đọc**: THẤP | Multirotor; EMS chia tần số + GA; không có lão hoá |
+| 8 | Chen H., Pei P., Song M. (2015). Lifetime prediction and the economic lifetime of PEMFCs. *Applied Energy* 142:154. doi:10.1016/j.apenergy.2014.12.062 | **Đã đọc** | Chốt hệ số lão hoá FC (mo_hinh §6.1) |
+| 9 | Pei P., Chang Q., Tang T. (2008). A quick evaluating method for automotive fuel cell lifetime. *IJHE* 33(14):3829. doi:10.1016/j.ijhydene.2008.04.048 | **Đã đọc** | Định nghĩa điều kiện thử, k_p = 1,72 |
+| 10 | Wang J. et al. (2011). Cycle-life model for graphite-LiFePO₄ cells. *J. Power Sources* 196:3942. doi:10.1016/j.jpowsour.2010.11.134 | **Đã đọc** | E_a = 31700 − 370,3·C (Q25 đúng, G23 chép sai) |
+| 11 | de Hoog J. et al. (2017). Combined cycling and calendar capacity fade modeling of a NMC Li-ion battery cell with real-life profile validation. *Applied Energy* 200:47–61. doi:10.1016/j.apenergy.2017.05.018 | Trả phí | Mô hình lão hoá NMC 20 Ah có cả lịch lẫn chu kỳ, sát pack 32 Ah hơn [CA15] |
+| 12 | Götten F., Finger D.F., Havermann M., Braun C., Marino M., Bil C. (2021). Full configuration drag estimation of short-to-medium range fixed-wing UAVs and its impact on initial sizing optimization. *CEAS Aeronaut. J.* 12:589–603. doi:10.1007/s13272-021-00522-w | CC BY nhưng Springer chặn tải tự động | Nguồn C_D0 trực tiếp cho UAV cánh bằng cỡ này (mo_hinh §3) |
+| 13 | Mus J., Nuyttens D., Vanierschot M., Vandeginste V., Buysschaert F. (2025). Experimental study of the effects of ambient conditions on the performance of open-cathode PEM fuel cells. *J. Power Sources* 660:238467. doi:10.1016/j.jpowsour.2025.238467 | Trả phí | Số liệu cấp stack về nhiệt độ, độ ẩm, áp suất. Hiện chỉ có số liệu một cell ([At17]) |
+| 14 | Pratt J.W., Brouwer J., Samuelsen G.S. (2007). Performance of PEM fuel cells at reduced pressure for aircraft. *J. Propulsion & Power* 23(2). doi:10.2514/1.20535 | CC BY trên eScholarship, nhưng máy này chặn tên miền escholarship.org | Mô hình ảnh hưởng áp suất lên PEMFC |
+| 15 | Zhou Y., Ravey A., Péra M.-C. (2021). *Energy Convers. Manag.* 229:113721. doi:10.1016/j.enconman.2020.113721 | Trả phí | Nguồn mà Q25 dẫn cho hệ số công suất trung bình 4,881 µV/h và ngưỡng P_max/3 |
 
-| 11 | Götten F., Finger D.F., Havermann M., Braun C., Marino M., Bil C. (2021). Full configuration drag estimation of short-to-medium range fixed-wing UAVs and its impact on initial sizing optimization. *CEAS Aeronaut. J.* 12:589–603. doi:10.1007/s13272-021-00522-w | CC BY nhưng Springer chặn tải tự động | Nguồn C_D0 trực tiếp cho UAV cánh bằng cỡ này (mo_hinh §3) |
-| 12 | Zhou Y., Ravey A., Péra M.-C. (2021). *Energy Convers. Manag.* 229:113721. doi:10.1016/j.enconman.2020.113721 | Trả phí | Nguồn mà Q25 dẫn cho hệ số công suất trung bình 4,881 µV/h và ngưỡng P_max/3 |
-| 13 | de Hoog J. et al. (2017). Combined cycling and calendar capacity fade modeling of a NMC Li-ion battery cell with real-life profile validation. *Applied Energy* 200:47–61. doi:10.1016/j.apenergy.2017.05.018 | Trả phí | Mô hình lão hoá NMC 20 Ah có cả lịch lẫn chu kỳ, sát pack 32 Ah hơn [CA15] |
-| 14 | Mus J., Nuyttens D., Vanierschot M., Vandeginste V., Buysschaert F. (2025). Experimental study of the effects of ambient conditions on the performance of open-cathode PEM fuel cells. *J. Power Sources* 660:238467. doi:10.1016/j.jpowsour.2025.238467 | Trả phí | Số liệu cấp stack về nhiệt độ, độ ẩm, áp suất. Hiện chỉ có số liệu một cell ([At17]) |
-| 15 | Pratt J.W., Brouwer J., Samuelsen G.S. (2007). Performance of PEM fuel cells at reduced pressure for aircraft. *J. Propulsion & Power* 23(2). doi:10.2514/1.20535 | CC BY trên eScholarship, nhưng máy này chặn tên miền escholarship.org | Mô hình ảnh hưởng áp suất lên PEMFC |
-
-Ưu tiên tải: **8, 9** (chốt định nghĩa chuyển tải trong Chen/Pei) > 13 > 11 > 14, 15 > 12 > 10 (chỉ để kiểm chứng) > 5, 6, 7.
+Thứ tự tải = thứ tự số: **11 → 15**, sau đó tải lại **5** (bản IEEE).
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
@@ -149,7 +150,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
-1. **Chưa có EMS nào cho UAV cánh bằng dùng SOH tích luỹ của cả FC lẫn pin trong vòng lặp điều khiển.** Q25 có mô hình lão hoá cho cả hai nguồn nhưng chỉ dùng làm chỉ số đánh giá. G23 đưa chi phí lão hoá của cả hai nguồn vào reward, nhưng chỉ tính trong một chuyến bay; SOH không có trong state, nên chính sách không đổi khi hệ đã lão hoá. B19 (2019) cho thấy vấn đề lão hoá hầu như chưa được đề cập. M24 (§5) và A25 (§4.3, §5) đều xác nhận đây là khoảng trống.
+1. **Chưa có EMS nào cho UAV cánh bằng dùng SOH tích luỹ cả đời (dưới dạng suy giảm vật lý: µV của FC, dung lượng của pin) của cả FC lẫn pin trong vòng lặp điều khiển.** Gần nhất là [6] (quadrotor): ứng suất FC tích luỹ nằm trong state RL, nhưng bị đặt về 0 mỗi chuyến, và không có lão hoá pin. Q25 có mô hình lão hoá cho cả hai nguồn nhưng chỉ dùng làm chỉ số đánh giá. G23 đưa chi phí lão hoá của cả hai nguồn vào reward, nhưng chỉ tính trong một chuyến bay; SOH không có trong state, nên chính sách không đổi khi hệ đã lão hoá. B19 (2019) cho thấy vấn đề lão hoá hầu như chưa được đề cập. M24 (§5) và A25 (§4.3, §5) đều xác nhận đây là khoảng trống.
 2. **Có đánh đổi giữa tiết kiệm H₂ và lão hoá FC** (Q25, Fig. 18; F16). EMS cần trọng số thích nghi theo SOH và theo mục tiêu nhiệm vụ.
 3. **Lão hoá phụ thuộc lẫn nhau giữa FC và pin** (A25 §5): làm trơn công suất FC sẽ đẩy dòng quá độ sang pin, mà dòng quá độ làm pin lão hoá nhanh (K26b). Chưa bài nào tối ưu đồng thời hai chi phí lão hoá này.
 4. **Thích nghi nhiệm vụ và quỹ đạo theo SOH** cho UAV hydro chưa có nghiên cứu nào (C25). Mẫu RL có điều kiện theo sức khoẻ (M24b) mới chỉ làm cho pin trên multirotor.
