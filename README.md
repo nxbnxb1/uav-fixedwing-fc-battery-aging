@@ -4,5 +4,6 @@ Nghiên cứu chiến lược quản lý năng lượng / vận hành cho UAV c�
 
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), bản dự thảo v0.1
 
 PDF có bản quyền không được đưa vào repo này.
