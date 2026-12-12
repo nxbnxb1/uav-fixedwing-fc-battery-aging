@@ -1,6 +1,6 @@
-# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.2)
+# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*12/12/2026. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*12/12/2026. v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -173,7 +173,7 @@ E0 = 34,345 V   A = 2,479 V   i0 = 0,752 A   R = 0 Ω   m = 0,218 V   n = 0,229 
 - **RMSE 0,25 V** (≈ 0,9%), sai số lớn nhất 0,54 V tại 0,7 A. P_max trên [0; 12,2] A là 289 W.
 - R chạm biên 0, vì số hạng mũ đã hấp thụ tổn thất ohm. Các tham số **chỉ là tham số fit đường cong**, không mang ý nghĩa vật lý riêng lẻ.
 - Bộ tham số Aerostack 300 W ([Do24] Table 3, từ Verstraete 2014) cho RMSE 1,55 V trên cùng số liệu, nên không dùng.
-- Script fit sẽ được đưa vào thư mục code khi bắt đầu viết mô phỏng.
+- Script fit: [scripts/fit_phan_cuc.py](scripts/fit_phan_cuc.py).
 
 **H₂ tiêu thụ** (🟢 Q25 Eq. 3; 🟡 đối chiếu Faraday):
 ```
@@ -266,7 +266,7 @@ V_st(I) = V_st,0(I) − n_cell·ΔV_cell                       (phản hồi v�
   - Giả thiết còn lại: một nửa biên độ thì gây một nửa hư hại (tuyến tính theo biên độ). [8], [9] chỉ thử chu kỳ toàn biên độ.
 - **Đầu dưới, quy đổi theo kW** (🟢 [15] Eq. 21, Table 2; [Hu20] Eq. 19, Table II): ΔV = v·Σ|ΔP|/(1000·n_cell), với ΔP tính bằng W, nên đơn vị thực chất là kW **trên mỗi cell**.
   - [15] dùng v = 0,0441 µV/ΔkW, lấy từ F16 (xe 4,8 kW). [Hu20] dùng 0,04185 µV/kW, bằng 0,4185 µV/chu kỳ của [8] chia cho 10 kW.
-  - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (🟡 tính từ hai công thức trên).
+  - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (667 lần nếu dùng 0,04185 của [Hu20]; code dùng giá trị này vì truy được về [8]) (🟡 tính từ hai công thức trên).
   - Nhận xét (🟡): stack của [8] có công suất 100 W/cell, nên một chu kỳ của [8] ứng với 0,2 kW mỗi cell, tức khoảng 2,1 µV cho mỗi kW/cell. Hệ số của [Hu20] nhỏ hơn mức này khoảng 50 lần, nên cách quy đổi theo kW **không nhất quán** với chính [8].
   - Vì hai đầu khoảng chênh nhau gần 3 bậc độ lớn, phải quét **theo thang logarit**.
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
@@ -335,6 +335,38 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
    - R_pack, SOC_min, Ratio
    - v_ss, v_mid, dạng v_chg, k
    - γ (độ cao), k_amb (nhiệt độ/độ ẩm)
+
+### 8.5 Lựa chọn khi cài đặt code (v0.3, thư mục `uavsim/`)
+
+Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
+
+| Chỗ | Lựa chọn | Lý do |
+|---|---|---|
+| Vùng công suất của lão hoá FC | So **công suất net mỗi stack** với P_rated = 300 W | 🟡 [Hu20] xét công suất net của FC; định mức 300 W từ Q25 §2.5 |
+| Ba stack | Giống nhau, chia đều công suất, chung một trạng thái lão hoá | 🟡 Q25 không mô tả cách chia |
+| Start-stop | 1 lần mỗi nhiệm vụ, FC luôn bật trong nhiệm vụ | 🟢 [15] §4.3.1, §4.3.3 |
+| Hình dạng pha chuyển tiếp | Giảm tuyến tính từ P_hover về P hành trình | 🟡 đơn giản hoá Q25 Fig. 5b |
+| Pha leo / hạ khi h_cruise > 0 | Góc leo là **tham số kịch bản** (mặc định 3°) | Q25 không có pha leo vì không nêu độ cao (⚪ #2) |
+| Gió giật trong chế độ chuẩn tĩnh | Chỉ u_g đổi V_a; bỏ w_g | 🟡 [BM] §4.4: w_g đổi α, tức đổi lực nâng; autopilot giữ L = W nên lực đẩy không đổi |
+| Dryden | Chỉ cài h < 1000 ft AGL (305 m) | Tầng cao hơn cần σ theo MIL-F-8785C Fig. 7, chưa có số |
+| Lão hoá pin qua nhiều nhiệm vụ | Phương pháp throughput tương đương khi a_C đổi | 🟡 giữ S_loss liên tục khi tham số nhiệm vụ đổi |
+| Vòng đời | Ngoại suy theo khối (mặc định 50 nhiệm vụ), mô phỏng lại sau mỗi khối | 🟡 lão hoá mỗi nhiệm vụ < 0,1% EoL |
+| EMS cơ sở | Bám tải, giới hạn tốc độ 3,33% P_định mức/s | 🟡 [15] Eq. 25 (±1000 W/s cho 30 kW). Chỉ để chạy thử, không phải EMS nghiên cứu |
+
+### 8.6 Kết quả chạy đầu tiên ([ket_qua/](ket_qua/))
+
+- **Fig. 5 và kiểm tra H₂ tái tạo đúng** các số ở §4 và §8.2 (khởi động +0,1%, cất cánh −6,1%, hạ cánh −4,0%; 9,03 A, 153 phút).
+- **Nhiệm vụ 3 h không khả thi với tham số danh nghĩa** (EMS bám tải): H₂ hết ở phút 138, SOC cuối 0,22 < SOC_min 0,30.
+  - Nếu bỏ P_aux,fc và điện tử như Q25: H₂ hết ở phút 153, SOC cuối 0,48, khả thi.
+  - Như vậy kết quả "3 h" của Q25 phụ thuộc vào việc bỏ qua phụ tải. Đây là điểm cần ghi rõ khi so sánh.
+- **Điểm hành trình nằm ngay ngưỡng tải cao 0,8·P_max:** công suất net mỗi stack là 246 W (0,82) khi có phụ tải, và 230 W (0,77) khi không có.
+  - Lão hoá mỗi nhiệm vụ nhảy từ 23 lên 37 µV/cell chỉ vì vượt ngưỡng. EMS có thể khai thác điểm này (đẩy một phần công suất sang pin để FC ở dưới ngưỡng).
+  - Đồng thời đây là hệ quả của mô hình ngưỡng cứng; khi viết bài cần nêu và kiểm tra độ nhạy theo ngưỡng.
+- **Độ nhạy một biến** (hành trình 2 h, [ket_qua/do_nhay_2h.txt](ket_qua/do_nhay_2h.txt)):
+  - Tuổi thọ do FC quyết định (khoảng 1750 nhiệm vụ); pin chưa chạm EoL.
+  - Ảnh hưởng lớn nhất: k_env (1050 nhiệm vụ ở 1,72) và v_ss (2900 nhiệm vụ ở 0,164).
+  - e, η_tot, γ không đổi gì ở hành trình ổn định mực nước biển, đúng như §3 dự đoán. v_mid và dạng v_chg cũng gần như không ảnh hưởng, vì EMS bám tải giữ FC ở vùng cao và công suất hành trình phẳng.
+  - Khi có rối (u₂₀ = 15–45 kt ở 200 m), số hạng chuyển tải tăng lên 6–9 µV/nhiệm vụ 30 phút. Như vậy hệ số chuyển tải chỉ quan trọng khi có rối hoặc khi EMS cho FC dao động.
 
 ## 9. Những điểm còn mở
 

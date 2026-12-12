@@ -1,0 +1,18 @@
+== 1. Tái tạo Q25 Fig. 5 (công suất đẩy, chưa cộng điện tử) ==
+  khoi_dong  T/W=0.75  Fig.5 ≈  1850 W  mô hình   1851 W  sai số  +0.1%
+  cat_canh   T/W=1.25  Fig.5 ≈  4240 W  mô hình   3983 W  sai số  -6.1%
+  hover      T/W=1.00  Fig.5 ≈  2850 W  mô hình   2850 W  sai số  +0.0%
+  ha_canh    T/W=0.60  Fig.5 ≈  1380 W  mô hình   1325 W  sai số  -4.0%
+  hanh_trinh 21 m/s   Fig.5 ≈   690 W  mô hình    690 W (ràng buộc hiệu chỉnh C_D0)
+  C_D0 = 0.0493, FM·η = 0.657, C_L,max = 1.57
+
+== 2. Kiểm tra H₂ (§8.2) ==
+  690 W trên bus, không P_aux: I = 9.03 A, V = 26.26 V, H₂ = 0.679 g/min → 104 g đủ 153 phút
+
+== 3. Nhiệm vụ chuẩn 3 h, EMS bám tải ==
+  danh nghĩa (P_aux 10 W, điện tử 25 W): H₂ 104.0 g, hết H₂ lúc 138 phút, SOC cuối 0.217, vi phạm SOC_min: True, ΔV_FC 37.0 µV/cell, dòng pin đỉnh 4.5C
+    phân rã ΔV_FC: {'start_stop': 13.79, 'tai_thap': 0.012, 'tai_trung_binh': 0.018, 'tai_cao': 22.997, 'chuyen_tai': 0.218}
+  như Q25 (P_aux 0, điện tử 0): H₂ 104.0 g, hết H₂ lúc 153 phút, SOC cuối 0.482, vi phạm SOC_min: False, ΔV_FC 23.1 µV/cell, dòng pin đỉnh 4.4C
+    phân rã ΔV_FC: {'start_stop': 13.79, 'tai_thap': 0.012, 'tai_trung_binh': 8.829, 'tai_cao': 0.239, 'chuyen_tai': 0.238}
+
+Đã vẽ ket_qua/kiem_chung_q25.png

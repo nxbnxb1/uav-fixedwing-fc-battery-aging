@@ -1,0 +1,155 @@
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.2.3.
+
+Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
+  🟢 lấy trực tiếp từ bài đã đọc toàn văn
+  🟡 suy ra từ số liệu có nguồn
+  🔵 siêu tham số: giá trị danh nghĩa + khoảng (HYPER) để phân tích độ nhạy
+Không thêm tham số mới vào đây nếu chưa ghi lý do và nguồn vào mo_hinh.md (HUONG_DAN.md §1).
+"""
+from dataclasses import dataclass, field, replace
+
+G0 = 9.80665          # m/s², [US76]
+R_GAS = 8.314462618   # J/(mol·K)
+F_FARADAY = 96485.332  # C/mol
+M_H2 = 2.01588        # g/mol
+
+
+@dataclass(frozen=True)
+class Platform:
+    """§1. Mugin EV-350 theo Q25."""
+    m: float = 22.0             # kg, MTOW, 🟢 Q25 §2.3
+    S: float = 1.0              # m², 🟢 Q25 Table 1
+    b: float = 3.5              # m, 🟢 Q25 Table 1
+    V_cruise: float = 21.0      # m/s, 🟢 Q25 Table 1
+    V_max: float = 30.0         # m/s, 🟢 Q25 Table 1
+    V_stall: float = 15.0       # m/s, 🟢 Q25 Table 1
+    D_rotor: float = 24 * 0.0254  # m, 4 rotor nâng 24", 🟢 Q25 Table 1
+    n_rotor: int = 4
+
+    @property
+    def AR(self):               # 🟡 12,25
+        return self.b ** 2 / self.S
+
+    @property
+    def W(self):
+        return self.m * G0
+
+    @property
+    def CL_max(self):           # 🟡 2mg/(ρ₀V_stall²S) = 1,57
+        return 2 * self.W / (1.225 * self.V_stall ** 2 * self.S)
+
+    @property
+    def A_disk(self):           # 🟡 1,167 m²
+        import math
+        return self.n_rotor * math.pi * (self.D_rotor / 2) ** 2
+
+
+@dataclass(frozen=True)
+class Aero:
+    """§3–4. Khí động và công suất."""
+    e: float = 0.70             # 🔵 0,60–0,77, [NS12]
+    eta_cr: float = 0.60        # 🔵 0,60–0,70, η_prop·η_motor·η_ESC, [We24], [Da20], [R16], [MP24]
+    P_cruise_ref: float = 690.0  # W, công suất đẩy hành trình đọc từ Q25 Fig. 5 (🟡), dùng để suy ra C_D0
+    P_hover: float = 2850.0     # W, 🟡 Q25 Fig. 5
+    T_transition: float = 60.0  # s, 🟢 Q25 §2.4
+    P_avionics: float = 25.0    # W, 🔵 15–45, [Da18] + datasheet Jetson Orin NX
+    P_payload: float = 0.0      # W, tham số kịch bản 1–3 W, [Da18]
+
+
+@dataclass(frozen=True)
+class FuelCell:
+    """§5.1. PEMFC 3 × 300 W, open-cathode."""
+    n_stack: int = 3            # 🟢 Q25 §2.5
+    P_rated: float = 300.0      # W mỗi stack, 🟢 Q25 §2.5
+    n_cell: int = 40            # 🟢 Q25 Eq. 3
+    eta_dc: float = 0.97        # 🟡 Q25 §2.7 (873/900)
+    H2_mass: float = 104.0      # g, 🟢 Q25 Table 5
+    # Đường phân cực fit trên Q25 Fig. 6 (🟡, scripts/fit_phan_cuc.py), dạng [Do24] Eq. 25 sửa ln(1+I/i0)
+    E0: float = 34.345
+    A: float = 2.479
+    i0: float = 0.752
+    R: float = 0.0
+    m_conc: float = 0.218
+    n_conc: float = 0.229
+    I_max: float = 12.2         # A, biên số liệu Fig. 6
+    P_aux: float = 10.0         # W mỗi stack, 🔵 10–30, Q25 §2.5; [Om21]; [Do24]
+    k_purge: float = 0.0        # 🔵 0–0,056, Q25; [DBF26] Table 6
+    gamma_alt: float = 1.0      # 🔵 1–1,8, [14] Pratt 2007
+    k_amb: float = 1.0          # 🔵 0,95–1,05, [13] Mus 2025
+
+
+@dataclass(frozen=True)
+class Battery:
+    """§5.2. LiPo 6S1P 32 Ah."""
+    n_series: int = 6
+    Q0: float = 32.0            # Ah, 🟢 Q25 §2.6
+    SOC0: float = 1.0           # 🟢 Q25 Table 5
+    R0: float = 0.015           # Ω, 🔵 0,010–0,023, [DN23], [Ho24]
+    SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
+    SOC_max: float = 0.90       # 🟢 G23 (khi sạc từ FC trong lúc bay)
+    eta_charge: float = 0.95    # 🟢 Q25 Eq. 6
+    T_cell: float = 298.15      # K, 🟢 giả thiết 25 °C của Q25
+
+
+@dataclass(frozen=True)
+class FCAging:
+    """§6.1. Đếm điều kiện vận hành, hệ số trên mỗi cell."""
+    v_ss: float = 13.79         # µV/chu kỳ, 🔵 0,164–13,79, [8] Table 1, [9] Fig. 12
+    v_low: float = 8.662        # µV/h, 🟢 [8] Table 1
+    v_mid: float = 3.5          # µV/h, 🔵 1–6, [De24] Table 3.1
+    v_high: float = 10.00       # µV/h, 🟢 [8] Table 1
+    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [8] Table 1
+    chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [15] Eq. 21)
+    v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
+    low_frac: float = 0.2       # 🟢 [Hu20] Table II
+    high_frac: float = 0.8      # 🟢 [Hu20] Table II
+    k_env: float = 1.0          # 🔵 1,0–1,72, [9] §3.2, [8] Eq. 5
+    dV_EoL: float = 59.5e3      # µV/cell, 🟡 10% điện áp cell tại 12,2 A (Q25 Fig. 6); [15] Table 5 dùng 60 mV
+
+
+@dataclass(frozen=True)
+class BatAging:
+    """§6.2. Cordoba-Arenas 2015 [CA15]."""
+    Ea_S: float = 22406.0       # J/mol, 🟢 [CA15] Eq. 10–12
+    z_S: float = 0.48           # 🟢 [CA15]
+    Ea_R: float = 51800.0       # J/mol, 🟢 [CA15] Eq. 20–23
+    Q_cell_ref: float = 15.0    # Ah, cell pouch của [CA15]
+    S_EoL: float = 20.0         # %, mất 20% dung lượng
+    Ratio: float = -1.0         # 🔵 0–1; giá trị âm = tính từ nhiệm vụ (tỉ lệ thời gian SOC giảm ròng, §6.2)
+
+
+@dataclass(frozen=True)
+class Params:
+    plat: Platform = field(default_factory=Platform)
+    aero: Aero = field(default_factory=Aero)
+    fc: FuelCell = field(default_factory=FuelCell)
+    bat: Battery = field(default_factory=Battery)
+    fca: FCAging = field(default_factory=FCAging)
+    bata: BatAging = field(default_factory=BatAging)
+
+    def with_(self, **kw):
+        """Đổi tham số theo dạng 'nhom.ten', ví dụ p.with_(**{'aero.e': 0.6})."""
+        groups = {}
+        for k, v in kw.items():
+            g, n = k.split(".")
+            groups.setdefault(g, {})[n] = v
+        return replace(self, **{g: replace(getattr(self, g), **d) for g, d in groups.items()})
+
+
+# Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.4). "log" = quét thang logarit.
+HYPER = {
+    "aero.e": (0.60, 0.77, "lin"),
+    "aero.eta_cr": (0.60, 0.70, "lin"),
+    "aero.P_avionics": (15.0, 45.0, "lin"),
+    "fc.P_aux": (10.0, 30.0, "lin"),
+    "fc.k_purge": (0.0, 0.056, "lin"),
+    "fc.gamma_alt": (1.0, 1.8, "lin"),
+    "fc.k_amb": (0.95, 1.05, "lin"),
+    "bat.R0": (0.010, 0.023, "lin"),
+    "bat.SOC_min": (0.30, 0.40, "lin"),
+    "fca.v_ss": (0.164, 13.79, "log"),
+    "fca.v_mid": (1.0, 6.0, "lin"),
+    "fca.chg_mode": ("kW", "tuong_doi", "cat"),
+    "fca.k_env": (1.0, 1.72, "lin"),
+    "bata.Ratio": (0.0, 1.0, "lin"),
+}
