@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*12/12/2026. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*13/12/2026. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -245,18 +245,26 @@ V_bat = 6·v_OC(SOC) − R_pack·I_bat
 m·c_p·dT/dt = I²·R + I·T·n_s·(dU/dT) − h·A·(T − T_amb)
 ```
 - Lý do chọn một khối: hằng số thời gian của pack lớn hơn nhiều so với các pha VTOL (xem ước lượng dưới), và không có số liệu để dựng mô hình nhiều nút.
+- Kiểm tra số Biot (🟡): Bi = h·L/k, với L = 31,5 mm (nửa bề dày pack 63 mm) và k xuyên lớp = 3,4 W/(m·K) ([Ma99] Table IVa, kết luận; chồng điện cực có điện phân). h = 8 cho Bi ≈ 0,07 < 0,1, nên một khối là hợp lệ. Với h = 48 (gió cưỡng bức) thì Bi ≈ 0,44: chênh nhiệt trong pack không còn bỏ qua được, mô hình một khối sẽ đánh giá thấp nhiệt độ lõi. k thực của pack 6 cell còn thấp hơn vì có mặt tiếp xúc giữa các cell, nên trường hợp gió cưỡng bức phải ghi rõ là hạn chế.
 - Số hạng thuận nghịch I·T·dU/dT để **tuỳ chọn**: [Sp23] §4.2 cho thấy nó chỉ đáng kể ở dòng thấp (≤ 2C); ở 4,5C nhiệt Joule chiếm ưu thế.
 
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
 | m | 3,42 kg | 🟢 [Tat] |
 | A | 0,0955 m² (toàn bộ bề mặt hộp 218 × 121 × 63 mm) | 🟡 tính từ [Tat]. Phần mặt tiếp xúc giá đỡ sẽ làm A thực nhỏ hơn |
-| c_p | 🔵 912–1168 J/(kg·K), danh nghĩa 1100 | [St22] Table 6, Fig. 4a (tổng hợp các phép đo): **1168** là trung vị cell pouch (12 phép đo); **912** là trung vị cell trụ; cell pouch LCO duy nhất đo được **1091 ± 45**. Danh nghĩa 1100 gần giá trị LCO pouch |
+| c_p | 🔵 912–1168 J/(kg·K), danh nghĩa 1100 | [St22] Table 6, Fig. 4a (tổng hợp các phép đo): **1168** là trung vị cell pouch (12 phép đo); **912** là trung vị cell trụ; cell pouch LCO duy nhất đo được **1091 ± 45**. Danh nghĩa 1100 gần giá trị LCO pouch. Đối chiếu độc lập: [Ma99] Table III đo cell 18650 LCO bằng nhiệt lượng kế đoạn nhiệt được **1040 ± 34** ở 3,75 V và **960 ± 18** ở 2,75 V (khoảng 22–42 °C, không có phụ thuộc nhiệt độ), nằm trong khoảng trên. Chênh khoảng 8% theo SOC nhỏ hơn bề rộng khoảng, nên chưa đưa c_p(SOC) vào |
 | h trong thân, ít gió | 🔵 8–18 W/(m²·K), danh nghĩa 8 | **8,09**: đối lưu tự nhiên, đã tách bức xạ ([Al18] §7.1). **18**: buồng có thông gió ([Sp23] §3.1) |
 | h khi có luồng gió cưỡng bức | ≈ 48 W/(m²·K) | 🟢 [Al18] §7.2 (có quạt). Dùng nếu pack đặt ở chỗ có luồng gió cánh quạt. Vị trí pin trên Mugin là **tham số kịch bản** |
 | dU/dT mỗi cell | 🔵 −1,0 đến +0,3 mV/K theo SOC | 🟢 [Sp23] §4.1, Fig. 4 (cell pouch LCO 6,55 Ah): âm mạnh ở SOC thấp, khoảng 0 quanh 60%, dương ở 70–80% |
-| R(T) | ⚪ chưa có | Chỉ có nhận xét định tính rằng R giảm theo Arrhenius khi nóng lên ([Sp23] §1). Cần năng lượng kích hoạt từ Troxler 2014 (bài 19, cần tải). Trong lúc chờ, giữ R hằng như §5.2 |
+| R(T) | R(T) = R0·[f_ct·e^{(E_ct/R_g)(1/T − 1/T_ref)} + (1 − f_ct)·e^{(E_s/R_g)(1/T − 1/T_ref)}], T_ref = 298,15 K | Xem các dòng dưới. R0 là điện trở pack ở 25 °C của §5.2 |
+| E_ct (điện trở chuyển điện tích) | 65,47 kJ/mol | 🟢 [Tr14] Eq. 1, §4.1: fit Arrhenius R² = 0,999, cell pouch LiPo Kokam 4,8 Ah, 50% SOC, −13 đến 55 °C |
+| E_s (điện trở nối tiếp) | 🔵 5–8 kJ/mol, danh nghĩa 6 | 🟡 [Tr14] không in E_s. Đọc từ Fig. 9: R_s ≈ 2,83 mΩ ở −13 °C, 1,60 ở 25 °C, 1,33 ở 55 °C. Fit hai đoạn cho 7,9 (−13→55 °C) và 5,0 kJ/mol (25→55 °C). Ảnh hưởng nhỏ vì phần này yếu theo nhiệt độ |
+| f_ct (tỉ phần R_ct trong R0 ở 25 °C) | 🔵 0,25–0,8, danh nghĩa 0,36 | 🟡 Đầu trên: [Tr14] Fig. 9 ở 25 °C có R_ct ≈ 6 mΩ, R_s ≈ 1,6 mΩ, nên R_ct/(R_s + R_ct) ≈ 0,79 cho riêng cell (chưa tính R_SEI vì hình không vẽ). Đầu dưới: R0 của pack (10–23 mΩ, §5.2) gồm cả dây nối, mối hàn, BMS, gần như không phụ thuộc nhiệt độ. Quy cell Kokam theo dung lượng (7,6 mΩ × 4,8/32 × 6 cell ≈ 6,8 mΩ) rồi nhân 0,79 → phần R_ct ≈ 5,4 mΩ; chia cho R0 = 23 → 0,23 (làm tròn 0,25), chia cho 15 (danh nghĩa) → 0,36 |
 | T_amb | từ khí quyển §7 (+ dT ngày nóng/lạnh) | 🟢 [US76] |
+
+**Hạn chế của R(T):** [Tr14] đo EIS không tải (≥ 0,1 Hz, không có phần khuếch tán), chỉ ở 50% SOC; R_ct tăng theo hàm mũ khi SOC giảm ([Tr14] Fig. 7) nhưng chưa có số để đưa R(SOC) vào. Cell Kokam là LiPo pouch như pack Tattu nhưng không phải LiHV.
+
+**Hệ quả R(T)** (🟡, f_ct danh nghĩa 0,36): nóng thêm 5 K làm R giảm khoảng 15% (0,85·R0), nóng thêm 10 K giảm khoảng 26%; lạnh đi 10 K làm R tăng khoảng 60%. Với f_ct = 0,79 các con số là −29%, −47%, +120%. Như vậy nóng lên vừa làm lão hoá nhanh hơn ([CA15]) vừa giảm sụt áp và nhiệt Joule: hai hiệu ứng ngược chiều, chính là lý do cần mô hình nhiệt ghép vào EMS.
 
 **Ước lượng độ lớn** (🟡, R = 15–23 mΩ, h = 8):
 - Hằng số thời gian m·c_p/(h·A) ≈ 4900 s, nên các pha VTOL (tổng khoảng 130 s) gần như **đoạn nhiệt**.
@@ -418,5 +426,5 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 | 5 | ~~C_D0 cho UAV cánh bằng cỡ này~~ | **đã giải quyết** | Bài 12 xác nhận khoảng 0,045–0,055 (§3) |
 | 6 | Công suất quạt theo độ cao: ρ/ρ₀ hay (ρ₀/ρ)² | ⚪ | Cần nguồn đo quạt FC ở áp suất thấp |
 | 7 | ~~Hệ số 4,881 µV/h của Q25~~ | **đã xét** | Không có trong [15] và F16; giữ v_mid là siêu tham số 1–6 µV/h |
-| 8 | R(T) của pin | ⚪ | Năng lượng kích hoạt từ Troxler 2014 (bài 19, cần tải) |
+| 8 | R(T) của pin | 🟡 đã có dạng | E_ct = 65,47 kJ/mol từ [Tr14]; f_ct và E_s là siêu tham số (§5.3). Còn mở: R(SOC) và E_a riêng cho LiHV |
 | 9 | Vị trí đặt pin trên Mugin (quyết định h) | ⚪ | Tham số kịch bản; h quét 8–48 W/(m²·K) (§5.3) |

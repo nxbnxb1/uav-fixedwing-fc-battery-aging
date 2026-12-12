@@ -329,6 +329,23 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - Bài UAV có lão hoá được dẫn: Ma 2023 IEEE TIE (bài 16), G23 (đã có), Yan 2025 IEEE TTE (bài 17), Cheng 2021 IJES (có thể là bài 18).
 - Kết luận chính: các EMS UAV hiện nay "health-unaware". Hàm mục tiêu đề xuất J = w1·H₂ + w2·Bat_deg + w3·FC_age nhưng không định nghĩa hai số hạng sau.
 
+## [16] Ma et al. 2023, *IEEE TIE* 70(9):9046 (đã đọc toàn văn) → LOẠI
+- MPC giảm tổn hao nội bộ FC (mô hình Nehrir–Wang, hệ số trong Table I) và pin (Eq. 18, đa thức theo I và SOC²) cộng H₂, kèm "quỹ đạo vận hành" FC dạng a·e^{bI} + c·e^{dI} đổi theo pha bay (Table IV).
+- HIL bằng dSPACE; **FC được giả lập bằng nguồn dòng điều khiển**. FC 50 cell 26 V/38,5 A, pin 24 V 10 Ah, 4 động cơ 200 W, profile 1000 s, đỉnh 800 W. Table VI ghi W = 5000 N, không khớp công suất 800 W.
+- Lão hoá: không có mô hình. "Lặp profile 3600 lần để có điện áp sau 1000 h" theo [21] của họ, không cho phương trình. Kết quả mâu thuẫn: Fig. 16d 25,75 V (LOMPC) < 27,72 V (ECMS); Table VII sụt áp 0,28 V (LOMPC) > 0,25 V (ECMS) nhưng ghi "tối ưu 12%".
+- "Stress" là thành phần tần số cao (wavelet) của công suất: 5,15 so với 12,43 (FC). Không quy đổi ra µV.
+
+## [17] Yan et al. 2025, *IEEE TTE* 11(1):337 (đã đọc toàn văn) → THẤP
+- Hexacopter, PEMFC Zonetron 1,26 kW hở catốt 24 cell, pin 6S. Trọng tâm là cấu trúc DC/DC chuyển được buck/boost/nối thẳng và chọn cỡ; EMS dựa luật chỉ có trong Fig. 11b.
+- Mô hình suy giảm FC (Eq. 12–14, dẫn Chen 2015 và Quan 2021): 63,2 µV/kW·h (không có ở Chen), 13,79 µV/lần khởi-dừng (đúng), 0,0441 µV/ΔkW (không phải 0,4185 µV/chu kỳ của Chen). EoL 0,066 V/cell. Eq. 12 không có công suất dù đơn vị theo kW·h; chia điện áp cell cho N_cell là sai thứ nguyên.
+- "4,86%" tính từ các phương trình trên cho một profile 40 phút; phần kết luận gọi là "tuổi thọ tăng", phần thân gọi là "tốc độ suy giảm chậm hơn". Thử nghiệm trên bàn + Simulink, không bay, không HIL.
+- Không có lão hoá pin, không có nhiệt, không tích luỹ qua nhiều chuyến. Một số lỗi số học (177,6 Wh ≠ 626,9 kJ; dung lượng pin ghi "W").
+
+## [18] Cheng et al. 2021, *IJES* 16:210919 (đã đọc toàn văn) → LOẠI
+- UAV cánh cố định, profile tải lấy từ Zhang 2018; PEMFC 1 kW (mô hình Jia 2009), pin mạch PNGV. So sánh mờ, PMP, PMP cải tiến, DP: H₂ 5,79 / 5,46 / 5,48 / 5,72 g.
+- Không có mô hình lão hoá; "độ bền" là phạt L2 = β1·P_fc + β2·ΔP_fc² (β = 0,0003; 0,0005). Chỉ mô phỏng 1 chuyến.
+- Lỗi: DP kém hơn PMP (do khác hàm chi phí); Eq. 34 dùng max thay min; hằng số Nernst 1,299 (đúng là 1,229); kết luận nói 3 EMS nhưng so 4.
+
 ## Rostami et al. 2025, *Sci. Rep.* (loại)
 - UAV cánh bằng FC/pin, EMS fuzzy + RL + Harris Hawk. Không có mô hình lão hoá. Eq. 29: E_demand = P_load(1 + 0,01·V_wind + 0,005·T + 0,002·H), hệ số "đặt trong code". Bài tự nhận profile công suất hằng hoặc tuyến tính, L/D hằng, không kiểm chứng bay thật.
 
@@ -381,6 +398,9 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **[Bx20] Bills 2020 (arXiv v2, bản HTML):** Eq. 5 dT/dt = [I²R + I·(∂U/∂T)/(nF) − hA(T − T_amb)]/(m·c_p). Số hạng entropy in ra thiếu thừa số T và chia nF không đúng thứ nguyên; dạng chuẩn là I·T·∂U/∂T. hA gộp thành một tham số, fit bằng simulated annealing; sai số nhiệt độ lớn nhất < 8 °C (Table 1). Phụ lục có giá trị tham số chưa đọc. Lão hoá: SEI + mạ lithium + mất vật liệu hoạt động + tăng R tuyến tính theo |I| (Eq. 8a–d), cộng mạng nơ-ron hiệu chỉnh.
 - **[TAR24] Shcherban & Eremenko 2024:** kiểm định thống kê mô hình xả (ISO 5725). Pack LiPo 3S trong buồng 25 °C, bề mặt 22,6 → 36,7 °C trong 5 phút rồi giảm còn 34,7 °C ở phút 8 (Table 3, 9). Không có dòng điện, dung lượng, tham số nhiệt.
 - **[Bi23] (đọc lại):** cell VTC6 18650, 22 cell, 21.392 chu kỳ; dừng khi < 2,5 V hoặc > 70 °C; nghỉ đến < 27 °C sau xả. Nhiệt độ chỉ có trong Fig. 7 và bộ dữ liệu (CC BY 4.0, doi:10.1184/R1/14226830). Có thể dùng bộ dữ liệu để **kiểm chứng định tính** mô hình nhiệt + lão hoá trên profile kiểu VTOL.
+
+- **[Tr14] Troxler 2014 (bài 19):** cell LiPo pouch Kokam 4,8 Ah (còn 4,63 Ah, 2 năm tuổi), EIS 0,1 Hz–10 kHz, mạch L–R_s–(R_SEI‖C)–(R_ct‖CPE). R_s và R_ct đều giảm theo Arrhenius; R_ct ở −13 °C gấp khoảng 90 lần R_s và giảm 250 lần từ −13 đến 55 °C. Eq. 1: E_a(R_ct) = 65,47 kJ/mol, T_ref 298,15 K, R² = 0,999 (50% SOC). Fig. 9 (đọc hình): R_ct ≈ 250 / 6 / 1 mΩ ở −13 / 25 / 55 °C; R_s ≈ 2,83 / 1,60 / 1,33 mΩ. dU/dT tuyến tính theo T, từ khoảng −0,5 đến +0,1 mV/K theo OCV (Fig. 11), cùng chiều với [Sp23]. Gradient nhiệt làm cell hành xử như cell nóng hơn T trung bình. Hạn chế: chỉ đo không tải, một SOC cho E_a.
+- **[Ma99] Maleki 1999 (bài 20):** cell Sony 18650 LCO/cacbon cứng 1,35 Ah. c_p toàn cell đo đoạn nhiệt 1,04 ± 0,03 J/(g·K) ở 3,75 V, 0,96 ± 0,02 ở 2,75 V (Table III), không đo theo nhiệt độ. Phương pháp làm nguội cho 0,80 (thấp khoảng 20%; số tham chiếu thép "4,65" in sai, phải là 0,46). k (flash xenon, k = α·ρ·c_p): chồng điện cực có điện phân 3,4 W/(m·K) xuyên lớp, khoảng 20–28 dọc lớp (Table IV; một số số trong bản trích bị dính thêm chữ số "1"). h = 13,45 là của hộp xốp nhiệt lượng kế, không dùng cho pack. Không có số liệu nhiệt phản ứng.
 
 ### Lão hoá pin trên UAV
 - **R26 Robin 2026:** GEE + rừng ngẫu nhiên trên dữ liệu [Bi23]. Dung lượng giảm 2,468 điểm % mỗi 100 chu kỳ nhiệm vụ, cong mạnh. 20/21 cell bị giới hạn bởi điện trở trước dung lượng. Eq. 22 (DoD, C-rate sạc, Arrhenius) **không công bố hệ số**. Phần lớn bài là lập lịch đội pin, không phải mô hình vật lý.
