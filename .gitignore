@@ -1,0 +1,4 @@
+# PDF tai lieu co ban quyen: khong day len repo public
+*.pdf
+papers/
+.DS_Store
