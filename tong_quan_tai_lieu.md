@@ -70,7 +70,82 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | 9 | Pei P., Chang Q., Tang T. (2008). A quick evaluating method for automotive fuel cell lifetime. *IJHE* 33(14):3829. doi:10.1016/j.ijhydene.2008.04.048 | Trả phí | Bài gốc của mô hình lão hoá FC |
 | 10 | Wang J. et al. (2011). Cycle-life model for graphite-LiFePO₄ cells. *J. Power Sources* 196:3942. doi:10.1016/j.jpowsour.2010.11.134 | Trả phí | Bài gốc của mô hình lão hoá pin. Hệ số Ea là 307,3 trong G23 nhưng 370,3 trong Q25 |
 
+| 11 | Götten F., Finger D.F., Havermann M., Braun C., Marino M., Bil C. (2021). Full configuration drag estimation of short-to-medium range fixed-wing UAVs and its impact on initial sizing optimization. *CEAS Aeronaut. J.* 12:589–603. doi:10.1007/s13272-021-00522-w | CC BY nhưng Springer chặn tải tự động | Nguồn C_D0 trực tiếp cho UAV cánh bằng cỡ này (mo_hinh §3) |
+| 12 | Zhou Y., Ravey A., Péra M.-C. (2021). *Energy Convers. Manag.* 229:113721. doi:10.1016/j.enconman.2020.113721 | Trả phí | Nguồn mà Q25 dẫn cho hệ số công suất trung bình 4,881 µV/h và ngưỡng P_max/3 |
+| 13 | de Hoog J. et al. (2017). Combined cycling and calendar capacity fade modeling of a NMC Li-ion battery cell with real-life profile validation. *Applied Energy* 200:47–61. doi:10.1016/j.apenergy.2017.05.018 | Trả phí | Mô hình lão hoá NMC 20 Ah có cả lịch lẫn chu kỳ, sát pack 32 Ah hơn [CA15] |
+| 14 | Mus J., Nuyttens D., Vanierschot M., Vandeginste V., Buysschaert F. (2025). Experimental study of the effects of ambient conditions on the performance of open-cathode PEM fuel cells. *J. Power Sources* 660:238467. doi:10.1016/j.jpowsour.2025.238467 | Trả phí | Số liệu cấp stack về nhiệt độ, độ ẩm, áp suất. Hiện chỉ có số liệu một cell ([At17]) |
+| 15 | Pratt J.W., Brouwer J., Samuelsen G.S. (2007). Performance of PEM fuel cells at reduced pressure for aircraft. *J. Propulsion & Power* 23(2). doi:10.2514/1.20535 | CC BY trên eScholarship, nhưng máy này chặn tên miền escholarship.org | Mô hình ảnh hưởng áp suất lên PEMFC |
+
+Ưu tiên tải: **8, 9** (chốt định nghĩa chuyển tải trong Chen/Pei) > 13 > 11 > 14, 15 > 12 > 10 (chỉ để kiểm chứng) > 5, 6, 7.
+
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
+
+## E. Nguồn cho tham số mô hình (đã đọc toàn văn, dùng trong [mo_hinh.md](mo_hinh.md))
+
+Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị tham số**, không phải bài về EMS. Ghi chú chi tiết kèm vị trí số liệu nằm trong mục "Nguồn tham số mô hình" của [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md). Các nhãn [aero], [fc] chỉ nhóm tìm kiếm.
+
+**Khí động và hệ đẩy [aero]**
+
+| Mã | Tài liệu | Dùng cho |
+|---|---|---|
+| NS12 | Nita M., Scholz D. (2012). Estimating the Oswald factor from basic aircraft geometrical parameters. DLRK 2012, HAW Hamburg | Khoảng e |
+| We24 | Weishäupl, McLay, Sóbester (2024). Experimental evaluation of the drag curves of small fixed wing UAVs. *Aeronaut. J.* 128:655. doi:10.1017/aer.2023.61 | C_D0 kiểm chứng, η_tot = 0,7 |
+| Re22 | Figueiredo dos Reis (2022). Luận văn ThS, IST Lisbon: nhiễu khí động rotor–thân–cánh của VTOL UAV | ΔC_D của khung VTOL |
+| He19 | Heide (2019). Báo cáo Univ. Minnesota: độ chính xác các phương pháp dự đoán lực cản cho UAV điện nhỏ | Phương pháp cộng dồn C_D0 (cho bản sau) |
+| BS11 | Brandt, Selig (2011). Propeller performance data at low Reynolds numbers. AIAA 2011-1255 | Định nghĩa J, C_T, C_P, η |
+| Da20 | Dantsker, Caccamo, Deters, Selig. Performance testing of Aero-Naut CAM folding propellers. AIAA (bản NSF PAR 10213610) | η_prop ≈ 0,75–0,8 với cánh quạt 13–16″ |
+| R16 | Russell, Jung, Willink, Glasner (2016). Wind tunnel and hover performance test results for multicopter UAS vehicles. AHS 72nd Forum (NTRS 20160007399) | FM, P ∝ T^1,5, η motor+ESC |
+| MP24 | Miles, Prior (2024). Performance of unequal co-axial rotors. Preprints.org doi:10.20944/preprints202411.1275.v1 (chưa bình duyệt) | η motor+ESC 0,87–0,89 (motor U8, cánh quạt 26″) |
+| RN22 | Rodríguez-Novillo, Sanchez-Carmona (2022). *Aeronaut. J.* 126:1527. doi:10.1017/aer.2022.7 | Mô hình η_ESC theo điểm làm việc (tuỳ chọn) |
+| Da18 | Dantsker, Theile, Caccamo, Mancuso (2018). Solar-powered UAV thiên về tính toán. AIAA (bản NSF PAR 10083003) | Công suất điện tử |
+
+Đã đọc và **loại**: Mathur & Atkins 2023 (arXiv:2301.12316) và 2025 (*Drones* 9:287), vì UAV 1,7 kg với khung thử quá thô; Russell, Theodore, Sekula 2018 (NTRS 20180008701), vì không có số liệu dùng được.
+
+**Pin**
+
+| Mã | Tài liệu | Dùng cho |
+|---|---|---|
+| CA15 | Cordoba-Arenas, Onori, Guezennec, Rizzoni (2015). Capacity and power fade cycle-life model for PHEV Li-ion cells… *J. Power Sources* 278:473. doi:10.1016/j.jpowsour.2014.12.047 | Mô hình lão hoá dung lượng + điện trở |
+| CR06 | Chen M., Rincón-Mora G.A. (2006). An accurate electrical battery model… *IEEE TEC* 21(2):504. doi:10.1109/TEC.2006.874229 | v_OC(SOC) của cell LiPo |
+| DN23 | Di Nisio et al. (2023). Battery testing and discharge model validation for electric UAV. *Sensors* 23:6937. doi:10.3390/s23156937 | R pack LiPo 10 Ah |
+| Sa25 | Saikong et al. (2025). *WEVJ* 16:55. doi:10.3390/wevj16020055 | Cấu trúc R-int / Thevenin cho pack 6S 16 Ah |
+| Ho24 | Hogge et al. (2024). NASA/TM-20230012868 | R0 pack 6S2P |
+| Ku18 | Kulkarni, Hogge, Quach. Remaining flying time prediction… NTRS 20180004466 | Ngưỡng SOC hạ cánh 30% |
+| ZZL19 | Zhang, Zhou, Lan (2019). *Energies* 12:3960. doi:10.3390/en12203960 | R(SOC, T) định tính |
+| TD09 | Tremblay, Dessaint (2009). *WEVJ* 3(2):289. doi:10.3390/wevj3020289 | Phương pháp fit từ datasheet |
+| Sm17 | Smith et al. (2017). Life prediction model for grid-connected Li-ion BESS. ACC 2017, NREL/CP-5400-67102 | Mô hình lịch + chu kỳ (cho bản sau) |
+| Sx20 | Saxena S. (2020). Luận án TS, Univ. Maryland: graphite/LiCoO₂ degradation | Mô hình LCO thay thế |
+| Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Dữ liệu: DoD là yếu tố chính quyết định tuổi thọ |
+
+Đã đọc nhưng **chưa dùng**: He et al. 2023 (*Sensors* 23:6429), vì đường "fast-OCV" lệch OCV thật; Sharma & Atkins 2021 (đã có trong A3 là S21); Bills arXiv:2008.01527, vì không có giá trị tham số.
+
+**PEMFC [fc]**
+
+| Mã | Tài liệu | Dùng cho |
+|---|---|---|
+| De24 | Degeling P.C. (2024). Luận văn ThS, TU Delft (MT.23/24.017.M) | Bảng tốc độ suy giảm Chen/Pei và giải quyết chỗ lệch |
+| Wa19 | Wang, Moura, Advani, Prasad (2019). *IJHE* 44:8479. doi:10.1016/j.ijhydene.2019.02.003 | EoL 10%, định nghĩa công suất cao |
+| Hu20 | Hu X. et al. (2020). *IEEE TPEL* 35(1):382. doi:10.1109/TPEL.2019.2915675 | Ngưỡng 0,2 / 0,8; 0,04185 µV/kW |
+| Sh25 | Shi J. et al. (2025). *Applied Energy* 397:126257. doi:10.1016/j.apenergy.2025.126257 | Ngưỡng; giá trị chuyển tải thứ ba |
+| Al17 | Alva S. (2017). Luận văn ThS, TU Delft (V2G và PEMFC) | Xác nhận 0,4185 µV/chu kỳ |
+| Do24 | Donateo T. (2024). *Energies* 17:900. doi:10.3390/en17040900 | Dạng Larminie–Dicks; P_net |
+| DBF26 | Donateo, Bonatesta, Ficarella (2026). *Sustainability* 18:163. doi:10.3390/su18010163 | Công suất quạt theo ρ; tổn thất purge |
+| Om21 | Omran et al. (2021). *Int. J. Thermofluids* 11:100110. doi:10.1016/j.ijft.2021.100110 | P_aux của H-500 |
+| SG14 | Strahl, Gasamans, Llorca, Husar (2014). *IJHE* 39:5378. doi:10.1016/j.ijhydene.2013.12.115 | Start-stop là nguyên nhân chính gây hỏng stack open-cathode nhỏ |
+| At17 | Atkinson et al. (2017). An open-cathode fuel cell for atmospheric flight. *J. Electrochem. Soc.* 164(2):F46. doi:10.1149/2.0261702jes | Ảnh hưởng độ cao, nhiệt độ, độ ẩm |
+
+Đã đọc nhưng **chưa dùng**: Shuai et al. 2024 (*Energies* 17:1586), vì chép sai hệ số Pei; De Silva et al. 2025 (ETFG) và Saleh et al. 2016, vì là mô hình Amphlett cho stack Horizon (phương án thay thế); Becker 2024 (*Appl. Energy* 363:123048), vì chỉ có kết quả định tính; Pahon et al. (FEMTO-ST), vì là stack làm mát bằng chất lỏng.
+
+**Môi trường**
+
+| Mã | Tài liệu | Dùng cho |
+|---|---|---|
+| US76 | U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), Part 1 | Khí quyển |
+| MIL | MIL-F-8785C (1980), §3.7 | Gió rối Dryden, gió nền |
+| Ma18 | Madden M.M. (2018). Verifying implementation of the Dryden turbulence model… AIAA Aviation (NTRS 20190000875) | Bộ lọc, rời rạc hoá, tần số cập nhật |
+| BM | Beard R.W., McLain T.W. *Small Unmanned Aircraft: Theory and Practice* (Princeton 2012; bản thảo bổ sung 2025) | Gió trong mô hình 3-DOF |
+
+Đọc một phần, **không dùng**: Cole & Wickenheiser 2019 (arXiv:1905.09954); Deskos et al. (arXiv:1908.00372).
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 

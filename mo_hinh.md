@@ -1,15 +1,20 @@
-# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.1, dự thảo để chốt)
+# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.2)
 
-*12/12/2026.*
+*12/12/2026. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
-**Phạm vi đã chọn:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
+**Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
 
-**Quy ước nguồn:**
-- Mỗi phương trình và tham số đều ghi nguồn. Chỉ dùng bài đã đọc toàn văn (mã bài xem [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md)).
-- 🟢 = lấy trực tiếp từ bài đã đọc.
-- 🟡 = suy ra hoặc hiệu chỉnh từ số liệu của bài đã đọc (có ghi cách tính).
-- 🔴 = chưa xử lý, đang tìm nguồn. Khi xử lý xong, mỗi mục 🔴 sẽ thành 🟢/🟡, hoặc thành 🔵 **siêu tham số** (khoảng giá trị có nguồn + phân tích độ nhạy) theo [HUONG_DAN.md](HUONG_DAN.md).
+**Nhãn** (định nghĩa đầy đủ trong [HUONG_DAN.md](HUONG_DAN.md)):
+
+| Nhãn | Nghĩa |
+|---|---|
+| 🟢 | Lấy trực tiếp từ bài đã đọc toàn văn |
+| 🟡 | Suy ra hoặc hiệu chỉnh từ số liệu có nguồn (có ghi cách tính) |
+| 🔵 | Siêu tham số: khoảng giá trị có nguồn ở cả hai đầu, bắt buộc phân tích độ nhạy |
+| ⚪ | Chưa xử lý, không được còn trong kết quả cuối |
+
+Mã bài: xem [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md). Các nguồn mới của v0.2 nằm trong mục **E** của tệp đó, ví dụ [NS12] (Nita & Scholz 2012), [R16] (Russell 2016), [CA15] (Cordoba-Arenas 2015).
 
 ---
 
@@ -24,132 +29,164 @@ Kịch bản nhiệm vụ ──► Động học bay 3-DOF (+ gió, khí quyể
                                        ├── Bus DC ──► động cơ đẩy + VTOL + điện tử
             Pin LiPo 6S 32 Ah ─────────┘
                     │                          │
-          Lão hoá pin: ΔQ, SOH_bat    Lão hoá FC: ΔV, SOH_fc, RUL
-                    └──── phản hồi về mô hình nguồn (dung lượng, điện áp) ────┘
+          Lão hoá pin: ΔQ, ΔR, SOH_bat   Lão hoá FC: ΔV, SOH_fc, RUL
+                    └──── phản hồi về mô hình nguồn (dung lượng, điện trở, điện áp) ────┘
 ```
 
 ## 1. Nền tảng Mugin EV-350
 
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
-| Khối lượng cất cánh tối đa (MTOW) m | 22 kg | 🟢 Q25 §2.3 |
+| MTOW m | 22 kg | 🟢 Q25 §2.3 |
 | Khối lượng rỗng | 6,7 kg | 🟢 Q25 Table 1 |
-| Diện tích cánh S | 1 m² | 🟢 Q25 Table 1 |
-| Sải cánh b | 3,5 m | 🟢 Q25 Table 1 |
-| Độ giãn dài cánh AR = b²/S | 12,25 | 🟡 tính từ Table 1 |
+| Diện tích cánh S / sải cánh b | 1 m² / 3,5 m | 🟢 Q25 Table 1 |
+| AR = b²/S | 12,25 | 🟡 tính từ Table 1 |
 | Vận tốc hành trình / tối đa / thất tốc | 21 / 30 / 15 m/s | 🟢 Q25 Table 1 |
-| C_L,max ≈ 2mg/(ρ₀ V_stall² S) | ≈ 1,57 | 🟡 tính từ Table 1, giả định V_stall đo ở MTOW, mực nước biển ISA |
-| Cấu hình đẩy | 4 rotor nâng (24″, MS8014) + 1 pusher (21″, AT7215) | 🟢 Q25 Table 1 |
-| Thời gian bay hành trình của nhiệm vụ chuẩn | 3 h | 🟢 Q25 §2.4 |
+| C_L,max = 2mg/(ρ₀V_stall²S) | 1,57 | 🟡 Q25 Table 1; giả thiết V_stall ứng với MTOW, mực nước biển. [aero] cũng tính ra giá trị này |
+| Cấu hình đẩy | 4 rotor nâng 24″ (MS8014) + 1 pusher 21″ (AT7215) | 🟢 Q25 Table 1 |
+| Diện tích đĩa rotor nâng A = 4·π(0,3048)² | 1,167 m² | 🟡 tính từ đường kính 24″ |
+| Nhiệm vụ chuẩn | khởi động 0,75W/30 s → cất cánh 1,25W/10 s → hover 1,0W/10 s → chuyển tiếp 60 s → hành trình 3 h → hạ cánh 0,6W/20 s | 🟢 Q25 §2.4 |
+| Độ cao hành trình | ⚪ Q25 không nêu. Đề xuất coi là **tham số kịch bản**: quét 100–1000 m AGL, vùng mô hình Dryden tầng thấp áp dụng được (§7) | ⚪ |
 
-## 2. Động học bay 3-DOF (pha bay bằng)
+## 2. Động học bay 3-DOF
 
-**Trạng thái:** x = [x, y, h, V, γ, ψ].
-**Điều khiển:** u = [T, α, φ] (lực đẩy, góc tấn, góc nghiêng cánh).
-**Phương trình** (🟢 G23 Eq. 1–2; viết theo h = −z):
+**Lựa chọn:** viết cân bằng lực theo **vận tốc tương đối với không khí** (V_a, γ_a, ψ), và cộng gió vào phương trình vị trí.
+- **Lý do:** lực khí động phụ thuộc V_a, nên viết theo V_a thì công suất tính đúng khi có gió.
+- **Nguồn:** 🟢 [BM] Beard & McLain Eq. (2.8), (9.8), (9.29). Đây là cách [BM] khuyến nghị cho mô hình chất điểm có gió.
+- Phương trình lực lấy từ 🟢 G23 Eq. 1–2.
 
 ```
-ẋ = V cosγ cosψ + w_x
-ẏ = V cosγ sinψ + w_y
-ḣ = V sinγ      + w_h
-V̇ = (T cosα − D − m g sinγ) / m
-γ̇ = [(T sinα + L) cosφ − m g cosγ] / (m V)
-ψ̇ = (T sinα + L) sinφ / (m V cosγ)
-θ = α + γ
+ẋ = V_a cosγ_a cosψ + w_n          ẏ = V_a cosγ_a sinψ + w_e          ḣ = V_a sinγ_a − w_d
+V̇_a = (T cosα − D − m g sinγ_a) / m
+γ̇_a = [(T sinα + L) cosφ − m g cosγ_a] / (m V_a)
+ψ̇   = (T sinα + L) sinφ / (m V_a cosγ_a)
 ```
 
-- 🔴 Các số hạng gió w_x, w_y, w_h trong phương trình động học là phần **bổ sung** của chúng ta. G23 viết phương trình cho trường hợp không gió và dùng gió Dryden trong Simulink, nhưng không ghi phương trình. Cách đơn giản và phổ biến là cộng gió vào động học. Cần chốt có dùng cách này hay đưa gió vào vận tốc tương đối với không khí.
-- Văn bản trích xuất của G23 mất dấu trừ ở phương trình ż. Ở đây viết lại theo h nên không bị ảnh hưởng.
+- Hạn chế: khi gió đổi theo thời gian hoặc không gian, cân bằng lực theo V_a còn thiếu số hạng đạo hàm của gió. Theo cách làm của [BM] §4.4, gió giật Dryden chỉ được đưa vào V_a và α trong lực khí động (🟢 MIL-F-8785C §3.7.5).
+- **Giới hạn** (🟡 khung của G23 Table 3, thay giá trị vận tốc bằng của EV-350): V_a ∈ [15, 30] m/s; γ ∈ ±20°; φ ∈ ±45°; α ∈ [−5°, 16°].
 
-**Giới hạn** (🟡 dùng khung giới hạn của G23 Table 3, thay giá trị vận tốc bằng của EV-350):
-- V ∈ [15, 30] m/s
-- γ ∈ [−20°, 20°] (G23 áp giới hạn này cho góc pitch)
-- φ ∈ [−45°, 45°]
-- α ∈ [−5°, 16°]
-
-**Cách dùng cho EMS:** dùng chế độ chuẩn tĩnh. Với quỹ đạo tham chiếu (V, γ, ψ̇) cho trước, giải đại số ra (T, α, φ), rồi tính P_load. Không cần tích phân đầy đủ, trừ khi muốn mô phỏng phản hồi gió. 🔴 Cần chốt.
+**Chế độ dùng cho EMS: chuẩn tĩnh** (🟡).
+- Với quỹ đạo tham chiếu (V_a, γ_a, ψ̇) cho trước, giải đại số ra (T, α, φ), rồi tính P_load.
+- Lý do 1: Q25 dựng profile công suất theo đúng cách này, từ phương trình bay và dữ liệu motor–cánh quạt (§2.4).
+- Lý do 2: theo [Ma18] §III.D, với mô hình chất điểm chỉ nên cập nhật gió giật ở tần số f ≤ 2V/(60c̄). Với c̄ = b/AR ≈ 0,29 m và V = 21 m/s, f ≈ 2,4 Hz. Thang thời gian của EMS là vài giây đến vài giờ, nên bỏ qua động học góc không làm sai P_load đáng kể.
+- Muốn kiểm tra phản hồi gió thì tích phân đầy đủ hệ trên.
 
 ## 3. Lực khí động
 
 ```
-L = ½ ρ V² S C_L          D = ½ ρ V² S C_D          (🟢 G23 Eq. 3)
-C_D = C_D0 + K C_L²,      K = 1/(π e AR)            (🔴 dạng polar parabol)
+L = ½ρV_a²S·C_L,   D = ½ρV_a²S·C_D                        (🟢 G23 Eq. 3)
+C_D = C_D0 + K·C_L²,   K = 1/(π e AR)                       (🟢 dạng polar parabol: [We24] Eq. 4; [NS12])
 ```
 
-- G23 dùng đường cong C_L(α), C_D(α) được fit cho máy bay của họ, nhưng chỉ có ở dạng hình vẽ (Fig. 2). Q25 **không** công bố số liệu khí động nào.
-- 🔴 Hệ số Oswald e là giả định (thường 0,7–0,85). **Cần nguồn hoặc dữ liệu của nhóm.**
-- 🟡 **Hiệu chỉnh C_D0 từ Q25:**
-  - Công suất điện khi bay hành trình đọc từ Q25 Fig. 5 là P_cr ≈ 690 W (sai số đọc khoảng ±20 W).
-  - Ở 21 m/s và MTOW: C_L,cr = 2mg/(ρ₀V²S) = 0,80.
-  - Cân bằng lực: D = η_p·P_cr/V. Do đó **C_D0 phụ thuộc vào hiệu suất đẩy η_p** (🔴 chưa có nguồn).
-  - Ví dụ: η_p = 0,60 và e = 0,8 cho D ≈ 19,7 N, L/D ≈ 11, C_D ≈ 0,073, C_D0 ≈ 0,052.
-  - Các con số này chỉ minh hoạ cách tính, **chưa phải giá trị chốt**.
+Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [aero] trong tong_quan mục E). Vì vậy dùng **hai siêu tham số** cộng **một ràng buộc hiệu chỉnh**.
+
+| Tham số | Danh nghĩa | Khoảng | Nguồn |
+|---|---|---|---|
+| e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 ≈ 0,04–0,05. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32 |
+| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
+| C_D0 | 0,049 | 🟡 suy ra từ (e, η_tot) | Ràng buộc: công suất hành trình Q25 ≈ 690 W ở 21 m/s, MTOW (đọc từ Q25 Fig. 5) |
+
+**Cách suy ra C_D0** (🟡):
+- C_L,cr = 0,799; D = η_tot·690/21; C_D0 = C_D − C_L²/(π e AR).
+
+| | e = 0,60 | e = 0,70 | e = 0,77 |
+|---|---|---|---|
+| η_tot = 0,60 | 0,045 | **0,049** | 0,052 |
+| η_tot = 0,65 | 0,051 | 0,055 | 0,058 |
+| η_tot = 0,70 | 0,058 | 0,062 | 0,064 |
+
+- **Kiểm chứng độc lập:** C_D0 ≈ 0,045–0,055.
+  - [We24] Table 2: C_D0 = 0,050 đo trong hầm gió cho UAV cánh bằng 5,5 kg.
+  - [Re22] Table 4.3: khung VTOL (boom + rotor dừng) cộng thêm ΔC_D ≈ 0,005–0,01 so với máy bay sạch.
+  - Các ô có η_tot = 0,70 vượt khoảng này. Do đó η_tot gần 0,60–0,65 nhất quán hơn.
+- Ở đúng điểm hành trình chuẩn, P_load luôn bằng 690 W bất kể (e, η). Hai siêu tham số chỉ ảnh hưởng khi bay **lệch điểm thiết kế** (đổi tốc độ, leo, vòng). Phân tích độ nhạy tập trung vào các pha đó.
+- Q25 không nói 690 W đã gồm điện tử hay chưa. Nếu đã gồm khoảng 15–45 W (§4), C_D0 giảm khoảng 2–7%; mức này nằm trong khoảng độ nhạy.
 
 ## 4. Công suất yêu cầu
 
 **Pha bay bằng (pusher):**
 ```
-P_prop = T·V / (η_prop · η_motor)        (🟡 G23 Eq. 9)
+P_prop = T·V_a / η_tot,cr                       (🟡 G23 Eq. 9; bài in "×η" là lỗi đánh máy, phải là chia)
 ```
-- Văn bản G23 in thành "T·V·η_prop·η_motor", tức là nhân hiệu suất. Như vậy sai về mặt vật lý, nên ở đây dùng chia, coi là lỗi đánh máy của bài.
-- 🔴 Hiệu suất η_prop·η_motor chưa có nguồn. Q25 có dữ liệu hầm gió nhưng không công bố.
+- Hiệu suất cánh quạt thay đổi theo hệ số tiến J ([BS11] Eq. 4–7; [Da20]). Ở v0.2 coi η_tot là hằng số.
+- Lý do: không có bản đồ hiệu suất của cánh quạt 21″ đang dùng.
+- Nếu cần, dạng η_ESC phụ thuộc điểm làm việc có trong [RN22] Table 1.
 
-**Pha VTOL** (🟡 fit từ Q25 Fig. 5, với lực đẩy cho trong Q25 §2.4):
+**Pha VTOL** (🟢 lý thuyết động lượng + figure of merit, [R16] mục hover):
+```
+P_VTOL = T^1.5 / (FM·η_m,ESC·√(2ρA))   ⇒   P_VTOL = P_hover·(T/W)^1.5·√(ρ₀/ρ),   P_hover = 2850 W
+```
+- P_hover lấy từ Q25 Fig. 5 (🟡).
+- Kiểm tra (🟡): công suất lý tưởng W^1.5/√(2ρ₀A) = 1874 W, nên FM·η_m,ESC = 0,657.
+  - Giá trị này khớp với FM ≈ 0,70–0,75 ([R16] Fig. 42, đo tới 0,72) nhân η_m+ESC ≈ 0,88–0,90 ([MP24] §3.6, motor U8 + cánh quạt 26″).
+  - Như vậy dạng mũ 1,5 của v0.1 nay có cơ sở lý thuyết, không chỉ là fit thực nghiệm.
+- Sai số khi tái tạo Q25 Fig. 5:
 
-| Pha | Lực đẩy T/W | Thời gian | P đọc từ Fig. 5 | P_hover·(T/W)^1,5 |
+| Pha | T/W | Đọc từ Fig. 5 | Mô hình | Sai số |
 |---|---|---|---|---|
-| Khởi động | 0,75 | 30 s | ≈ 1850 W | 1851 W |
-| Cất cánh | 1,25 | 10 s | ≈ 4240 W | 3983 W |
-| Hover | 1,00 | 10 s | ≈ 2850 W | (điểm chuẩn) |
-| Hạ cánh | 0,60 | 20 s | ≈ 1380 W | 1324 W |
+| Khởi động | 0,75 | ≈ 1850 W | 1851 W | 0% |
+| Cất cánh | 1,25 | ≈ 4240 W | 3983 W | −6% |
+| Hạ cánh | 0,60 | ≈ 1380 W | 1324 W | −4% |
+
+- **Chuyển tiếp** 60 s: công suất giảm dần từ khoảng 2850 W về khoảng 690 W theo hình dạng Q25 Fig. 5b (🟢).
+
+**Phụ tải điện tử** (🔵):
+- Q25 nêu kiến trúc gồm Jetson Orin NX và CUAV V5+ nhưng không cho công suất.
+
+| Thành phần | Khoảng | Nguồn |
+|---|---|---|
+| Autopilot + thu thập dữ liệu | ≈ 5 W | 🟢 [Da18] Table 2, §III.A |
+| Jetson Orin NX | 10–40 W tuỳ chế độ | 🟢 trang sản phẩm NVIDIA (datasheet) |
+| **P_avionics** | **🔵 15–45 W**, danh nghĩa 25 W (Orin chế độ 15 W + autopilot 5 W + dự phòng 5 W) | tổng hai dòng trên |
+| Payload (camera) | 1–3 W | 🟢 [Da18] Table 2 (camera Sony 0,73 W, FLIR 3,3 W). Coi là tham số kịch bản |
 
 ```
-P_VTOL = P_hover · (T/W)^1.5,   P_hover ≈ 2850 W
-```
-- Sai số so với số đọc từ hình: −6% (cất cánh), +0% (khởi động), −4% (hạ cánh).
-- Dạng mũ 1,5 ở đây là fit thực nghiệm trên số liệu Q25. Nếu muốn giải thích bằng lý thuyết động lượng (momentum theory) thì cần thêm tài liệu.
-- **Chuyển tiếp** (60 s): công suất giảm dần từ khoảng 2850 W về khoảng 690 W (🟢 Q25 Fig. 5b). Mô hình hoá bằng hàm dốc tuyến tính hoặc bậc thang như trong hình.
-
-**Phụ tải** (điện tử, payload): P_aux, 🔴 chưa có số liệu. G23 dùng tải xung 3–4 kW trong 50 s cho radar, nhưng con số đó thuộc UAV 40 kg của họ, không áp được cho EV-350.
-
-```
-P_load = P_prop (hoặc P_VTOL) + P_aux
+P_load = P_prop (hoặc P_VTOL) + P_avionics + P_payload
 ```
 
 ## 5. Hệ nguồn
 
-**Cấu hình:** kiến trúc active của Q25 (🟢 Q25 §2.1). FC đi qua DC/DC lập trình được. Pin nối vào bus.
-
+**Cấu hình** (🟢 Q25 §2.1): kiến trúc active. FC đi qua DC/DC lập trình được; pin nối thẳng vào bus.
 ```
-P_load = η_dc · P_fc,net + P_bat
+P_load = η_dc·P_fc,net + P_bat,     P_fc,net = V_st·I_st − P_aux,fc            (🟢 [Do24] Eq. 3)
 ```
 
 ### 5.1 PEMFC
 
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
-| Số stack × công suất | 3 × 300 W, gộp thành 900 W | 🟢 Q25 §2.5 |
-| P_fc,max sau DC/DC | 873 W, suy ra η_dc ≈ 0,97 | 🟢 / 🟡 Q25 §2.7 |
+| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5 |
+| η_dc | 0,97 (873/900) | 🟡 Q25 §2.7 |
 | Số cell mỗi stack | 40 | 🟢 Q25 Eq. 3 |
-| Phụ tải nội của FC | ≥ 10 W mỗi stack | 🟢 Q25 §2.5 |
 | H₂ mang theo | 104 g | 🟢 Q25 Table 5 |
+| P_aux,fc mỗi stack (quạt, van purge, bộ điều khiển) | 🔵 10–30 W, danh nghĩa 10 W | **10 W**: mức tối thiểu đo không tải, Q25 §2.5. **30 W**: tỉ lệ 10% công suất danh định theo H-500 (36,5–52 W trên 500 W, [Om21] §2.2; [Do24] §2). Áp tỉ lệ này cho stack 300 W là giả thiết, nên để ở dạng siêu tham số |
+| H₂ tổn thất do purge / ngắn mạch | 🔵 0–5,6% | **0%**: Q25 không tính. **5,6%**: [DBF26] Table 6 (stack open-cathode 1 kW) |
 
-**Đường phân cực của một stack** (🟡 điểm đọc từ Q25 Fig. 6; đo ở 25 °C, RH 50%, H₂ 0,7 bar):
-
-| I (A) | 0 | 0,7 | 1,3 | 2,0 | 3,0 | 4,0 | 5,3 | 6,7 | 8,2 | 9,8 | 10,6 | 12,2 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| V (V) | 34,0 | 33,0 | 31,4 | 30,5 | 29,6 | 29,2 | 28,8 | 27,9 | 26,7 | 25,6 | 25,0 | 23,8 |
-
-- Tại 4 A, dữ liệu tách thành hai cụm (28,7 V và 30,0 V); bảng lấy giá trị trung bình.
-- Mô hình: nội suy tuyến tính từng đoạn V_st,0(I), hoặc fit một dạng bán thực nghiệm. 🔴 Cần chốt.
-- Điểm 12,2 A × 23,8 V ≈ 290 W khớp với công suất danh định 300 W.
-
-**H₂ tiêu thụ** (🟢 Q25 Eq. 3; 🟡 đối chiếu với định luật Faraday):
+**Đường phân cực một stack** (🟡):
+- Dạng Larminie–Dicks theo 🟢 [Do24] Eq. 25. Ở đây thay ln(i) bằng ln(1 + i/i₀) để V(0) hữu hạn: dạng gốc phân kỳ khi i → 0, [fc] đã kiểm tra.
+- Fit trên 12 điểm đọc từ Q25 Fig. 6 (25 °C, RH 50%, H₂ 0,7 bar):
 ```
-ṁ_H2 = a · n_cell · P_fc / v_fc,   a = 6.3·10⁻⁴ g/min
+V_st,0(I) = E0 − A·ln(1 + I/i0) − R·I − m·exp(n·I)
+E0 = 34,345 V   A = 2,479 V   i0 = 0,752 A   R = 0 Ω   m = 0,218 V   n = 0,229 A⁻¹
 ```
-- Hệ số a đúng bằng M_H2/(2F) = 6,27·10⁻⁴ g/(A·min). Với 300 W, công thức cho 0,3143 g/min (giá trị trong Q25) khi v_fc ≈ 24 V, khớp với Fig. 6.
-- Văn bản Q25 không ghi rõ n_cell nằm ở tử số; đây là cách đọc của tôi sau khi kiểm tra đơn vị.
+- **RMSE 0,25 V** (≈ 0,9%), sai số lớn nhất 0,54 V tại 0,7 A. P_max trên [0; 12,2] A là 289 W.
+- R chạm biên 0, vì số hạng mũ đã hấp thụ tổn thất ohm. Các tham số **chỉ là tham số fit đường cong**, không mang ý nghĩa vật lý riêng lẻ.
+- Bộ tham số Aerostack 300 W ([Do24] Table 3, từ Verstraete 2014) cho RMSE 1,55 V trên cùng số liệu, nên không dùng.
+- Script fit sẽ được đưa vào thư mục code khi bắt đầu viết mô phỏng.
+
+**H₂ tiêu thụ** (🟢 Q25 Eq. 3; 🟡 đối chiếu Faraday):
+```
+ṁ_H2 = (1 + k_purge) · n_cell · I_st · M_H2/(2F),     M_H2/(2F) = 6,27·10⁻⁴ g/(A·min)
+```
+- Q25 viết ṁ = a·n_cell·P/v với a = 6,3·10⁻⁴; hai cách viết tương đương.
+- Viết theo I tránh phải đọc P/v, vì Q25 không ghi rõ n_cell nằm ở tử số.
+
+**Ảnh hưởng độ cao** (🟡 [At17] Fig. 12):
+- Quy dòng điện về mực nước biển: I_eff = I·p₀/p_amb, rồi tra V_st,0(I_eff).
+- Theo [At17], suy giảm theo độ cao chủ yếu do áp suất riêng phần O₂ giảm.
+- Hạn chế: [At17] đo trên **một cell**, và quy luật này là suy luận từ hình, bài không fit thành công thức.
+- Ở 1000 m, p₀/p = 1,13. Với EV-350 bay thấp, ảnh hưởng này nhỏ, nhưng vẫn giữ để nhất quán với khoảng trống nghiên cứu số 5.
+- Công suất quạt tỉ lệ ρ/ρ₀ (🟢 [DBF26] Eq. 16).
 
 ### 5.2 Pin LiPo 6S1P
 
@@ -157,92 +194,123 @@ P_load = η_dc · P_fc,net + P_bat
 |---|---|---|
 | Điện áp danh định / dung lượng / năng lượng | 22,8 V / 32 Ah / 729,6 Wh | 🟢 Q25 §2.6 |
 | SOC ban đầu | 100% | 🟢 Q25 Table 5 |
+| Cấu trúc mô hình | R-int: V_OC(SOC) phụ thuộc SOC, R hằng số | 🟢 G23 Eq. 6. [Sa25] (pack 6S 16 Ah, §3–4) xác nhận R chỉ thay đổi ≤ 9% quanh giá trị trung bình, và V_OC(SOC) là yếu tố quan trọng nhất |
 
 ```
-SOC(t) = SOC₀ − ∫ η_bat · i_bat dτ / C_bat        (🟢 Q25 Eq. 6)
-η_bat = 1 khi xả, 0,95 khi sạc                    (🟢 Q25; G23 dùng 0,99/0,95)
-V_bat = V_OC(SOC) − R(SOC)·I_bat                  (🟢 dạng R-int, G23 Eq. 6)
+SOC(t) = SOC₀ − ∫ η_bat·i_bat dτ / Q(t)                  (🟢 Q25 Eq. 6; η = 1 khi xả, 0,95 khi sạc)
+V_bat = 6·v_OC(SOC) − R_pack·I_bat
 ```
-- 🔴 Đường V_OC(SOC) và R(SOC) của pack LiPo 32 Ah **chưa có**. Cần datasheet hoặc thử nghiệm của nhóm. G23 có đường cong cho cell của họ nhưng chỉ ở dạng hình.
-- 🔴 Giới hạn SOC: G23 dùng [0,4; 0,9], Q25 không nêu. Cần chốt.
+
+- **v_OC(SOC) mỗi cell** (🟡 [CR06] Eq. 2, cell LiPo 850 mAh):
+  ```
+  v_OC = −1,031·e^(−35·SOC) + 3,685 + 0,2156·SOC − 0,1178·SOC² + 0,3201·SOC³
+  ```
+  - ⚪ Đường cong này cho tối đa 4,10 V/cell, tức 24,6 V cho 6S. Điện áp danh định 22,8 V (3,8 V/cell) của Q25 có thể là pin LiHV.
+  - Cần datasheet của pack thật để fit lại theo phương pháp [TD09] Eq. 6–8. Trong lúc chờ, dùng hình dạng [CR06].
+- **R_pack** (🔵 10–23 mΩ, danh nghĩa 15 mΩ):
+  - **10 mΩ**: pack 4S 10 Ah đo được 20,7 mΩ ([DN23] Table 2), tức 5,2 mΩ/cell; quy về 32 Ah theo tỉ lệ 1/Q rồi nhân 6 cell.
+  - **23 mΩ**: pack 6S2P khoảng 43 Ah có R0 = 17,3 mΩ ([Ho24] Table 8); quy về 32 Ah theo tỉ lệ 43/32.
+  - Quy đổi theo 1/Q là giả thiết, nên để ở dạng siêu tham số.
+  - Hình dạng R tăng mạnh khi SOC < 20% ([CR06] Eq. 3; [ZZL19] Fig. 5) nằm ngoài vùng vận hành SOC ≥ 30%, nên bỏ qua.
+- **Giới hạn SOC_min** (🔵 0,30–0,40):
+  - **0,30**: ngưỡng hạ cánh trong [Ku18].
+  - **0,40**: G23 (§2.3).
+  - SOC_max = 0,9 (🟢 G23) khi pin được sạc từ FC trong lúc bay.
+- **Nhiệt độ pin:** cố định 25 °C (🟢 giả thiết của Q25). Hạn chế: ở nhiệt độ thấp R tăng, mới có bằng chứng định tính ([ZZL19]; [Ho24] §8.1).
 
 ## 6. Lão hoá
 
 ### 6.1 Lão hoá PEMFC: mô hình đếm điều kiện vận hành
 
-**Cấu trúc** (🟢 cả Q25 Eq. 4–5 và G23 Eq. 5 đều dùng dạng này):
 ```
-ΔV_cell = v1·N_ss + v2·T_low + v3·(chuyển tải) + v4·T_mid + v5·T_high
-SOH_fc  = 1 − ΔV_cell / ΔV_EoL ,   ΔV_EoL = 10% điện áp danh định
+ΔV_cell = v_ss·N_ss + v_low·t_low + v_chg·N_chg,eq + v_mid·t_mid + v_high·t_high
+SOH_fc = 1 − ΔV_cell/ΔV_EoL
+V_st(I) = V_st,0(I) − n_cell·ΔV_cell                       (phản hồi về mô hình nguồn)
 ```
-- Vùng công suất (🟢 Q25 §2.5): thấp ≤ Pmax/3 < trung bình ≤ 2Pmax/3 < cao.
 
-**Hệ số: hai bài lệch nhau, chưa chốt được** 🔴:
+**Chỗ lệch hệ số giữa Q25 và G23 đã giải quyết được.** Nguyên nhân là nhầm đơn vị và nguồn, không phải hai phép đo khác nhau ([fc] mục E):
+- Chen 2015 ghi các tốc độ tính trên mỗi cell, cho **mỗi chu kỳ** hoặc **mỗi giờ**.
+- Các giá trị 0,0441 µV/ΔkW (F16, xe 4,8 kW, nguồn gốc không giải thích: [De24] §3.3.3), 0,04185 µV/kW ([Hu20] Table II, bằng 0,4185/10 kW) và 1,79 µV/kW ([Sh25] Table III, không ghi nguồn) đều là cách quy đổi về theo kW. Chúng gắn với stack 5–100 kW và mâu thuẫn nhau.
+- Giá trị 0,4815 µV/(kW/s) của G23 Table 1 không có trong nguồn mở nào khác. Có thể là đảo chữ số của 0,4185, nhưng đó chỉ là phỏng đoán, **không dùng**.
 
-| Điều kiện | Q25 Table 2 | G23 Table 1 |
+| Hệ số | Giá trị | Nguồn |
 |---|---|---|
-| Start-stop | 13,79 µV/chu kỳ | 13,79 µV/chu kỳ |
-| Công suất thấp / idling | 8,662 µV/h | 8,622 µV/h |
-| Chuyển tải | 0,0441 µV/ΔkW (tính theo **biên độ**) | 0,4815 µV/(kW/s) (tính theo **tốc độ**) |
-| Công suất trung bình | 4,881 µV/h | (không có) |
-| Công suất cao | 10 µV/h | 10,00 µV/h |
+| v_ss (start-stop, không purge N₂) | 13,79 µV/chu kỳ | 🟢 Chen 2015 qua [De24] Table 3.1, [Sh25] Table III, [Al17] §2. Chọn giá trị không purge vì stack UAV không có purge N₂, và với stack open-cathode nhỏ start-stop không kiểm soát là nguyên nhân chính gây hỏng ([SG14]) |
+| v_low (P < 0,2·P_max) | 8,662 µV/h | 🟢 [De24] Table 3.1; [Hu20] Table II. G23 ghi 8,622, là lỗi chép |
+| v_high (P ≥ 0,8·P_max) | 10 µV/h | 🟢 [De24]; [Hu20]; [Sh25] |
+| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | 🟢 [De24] Table 3.1 (tổng hợp de Bruijn 2008, Wu 2008). Giá trị 4,881 µV/h của Q25 nằm trong khoảng nhưng chưa kiểm chứng được |
+| v_chg (chuyển tải) | 🔵 xem dưới | |
+| Ngưỡng vùng công suất | 0,2 / 0,8 P_max | 🟢 [Hu20] Table II, [Sh25] Eq. 13–16: đi cùng các tốc độ của Chen. Ngưỡng P_max/3 của Q25 đi với hệ số 4,881 chưa kiểm chứng, nên không dùng |
+| ΔV_EoL | 10% điện áp cell danh định ≈ 70 mV/cell | 🟢 [Wa19] Eq. 7, [Hu20], [Sh25]. 0,7 V/cell là điện áp cơ sở của Pei ([De24] §3.3). "ΔV = 0,7 V" trong Q25 nhiều khả năng là lỗi: đó là cả điện áp cell, 10% phải là 0,07 V |
 
-- Cần đọc **bài 8 (Chen 2015)** và **bài 9 (Pei 2008)** để chốt hệ số, định nghĩa "chuyển tải" và định nghĩa "idling".
-- 🔴 Q25 ghi "ΔV = 0,7 V" trong khi định nghĩa EoL là giảm 10% điện áp. Không rõ 0,7 V tính cho một cell hay cho cả stack. Cần làm rõ.
+**Chuyển tải, siêu tham số dạng mô hình** (🔵, quét cả hai đầu):
+- Chen định nghĩa 0,419 µV cho **một chu kỳ idle → định mức → idle**, tức Σ|ΔP| = 2·P_rated ([De24] Table 3.1; [Al17] ghi 0,4185).
+- **Đầu trên, quy đổi tương đối:** N_chg,eq = Σ|ΔP|/(2·P_rated), v_chg = 0,419 µV. Giả thiết: hư hại tỉ lệ với biên độ dao động tải tương đối.
+- **Đầu dưới, quy đổi tuyệt đối:** v_chg = 0,04185 µV/kW × Σ|ΔP| ([Hu20] Table II). Với stack 300 W, giá trị này nhỏ hơn đầu trên khoảng 33 lần.
+- Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
 
-**Phản hồi lão hoá vào mô hình nguồn** (🟡 theo cách K26 §4.6 giảm điện áp stack theo chu kỳ; dạng tịnh tiến là lựa chọn của chúng ta):
-```
-V_st(I) = V_st,0(I) − n_cell · ΔV_cell
-```
-Hệ quả: cùng một công suất phải kéo dòng lớn hơn, nên tốn H₂ hơn.
+### 6.2 Lão hoá pin
 
-### 6.2 Lão hoá pin: mô hình Arrhenius theo Ah-throughput
+**Lựa chọn:** thay Wang 2011 (graphite–LFP) bằng **Cordoba-Arenas 2015** ([CA15]).
+- Cùng dạng Arrhenius theo Ah, nhưng fit trên **cell pouch 15 Ah NMC-LMO/graphite**: hoá học oxit lớp, gần LiPo hơn LFP.
+- Thử với xung xả 5C.
+- Có kèm **luật tăng điện trở** (v0.1 chưa có).
 
 ```
-ΔQ_cell(%) = B(c)·exp(−E_a(c)/(R·T))·Ah^z,   z = 0,55,   T = 298,2 K     (🟢 Q25 Eq. 7; G23 Eq. 7)
-Q = Q₀·(1 − ΔQ/100)                                                      (🟡 phản hồi dung lượng)
-SOH_bat = 1 − ΔQ/20%   (EoL khi mất 20% dung lượng)                      (🟢 Q25, G23)
+S_loss[%] = a_C·exp(−22406/(R_g T))·Ah_n^0,48                         (🟢 [CA15] Eq. 10–12)
+a_C = 137 + 420·Ratio^0,34 + 9610·(SOC_min − 0,25)³
+R_inc[%] = a_R·exp(−51800/(R_g T))·Ah_n                               (🟢 [CA15] Eq. 20–23)
+a_R = 3,2053e5 + 1,3674e9·(SOC_min − 0,25)^5,45 + 3,6342e3·exp[0,9179·(5 − CR_eq) + 1,8277·(SOC_min − 0,25)]
+Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_loss/20%
 ```
-- B = 31630 / 21681 / 12934 / 15512 tại c = 0,5 / 2 / 6 / 10.
-  - G23 ghi 31630; Q25 ghi "31.630", tức dấu chấm là dấu phân cách hàng nghìn.
-  - Đã kiểm tra: phải là 31630 thì mới cho số chu kỳ hợp lý.
-  - 🔴 Với c-rate nằm giữa các điểm bảng: nội suy, cần chốt cách nội suy.
-- 🔴 **E_a = 31700 − 370,3·c** (Q25) hay **−307,3·c** (G23)? Cần **bài 10 (Wang 2011)**.
-- 🔴 **Lệch hoá học:**
-  - Mô hình Wang 2011 xây cho cell graphite–LiFePO₄, nhưng EV-350 dùng **LiPo**.
-  - Cả Q25 lẫn G23 đều áp mô hình này cho pin không phải LFP.
-  - Cần chọn: (a) chấp nhận và ghi rõ là hạn chế; (b) tìm mô hình lão hoá cho LiPo/NMC (sẽ nhờ tải khi cần).
-- 🔴 Ah trong mô hình Wang tính trên **cell của họ**. Khi áp cho pack 32 Ah cần chuẩn hoá theo throughput trên mỗi cell; Q25 Eq. 10 chia cho Q_cell. Cần chốt cách quy đổi.
-- 🔴 Sự tăng điện trở trong theo lão hoá chưa có nguồn, tạm bỏ qua.
+
+- **Ah_n = Ah_pack·15/32** (🟡): Ah ở đây là tổng throughput sạc + xả (∫|I|dt). Quy về cell 15 Ah theo cùng nguyên tắc Q25 Eq. 10 chuẩn hoá theo dung lượng cell.
+- **SOC_min:** SOC thấp nhất của nhiệm vụ. Mô hình hợp lệ khi SOC ≥ 25% ([CA15] Table 1), khớp với giới hạn SOC_min ≥ 0,30 ở §5.2.
+- **Ratio** (🔵 0–1, đúng miền của [CA15] Table 1):
+  - Trong bài, Ratio là tỉ lệ thời gian xe chạy chế độ "charge-depleting".
+  - Với UAV, ánh xạ sang tỉ lệ thời gian SOC giảm ròng. Cách ánh xạ này là lựa chọn của chúng ta, nên quét cả miền.
+- **CR_eq:** C-rate sạc khi pin được FC sạc trong lúc bay; CR_eq = 0 nếu không sạc ([CA15] Eq. 23).
+- **Hạn chế:** mô hình fit ở 30–45 °C; chạy ở 25 °C là **ngoại suy nhẹ**. Hoá học là NMC-LMO, không phải LCO.
+- **Wang 2011** vẫn giữ, nhưng **chỉ để kiểm chứng**: dùng để tái tạo Q25 Fig. 17–18 (§8), vì Q25 và G23 dùng mô hình này. Chỗ lệch E_a (370,3 hay 307,3) chỉ cần giải quyết cho mục đích đó (bài 10).
+- **Phương án thay thế để phân tích độ nhạy:** mô hình LCO-pouch của [Sx20] Ch. 3 Eq. 3.2. Mô hình NREL ([Sm17]) đầy đủ hơn (lịch + chu kỳ), nhưng cần hàm thế anode U₋(SOC) mà bài không cho. Để dành cho bản sau.
 
 ## 7. Môi trường
 
-| Thành phần | Mô hình | Trạng thái |
+| Thành phần | Mô hình | Nguồn |
 |---|---|---|
-| Khí quyển ρ(h), T(h) | ISA tầng đối lưu | 🔴 công thức chuẩn, cần dẫn tài liệu chuẩn (ví dụ U.S. Standard Atmosphere 1976, miễn phí) |
-| Gió rối | Dryden (G23 dùng bản trong Simulink Aerospace Toolbox) | 🔴 cần tài liệu chuẩn MIL-F-8785C / MIL-HDBK-1797 |
-| Gió nền | gió đều theo hướng | 🔴 giả định |
-| Độ cao ảnh hưởng FC | M24 Table 3: −17% P_max ở 3239 m | 🔴 chỉ có vài điểm từ review. Đề xuất **chưa đưa vào v0.1** vì EV-350 bay thấp |
-| Nhiệt độ pin | cố định 25 °C | 🟢 Q25 (giả định của bài) |
+| Khí quyển 0–11 km | T = 288,15 − 0,0065H; p = 101325·(T/288,15)^5,25588; ρ = p·M₀/(R*T); H = r₀Z/(r₀ + Z) | 🟢 [US76] Table 2, 4; Eq. 18, 23, 33a, 42 (công thức gộp tính từ các phương trình gốc) |
+| Ngày nóng / lạnh | Dịch T ở cùng p | 🔵 lựa chọn mô hình hoá, không thuộc tiêu chuẩn. Dùng làm tham số kịch bản |
+| Gió nền theo độ cao | u_w = u₂₀·ln(h/z₀)/ln(20/z₀), z₀ = 2 ft (0,61 m) | 🟢 MIL-F-8785C §3.7.3.2 |
+| Gió rối | Dryden, bộ lọc H_u, H_v, H_w, rời rạc hoá bằng ZOH | 🟢 MIL-F-8785C §3.7.1.2; [Ma18] Eq. 9, §V.A; [BM] §4.4 |
+| Tham số rối, h < 1000 ft AGL (305 m) | L_w = h; L_u = L_v = h/(0,177 + 0,000823h)^1,2 [ft]; σ_w = 0,1·u₂₀; σ_u = σ_v = σ_w/(0,177 + 0,000823h)^0,4 | 🟢 MIL-F-8785C §3.7.3.4, Fig. 10–11 |
+| Cường độ rối | u₂₀ = 15 / 30 / 45 kt (nhẹ / vừa / mạnh) | 🟢 MIL-F-8785C Fig. 9. **Tham số kịch bản** |
+| h > 2000 ft | L = 1750 ft, σ theo Fig. 7 | 🟢 MIL-F-8785C §3.7.2 |
+| 1000–2000 ft | Tiêu chuẩn không quy định; dùng dạng MIL-F-8785B: L_u = L_v = 1750^(2/3)·h^(1/3), không có khoảng trống | 🟢 [Ma18] §III |
+| Tần số cập nhật gió giật | f ≤ 2V/(60c̄) ≈ 2,4 Hz | 🟢 [Ma18] §III.D; 🟡 c̄ = 0,29 m |
+| Độ cao → FC | xem §5.1 | 🟡 [At17] |
 
-## 8. Kiểm chứng mô hình (đề xuất)
+- Khí quyển dùng độ cao so với mực nước biển (MSL); gió rối dùng độ cao so với mặt đất (AGL). Cần phân biệt trong code.
+- Ví dụ (🟡) cho bảng tham chiếu [BM] Table 4.1 (từ Langelaan 2010) ở 50 m: rối nhẹ L_u = 200 m, σ_u = 1,06 m/s, σ_w = 0,7 m/s. Giá trị này khớp với công thức MIL-F-8785C.
 
-1. Tái tạo profile công suất của Q25 Fig. 5 (khởi động → cất cánh → hover → chuyển tiếp → 3 h hành trình → hạ cánh). Sai số mục tiêu < 5% ở mỗi pha.
-2. Kiểm tra H₂ với 104 g (Q25 Table 5). **Tính sơ bộ** (🟡 từ Fig. 6 và Eq. 3):
-   - Muốn có 690 W trên bus, FC phải cấp 690/0,97 ≈ 711 W, tức khoảng 237 W mỗi stack. Từ Fig. 6, điểm làm việc là khoảng 9,2 A và 26 V.
-   - Lượng H₂: 3 × 6,27·10⁻⁴ × 40 × 9,2 ≈ 0,69 g/min.
-   - Như vậy 104 g chỉ đủ khoảng **150 phút** nếu FC cấp toàn bộ công suất hành trình. Phần còn lại của 3 h phải do pin 729,6 Wh bù.
-   - Cần kiểm tra lại khi chạy mô phỏng, và ghi nhận đây là chi tiết Q25 không nói rõ.
-3. Tái tạo xu hướng của Q25 Fig. 17–18: SOH pin gần như không đổi sau 1 nhiệm vụ, ΔV của FC tăng theo chiến lược.
+## 8. Kiểm chứng mô hình
 
-## 9. Những điểm cần chốt (theo mức ưu tiên)
+1. **Tái tạo Q25 Fig. 5.** Sai số mục tiêu < 5% mỗi pha. Riêng cất cánh đang lệch −6% (§4).
+2. **Kiểm tra H₂** (🟡 tính lại với đường phân cực fit):
+   - 690 W trên bus cần 711 W từ FC, tức 237 W mỗi stack. Từ đường fit, điểm làm việc là 9,03 A và 26,25 V.
+   - Lượng H₂: 3 × 40 × 9,03 × 6,27·10⁻⁴ ≈ 0,68 g/min.
+   - Như vậy 104 g chỉ đủ khoảng **153 phút** nếu FC cấp toàn bộ công suất hành trình, chưa kể P_aux,fc và tổn thất purge. Phần còn lại của 3 h phải do pin bù.
+   - Q25 không nói rõ chỗ này. Cần kiểm tra khi chạy mô phỏng.
+3. **Tái tạo xu hướng Q25 Fig. 17–18** bằng mô hình Wang 2011 (giống Q25), rồi so với mô hình [CA15] mới.
+4. **Phân tích độ nhạy** với tất cả siêu tham số 🔵. Liệt kê:
+   - e, η_tot,cr, P_avionics, P_aux,fc, k_purge
+   - R_pack, SOC_min, v_mid, dạng v_chg, Ratio
 
-| # | Câu hỏi | Ai/cái gì giải quyết |
-|---|---|---|
-| 1 | Hiệu suất đẩy η_prop·η_motor và hệ số Oswald e, từ đó suy ra C_D0 | Dữ liệu nhóm hoặc tài liệu. Nếu không có: chọn giả định và phân tích độ nhạy |
-| 2 | V_OC(SOC), R(SOC) của pin LiPo 6S 32 Ah | Datasheet hoặc thử nghiệm |
-| 3 | Hệ số lão hoá FC, định nghĩa chuyển tải/idling, ΔV_EoL | Đọc bài 8, 9 |
-| 4 | E_a của mô hình pin; có dùng mô hình LFP cho LiPo không | Đọc bài 10, quyết định của bạn |
-| 5 | Gió: cộng vào động học hay dùng vận tốc không khí; Dryden có cần không | Quyết định của bạn và tài liệu chuẩn |
-| 6 | P_aux (điện tử, payload) | Dữ liệu nhóm |
-| 7 | Dùng chế độ chuẩn tĩnh hay tích phân đầy đủ | Đề xuất: chuẩn tĩnh cho EMS |
+## 9. Những điểm còn mở
+
+| # | Mục | Trạng thái | Cách giải quyết |
+|---|---|---|---|
+| 1 | V_OC(SOC) của pack 32 Ah, có phải LiHV không | ⚪ | Datasheet pack (Tattu/Mugin): bạn có không? |
+| 2 | Độ cao hành trình | ⚪ | Tham số kịch bản; cần biết nhiệm vụ mục tiêu của nhóm |
+| 3 | Xác nhận định nghĩa chu kỳ chuyển tải và công suất định mức trong Chen 2015 (10 kW hay 60 kW, [Wa19] ghi khác [De24]) | đang là 🔵 | Bài 8, bài 9 |
+| 4 | Mô hình lão hoá pin sát hơn (NMC 20 Ah, có cả lịch lẫn chu kỳ) | tuỳ chọn | Bài 13 (de Hoog 2017) |
+| 5 | C_D0 có nguồn trực tiếp cho UAV cánh bằng 10–40 kg | tuỳ chọn | Bài 11 (Götten 2021) |

@@ -196,3 +196,124 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 ## Nhóm liên quan thấp: S21, K26b, A24, G16, S25
 
 Tóm tắt ý dùng được đã ghi trong bảng A3 của file tổng quan.
+
+---
+
+# Nguồn tham số mô hình (v0.2)
+
+Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn bộ các chương liên quan (có ghi rõ). Mã bài theo mục E của [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md). Giá trị đã dùng và cách dùng nằm trong [mo_hinh.md](mo_hinh.md).
+
+## Khí động và hệ đẩy
+- **NS12**:
+  - e_theo = 1/(1 + f(λ − Δλ)·A), Eq. 17/38; f(λ) theo Eq. 36; Δλ ≈ 0,093 với cánh không vuốt, Eq. 37.
+  - e = e_theo·k_e,F·k_e,D0·k_e,M (Eq. 39a); k_e,F = 1 − 2(d_F/b)² (Eq. 40); k_e,D0 = 0,804 cho máy bay hàng không chung (Table 3).
+  - Dạng Kroo, Eq. 39b: e = 1/(Q + 0,38·C_D0·πA).
+  - Raymer, Eq. 32: e = 1,78(1 − 0,045A^0,68) − 0,64, sai số trung bình 15%.
+  - Áp cho AR = 12,25: Eq. 39a cho 0,75–0,77; Eq. 39b cho 0,56–0,67 khi C_D0 = 0,03–0,05; Eq. 32 cho 0,70.
+- **We24:**
+  - FliTePlat 5,5 kg, AR ≈ 7,9.
+  - Table 2: hầm gió C_D0 = 0,0503, K = 0,0764; bay lượn tự động C_D0 = 0,0552.
+  - §3.2: η_tot = 0,7.
+  - §4: rotor dừng cộng thêm ΔC_D 0,01–0,03 tuỳ hướng cánh quạt.
+- **Re22:**
+  - beVTOne 10 kg, CFD.
+  - Table 4.2: máy bay sạch C_D = 0,0158.
+  - Table 4.3: thêm boom + rotor dừng (cánh quạt xuôi dòng) cho C_D = 0,0227 (+44%).
+  - Table 4.5: cánh quạt vuông góc dòng cho +59%.
+- **He19:** cộng dồn lực cản: C_f = 0,455/(log Re)^2,58, hệ số hình dạng theo Hoerner, Q_p ≈ 1,30 (Eq. 2.1.5, 2.2.3, 2.3.4–5, §5.3). Báo cáo sinh viên.
+- **BS11:** η_max từ 0,28 (cánh quạt kém) đến 0,65 với cánh quạt 9–11″.
+- **Da20:** cánh quạt 16×8: η_max ≈ 0,81 tại J = 0,53; 13×6,5: 0,74.
+- **R16:**
+  - FM = T^1,5/(√(2ρA)·P_mech).
+  - Fig. 42: FM tới 0,72.
+  - η motor+ESC: 72–78% (Fig. 35, 40).
+  - Lực cản xuống do tay đỡ: 5–15%.
+- **MP24:** η motor+ESC ổn định ở 0,87–0,89 tại vòng quay cao (§3.6). Preprint, chưa bình duyệt.
+- **RN22:** η_ESC = I_AC/K_ηI + ω/K_ηω + K_η0 (Table 1).
+- **Da18** Table 2: autopilot + DAQ 5 W; TX1 10 W; camera 0,73 W; FLIR 3,3 W.
+
+## Pin
+- **CA15:**
+  - Cell 15 Ah NMC-LMO/graphite; nhiệt độ 30 và 45 °C dùng để fit, số liệu 10 °C bị loại; SOC_min 25–45%; sạc tới 5C.
+  - Eq. 10–12: z = 0,48, E_a = 22406 J/mol; a_C như trong mo_hinh. Eq. 8 (chỉ fit theo Ratio) dùng 145 thay cho 137.
+  - Eq. 20–23: E_a,R = 51800 J/mol; tăng điện trở tuyến tính theo Ah.
+  - Tốc độ sạc không có ý nghĩa thống kê với dung lượng (§3.1).
+- **CR06:**
+  - Cell PL-383562, 850 mAh.
+  - Eq. 2–7 cho v_OC, R_series, R_TS, C_TS, R_TL, C_TL; sai số ≤ 21 mV.
+  - Tham số gần như không đổi trong khoảng SOC 20–100%.
+- **DN23:** pack 4S 10 Ah: R = 20,48 / 21,24 / 20,46 / 20,51 mΩ, trung bình 20,68 mΩ (Table 2).
+- **Sa25:** pack 6S 16 Ah. R_i dao động ≤ 9%. Khuyến nghị "Model 2.1": OCV(SOC) + R hằng số. Bài không cho số.
+- **Ho24:** pack 6S2P: R_s = 0,015 Ω (Table 6); R0 = 1,727·10⁻² Ω (Table 8); q_max = 1,5644·10⁵ C ≈ 43 Ah. Table 5 có lỗi nhãn.
+- **Ku18:** ngưỡng hạ cánh SOC 30%; khi lão hoá chỉ cập nhật q_max và R_s.
+- **ZZL19:** R0 tăng khi nhiệt độ giảm; R0 phẳng khi SOC > 20%; OCV ít phụ thuộc nhiệt độ. Chỉ có hình.
+- **TD09:** V = E0 − R·i − K·Q/(Q − it)·(it + i*) + A·exp(−B·it); tham số rút từ 3 điểm trên datasheet (Eq. 6–8).
+- **Sm17:** Q = min(Q_Li, Q_neg, Q_pos), Eq. 1–18; cần hàm U₋(SOC). Văn bản trích xuất bị vỡ phương trình, khi dùng phải đối chiếu PDF.
+- **Sx20** Ch. 3 Eq. 3.2: NDC = 100 − 3,25·SOC_mean·(1 + 3,25ΔSOC − 2,25ΔSOC²)·(EFC/100)^0,453.
+- **Bi23:**
+  - Cell VTC-6, 22 cell, 21392 chu kỳ; tuổi thọ 275–2348 chu kỳ.
+  - DoD là biến dự báo tốt nhất (Pearson −0,821).
+  - DCIR tăng tuyến tính hoặc hơi siêu tuyến tính.
+  - Text và Table 2 ghi lệch nhau về cell VAH11/VAH12.
+
+## PEMFC
+- **De24:**
+  - §3.3.1–3.3.5: số liệu Pei 2008 theo %, quy sang µV tại 0,7 V/cell: 13,72 µV/chu kỳ; 8,82 µV/h; 0,415 µV/chu kỳ; 10,29 µV/h.
+  - Chen 2015 (cùng dữ liệu xe buýt, 10 kW, 100 cell): 13,79 / 8,662 / 0,419 / 10.
+  - Fletcher 0,0441 µV/ΔkW: "không giải thích cách tìm ra".
+  - Table 3.1: tốc độ khuyến nghị; tải không đổi 1–6 µV/h.
+  - §3.4: Pei/Chen tách từng chế độ bằng cách bù trừ các chế độ khác, nên độ chính xác chưa rõ.
+- **Wa19:**
+  - Eq. 7: T_f = ΔP/[k_p(P1n1 + P2n2 + P3t1 + P4t2)], ΔP = 10%, k_p = 1,72.
+  - Chia P1 cho 120 kW, vì chu kỳ của Pei lên tới 60 kW rồi về. Mâu thuẫn với định mức 10 kW mà De24 ghi.
+  - Start-stop có purge: 0,000234 %/chu kỳ ≈ 0,16 µV.
+  - Công suất cao: V < 0,7 V.
+- **Hu20** Table II: 10 µV/h (P ≥ 80%); 8,662 µV/h (P < 20%); 0,04185 µV/kW. Eq. 19: Σ|ΔP|/(1000·n_fcs).
+- **Sh25** Table III: chuyển tải 1,79 µV/kW (không ghi nguồn); ngưỡng 0,2 / 0,8 (Eq. 13–16); EoL 10%.
+- **Al17** §2: Chen: 8,662 / 10 / 0,4185 / 13,79.
+- **Do24:**
+  - Eq. 25: Larminie–Dicks.
+  - Table 3: Aerostack 300 W: E0 30,48, A 0,4947, Ri 0,5002, m 1,972·10⁻⁴, n 0,5002.
+  - Table 2: Amphlett cho H-500/1000/2000.
+  - Eq. 3: P_net.
+  - §2: H-12 tốn tới 5 W ký sinh; purge 30 s (H-100) và 10 s (H-1000).
+  - §2.6 tóm tắt At17. Eq. 10 (ISA) sai đơn vị.
+- **DBF26:**
+  - 1 kW, 50 cell.
+  - Eq. 1–9: Nernst + Tafel với I0 ∝ p_O2.
+  - Eq. 16: P_fan(n)·ρ/ρ_SL; ước tính khoảng 7 W ở 2330 vòng/phút, 33 W ở 6000 vòng/phút.
+  - Table 6: purge làm tăng 5,6% H₂.
+  - §6: ảnh hưởng độ cao **chưa kiểm chứng thực nghiệm**.
+- **Om21** §2.2: H-500XP: P_aux 36,5 W ở 296 K đến 52 W ở 338 K.
+- **SG14:** H-100: khoảng 280 h với khoảng 60 lần start/stop không kiểm soát thì hết tuổi thọ; ăn mòn carbon cathode ở các cell đầu.
+- **At17:**
+  - Một cell 10,9 cm².
+  - Fig. 4: 2,73 W ở 5 °C, 1,30 W ở 55 °C.
+  - Fig. 6: RH 22 → 90% làm P_max tăng 1,79 → 2,26 W.
+  - Fig. 8: vận tốc gió 0 → 15,4 m/s làm P_max tăng 1,35 → 1,98 W.
+  - Fig. 10: lên 3239 m giảm 17%.
+  - Fig. 12: nhân trục dòng với p₀/p thì các đường gần như trùng nhau.
+
+## Môi trường
+- **US76** Part 1:
+  - Hằng số (Table 2): g₀ = 9,80665; p₀ = 101325 Pa; T₀ = 288,15 K; r₀ = 6356766 m; R* = 8,31432·10³; M₀ = 28,9644. Table 2 in 10⁻³ cho R*, là lỗi in.
+  - Table 4: L = −6,5 K/km.
+  - Phương trình: Eq. 18, 23, 33a, 42.
+- **MIL** §3.7:
+  - Phổ Dryden và von Kármán (§3.7.1).
+  - Tầng thấp: §3.7.3, Fig. 9–11. Trên bản scan, đường thẳng ghi nhãn "Lv" thực ra là L_w = h.
+  - Gió nền log, z₀ = 0,15 ft (hạ cánh) hoặc 2 ft (§3.7.3.2).
+  - Gió giật chỉ tác động qua lực khí động (§3.7.5).
+- **Ma18:**
+  - Eq. 9: bộ lọc McFarland.
+  - ZOH; FOH mất tới 7% phương sai (§V.A).
+  - Giữ V/L trong bộ lọc.
+  - Quy ước của MIL-HDBK-1797: L_u = 2L_v = 2L_w.
+  - §III.D: λ ≥ 60c̄.
+  - Eq. 3 in "L_v" trong Φw, là lỗi đánh máy.
+- **BM:**
+  - Eq. 2.8–2.11: tam giác gió.
+  - Eq. 9.8: động học có gió.
+  - Eq. 9.29: chất điểm động lực.
+  - §4.4: Dryden, Table 4.1.
+  - Bản thảo 2025 "chưa soát kỹ", nên khi trích dẫn chính thức phải đối chiếu số mục với sách 2012.
