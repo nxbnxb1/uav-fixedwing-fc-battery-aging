@@ -62,7 +62,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 | Số | Tài liệu | Truy cập | Lý do cần |
 |---|---|---|---|
-| 4 | Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090 | Miễn phí, nhưng web tạp chí không vào được | UAV cánh bằng + ECMS |
+| 4 | Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090 | **Không tìm được** (12/12/2026): web tạp chí không trả lời, bạn cũng không tìm thấy. **Tạm bỏ**; giữ nguyên số 4 để các số sau không bị lệch | UAV cánh bằng + ECMS. Theo abstract thì không có mô hình lão hoá tường minh |
 | 5 | Yue M., Jemei S., Gouriveau R., Zerhouni N. (2018). Developing a health-conscious EMS based on prognostics for a battery/FC HEV. IEEE VPPC. https://hal.science/hal-02130789 | Miễn phí trên HAL | EMS dựa trên prognostics cho cả FC và pin |
 | 6 | Deng Z. et al. (2026). A Physics-Guided Adaptive Frequency-Decoupling EMS for Multi-Source UAVs. *GEIT* 100465. doi:10.1016/j.geits.2026.100465 | Gold OA | SAC với reward có suy giảm PEMFC |
 | 7 | Boukoberine M.N. et al. (2022). IEEE Trans. Energy Conversion. doi:10.1109/TEC.2022.3152351 | Trả phí | Ưu tiên thấp: bài [3] cùng nhóm tác giả không có lão hoá |
