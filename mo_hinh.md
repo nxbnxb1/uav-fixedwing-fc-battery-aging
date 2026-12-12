@@ -9,7 +9,7 @@
 - Mỗi phương trình và tham số đều ghi nguồn. Chỉ dùng bài đã đọc toàn văn (mã bài xem [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md)).
 - 🟢 = lấy trực tiếp từ bài đã đọc.
 - 🟡 = suy ra hoặc hiệu chỉnh từ số liệu của bài đã đọc (có ghi cách tính).
-- 🔴 = giả định hoặc thiếu nguồn, **cần chốt**.
+- 🔴 = chưa xử lý, đang tìm nguồn. Khi xử lý xong, mỗi mục 🔴 sẽ thành 🟢/🟡, hoặc thành 🔵 **siêu tham số** (khoảng giá trị có nguồn + phân tích độ nhạy) theo [HUONG_DAN.md](HUONG_DAN.md).
 
 ---
 
