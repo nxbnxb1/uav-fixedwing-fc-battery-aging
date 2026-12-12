@@ -58,7 +58,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 ## C. CHƯA ĐỌC: cần tải (số thứ tự = tên file trong thư mục `papers/`; thư mục này chỉ nằm trên máy, không đẩy lên GitHub)
 
-Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [8] Chen 2015, [9] Pei 2008, [10] Wang 2011, [6] Deng 2026, [7] Boukoberine 2022, [5] Yue 2018, [11] de Hoog 2017, [12] Götten 2021, [13] Mus 2025, [14] Pratt 2007 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
+Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [8] Chen 2015, [9] Pei 2008, [10] Wang 2011, [6] Deng 2026, [7] Boukoberine 2022, [5] Yue 2018, [11] de Hoog 2017, [12] Götten 2021, [13] Mus 2025, [14] Pratt 2007, [15] Zhou 2021 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
 **Thư mục `papers/` hiện có:** 1–3, 5–15. Bài mới đánh số tiếp từ **16**.
 
@@ -75,9 +75,9 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | 12 | Götten F., Finger D.F., Havermann M., Braun C., Marino M., Bil C. (2021). Full configuration drag estimation of short-to-medium range fixed-wing UAVs and its impact on initial sizing optimization. *CEAS Aeronaut. J.* 12:589–603. doi:10.1007/s13272-021-00522-w | CC BY nhưng Springer chặn tải tự động | **Đã đọc**: xác nhận C_D0 0,045–0,055 (mo_hinh §3) |
 | 13 | Mus J., Nuyttens D., Vanierschot M., Vandeginste V., Buysschaert F. (2025). Experimental study of the effects of ambient conditions on the performance of open-cathode PEM fuel cells. *J. Power Sources* 660:238467. doi:10.1016/j.jpowsour.2025.238467 | Trả phí | Số liệu cấp stack về nhiệt độ, độ ẩm, áp suất. Hiện chỉ có số liệu một cell ([At17]) |
 | 14 | Pratt J.W., Brouwer J., Samuelsen G.S. (2007). Performance of PEM fuel cells at reduced pressure for aircraft. *J. Propulsion & Power* 23(2). doi:10.2514/1.20535 | CC BY trên eScholarship, nhưng máy này chặn tên miền escholarship.org | **Đã đọc**: siêu tham số γ cho độ cao (mo_hinh §5.1) |
-| 15 | Zhou Y., Ravey A., Péra M.-C. (2021). *Energy Convers. Manag.* 229:113721. doi:10.1016/j.enconman.2020.113721 | Trả phí | **Cần tải lại**: tệp 15.pdf chỉ có trang 1 thật, 17 trang sau là trang trắng chứa chữ giả lorem ipsum (bản xem trước) |
+| 15 | Zhou Y., Ravey A., Péra M.-C. (2021). *Energy Convers. Manag.* 229:113721. doi:10.1016/j.enconman.2020.113721 | Trả phí | **Đã đọc**: không có hệ số 4,881 µV/h và ngưỡng P_max/3 mà Q25 dẫn; xác nhận ΔV_EoL ≈ 60 mV |
 
-Còn cần: **tải lại bài 15** (bản đầy đủ).
+Hiện không còn bài nào cần tải.
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 

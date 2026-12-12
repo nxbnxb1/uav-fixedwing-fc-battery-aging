@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.2)
 
-*12/12/2026. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*12/12/2026. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -254,17 +254,21 @@ V_st(I) = V_st,0(I) − n_cell·ΔV_cell                       (phản hồi v�
 | v_ss (start-stop) | 🔵 0,164–13,79 µV/chu kỳ, danh nghĩa 13,79 | **13,79**: [8] Table 1, thử với quy trình dừng thông thường: purge H₂ bằng N₂ rồi **chờ điện áp tự về 0**, khi đó điện áp hở mạch còn > 0,8 V/cell trong khoảng 5 phút ([9] §3.3.1, §4, Fig. 11). **0,164**: [9] Fig. 12, khi điện áp hở mạch được xả nhanh sau khi dừng (0,0000234 %/chu kỳ × 0,7 V). Danh nghĩa 13,79 vì stack open-cathode nhỏ không có quy trình dừng kiểm soát ([SG14]). [Wa19] mô tả giá trị thấp là "có purge", nhưng thực ra cả hai đều purge; khác nhau ở chỗ có xả điện áp hở mạch hay không. Với 1–2 lần khởi động mỗi nhiệm vụ, hệ số này ít ảnh hưởng đến EMS |
 | v_low (idling) | 8,662 µV/h | 🟢 [8] Table 1. Điều kiện thử: 10 mA/cm², điện áp cell ≤ 0,9 V ([9] §3.3.2). Áp cho vùng P < 0,2·P_max theo [Hu20] |
 | v_high (công suất cao) | 10,00 µV/h | 🟢 [8] Table 1. Điều kiện thử: công suất định mức ở điện áp giới hạn 0,7 V/cell ([9] §3.2, §3.3.4). Áp cho vùng P ≥ 0,8·P_max theo [Hu20] |
-| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | [8] và [9] không đo vùng này. Khoảng lấy từ [De24] Table 3.1 (tổng hợp de Bruijn 2008, Wu 2008). Giá trị 4,881 µV/h của Q25 nằm trong khoảng; nguồn của nó (bài 15) chưa đọc |
+| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | [8] và [9] không đo vùng này. Khoảng lấy từ [De24] Table 3.1 (tổng hợp de Bruijn 2008, Wu 2008). Giá trị 4,881 µV/h của Q25 nằm trong khoảng nhưng **không có nguồn**: hai bài Q25 dẫn là [15] (Table 2 chỉ có 13,79 / 10,00 / 8,66 / 0,0441) và F16 (10,17 / 11,74 / 0,0441 / 23,91) đều không có giá trị này. Ngưỡng P_max/3 của Q25 cũng không có trong hai bài đó |
 | Ngưỡng vùng công suất | 0,2 / 0,8 P_max | 🟢 [Hu20] Table II, [Sh25] Eq. 13–16: đi cùng các tốc độ của [8] |
 | Hệ số môi trường k | 🔵 1,0–1,72, danh nghĩa 1,0 | **1,72**: tỉ số suy giảm xe chạy thực tế / phòng thí nghiệm, đo trên xe buýt ([9] §3.2; [8] Eq. 5). **1,0**: điều kiện phòng thí nghiệm. Shuai et al. 2024 ghi k_p = 1,47 là lỗi chép: 0,00147 là hệ số công suất cao P′₄ của [9] |
-| ΔV_EoL | 10% điện áp cell **tại dòng định mức** = 0,1 × 23,8/40 ≈ **59,5 mV/cell** | 🟡 định nghĩa EoL của [9] §3.2 và [8] Table 2 (giảm 10% tại dòng định mức), áp vào điểm 12,2 A, 23,8 V của Q25 Fig. 6. "ΔV = 0,7 V" trong Q25 là lỗi: 0,7 V là điện áp giới hạn của [9], không phải độ giảm |
+| ΔV_EoL | 10% điện áp cell **tại dòng định mức** = 0,1 × 23,8/40 ≈ **59,5 mV/cell** | 🟡 khớp với 60 mV mà [15] Table 5 dùng. định nghĩa EoL của [9] §3.2 và [8] Table 2 (giảm 10% tại dòng định mức), áp vào điểm 12,2 A, 23,8 V của Q25 Fig. 6. "ΔV = 0,7 V" trong Q25 là lỗi: 0,7 V là điện áp giới hạn của [9], không phải độ giảm |
 
 **Chuyển tải, siêu tham số dạng mô hình** (🔵, quét cả hai đầu):
 - [8] định nghĩa 0,4185 µV cho **một chu kỳ idle → định mức → idle**, tức Σ|ΔP| = 2·P_rated.
 - **Danh nghĩa, quy đổi tương đối** (🟡): N_chg,eq = Σ|ΔP|/(2·P_rated), v_chg = 0,4185 µV.
   - Lý do: cả [8] và [9] đều tính tốc độ suy giảm **trên mỗi cell**, và chu kỳ được định nghĩa bằng điểm làm việc của cell (10 mA/cm² ↔ 0,7 V/cell), không phụ thuộc kích thước stack.
   - Giả thiết còn lại: một nửa biên độ thì gây một nửa hư hại (tuyến tính theo biên độ). [8], [9] chỉ thử chu kỳ toàn biên độ.
-- **Đầu dưới, quy đổi tuyệt đối** (🟢 [Hu20] Table II): v_chg = 0,04185 µV/kW × Σ|ΔP|, tức 0,4185 µV chia cho 10 kW định mức của [8]. Với stack 300 W, giá trị này nhỏ hơn danh nghĩa khoảng 33 lần. Q25 dùng cách tương tự với 0,0441 µV/ΔkW của F16 (xe 4,8 kW).
+- **Đầu dưới, quy đổi theo kW** (🟢 [15] Eq. 21, Table 2; [Hu20] Eq. 19, Table II): ΔV = v·Σ|ΔP|/(1000·n_cell), với ΔP tính bằng W, nên đơn vị thực chất là kW **trên mỗi cell**.
+  - [15] dùng v = 0,0441 µV/ΔkW, lấy từ F16 (xe 4,8 kW). [Hu20] dùng 0,04185 µV/kW, bằng 0,4185 µV/chu kỳ của [8] chia cho 10 kW.
+  - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (🟡 tính từ hai công thức trên).
+  - Nhận xét (🟡): stack của [8] có công suất 100 W/cell, nên một chu kỳ của [8] ứng với 0,2 kW mỗi cell, tức khoảng 2,1 µV cho mỗi kW/cell. Hệ số của [Hu20] nhỏ hơn mức này khoảng 50 lần, nên cách quy đổi theo kW **không nhất quán** với chính [8].
+  - Vì hai đầu khoảng chênh nhau gần 3 bậc độ lớn, phải quét **theo thang logarit**.
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
 
 ### 6.2 Lão hoá pin
@@ -342,4 +346,4 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
 | 4 | ~~Mô hình lão hoá pin sát hơn~~ | đã xét | Bài 11 không dùng được (§6.2); giữ [CA15] |
 | 5 | ~~C_D0 cho UAV cánh bằng cỡ này~~ | **đã giải quyết** | Bài 12 xác nhận khoảng 0,045–0,055 (§3) |
 | 6 | Công suất quạt theo độ cao: ρ/ρ₀ hay (ρ₀/ρ)² | ⚪ | Cần nguồn đo quạt FC ở áp suất thấp |
-| 7 | Hệ số 4,881 µV/h của Q25 | chưa đọc được | Bài 15 tải bị lỗi (chỉ trang 1), cần tải lại |
+| 7 | ~~Hệ số 4,881 µV/h của Q25~~ | **đã xét** | Không có trong [15] và F16; giữ v_mid là siêu tham số 1–6 µV/h |

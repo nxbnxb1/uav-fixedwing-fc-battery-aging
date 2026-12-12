@@ -158,8 +158,25 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - **Lỗi:** dữ liệu thô Table 3 không nhất quán (R ≠ V/I; dòng ghi "039"); điểm áp suất cuối ghi khác nhau (25,3 / 23,3 / 23,8 kPa).
 - Bài dẫn lại số liệu cấp hệ thống của Plug Power và Ballard; đó không phải số đo của chính bài.
 
-## [15] Zhou, Ravey, Péra 2021: **chưa đọc được**
-- Tệp tải về chỉ có trang 1 thật (abstract); 17 trang sau là trang trắng chứa chữ giả lorem ipsum. Cần tải lại.
+## [15] Zhou, Ravey, Péra 2021, *Energy Convers. Manag.* 229:113721 (đã đọc toàn văn, bản tải lần 2)
+- **Nền tảng:** xe sedan (ADVISOR), PEMFC 30 kW, 300 cell; pin A123 ANR26650M1, 97S10P, 7,4 kWh. EMS dạng MPC + DP với dự báo tốc độ bằng chuỗi Markov học trực tuyến (OL-MC); bước 1 s, H_p = 10 s.
+- **Lão hoá FC** (Eq. 5, Table 2): start-stop 13,79 µV/chu kỳ; công suất cao 10,00 µV/h; công suất thấp 8,66 µV/h (ba giá trị này dẫn [8]); chuyển tải **0,0441 µV/ΔkW** (dẫn F16).
+  - Ngưỡng vùng: thấp ≤ 0,2·P_max, cao ≥ 0,8·P_max.
+  - **Không có** hệ số công suất trung bình 4,881 µV/h, cũng không có ngưỡng P_max/3 mà Q25 dẫn tới bài này.
+- **Eq. 21:** chi phí chuyển tải = α_shift·Σ|ΔP_FC|·ΔT/(1000·N_FC), N_FC = 300 cell. Tức ΔP được quy về **kW trên mỗi cell**.
+- **Table 5:** U_EoL = 60000 µV (60 mV/cell, dẫn Hua 2020). Eq. 35: D_FC = ΔU_permitted/(k·ΔU_rate), lấy k = 1.
+- **Lão hoá pin:** dùng mô hình Wang 2011 (Eq. 9–10, Table 4: B = 31630 / 21681 / 12934 / 15512).
+  - Eq. 11–13: SoH = 1 − ∫|i_cell|dt/(2·N_EoL·Q_cell). Hệ số 2 là do tính cả dòng sạc lẫn xả, nhất quán với Ah chỉ tính phần xả của Wang.
+  - EoL pin = mất 20% dung lượng.
+- **Kết quả** (WLTP Class 3, Fig. 9):
+  - Độ giảm điện áp FC: DP 14,06 µV; MPC tối thiểu chi phí 15,82 µV; MPC tối thiểu H₂ 16,51 µV; luật 17,55 µV (text ghi 17,26).
+  - H₂: 0,1709 / 0,1825 / 0,1848 / 0,2287 kg.
+  - Trung bình 5 chu trình: chi phí giảm 14,17% so với luật, 2,23% so với MPC tối thiểu H₂; tuổi thọ FC 1638 h, dài hơn chiến lược luật 8,48%.
+- **Start-stop chiếm phần lớn chi phí** (Fig. 10, 12). Khuyến nghị giữ FC luôn bật, công suất tối thiểu khoảng 100 W.
+- **Lỗi:**
+  - Độ giảm điện áp của chiến lược luật ghi 17,26 µV trong text nhưng 17,55 µV trong Fig. 9.
+  - Mục (6) của kết luận viết "non-horizontal road" trong khi mô hình là đường bằng.
+  - Các dấu trừ trong Eq. 10, 13 bị mất khi trích xuất text.
 
 ## [3] Boukoberine, Zia, Benbouzid, Zhou, Donateo 2021, *Energy Conv. Manag.* 236:113987 (bản HAL, đã đọc toàn văn) → LOẠI
 
