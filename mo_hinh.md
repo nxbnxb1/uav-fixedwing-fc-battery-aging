@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.2)
 
-*12/12/2026. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*12/12/2026. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -98,6 +98,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 - **Kiểm chứng độc lập:** C_D0 ≈ 0,045–0,055.
   - [We24] Table 2: C_D0 = 0,050 đo trong hầm gió cho UAV cánh bằng 5,5 kg.
   - [Re22] Table 4.3: khung VTOL (boom + rotor dừng) cộng thêm ΔC_D ≈ 0,005–0,01 so với máy bay sạch.
+  - [12] Table 3 (CFD toàn cấu hình, 10 UAV cánh bằng 25–630 kg, có càng và turret): C_D0 = 0,030–0,062, trung bình khoảng 0,043. UAV 1 có cỡ gần nhất (25 kg, S = 1 m², AR 10,9, Re 0,5·10⁶): **C_D0 = 0,052–0,053**. Bài không có cấu hình VTOL và không cho e hay η, nên hai siêu tham số giữ nguyên.
   - Các ô có η_tot = 0,70 vượt khoảng này. Do đó η_tot gần 0,60–0,65 nhất quán hơn.
 - Ở đúng điểm hành trình chuẩn, P_load luôn bằng 690 W bất kể (e, η). Hai siêu tham số chỉ ảnh hưởng khi bay **lệch điểm thiết kế** (đổi tốc độ, leo, vòng). Phân tích độ nhạy tập trung vào các pha đó.
 - Q25 không nói 690 W đã gồm điện tử hay chưa. Nếu đã gồm khoảng 15–45 W (§4), C_D0 giảm khoảng 2–7%; mức này nằm trong khoảng độ nhạy.
@@ -181,12 +182,25 @@ E0 = 34,345 V   A = 2,479 V   i0 = 0,752 A   R = 0 Ω   m = 0,218 V   n = 0,229 
 - Q25 viết ṁ = a·n_cell·P/v với a = 6,3·10⁻⁴; hai cách viết tương đương.
 - Viết theo I tránh phải đọc P/v, vì Q25 không ghi rõ n_cell nằm ở tử số.
 
-**Ảnh hưởng độ cao** (🟡 [At17] Fig. 12):
-- Quy dòng điện về mực nước biển: I_eff = I·p₀/p_amb, rồi tra V_st,0(I_eff).
-- Theo [At17], suy giảm theo độ cao chủ yếu do áp suất riêng phần O₂ giảm.
-- Hạn chế: [At17] đo trên **một cell**, và quy luật này là suy luận từ hình, bài không fit thành công thức.
-- Ở 1000 m, p₀/p = 1,13. Với EV-350 bay thấp, ảnh hưởng này nhỏ, nhưng vẫn giữ để nhất quán với khoảng trống nghiên cứu số 5.
-- Công suất quạt tỉ lệ ρ/ρ₀ (🟢 [DBF26] Eq. 16).
+**Ảnh hưởng độ cao** (🔵):
+```
+I_eff = I·(p₀/p_amb)^γ,   V_st = V_st,0(I_eff),   γ ∈ [1; 1,8], danh nghĩa 1
+```
+- **γ = 1:** [14] Eq. 5 và 7 (Butler–Volmer, i₀ ∝ p_O2 với y = 1). Với dạng Tafel, nhân dòng với p₀/p cho kết quả **đúng hoàn toàn** cho tổn thất kích hoạt. Khớp với suy luận từ [At17] Fig. 12.
+- **γ = 1,8:** khi giảm áp từ 101 xuống 70 kPa, [14] đo được mức giảm 0,035 V/cell, gấp khoảng 1,8 lần mức chỉ do động học (0,019 V/cell). Phần dư được tác giả quy cho khuếch tán Knudsen trong lớp xúc tác. Đầu khoảng này độ tin cậy thấp: chỉ một điểm, ở khoảng 24 mA/cm², trên stack thụ động nhỏ.
+- **Hạn chế:** cách nhân này áp cả lên tổn thất ohm, trong khi [14] coi R_cell không phụ thuộc áp suất. Vì vậy ở dòng cao, mô hình có thể phạt quá tay.
+- **Độ lớn:** ở 1000 m, p₀/p = 1,13. [14] cho khoảng 1,6% điện áp (ước tính từ ANOVA). Trong vùng 100–1000 m, ảnh hưởng của áp suất nhỏ hơn ảnh hưởng của nhiệt độ, độ ẩm và quạt.
+
+**Nhiệt độ và độ ẩm môi trường** (🔵 [13], stack open-cathode H3 Dynamics 250 W, 37 cell, đo ở 0–35 °C, RH 9–81%):
+- **Hệ số nhân công suất net k_amb ∈ [0,95; 1,05]**, danh nghĩa 1 (điểm chuẩn 25 °C, RH 50% nằm giữa khoảng).
+  - Ở dòng định mức, công suất net dao động 244–257 W ([13] Table 3–5, Fig. 6).
+  - Đầu dưới ứng với 35 °C khô (RH 9%), đầu trên với 35 °C ẩm (RH 75%).
+  - Ở ≤ 25 °C, RH gần như không ảnh hưởng.
+- **Quạt:** [13] Eq. 3: P_fan = 0,415 + 28,23·PWM^2,391 W, tối đa khoảng 28,6 W.
+  - Ở ≤ 25 °C quạt tốn < 2 W; ở 35 °C và 9 A tốn 12–15 W, tức 4,5–5,9% công suất thô (Fig. 7a).
+  - Giá trị này nằm trong khoảng siêu tham số P_aux,fc = 10–30 W ở bảng trên. Mức tối thiểu 10 W của Q25 còn gồm bộ điều khiển và van.
+- **Mâu thuẫn chưa giải quyết** (⚪): [DBF26] Eq. 16 cho P_fan ∝ ρ/ρ₀ ở **cùng tốc độ quạt**. Nhưng để giữ cùng lưu lượng khối làm mát, quạt phải quay nhanh hơn khi không khí loãng hơn; theo định luật đồng dạng của quạt, P_fan ∝ (ρ₀/ρ)², tức ×1,22 ở 1000 m. Kết luận này là tính toán của chúng ta, không có trong bài nào đã đọc. Ảnh hưởng chỉ đáng kể khi trời nóng, vì ở ≤ 25 °C quạt tốn < 2 W.
+- **Nhiệt độ stack ở tải cao:** 40–45 °C ([13] Fig. 8a). Dùng nếu cần mô hình nhiệt.
 
 ### 5.2 Pin LiPo 6S1P
 
@@ -280,6 +294,9 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
   - Table 3: B = 31630 / 21681 / 12934 / 15512 tại C/2, 2C, 6C, 10C (bài gọi là "A values").
   - Ah = số chu kỳ × DOD × 2 Ah, tức **chỉ tính throughput xả** trên cell A123 26650 (2,2 Ah, hạ định mức xuống 2 Ah). Quy đổi cho pack: Ah_n = Ah_xả,pack × 2/32.
   - Mô hình fit ở 15–60 °C; số liệu 0 °C bị loại vì cơ chế lão hoá có thể khác ([10] §3.1).
+- **[11] de Hoog 2017 đã đọc, không dùng làm mô hình chính.**
+  - Lý do: không công bố hệ số phần chu kỳ; phương trình phần lưu kho in ra không tái tạo được; không có tăng điện trở; chỉ thử tới 2C, trong khi VTOL khoảng 5,5C; kiểm chứng dự báo lệch khoảng 2 lần.
+  - Chỉ dùng làm dẫn chứng cho hai điểm: (a) tách lão hoá thành phần lưu kho cộng phần chu kỳ; (b) C-rate không đáng kể trong khoảng C/3–2C với NMC (Table 4).
 - **Phương án thay thế để phân tích độ nhạy:** mô hình LCO-pouch của [Sx20] Ch. 3 Eq. 3.2. Mô hình NREL ([Sm17]) đầy đủ hơn (lịch + chu kỳ), nhưng cần hàm thế anode U₋(SOC) mà bài không cho. Để dành cho bản sau.
 
 ## 7. Môi trường
@@ -295,7 +312,7 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
 | h > 2000 ft | L = 1750 ft, σ theo Fig. 7 | 🟢 MIL-F-8785C §3.7.2 |
 | 1000–2000 ft | Tiêu chuẩn không quy định; dùng dạng MIL-F-8785B: L_u = L_v = 1750^(2/3)·h^(1/3), không có khoảng trống | 🟢 [Ma18] §III |
 | Tần số cập nhật gió giật | f ≤ 2V/(60c̄) ≈ 2,4 Hz | 🟢 [Ma18] §III.D; 🟡 c̄ = 0,29 m |
-| Độ cao → FC | xem §5.1 | 🟡 [At17] |
+| Độ cao, nhiệt độ, độ ẩm → FC | xem §5.1 | 🔵 [14], [13], [At17] |
 
 - Khí quyển dùng độ cao so với mực nước biển (MSL); gió rối dùng độ cao so với mặt đất (AGL). Cần phân biệt trong code.
 - Ví dụ (🟡) cho bảng tham chiếu [BM] Table 4.1 (từ Langelaan 2010) ở 50 m: rối nhẹ L_u = 200 m, σ_u = 1,06 m/s, σ_w = 0,7 m/s. Giá trị này khớp với công thức MIL-F-8785C.
@@ -313,6 +330,7 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
    - e, η_tot,cr, P_avionics, P_aux,fc, k_purge
    - R_pack, SOC_min, Ratio
    - v_ss, v_mid, dạng v_chg, k
+   - γ (độ cao), k_amb (nhiệt độ/độ ẩm)
 
 ## 9. Những điểm còn mở
 
@@ -321,5 +339,7 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
 | 1 | V_OC(SOC) của pack 32 Ah, có phải LiHV không | ⚪ | Datasheet pack (Tattu/Mugin): bạn có không? |
 | 2 | Độ cao hành trình | ⚪ | Tham số kịch bản; cần biết nhiệm vụ mục tiêu của nhóm |
 | 3 | ~~Định nghĩa chu kỳ chuyển tải trong Chen 2015~~ | **đã giải quyết** | [8] §2: stack 10 kW; một chu kỳ = idle ↔ định mức |
-| 4 | Mô hình lão hoá pin sát hơn (NMC 20 Ah, có cả lịch lẫn chu kỳ) | tuỳ chọn | Bài 11 (de Hoog 2017) |
-| 5 | C_D0 có nguồn trực tiếp cho UAV cánh bằng 10–40 kg | tuỳ chọn | Bài 12 (Götten 2021) |
+| 4 | ~~Mô hình lão hoá pin sát hơn~~ | đã xét | Bài 11 không dùng được (§6.2); giữ [CA15] |
+| 5 | ~~C_D0 cho UAV cánh bằng cỡ này~~ | **đã giải quyết** | Bài 12 xác nhận khoảng 0,045–0,055 (§3) |
+| 6 | Công suất quạt theo độ cao: ρ/ρ₀ hay (ρ₀/ρ)² | ⚪ | Cần nguồn đo quạt FC ở áp suất thấp |
+| 7 | Hệ số 4,881 µV/h của Q25 | chưa đọc được | Bài 15 tải bị lỗi (chỉ trang 1), cần tải lại |

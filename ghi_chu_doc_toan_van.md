@@ -106,6 +106,61 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Eq. 7 thiếu khối lượng mol và hệ số 2 trong công thức H₂.
   - Con số tiết kiệm €1450 dùng số liệu của Ballard, không phải của module đang thử.
 
+## [5] Yue, Jemei, Gouriveau, Zerhouni 2018, IEEE VPPC (đã đọc toàn văn) → TRUNG BÌNH
+- **Nền tảng:** xe điện Tazzari Zero, 698 kg. FC 16 kW làm bộ kéo dài tầm hoạt động; pin LiFePO₄ 80 V 40 Ah nằm trên bus là nguồn chính (Table I). Chỉ mô phỏng, chu trình WLTC Class 2.
+- **Dự báo RUL:** particle filter với mô hình hai hàm mũ (Eq. 3; hệ số a, b, c, d không công bố), huấn luyện trên dữ liệu một cell của NASA. EoL pin = mất 30% dung lượng; EoL FC = suy giảm 10% (chỉ định nghĩa, không dùng).
+- **EMS:** mờ Mamdani, đầu vào P_dem, SOC, RUL_bat (0–1500 h); 36 luật (Table II). RUL ngắn thì tăng dòng FC thêm một bậc. RUL chỉ đưa vào **một lần**, tại giờ thứ 200. Sức khoẻ FC không vào EMS.
+- **Mô hình hao mòn pin dùng để đánh giá** (Eq. 5–7): Ah có trọng số, F(SOC) = 1 + 3,25(1 − SOC)², G(i) = 1 + 0,45 hoặc 0,55·|i|/i_nom.
+- **Kết quả:** hao mòn pin giảm 4,75% (Fig. 10). Không có số liệu H₂ hay lão hoá FC.
+- **Lỗi:**
+  - Sai số RUL ghi 6,8% không khớp số liệu (tính lại được 7,5–11,9%).
+  - Tên tập mờ giữa Fig. 7 và Table II không khớp nhau.
+  - Dữ liệu dự báo (một cell NASA) không khớp với pack thật trên xe.
+- **Ý tưởng dùng được:** đưa SOH (chuẩn hoá 0–1) của **cả hai** nguồn vào EMS và cập nhật sau mỗi nhiệm vụ.
+
+## [11] de Hoog et al. 2017, *Applied Energy* 200:47 (đã đọc toàn văn) → không dùng làm mô hình chính
+- **Cell:** pouch NMC/graphite EIG 20 Ah, 3,65 V, tối đa 5C (Table 1). 146 cell, 36 điều kiện chu kỳ và 30 cell lưu kho, khoảng 2,5 năm thử.
+- **Phần chu kỳ** (Eq. 1): mặt đa thức RCD(FEC, DoD) ở 25/35/45 °C. **Không công bố hệ số.** Ảnh hưởng của SOC trung bình chỉ đo ở 35 °C. Bỏ qua C-rate vì chênh lệch nhỏ trong khoảng C/3–2C (Table 4: độ dốc 0,0090 / 0,0089 / 0,0102).
+- **Phần lưu kho** (Eq. 4–5, Table 5): f = a·t^b·SOC^c + d·t·SOC. In ra không tái tạo được: không ghi đơn vị, và d3 viết là "001928".
+- **Cách cộng:** lão hoá tổng = chu kỳ + lưu kho (cộng chồng). Không có mô hình tăng điện trở.
+- **Kiểm chứng:** với chu trình WLTC "normal", dự báo 6,36% so với đo 3,32% sau 17 tháng (lệch khoảng 2 lần, Table 7).
+- **Lỗi khác:** cột "RMSE" không khớp số liệu; Eq. 1 không có số hạng chéo; khoảng hợp lệ ghi khác nhau giữa abstract và thân bài.
+
+## [12] Götten et al. 2021, *CEAS Aeronaut. J.* 12:589 (đã đọc toàn văn, CC BY)
+- **Phương pháp:** CFD URANS (StarCCM+, k-ω SST, chảy rối hoàn toàn) cho 10 UAV giám sát cánh bằng, 25–630 kg, dựng lại hình học bằng OpenVSP. Cánh dùng NACA 0015 ở góc 0°, nên chỉ có lực cản ở lực nâng bằng 0; hiệu chỉnh sang NACA 4415 bằng ×1,08 cho cánh. Không mô hình hoá hệ đẩy.
+- **Eq. 1:** C_D,min = C_feq·S_wet/S_ref.
+- **Table 3:** C_D0 = 0,030–0,062; C_feq trung bình 0,01084 (0,01115 sau hiệu chỉnh). UAV 1 (25 kg, S = 1 m², S_wet = 4 m²): C_D0 = 0,0516 / 0,0528.
+- **Fig. 11, tỉ trọng lực cản trung bình:** càng 28%, turret 19%, cánh 27%, thân 17%, đuôi 5%. Lực cản áp suất chiếm 57–73%.
+- **Kiểm chứng:** so với hầm gió Pioneer, sai lệch trong 5% đến khoảng 8° góc tấn.
+- **Lỗi:** C_feq trung bình in thành 0,1084; hiệu chỉnh của UAV 5 là +7,5% trong khi bài ghi < 3%; tỉ trọng 53% trong text không khớp 49% trong Fig. 11.
+- **Không có** cấu hình VTOL, không có e, không có η.
+
+## [13] Mus et al. 2025, *J. Power Sources* 660:238467 (đã đọc toàn văn)
+- **Stack:** H3 Dynamics HES A250: 250 W net ở 8,9 A, 37 cell, open-cathode, một quạt vừa cấp O₂ vừa làm mát. Purge kèm ngắn mạch 50–100 ms mỗi 10 s.
+- **Điều kiện thử:** buồng khí hậu, 6 điều kiện từ 0 đến 35 °C, RH 9–81%. Không thay đổi áp suất.
+- **Eq. 3, quạt:** P_fan = 0,41453 + 28,2302·PWM^2,391 W (R² = 0,9945).
+- **Table 3:** ở 35 °C, khô (RH 9%) kém ẩm (RH 75%) 1,36 W tại 1 A và 13,03 W tại 9 A (4,1–5,3%).
+- **Table 5:** chênh lệch công suất thô lớn nhất 15,69 W (6,2%) tại 9 A.
+- **Fig. 7a:** quạt < 2 W ở ≤ 25 °C; ở 35 °C và 9 A tốn 12–15,2 W.
+- **Fig. 8:** nhiệt độ stack 40–45 °C ở tải cao.
+- **Không có** công thức hiệu chỉnh theo môi trường và không nghiên cứu lão hoá.
+- **Lỗi nhỏ:** Table 4 hàng 5 A ghi 62,3% nhưng đúng là 62,7%; dòng định mức ghi 8,9 A và 9 A ở hai chỗ.
+
+## [14] Pratt, Brouwer, Samuelsen 2007, *J. Propulsion & Power* 23(2):437 (đã đọc toàn văn)
+- **Stack:** DCH Enable, thụ động (không quạt), 23 cell × 13 cm², dòng rất thấp (khoảng 24–60 mA/cm²).
+- **Điều kiện thử:** buồng chân không 10–101 kPa, thiết kế thí nghiệm + ANOVA.
+- **Eq. 1, 3–7:** p_O2 = x_O2·P; Nernst; Butler–Volmer với i₀ ∝ p_O2^y, y = 1.
+- **Kết quả tại 50 Ω:**
+  - Giảm áp 101 → 70 kPa: −0,035 V/cell (bài in nhầm "0,35").
+  - Giảm áp 101 → 23 kPa: −0,13 V/cell.
+  - Áp thấp kèm lưu lượng khí thấp: −0,28 V/cell.
+- Nhiệt độ và RH không có ý nghĩa thống kê trong khoảng thử.
+- **Lỗi:** dữ liệu thô Table 3 không nhất quán (R ≠ V/I; dòng ghi "039"); điểm áp suất cuối ghi khác nhau (25,3 / 23,3 / 23,8 kPa).
+- Bài dẫn lại số liệu cấp hệ thống của Plug Power và Ballard; đó không phải số đo của chính bài.
+
+## [15] Zhou, Ravey, Péra 2021: **chưa đọc được**
+- Tệp tải về chỉ có trang 1 thật (abstract); 17 trang sau là trang trắng chứa chữ giả lorem ipsum. Cần tải lại.
+
 ## [3] Boukoberine, Zia, Benbouzid, Zhou, Donateo 2021, *Energy Conv. Manag.* 236:113987 (bản HAL, đã đọc toàn văn) → LOẠI
 
 - Nền tảng: quadcopter DJI M100 với module Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của một hexacopter Y6 1,9 kg chạy pin (260 s), lặp lại thành 42 phút.
