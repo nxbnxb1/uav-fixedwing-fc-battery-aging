@@ -4,6 +4,75 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 ---
 
+## [1] G23: Gao, Lei, Yao, Zhang, Zhang 2023, *Energy* 283:129092 (bản PDF bạn cung cấp, 13 trang, đã đọc toàn văn)
+
+- **Nền tảng** (Sec. 2.1, Table 3): UAV **cánh bằng** hai cánh, 40 kg, sải cánh 4,39 m, dài 2,43 m, bay hành trình 35 m/s, vận tốc thất tốc 18 m/s, độ cao 10–1000 m. Động cơ đẩy phân tán: 4 phân đoạn × 6 động cơ. Có tải nhiệm vụ dạng xung (radar).
+- **Hệ nguồn** (Fig. 3, Sec. 2.2–2.3):
+  - FCS 8 kW gồm 5 stack Doosan ST 2.2 (mỗi stack 1,6 kW) mắc song song, qua boost converter.
+  - Pin Li-ion 80 V 20 Ah **nối thẳng** vào bus 80 V.
+  - Mô hình FC dựng từ efficiency map đo trên bench, sai số ≤ ±1,89%. Mô hình pin R-int, sai số ≤ ±2,01%.
+- **Mô hình lão hoá FC** (Eq. 5, Table 1, lấy từ Chen, Pei, Song 2015 [34]):
+  - ΔVfc = k1·n1 + k2·n2 + k3·t3 + k4·t4
+  - Tải quá độ 0,4815 µV/(kW/s); start-stop 13,79 µV; idling 8,622 µV/h; công suất cao 10,00 µV/h.
+  - Hết tuổi thọ (EoL) khi điện áp giảm 10%.
+- **Mô hình lão hoá pin** (Eq. 7–8, Table 2, lấy từ Wang 2011 [37]):
+  - ΔQ = M(c)·exp(−Ea/RT)·A^z, với z = 0,55.
+  - **Ea = 31700 − 307,3·c** (trong khi Q25 ghi 370,3; xem cảnh báo bên dưới).
+  - M = 31630 / 21681 / 12934 / 15512 tại c-rate 0,5 / 2 / 6 / 10.
+  - EoL khi mất 20% dung lượng.
+- **Hàm chi phí** (Eq. 13–16), phần thưởng r = −(C_H2 + C_fc + C_bat):
+  - C_H2: giá H₂ 6,9 USD/kg, cộng phần H₂ tương đương của ΔSoC.
+  - C_fc = p_fc·Pmax·ΔV/ΔV_EoL, với p_fc = 560 USD/kW.
+  - C_bat = p_bat·E_bat·ΔQ/ΔQ_EoL, với p_bat = 720 USD/kWh.
+- **Phương pháp** (Sec. 3–4):
+  - Bài toán CMDP giải bằng TD3.
+  - State gồm vị trí, độ cao, vận tốc, tư thế, SoC, SoC_ref, P_fc và chi phí. Action là dòng tham chiếu FC.
+  - Bộ tối ưu an toàn: giải QP để chiếu action vào miền SoC ∈ [0,4; 0,9], dùng mô hình tuyến tính một bước học từ dữ liệu offline (Eq. 24–26).
+  - Ràng buộc FC: dòng 0–200 A, tốc độ thay đổi dòng ±40 A/s.
+- **Huấn luyện** (Sec. 5.1): 3 profile bay, mỗi profile 300 s. Gió Dryden. Tải nhiệm vụ 3–4 kW trong 50 s, bật tại giây thứ 150. SoC ban đầu ngẫu nhiên.
+- **Kiểm chứng** (Sec. 5.3): mô phỏng trên quỹ đạo tứ giác chưa xuất hiện khi huấn luyện, so với DP (cận trên) và ECMS (cận dưới).
+- **Kết quả** (Table 4, đã tự kiểm tra lại phép tính):
+  - Chi phí chuyến bay: DP 0,4534; ECMS 0,5526; SDRL 0,4718 (SDRL đạt 96,1% so với DP).
+  - SDRL so với ECMS: chi phí H₂ −15,3%, chi phí suy giảm FC −18,5%, tổng chi phí −14,6%. Chi phí suy giảm pin lại **tăng** (0,0095 → 0,0181).
+  - Tỷ lệ điểm làm việc FC nằm trong vùng bình thường: DP 99,5%, SDRL 93,05%, ECMS 65,7%.
+  - Stress σ: DP 0,107, SDRL 0,129, ECMS 0,140.
+  - Không vi phạm ràng buộc SoC trong cả huấn luyện lẫn triển khai (Fig. 9).
+- **Hạn chế**:
+  - Chỉ mô phỏng. Dữ liệu không được chia sẻ.
+  - Nhiệm vụ chỉ dài 300 s, nên chi phí lão hoá là chi phí **trong một chuyến**.
+  - **SOH không có trong state**, nên chính sách không thích nghi khi FC hoặc pin đã lão hoá tích luỹ. Đây chính là khoảng trống mà đề tài có thể nhắm vào.
+- ⚠️ **Cảnh báo**:
+  - (1) Abstract ghi "giảm 15,3% suy giảm FC", nhưng Table 4 cho thấy 15,3% là mức giảm chi phí H₂; suy giảm FC giảm 18,5%.
+  - (2) Eq. 5 gọi ΔV là "phần trăm" nhưng hệ số lại có đơn vị µV.
+  - (3) Hệ số của Gao **khác Q25**: tải quá độ 0,4815 µV/(kW/s) so với 0,0441 µV/ΔkW; idling 8,622 so với 8,662 µV/h; Ea 307,3 so với 370,3. Cần đọc **Chen 2015** và **Wang 2011** gốc để biết bên nào đúng trước khi dùng các hệ số này.
+- **Liên quan: CAO.** Đây là bài duy nhất đã đọc có UAV cánh bằng + FC + pin, với chi phí lão hoá của **cả hai** nguồn nằm trong hàm mục tiêu của EMS.
+
+## [3] Boukoberine, Zia, Benbouzid, Zhou, Donateo 2021, *Energy Conv. Manag.* 236:113987 (bản HAL, đã đọc toàn văn) → LOẠI
+
+- Nền tảng: quadcopter DJI M100 với module Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của một hexacopter Y6 1,9 kg chạy pin (260 s), lặp lại thành 42 phút.
+- Chiến lược: RB (FC chạy công suất cố định), FSRB (chia tần số + luật theo SOC) và ECMS (hệ số tương đương λ theo SOC, Eq. 1–3, giải bằng fmincon).
+- Kết quả: H₂ 22,047 / 22,004 / 21,385 g; ECMS giảm 3% (Table 4).
+- **Không có mô hình lão hoá nào.** Câu "kéo dài tuổi thọ" chỉ là nhận định định tính.
+- ⚠️ Mâu thuẫn số liệu:
+  - RB cho FC chạy 800 W, trong khi công suất liên tục tối đa của FC là 650 W (Table 3).
+  - Tải đỉnh 1319 W lấy từ một drone khác.
+  - Điện áp FC 21,5 V nằm ngoài dải 25,2–29,6 V của datasheet.
+  - Con số "+21,81 phút kỷ lục thế giới" chỉ là ngoại suy tuyến tính 3% × 12 h 7 min.
+- Lý do loại: multirotor, không có lão hoá, chất lượng số liệu kém.
+
+## [2] B19: Boukoberine, Zhou, Benbouzid 2019, *Applied Energy* 255:113823 (bản HAL, 56 trang, đã đọc toàn văn) → liên quan THẤP–TRUNG BÌNH
+
+- Review rộng, chủ yếu mô tả. Khoảng 1/4 thân bài nói về phân loại và ứng dụng UAV. Trong 176 tài liệu tham khảo, chỉ khoảng 11 bài thực sự về EMS cho UAV.
+- **Kiến trúc** (Sec. 3.3.1, Sec. 4, Table 11):
+  - FC có hằng số thời gian cỡ giây; tải thay đổi nhanh gây thiếu nhiên liệu, ảnh hưởng tuổi thọ (trích [147]).
+  - Kiểu passive có nhược điểm "Sources Reduced lifetime".
+  - Không có phương pháp định cỡ.
+- **EMS được tổng hợp** (Sec. 4, Table 13): rule-based (Lee 2014 [167]: FC giới hạn 50–180 W, SOC tối thiểu 45%), fuzzy (Zhang 2018 [164]) và một nghiên cứu DP (Bradley 2009 [174]). **Không** có ECMS, MPC hay RL.
+- **Lão hoá**: gần như không đề cập. Không có mô hình lão hoá, không có SOH, không có EMS theo suy giảm. Tuổi thọ chỉ được bảo vệ gián tiếp qua ngưỡng SOC và cửa sổ công suất FC.
+- Kết luận (Sec. 5): EMS dành riêng cho UAV còn ít, ít được bay thử, năng lực tính toán trên khoang hạn chế. Tối ưu offline theo nhiệm vụ là một xu hướng.
+- ⚠️ Lỗi bảng: Table 3 lặp [107]; Table 13 ghi nhầm [23]; Table 10 đảo ngược mật độ năng lượng và mật độ công suất của pin; nhiều lỗi đánh máy.
+- **Cách dùng**: trích dẫn làm nền về kiến trúc FC/pin cho UAV, và làm ví dụ cho nhận định "tuổi thọ được nêu là mục tiêu nhưng chưa được giải quyết" ở thời điểm 2019. Một số tài liệu dẫn có thể cần sau: Gong & Verstraete 2017 IJHE (review FC cho UAV cánh bằng nhỏ), Lee et al. 2014 IEEE TAES.
+
 ## Q25: Quintana et al. 2025, *Energies* 18(12):3101 (CC BY)
 
 - **Nền tảng** (Sec. 2.3, Table 1): Mugin EV-350, VTOL cánh bằng (4 rotor nâng + 1 pusher), MTOW 22 kg, sải cánh 3,5 m, bay hành trình 21 m/s.

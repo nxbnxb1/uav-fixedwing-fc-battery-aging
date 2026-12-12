@@ -16,6 +16,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 | Mã | Tài liệu | Vì sao dùng |
 |---|---|---|
+| **G23** [1] | Gao Q., Lei T., Yao W., Zhang X., Zhang X. (2023). A health-aware EMS for fuel cell hybrid electric UAVs based on safe reinforcement learning. *Energy* 283:129092. [doi:10.1016/j.energy.2023.129092](https://doi.org/10.1016/j.energy.2023.129092) | **Sát đề tài nhất.** UAV cánh bằng 40 kg, FCS 8 kW + pin 80 V 20 Ah. Hàm thưởng gồm chi phí H₂, **suy giảm điện áp FC** (dạng Pei/Chen 2015) và **suy giảm dung lượng pin** (dạng Wang 2011). Giải bằng TD3 kèm bộ tối ưu an toàn (QP). So với ECMS: tổng chi phí −14,6%, chi phí suy giảm FC −18,5%. Hạn chế: chi phí lão hoá chỉ tính **trong một chuyến bay 300 s**; SOH tích luỹ **không** nằm trong state. Hệ số lão hoá lệch so với Q25, cần kiểm tra lại bài gốc. |
 | **Q25** | Quintana J.A., Bordons C., Esteban S., Delgado J. (2025). Hybrid Powerplant Design and Energy Management for UAVs. *Energies* 18(12):3101. [doi:10.3390/en18123101](https://doi.org/10.3390/en18123101) | Sát nhất về nền tảng: UAV VTOL cánh bằng Mugin EV-350, 22 kg, 3×300 W PEMFC + LiPo 6S 32 Ah. Có **cả hai mô hình lão hoá kèm tham số**: FC dạng Pei (start-stop / công suất thấp / chuyển tải / công suất trung bình / công suất cao), pin dạng Arrhenius–Ah-throughput. Phát hiện quan trọng: EMS fuzzy tiết kiệm H₂ nhất nhưng làm **FC suy giảm nhiều nhất** (Fig. 18), tức có đánh đổi giữa kinh tế và lão hoá. EMS **không** dùng SOH làm đầu vào. |
 | **M24** | Mus J. et al. (2024). A review of the impact of ambient conditions and degradation in hybrid fuel cell powered UAVs. *J. Power Sources* 624:235571. [doi:10.1016/j.jpowsour.2024.235571](https://doi.org/10.1016/j.jpowsour.2024.235571) | Review tập trung vào **UAV cánh bằng** dùng PEMFC open-cathode. Liệt kê 13 nghiên cứu định cỡ FC/pin cho UAV cánh bằng, **không nghiên cứu nào** đưa lão hoá hay điều kiện môi trường vào. Mục 5 kêu gọi trực tiếp "health-aware EMS". Dùng làm luận cứ cho khoảng trống nghiên cứu. |
 
@@ -42,6 +43,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | K26b | Kim J. et al. (2026). Motion-Specific Battery Health Assessment for Quadrotors. arXiv:2603.12791 | Dòng quá độ (chứ không chỉ năng lượng tiêu thụ) làm pin lão hoá nhanh hơn, là luận cứ cho việc làm trơn dòng pin |
 | A24 | Alcibar J. et al. (2024). Hybrid Probabilistic Battery Health Management for Inspection Drones. arXiv:2405.00055 | Giám sát sức khoẻ pin có ước lượng bất định |
 | G16 | Goebel K., Saha B. Prognostics Applied to Electric Propulsion UAV. NASA NTRS 20160009528 | Dự báo EOD trực tuyến bằng particle filter trên UAV cánh bằng Edge 540T |
+| B19 [2] | Boukoberine M.N., Zhou Z., Benbouzid M. (2019). A critical review on UAV power supply and energy management. *Applied Energy* 255:113823 | Nền tảng về kiến trúc FC/pin cho UAV. Gần như không nói gì về lão hoá, tức "tuổi thọ là mục tiêu được nêu nhưng chưa được giải quyết" |
 | S25 | Sperlì C. et al. (2025). HUMS for UAV hybrid power system using digital twin and AI. PHM Society 2025 | Đúng nền tảng UAV PV + pin + FC, nhưng chỉ chẩn đoán lỗi, không có EMS theo lão hoá |
 
 ## B. Đã đọc toàn văn và LOẠI (không liên quan hoặc chất lượng kém)
@@ -52,28 +54,27 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 | Pourrahmani H. et al. (2022). *Batteries* 8(7):73 | EMS ngưỡng đơn giản, không có lão hoá, nhiều lỗi vật lý (255 cell ở 24 V, định nghĩa C-rate sai) |
 | Rakhtala Rostami S.M. et al. (2024). *Sci. Rep.* 14:30917 | Xe ô tô, không có mô hình lão hoá dù khẳng định tăng tuổi thọ |
 | Salem N.M. et al. (2024). *Sci. Rep.* 14:27475 | Chỉ ước lượng tham số mô hình PEMFC, không có EMS |
+| [3] Boukoberine M.N. et al. (2021). *Energy Conv. Manag.* 236:113987 | Quadcopter, không có mô hình lão hoá. Số liệu mâu thuẫn: FC chạy 800 W trong khi công suất liên tục tối đa chỉ 650 W; profile tải lấy từ drone khác |
 
-## C. CHƯA ĐỌC ĐƯỢC: cần anh/chị tải giúp (xếp theo mức cần)
+## C. CHƯA ĐỌC: cần tải (số thứ tự = tên file trong thư mục `papers/`; thư mục này chỉ nằm trên máy, không đẩy lên GitHub)
 
-Bài open access nhưng bị chặn bot thì anh/chị mở bằng trình duyệt thường là tải được.
+Đã nhận và đọc: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021.
 
-| Ưu tiên | Tài liệu | Truy cập | Lý do cần |
+| Số | Tài liệu | Truy cập | Lý do cần |
 |---|---|---|---|
-| **1** | Gao Q., Lei T., Yao W., Zhang X. (2023). A health-aware EMS for fuel cell hybrid electric UAVs based on safe reinforcement learning. *Energy* 283:129092. doi:10.1016/j.energy.2023.129092 | Trả phí | Có vẻ là bài **sát đề tài nhất** (EMS theo sức khoẻ FC + pin cho UAV). Cùng nhóm tác giả với L22. |
-| **2** | Boukoberine M.N., Zhou Z., Benbouzid M. (2019). A critical review on UAV power supply and energy management. *Applied Energy* 255:113823 | **Miễn phí**: https://hal.science/hal-03487757/file/S0306261919315107.pdf | Review nền tảng |
-| **3** | Boukoberine et al. (2021). Hybrid fuel cell powered drones EMS improvement and hydrogen saving using real flight test data. *Energy Conv. Manag.* doi:10.1016/j.enconman.2021.113987 | **Miễn phí** trên HAL: hal-03460679 | Dữ liệu bay thực |
-| **4** | Pei P., Chang Q., Tang T. (2008). A quick evaluating method for automotive fuel cell lifetime. *IJHE* 33(14):3829 | Trả phí | **Gốc của mô hình lão hoá FC** mà Q25 và F16 dùng. Cần khi xây mô hình. |
-| 5 | Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090 | Miễn phí nhưng web tạp chí không vào được | UAV cánh bằng + ECMS |
-| 6 | Yue M., Jemei S., Gouriveau R., Zerhouni N. (2018). Developing a health-conscious EMS based on prognostics for a battery/FC hybrid electric vehicle. IEEE VPPC. doi:10.1109/VPPC.2018.8604987 | **Miễn phí** trên HAL: hal-02130789 | EMS dựa trên prognostics cho cả FC và pin |
-| 7 | Deng Z. et al. (2026). A Physics-Guided Adaptive Frequency-Decoupling EMS for Multi-Source UAVs. *Green Energy Intell. Transp.* 100465. doi:10.1016/j.geits.2026.100465 | **Gold OA**, nhưng ScienceDirect chặn bot | SAC với reward có suy giảm PEMFC |
-| 8 | Boukoberine et al. (2022). IEEE Trans. Energy Conversion. doi:10.1109/TEC.2022.3152351 | Trả phí | Nhiệm vụ kéo dài, dữ liệu bay thực |
-| 9 | Wang J. et al. (2011). Cycle-life model for graphite-LiFePO₄ cells. *J. Power Sources* 196:3942 | Trả phí | Gốc của mô hình lão hoá pin mà Q25 dùng. Cần khi xây mô hình. |
+| 4 | Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090 | Miễn phí, nhưng web tạp chí không vào được | UAV cánh bằng + ECMS |
+| 5 | Yue M., Jemei S., Gouriveau R., Zerhouni N. (2018). Developing a health-conscious EMS based on prognostics for a battery/FC HEV. IEEE VPPC. https://hal.science/hal-02130789 | Miễn phí trên HAL | EMS dựa trên prognostics cho cả FC và pin |
+| 6 | Deng Z. et al. (2026). A Physics-Guided Adaptive Frequency-Decoupling EMS for Multi-Source UAVs. *GEIT* 100465. doi:10.1016/j.geits.2026.100465 | Gold OA | SAC với reward có suy giảm PEMFC |
+| 7 | Boukoberine M.N. et al. (2022). IEEE Trans. Energy Conversion. doi:10.1109/TEC.2022.3152351 | Trả phí | Ưu tiên thấp: bài [3] cùng nhóm tác giả không có lão hoá |
+| 8 | Chen H., Pei P., Song M. (2015). Lifetime prediction and the economic lifetime of PEMFCs. *Applied Energy* 142:154. doi:10.1016/j.apenergy.2014.12.062 | Trả phí | Nguồn trực tiếp của hệ số lão hoá FC trong G23. Cần để giải quyết chỗ lệch với Q25 |
+| 9 | Pei P., Chang Q., Tang T. (2008). A quick evaluating method for automotive fuel cell lifetime. *IJHE* 33(14):3829. doi:10.1016/j.ijhydene.2008.04.048 | Trả phí | Bài gốc của mô hình lão hoá FC |
+| 10 | Wang J. et al. (2011). Cycle-life model for graphite-LiFePO₄ cells. *J. Power Sources* 196:3942. doi:10.1016/j.jpowsour.2010.11.134 | Trả phí | Bài gốc của mô hình lão hoá pin. Hệ số Ea là 307,3 trong G23 nhưng 370,3 trong Q25 |
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
-1. **Chưa có EMS nào cho UAV cánh bằng dùng SOH của cả FC lẫn pin trong vòng lặp điều khiển.** Q25 có mô hình lão hoá cho cả hai nguồn nhưng chỉ dùng làm chỉ số đánh giá. M24 (§5) và A25 (§4.3, §5) đều xác nhận đây là khoảng trống.
+1. **Chưa có EMS nào cho UAV cánh bằng dùng SOH tích luỹ của cả FC lẫn pin trong vòng lặp điều khiển.** Q25 có mô hình lão hoá cho cả hai nguồn nhưng chỉ dùng làm chỉ số đánh giá. G23 đưa chi phí lão hoá của cả hai nguồn vào reward, nhưng chỉ tính trong một chuyến bay; SOH không có trong state, nên chính sách không đổi khi hệ đã lão hoá. B19 (2019) cho thấy vấn đề lão hoá hầu như chưa được đề cập. M24 (§5) và A25 (§4.3, §5) đều xác nhận đây là khoảng trống.
 2. **Có đánh đổi giữa tiết kiệm H₂ và lão hoá FC** (Q25, Fig. 18; F16). EMS cần trọng số thích nghi theo SOH và theo mục tiêu nhiệm vụ.
 3. **Lão hoá phụ thuộc lẫn nhau giữa FC và pin** (A25 §5): làm trơn công suất FC sẽ đẩy dòng quá độ sang pin, mà dòng quá độ làm pin lão hoá nhanh (K26b). Chưa bài nào tối ưu đồng thời hai chi phí lão hoá này.
 4. **Thích nghi nhiệm vụ và quỹ đạo theo SOH** cho UAV hydro chưa có nghiên cứu nào (C25). Mẫu RL có điều kiện theo sức khoẻ (M24b) mới chỉ làm cho pin trên multirotor.
