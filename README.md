@@ -2,14 +2,35 @@
 
 Nghiên cứu chiến lược quản lý năng lượng / vận hành cho UAV cánh bằng dùng fuel cell + pin khi cả hai nguồn bị lão hoá.
 
+## Mục đích nghiên cứu
+
+**Câu hỏi chính: khi fuel cell và pin đã lão hoá thì nên vận hành UAV như thế nào?**
+
+Mục đích chính **không phải** làm chậm lão hoá. Lão hoá là điều kiện đầu vào: hệ nguồn ở một mức sức khoẻ nào đó (fuel cell sụt bao nhiêu µV/cell, pin mất bao nhiêu dung lượng và tăng bao nhiêu điện trở), và nghiên cứu tìm cách vận hành phù hợp với mức đó.
+
+Câu hỏi cụ thể:
+1. Lão hoá làm thay đổi những gì khi vận hành: công suất tối đa của fuel cell, lượng H₂ tiêu thụ, sụt áp và nhiệt của pin, mức pin thấp nhất, thời gian bay, khả năng hoàn thành từng pha (cất cánh thẳng đứng, hành trình, hạ cánh)?
+2. Ở mỗi mức lão hoá, nên chia công suất giữa fuel cell và pin thế nào, và nên đặt các giới hạn vận hành (dự trữ pin cho hạ cánh, ngưỡng mức pin, tốc độ thay đổi công suất fuel cell) ra sao?
+3. Chiến lược vận hành có cần đổi theo mức lão hoá không, hay một chiến lược cố định vẫn đủ? Nếu cần đổi, đổi ở ngưỡng nào?
+4. Khi đã lão hoá, nhiệm vụ nào còn làm được (thời gian hành trình, độ cao, ngày nóng, gió) và nhiệm vụ nào phải rút ngắn?
+
+Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô hình lão hoá cộng dồn qua nhiều chuyến), nhưng đó là hệ quả cần theo dõi, không phải mục tiêu tối ưu chính.
+
+**Phạm vi:**
+- Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell 300 W, pin LiPo 6S 32 Ah.
+- Chỉ làm mô phỏng.
+- Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
+
+**Khác với các nghiên cứu trước** ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D): các EMS UAV đã có hoặc bỏ qua lão hoá, hoặc chỉ coi lão hoá là chi phí cần giảm trong một chuyến bay. Chưa bài nào hỏi hệ nguồn **đã** lão hoá thì vận hành ra sao, có xét cả fuel cell, pin và nhiệt độ pin.
+
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.3
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.4
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt đúng mo_hinh.md v0.3. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt đúng mo_hinh.md v0.4. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
