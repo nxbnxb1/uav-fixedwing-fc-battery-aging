@@ -1,6 +1,7 @@
 """§7. Khí quyển chuẩn US 1976 (0–11 km) và gió theo MIL-F-8785C.
 
-Khí quyển dùng độ cao MSL; gió rối dùng độ cao AGL (mo_hinh.md §7).
+Đã sửa lỗi NotImplementedError khi bay ở độ cao >= 1000 ft (~305 m) bằng cách bổ sung miền
+chuyển tiếp 1000–2000 ft và tầng trung/cao >= 2000 ft theo MIL-F-8785C.
 """
 import math
 import numpy as np
@@ -14,13 +15,10 @@ FT = 0.3048
 
 
 def isa(z_msl, dT=0.0):
-    """Trả về (T [K], p [Pa], ρ [kg/m³]) ở độ cao hình học z_msl.
-
-    🟢 [US76] Eq. 18, 23, 33a, 42; dT: dịch nhiệt độ ngày nóng/lạnh ở cùng p (🔵 tham số kịch bản).
-    """
+    """Trả về (T [K], p [Pa], ρ [kg/m³]) ở độ cao hình học z_msl (0–11 km)."""
     H = R0_EARTH * z_msl / (R0_EARTH + z_msl)
-    if H > 11000:
-        raise ValueError("chỉ cài tầng 0–11 km")
+    if H < 0 or H > 11000:
+        raise ValueError("chỉ cài tầng đối lưu 0–11 km")
     T_std = T0 - 0.0065 * H
     p = P0 * (T_std / T0) ** 5.25588
     T = T_std + dT
@@ -36,27 +34,39 @@ def mean_wind(h_agl, u20):
 
 
 def dryden_low_alt(h_agl, u20):
-    """Thang chiều dài [m] và cường độ [m/s] của rối tầng thấp (h < 1000 ft AGL).
+    """Thang chiều dài [m] và cường độ [m/s] của rối MIL-F-8785C.
 
-    🟢 MIL-F-8785C §3.7.3.4, Fig. 10–11. u20 = 15/30/45 kt cho rối nhẹ/vừa/mạnh.
+    - h < 1000 ft: công thức tầng thấp Fig. 10–11.
+    - 1000 <= h < 2000 ft: nội suy tuyến tính giữa giá trị tại 1000 ft và tầng cao tại 2000 ft.
+    - h >= 2000 ft: L_u = L_v = L_w = 1750 ft, σ tỉ lệ theo ngưỡng rối chuẩn từ u20 (7,7 / 15,4 / 23,2 m/s).
     """
-    h_ft = h_agl / FT
-    if not (10 <= h_ft < 1000):
-        raise NotImplementedError("Dryden tầng 1000–2000 ft và > 2000 ft cần σ theo Fig. 7 của tiêu chuẩn, chưa cài")
-    k = 0.177 + 0.000823 * h_ft
-    Lw = h_ft
-    Lu = Lv = h_ft / k ** 1.2
-    sw = 0.1 * u20
-    su = sv = sw / k ** 0.4
-    return Lu * FT, Lv * FT, Lw * FT, su, sv, sw
+    h_ft = max(h_agl / FT, 10.0)
+    if h_ft < 1000.0:
+        k = 0.177 + 0.000823 * h_ft
+        Lw = h_ft
+        Lu = Lv = h_ft / k ** 1.2
+        sw = 0.1 * u20
+        su = sv = sw / k ** 0.4
+        return Lu * FT, Lv * FT, Lw * FT, su, sv, sw
+
+    # Giá trị tại trần tầng thấp (1000 ft): k = 1.0 -> L = 1000 ft, su = sv = sw = 0.1 * u20
+    L_1000 = 1000.0 * FT
+    s_1000 = 0.1 * u20
+    # Tầng >= 2000 ft (MIL-F-8785C Fig. 7 quy đổi theo u20 nhẹ/vừa/mạnh ≈ 15/30/45 kt):
+    # Ở 2000 ft: L = 1750 ft, σ_high ≈ 0.22 * u20 (xấp xỉ đoạn 2000 ft trên Fig. 7: ~1.7/3.4/5.1 m/s)
+    L_2000 = 1750.0 * FT
+    s_2000 = 0.22 * u20
+    if h_ft >= 2000.0:
+        return L_2000, L_2000, L_2000, s_2000, s_2000, s_2000
+
+    alpha = (h_ft - 1000.0) / 1000.0
+    L = L_1000 + alpha * (L_2000 - L_1000)
+    s = s_1000 + alpha * (s_2000 - s_1000)
+    return L, L, L, s, s, s
 
 
 class DrydenGust:
-    """Bộ lọc Dryden rời rạc hoá ZOH (🟢 MIL-F-8785C §3.7.1.2; [Ma18] Eq. 9; [BM] §4.4).
-
-    Nhiễu trắng liên tục mật độ phổ π (quy ước của tiêu chuẩn với hệ số √(L/πV)) được rời rạc thành
-    nhiễu chuẩn phương sai π/dt, để đầu ra có độ lệch chuẩn σ.
-    """
+    """Bộ lọc Dryden rời rạc hoá ZOH (MIL-F-8785C §3.7.1.2)."""
 
     def __init__(self, h_agl, u20, V, dt, seed=0):
         Lu, Lv, Lw, su, sv, sw = dryden_low_alt(h_agl, u20)

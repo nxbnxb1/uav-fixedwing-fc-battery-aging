@@ -1,8 +1,19 @@
-"""uavsim: mô phỏng UAV cánh bằng VTOL lai PEMFC + pin có lão hoá, theo mo_hinh.md v0.4."""
+"""uavsim: mô phỏng UAV cánh bằng (VTOL / thuần) lai PEMFC + Pin + Siêu tụ (HESS) có lão hoá & điều khiển thích nghi."""
 from .params import Params, HYPER
-from .mission import Scenario, build_profile
+from .mission import Scenario, FadeScenario, build_profile
 from .sim import System, run_mission, apply_aging, run_lifetime
-from . import ems
+from . import ems, supercap
 
-__all__ = ["Params", "HYPER", "Scenario", "build_profile", "System", "run_mission", "apply_aging",
-           "run_lifetime", "ems"]
+__all__ = [
+    "Params",
+    "HYPER",
+    "Scenario",
+    "FadeScenario",
+    "build_profile",
+    "System",
+    "run_mission",
+    "apply_aging",
+    "run_lifetime",
+    "ems",
+    "supercap",
+]
