@@ -1,0 +1,43 @@
+name: Kiểm tra mô hình
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Nhánh / commit cần kiểm tra (để trống = nhánh đang chọn)"
+        required: false
+        default: ""
+
+jobs:
+  kiem-tra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Cài thư viện
+        run: pip install -r requirements.txt
+      - name: Chạy test (pytest tests)
+        run: python -m pytest tests -v
+      - name: Kiểm chứng Q25
+        if: always()
+        run: python scripts/kiem_chung_q25.py
+      - name: Mô hình nhiệt pin
+        if: always()
+        run: python scripts/nhiet_pin.py
+      - name: So kết quả với bản đã lưu trong repo
+        if: always()
+        run: git diff --stat -- ket_qua/ && git diff -- ket_qua/*.txt
+      - name: Lưu kết quả chạy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ket_qua
+          path: ket_qua/
