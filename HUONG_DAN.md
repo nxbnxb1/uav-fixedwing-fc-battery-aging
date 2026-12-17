@@ -72,3 +72,11 @@ Nghiên cứu thì phần lớn giả thuyết sẽ sai hoặc cho kết quả x
    - Lý do giữ lại: để người sau không thử lại đúng cái đã sai, và để khi viết bài có số liệu so sánh.
 5. **Chỉ kết quả đã kiểm tra mới ở `ket_qua/`** và mới được ghi vào [mo_hinh.md](mo_hinh.md). `ket_qua/` và `uavsim/` phải luôn sạch.
 6. Code trong `uavsim/`, `scripts/`, `tests/` **không được import từ `_rac/`**. Thứ gì trong `_rac/` muốn dùng lại thì chuyển hẳn ra ngoài và làm cho đạt mục 1–2 (có lý do, có nguồn).
+
+## 7. Chủ động phát triển ý tưởng
+
+Không đợi giao việc mới làm. Mỗi người **liên tục tự đề xuất và tự thử ý tưởng**:
+- Thấy hướng đáng thử (giả thuyết mới, cách vận hành mới, cách thay linh kiện mới, chỗ mô hình chưa ổn) thì ghi ngay lên repo: mở issue, hoặc thêm một mục vào `y_tuong.md` (ý tưởng là gì, vì sao đáng thử, thử bằng cách nào).
+- Tự viết script, chạy bằng GitHub Actions, ghi kết quả. Đúng thì đưa vào `ket_qua/` và tài liệu; sai thì cho vào `_rac/` (mục 6).
+- Ý tưởng vẫn phải theo mục 1: có lý do, có nguồn, tự hiểu chứ không lấy đề xuất của AI làm căn cứ.
+
