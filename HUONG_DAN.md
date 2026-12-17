@@ -12,6 +12,11 @@ Mọi lựa chọn trong nghiên cứu phải ghi rõ **lý do** và **nguồn**
 
 **Không chọn bừa.** Một giá trị không có lý do thì không được đưa vào mô hình.
 
+**Không tin AI, tin tài liệu tham khảo và tự tư duy.** AI thường sai ở chính những chỗ quan trọng (chọn linh kiện, cơ chế lão hoá, hệ số mô hình): bịa số, gán nhầm mô hình của loại linh kiện khác, đề xuất nghe hợp lý nhưng không có căn cứ. Vì vậy:
+- "AI đề xuất" **không phải là lý do**. AI chỉ để tìm bài và gợi ý hướng; mọi kết luận phải kiểm lại bằng tài liệu gốc.
+- Người làm phải **tự hiểu** lý do: giải thích được vì sao chọn, đúng trong điều kiện nào, sai ở đâu.
+- Mô hình lão hoá của một linh kiện chỉ được dùng khi có đủ: **toán** (phương trình), **nghiên cứu thực nghiệm** trên đúng loại linh kiện, và **kết quả thực nghiệm** để kiểm lại.
+
 ## 2. Phân loại tham số
 
 Mỗi tham số trong [mo_hinh.md](mo_hinh.md) và trong code phải được gắn đúng **một** nhãn:
