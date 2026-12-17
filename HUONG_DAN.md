@@ -51,6 +51,7 @@ Mỗi tham số trong [mo_hinh.md](mo_hinh.md) và trong code phải được g�
 - Luôn `git pull --rebase` trước khi `git push`, vì có nhiều người cùng làm.
 - **Không force-push.**
 - Mỗi commit một thay đổi có ý nghĩa, mô tả rõ thay đổi gì.
+- **Làm được gì thì đẩy lên ngay, không lưu ở máy riêng**: code, ghi chú, kết quả chạy. Phần đang dở thì đẩy lên nhánh riêng. Repo là nơi duy nhất mọi người theo dõi công việc; không cần nộp file hay gửi riêng.
 
 ## 6. Thử nghiệm: chạy nhiều trên GitHub Actions, kết quả xấu cho vào `_rac/`
 
