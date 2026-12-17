@@ -51,3 +51,18 @@ Mỗi tham số trong [mo_hinh.md](mo_hinh.md) và trong code phải được g�
 - Luôn `git pull --rebase` trước khi `git push`, vì có nhiều người cùng làm.
 - **Không force-push.**
 - Mỗi commit một thay đổi có ý nghĩa, mô tả rõ thay đổi gì.
+
+## 6. Thử nghiệm: chạy nhiều trên GitHub Actions, kết quả xấu cho vào `_rac/`
+
+Nghiên cứu thì phần lớn giả thuyết sẽ sai hoặc cho kết quả xấu. Đó là chuyện bình thường; điều cần là **kiểm tra nhanh, kiểm tra nhiều, và giữ lại dấu vết**.
+
+1. **Mỗi giả thuyết một script** trong `scripts/`. Đầu file ghi rõ: giả thuyết là gì, kỳ vọng thấy gì, thấy gì thì coi là sai.
+2. **Chạy bằng GitHub Actions**, không chỉ chạy trên máy riêng, để ai cũng xem lại được kết quả và chạy lại được:
+   - Tab **Actions → "Chạy thí nghiệm" → Run workflow**: điền nhánh, tên script, tham số. Kết quả (thư mục `ket_qua/`) được đính kèm vào lần chạy.
+   - Workflow **"Kiểm tra mô hình"** tự chạy mỗi lần đẩy code. Nhánh phải qua kiểm tra này trước khi gộp vào `main`.
+3. **Chạy nhiều**: quét tham số, nhiều kịch bản, nhiều hạt giống ngẫu nhiên. Một lần chạy đẹp chưa nói lên điều gì.
+4. **Giả thuyết sai hoặc kết quả xấu: không xoá, chuyển vào `_rac/`.**
+   - Mỗi lần thử một thư mục: `_rac/<năm-tháng-ngày>_<tên-ngắn>/`, gồm script, kết quả, và file `GHI_CHU.md` vài dòng: giả thuyết gì, kết quả ra sao, vì sao cho là sai, link lần chạy Actions.
+   - Lý do giữ lại: để người sau không thử lại đúng cái đã sai, và để khi viết bài có số liệu so sánh.
+5. **Chỉ kết quả đã kiểm tra mới ở `ket_qua/`** và mới được ghi vào [mo_hinh.md](mo_hinh.md). `ket_qua/` và `uavsim/` phải luôn sạch.
+6. Code trong `uavsim/`, `scripts/`, `tests/` **không được import từ `_rac/`**. Thứ gì trong `_rac/` muốn dùng lại thì chuyển hẳn ra ngoài và làm cho đạt mục 1–2 (có lý do, có nguồn).

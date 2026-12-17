@@ -1,0 +1,52 @@
+name: Chạy thí nghiệm
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Nhánh / commit cần chạy (để trống = nhánh đang chọn)"
+        required: false
+        default: ""
+      script:
+        description: "Script cần chạy, ví dụ scripts/nhiet_pin.py hoặc _rac/2026-12-17_thu/thu.py"
+        required: true
+      tham_so:
+        description: "Tham số dòng lệnh cho script (có thể để trống)"
+        required: false
+        default: ""
+
+jobs:
+  thi-nghiem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Cài thư viện
+        run: pip install -r requirements.txt
+      - name: Chạy script
+        env:
+          SCRIPT: ${{ inputs.script }}
+          THAM_SO: ${{ inputs.tham_so }}
+        run: |
+          case "$SCRIPT" in
+            scripts/*.py|_rac/*.py) ;;
+            *) echo "Chỉ chạy được file .py trong scripts/ hoặc _rac/"; exit 1 ;;
+          esac
+          case "$SCRIPT" in *..*) echo "Đường dẫn không hợp lệ"; exit 1 ;; esac
+          # shellcheck disable=SC2086
+          python "$SCRIPT" $THAM_SO 2>&1 | tee nhat_ky_chay.txt
+      - name: Lưu kết quả
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ket_qua_thi_nghiem
+          path: |
+            ket_qua/
+            _rac/
+            nhat_ky_chay.txt
