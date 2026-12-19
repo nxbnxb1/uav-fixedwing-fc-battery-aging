@@ -19,11 +19,7 @@ def CD0_from_cruise(p):
 
 
 def quasi_static(p, V_a, rho, gamma=0.0, psi_dot=0.0, V_dot=0.0):
-    """Chế độ chuẩn tĩnh (§2): cho (V_a, γ_a, ψ̇, V̇_a) → (T, C_L, φ).
-
-    Giả thiết 🟡 α nhỏ: T sinα ≪ L và cosα ≈ 1 (không có số liệu C_Lα của Mugin).
-    Từ γ̇ = 0: L cosφ = m g cosγ; L sinφ = m V ψ̇ cosγ  ⇒  tanφ = V ψ̇ / g.
-    """
+    """Chế độ chuẩn tĩnh (§2): cho (V_a, γ_a, ψ̇, V̇_a) → (T, C_L, φ)."""
     pl = p.plat
     phi = math.atan2(V_a * psi_dot, G0)
     L = pl.W * math.cos(gamma) / math.cos(phi)
@@ -36,7 +32,7 @@ def quasi_static(p, V_a, rho, gamma=0.0, psi_dot=0.0, V_dot=0.0):
 
 
 def P_cruise(p, V_a=None, rho=RHO0, gamma=0.0, psi_dot=0.0, V_dot=0.0):
-    """Công suất điện cho pusher: P = T·V_a/η_tot (🟡 G23 Eq. 9 sửa lỗi in). Trả về (P, C_L, φ)."""
+    """Công suất điện cho pusher: P = T·V_a/η_tot. Trả về (P, C_L, φ)."""
     V_a = p.plat.V_cruise if V_a is None else V_a
     T, CL, phi = quasi_static(p, V_a, rho, gamma, psi_dot, V_dot)
     if CL > p.plat.CL_max:
@@ -46,6 +42,8 @@ def P_cruise(p, V_a=None, rho=RHO0, gamma=0.0, psi_dot=0.0, V_dot=0.0):
 
 def P_vtol(p, TW, rho=RHO0):
     """🟢 Lý thuyết động lượng + FM ([R16]): P = P_hover·(T/W)^1,5·√(ρ₀/ρ)."""
+    if TW < 0:
+        raise ValueError("T/W không thể âm")
     return p.aero.P_hover * TW ** 1.5 * math.sqrt(RHO0 / rho)
 
 
@@ -56,11 +54,7 @@ def FM_eta(p):
 
 
 def rhs_3dof(p, state, T, CL, phi, rho, wind=(0.0, 0.0, 0.0)):
-    """Vế phải đầy đủ của §2 (🟢 G23 Eq. 1–2; [BM] Eq. 2.8, 9.8, 9.29), dùng khi cần kiểm tra phản hồi gió.
-
-    state = (x, y, h, V_a, γ_a, ψ); điều khiển (T, C_L, φ) với giả thiết α nhỏ như quasi_static.
-    wind = (w_n, w_e, w_d) gió nền, m/s.
-    """
+    """Vế phải đầy đủ 3-DOF của §2."""
     x, y, h, V, g, psi = state
     pl = p.plat
     q = 0.5 * rho * V ** 2
