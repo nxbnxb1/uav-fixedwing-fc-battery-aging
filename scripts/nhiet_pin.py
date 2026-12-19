@@ -1,6 +1,6 @@
 """Ảnh hưởng của mô hình nhiệt pin và R(T) (mo_hinh.md §5.3) lên một nhiệm vụ và lên lão hoá pin.
 
-So sánh mô hình nhiệt (v0.4) với pin đẳng nhiệt ở nhiệt độ môi trường lúc cất cánh (cách của v0.3 / Q25).
+Đã sửa lỗi thiếu os.makedirs(OUT, exist_ok=True) khi chạy lần đầu.
 Chạy: python scripts/nhiet_pin.py   → ket_qua/nhiet_pin.txt, ket_qua/nhiet_pin.png
 """
 import os
@@ -13,6 +13,8 @@ from uavsim import Params, Scenario, build_profile, System, run_mission, apply_a
 from uavsim.atmosphere import isa
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
+os.makedirs(OUT, exist_ok=True)
+
 E = ems.LoadFollowing()
 N_BLOCK = 100   # số nhiệm vụ giống nhau để so lão hoá
 
@@ -30,6 +32,7 @@ hdr = (f"{'trường hợp':44s} {'T_amb':>6s} {'T_max':>6s} {'T_cuối':>6s} {'
        f"{'SOCmin':>6s} {'S_loss %':>17s} {'R_inc %':>17s}")
 lines += [hdr, f"{'':44s} {'°C':>6s} {'°C':>6s} {'°C':>6s} {'°C':>6s} {'°C':>6s} {'':>6s} "
           f"{'nhiệt / đẳng nhiệt':>17s} {'nhiệt / đẳng nhiệt':>17s}"]
+
 fig, ax = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
 for name, kw, sc in CASES:
     p = Params().with_(**kw) if kw else Params()
@@ -45,9 +48,10 @@ for name, kw, sc in CASES:
     lines.append(f"{name:44s} {c(T_amb):6.1f} {c(s['T_bat_max_K']):6.1f} {c(s['T_bat_end_K']):6.1f} "
                  f"{c(s['T_eq_S_K']):6.1f} {c(s['T_eq_R_K']):6.1f} {s['SOC_min']:6.3f} "
                  f"{a.bat_aging.S_loss:8.3f}/{b.bat_aging.S_loss:8.3f} {a.bat_aging.R_inc:8.3f}/{b.bat_aging.R_inc:8.3f}")
-    t_min = out["t"] / 60
+    t_min = out["t"] / 60.0
     ax[0].plot(t_min, out["T_bat"] - 273.15, label=name)
     ax[1].plot(t_min, out["I_bat"], lw=0.6)
+
 ax[0].set_ylabel("Nhiệt độ pack (°C)")
 ax[0].legend(fontsize=7)
 ax[1].set_ylabel("Dòng pin (A)")
@@ -56,5 +60,6 @@ fig.suptitle("Nhiệt độ pack pin theo mô hình một khối (mo_hinh §5.3)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, "nhiet_pin.png"), dpi=130)
 txt = "\n".join(lines)
-open(os.path.join(OUT, "nhiet_pin.txt"), "w", encoding="utf-8").write(txt + "\n")
+with open(os.path.join(OUT, "nhiet_pin.txt"), "w", encoding="utf-8") as fp:
+    fp.write(txt + "\n")
 print(txt)
