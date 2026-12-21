@@ -489,3 +489,111 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
   - Eq. 9.29: chất điểm động lực.
   - §4.4: Dryden, Table 4.1.
   - Bản thảo 2025 "chưa soát kỹ", nên khi trích dẫn chính thức phải đối chiếu số mục với sách 2012.
+
+# Đợt đọc 21/12/2026: lão hoá đúng linh kiện, cơ chế lão hoá, giá
+
+Mục tiêu (issue #1): tìm mô hình lão hoá cho **đúng ba linh kiện hiện tại**, đủ ba thứ: toán, nghiên cứu thực nghiệm trên đúng loại, kết quả thực nghiệm. Chỉ ghi bài đã đọc toàn văn. Cột "kiểm lại" cho biết số then chốt đã được đối chiếu lại trực tiếp trên bản gốc hay chưa.
+
+## Pin: graphite / LiCoO₂ dạng túi (gần nhất với Tattu 6S HV)
+
+Kết luận chung: **không có bài mở nào** cho mô hình có hệ số đầy đủ (mất dung lượng + tăng điện trở, cả chu kỳ lẫn lưu kho) trên đúng cell LCO điện áp cao 4,35 V dạng túi. Dưới đây là những gì gần nhất.
+
+### [We21] Werner, Paarmann, Wetzel 2021, *Batteries* 7(2):28, doi:10.3390/batteries7020028 (CC BY) — kiểm lại: có
+- Cell Kokam dạng túi, graphite | LiCoO₂ + NCA, 3,2 Ah, 2,7–4,2 V (§2.1). **Không phải LiHV** (cắt 4,2 V).
+- Lưu kho (calendar) ở SoC 20–100% và 40/50/60 °C, tới khoảng 100 tuần.
+- Mô hình (Eq. 4, fit "4D"): C(t), R(t) = 1 + α(e^(−βt) − 1) + γt; hệ số phụ thuộc SoC (đa thức) và nhiệt độ (Arrhenius). Hệ số ở Table 3 (dung lượng C/20) và Table 4 (R_ohm, R_pol).
+- E_a (Table 6): dung lượng 36,04 / 39,40 kJ/mol; R_ohm 48,68 / 62,46; R_pol 34,78 / 57,61 (phần mũ / phần tuyến tính).
+- Kết quả: ở 100% SoC lão hoá tăng mạnh; giữ CV ở 100% SoC và 60 °C làm cell "total collapse" trong 6 tuần (§3).
+- Table 5 có cả hệ số khi fit lại mô hình Schmalstieg trên cùng cell, nên dùng được để so hai dạng mô hình.
+- Hạn chế: chỉ thử 40–60 °C (UAV ở kho thường 15–30 °C, phải ngoại suy); chưa rõ đơn vị t trong Eq. 4 (Table 8 dùng tuần); cần tái lập Fig. 4 trước khi dùng.
+
+### [JR20] Juarez-Robles et al. 2020, *J. Electrochem. Soc.* 167:090547, doi:10.1149/1945-7111/ab9569 (open access) — kiểm lại: có
+- Cell graphite/LCO dạng túi 5 Ah thương mại, chu kỳ 1C/1C ở nhiệt độ phòng, đổi điện áp cắt trên 4,2–4,8 V.
+- Table (số chu kỳ đến khi dung lượng còn khoảng 3,9–4,0 Ah): 4,2 V → 290 chu kỳ (mất 21,7% so với ban đầu); 4,3 V → 209 (27,2%); 4,4 V → 198 (32,0%); 4,5 V → 134 (39,9%); 4,6–4,8 V → 12–29.
+- Điện trở ở 4,2 V tăng 28,7 → 35,8 mΩ (+24,7%) sau 285 chu kỳ.
+- Hạn chế: cell định mức 4,2 V bị sạc quá, không phải cell thiết kế cho 4,35 V; không có mô hình.
+
+### [Di19] Diao, Saxena, Han, Pecht 2019, *Energies* 12(15):2910, doi:10.3390/en12152910 (CC BY) — kiểm lại: có
+- Cell graphite/LiCoO₂ dạng túi 3,36 Ah, **3,0–4,4 V** (cell thiết kế cho điện áp cao, gần LiHV nhất trong các nguồn mở), xả 0,7C, 10/25/45/60 °C (bộ dữ liệu mở CALCE, 192 cell).
+- Table 1, điểm gãy (knee): 10 °C chu kỳ 1134; 25 °C 974; 45 °C 595; 60 °C 56. "The knee points at both 45 and 60 °C occurred before the discharge capacity reached 80%".
+- Không có hệ số mô hình; mô hình có hệ số nằm trong Diao, Saxena, Pecht 2019, *J. Power Sources* 435:226830 (trả phí, xem danh sách cần tải).
+
+### [Ne18] Nelson, Harlow, Dahn 2018, *J. Electrochem. Soc.* 165:A456, doi:10.1149/2.0041803jes (CC BY) — kiểm lại: chưa
+- Cell LCO thương mại định mức 4,2 / 4,35 / 4,4 V; 40 °C, giữ 24 h ở đỉnh sạc mỗi chu kỳ: cell 4,35 và 4,4 V mất dung lượng nặng và hỏng điện cực dương. Chỉ định tính.
+- Ý nghĩa cho UAV: giữ pack LiHV đầy lâu (chờ cất cánh, lưu kho đầy) là bất lợi.
+
+### Ghi nhận khác (đọc toàn văn, dùng hạn chế; kiểm lại: chưa, trừ khi ghi khác)
+- **Werner et al. 2020, *Batteries* 6(1):12–13** (cùng cell Kokam, chu kỳ 3C/3C, 100% DoD, 0–50 °C, khoảng 4400 chu kỳ tương đương). Nhiệt độ tối ưu 24,6–35,1 °C tuỳ đại lượng (Part II). **Chưa dùng**: đơn vị của Eq. 4–5 không rõ, thay số ra mức lão hoá mỗi chu kỳ cao vô lý; cần đối chiếu Fig. 7.
+- **Liu et al. 2024, *RSC Adv.* 14:4274** (cell LCO 63 mAh, nhiều khả năng dạng nút; lưu kho 45 °C): mất dung lượng lớn nhất ở 75% SOC, trở tăng nhiều nhất ở 100%. Chỉ là bằng chứng phụ.
+- **Birkl et al. 2017, *J. Power Sources* 341:373**: cell Kokam LCO+NCO dạng túi (bộ dữ liệu Oxford, 4,2 V); định nghĩa các chế độ lão hoá LLI, LAM_NE, LAM_PE.
+- **Barcellona 2015** (LiPo 10 Ah): số liệu không tự nhất quán → không dùng.
+- Không tìm được nghiên cứu có kiểm soát nào về điện áp lưu kho của LiPo RC/UAV; khuyến nghị 3,7–3,85 V/cell chỉ có trên blog người bán.
+
+### Thông tin của hãng về pack Tattu 32 Ah HV
+- grepow.com (công ty mẹ Tattu), trang sản phẩm 6S 32 Ah 22,8 V 10C HV: "At least 150 times cycle life" (kiểm lại 21/12/2026). tattuworld.com theo kết quả tra ghi ">500 Cycles" (không mở lại được do trang chặn). Cả hai không ghi điều kiện thử → để siêu tham số 150–500 chu kỳ.
+
+## Fuel cell: stack hở catốt nhỏ (gần nhất với 3 × 300 W)
+
+Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc độ suy giảm (µV/h, µV/chu kỳ) của stack hở catốt nhỏ.** Hệ số Pei/Chen (stack 10 kW làm mát nước) vẫn chưa có bản thay thế. Hai nguồn nhiều khả năng có số thật là Vichard 2020 và Yoo 2022 (xem danh sách cần tải, bài 21 và 23).
+
+### Becker et al. 2024, *Appl. Energy* 363:123048, doi:10.1016/j.apenergy.2024.123048 (CC BY) — kiểm lại: chưa
+- Stack Intelligent Energy AC64 hở catốt, 2 kW, 72 cell; purge mỗi 30 s, có tuần hoàn H₂ anode. Stack đã qua sử dụng, **không ghi số giờ trước đó**.
+- Làm thiếu O₂ khoảng 100 s (tắt quạt): điện áp ở 35 A tăng 41,37 → 47,79 V, sau 10 phút còn 43,56 V. Tức là **một phần suy giảm hồi phục được** (oxit Pt, màng khô).
+- Không có mô hình tốc độ suy giảm.
+
+### Trogadas et al. 2020, *Sustainable Energy Fuels*, doi:10.1039/D0SE00943A (open access) — kiểm lại: có
+- Một cell 10 cm² **cathode kín** (không phải hở catốt), giữ OCV ở 35 °C, 100% RH, 144 h, có và không có xung ngắn mạch kiểu Horizon (100 ms mỗi 10 s).
+- Kết luận: ngắn mạch làm mất ECSA 46% (so với 18%), suy giảm điện áp **93 so với 17 µV/h** (bản trích văn bản mất ký hiệu µ; bài so với mục tiêu ô tô 10 µV/h nên đơn vị là µV/h). Mật độ dòng ở 0,6 V giảm 42% so với 29%.
+- Ý nghĩa: chế độ ngắn mạch định kỳ mà stack Horizon dùng để tăng công suất **làm già nhanh hơn**; mô hình hiện chưa tính.
+
+### Do, Vi, Doan 2026, *IJRED* 15(4):693, doi:10.61435/ijred.2026.62153 (open access) — kiểm lại: chưa
+- Stack Horizon 100 W, 20 cell, anode kín, purge 0,1 s. Khoảng purge tốt nhất 540 / 360 / 280 / 60 s ở 1 / 3 / 5 / 8 A. Chỉ là sụt áp hồi phục được giữa hai lần purge, không có lão hoá dài hạn.
+
+### Knights et al. (Ballard) 2011, *ECS Trans.* 41(1), OSTI 1084386 — kiểm lại: chưa
+- Stack làm mát bằng không khí 27 cell, khoảng 7000 h trong hai thử nghiệm hệ thống: thêm thời gian chạy không tải/OCV thì bớt số lần khởi động và giảm tốc độ sụt áp, nhưng màng bắt đầu rò quanh 4000 h. Số liệu chỉ có trên hình.
+
+### Ý nghĩa chung cho chiến lược vận hành (suy ra từ các bài trên, chưa định lượng)
+- Tránh chạy không tải ở OCV hoặc dòng rất thấp; nhưng giữ máy chạy lại đánh đổi với số lần bật/tắt (ăn mòn carbon).
+- Với 3 stack, tắt bớt một stack khi tải thấp là một lựa chọn có trong tài liệu ([Becker 2024]).
+- Mô hình lão hoá nên tách phần **hồi phục được** (vài %, hồi trong vài phút) khỏi phần **không hồi phục**.
+- Điện áp trung bình stack che mất hỏng cục bộ: [Ab15] (tăng 220 mV cục bộ chỉ thấy 30 mV ở điện áp cell) và [SG14] (chỉ cell đầu stack hỏng). Tiêu chí hết tuổi thọ theo điện áp trung bình có thể đến muộn hơn thực tế.
+
+## Siêu tụ (Maxwell BC, 2,7 V)
+
+### Datasheet Maxwell BC Series, doc. 1017105.4 (bản Mouser) — kiểm lại: có
+- BCAP0310 P270 T10: 2,70 V; 310 F (tối thiểu ban đầu); ESR DC tối đa 2,2 mΩ; dòng rò 0,45 mA sau 72 h; 25 A_RMS ở ΔT = 15 °C; dòng tối đa tuyệt đối 250 A; 60 g; R_ca 10,9 °C/W; C_th 60 J/°C.
+- Tuổi thọ: 1500 h ở 2,7 V và 65 °C; dự báo 10 năm ở 25 °C; 500.000 chu kỳ ở 25 °C. Hết tuổi thọ: −20% điện dung hoặc +100% ESR.
+- Mã BCAP0310 P270 T10 nhiều khả năng **đã ngừng sản xuất** (không còn trên DigiKey/findchips); mã tương đương đang bán: BCAP0350 P270 S18.
+
+### [Kv15] Kovaltchouk, Multon, Ben Ahmed, Aubry, Venet 2015, *IEEE Trans. Ind. Appl.* 51(3):2405, doi:10.1109/TIA.2014.2369817 (HAL hal-01160366) — kiểm lại: có
+- Luật Eyring cho lưu kho/thả nổi: tuổi thọ giảm một nửa khi +θ₀ hoặc +V₀. Fit trên 23 thử nghiệm (Table II): **θ₀ = 7,7 K, V₀ = 89 mV, T_ref = 1470 h**.
+- Table I so các bộ số: RWTH 10 K / 100 mV / 1500 h; PSI 10 K / 95 mV / 1450 h; Ampère 8,6 K / 87 mV / 1500 h; dòng Maxwell để trống θ₀, V₀.
+- Eq. 4–5: C = C₀(0,95 − 0,15·SoA); ESR⁻¹ = ESR₀⁻¹(1 − 0,3·SoA); fit trên 4 thí nghiệm.
+- Cell thử: Maxwell 350 F, 2600 F, 3000 F. **Sửa nguồn trong `sieu_tu_edlc.md` (PR #2):** 10 K / 100 mV là của RWTH chứ không phải Maxwell; Eq. 4–5 là của Kovaltchouk 2015 chứ không phải "Venet 2015".
+
+### [Kr14] Kreczanik, Venet, Hijazi, Clerc 2014, *IEEE Trans. Ind. Electron.* 61(9):4895, doi:10.1109/TIE.2013.2293695 (HAL hal-00947824) — kiểm lại: một phần
+- Luật động có dòng hiệu dụng: τ = τ₀·exp(−θ/θ₀′ − v/v₀′ − I_rms/I₀′), θ₀′ = 10/ln2, v₀′ = 0,2/ln2, I₀′ = 30/ln2 (Eq. 8, 20).
+- Fit trên cell 2,7 V **3000 F** (R₀ = 0,27 mΩ), không phải BCAP0310. Độ chính xác vừa phải (Table IV: một pack dự báo 33,1 ngày, thực tế 8,2 ngày).
+
+### Alcicek 2014, luận án TS, UTBM (tel-01417591) — đọc toàn văn, kiểm lại: chưa
+- Dữ liệu lão hoá duy nhất tìm được trên cell Maxwell **310 F**, nhưng là thế hệ 2,5 V: thả nổi 65/70 °C ở 2,5/2,3/1,9 V; chu kỳ 62 A, 2,5 ↔ 1,25 V, khoảng 70 °C: sau 358.486 chu kỳ điện dung −14%, ESR +58%.
+
+### Lưu ý thiết kế
+- 10 cell nối tiếp trên bus 6S (25,2 V) → 2,52 V/cell, thấp hơn định mức 0,18 V. Theo V₀ = 89 mV ([Kv15]) tuổi thọ gấp khoảng 4 lần; theo 0,2 V/lần gấp đôi ([Kr14]) chỉ khoảng 1,9 lần → để V₀ là siêu tham số 89–200 mV.
+- Không tìm được nghiên cứu lão hoá siêu tụ dưới rung động hay áp suất thấp. Hướng dẫn của Maxwell chỉ cảnh báo tab hàn có thể gãy do rung vuông góc trục tab.
+
+## Cơ chế lão hoá (bài tổng quan đã đọc toàn văn)
+
+### PEMFC
+- **[Ab15] Abbou et al. 2015, *J. Electrochem. Soc.* 162:F1212, doi:10.1149/2.0511510jes** (CC BY; kiểm lại: có). Anode kín (dead-ended): N₂ và nước dồn về cuối anode → điện thế cathode cục bộ vượt **1,2 V** → mất tới khoảng 98% ECSA cục bộ. Mất ECSA gần tuyến tính theo thời gian ở trên 1,2 V. Điện thế cục bộ tăng 220 mV mà điện áp cell chỉ giảm 30 mV, nên **khó thấy từ điện áp stack**.
+- **[Mt13] Matsuura, Chen, Siegel, Stefanopoulou 2013, *IJHE* 38:11346, doi:10.1016/j.ijhydene.2013.06.096** (kiểm lại: có). Anode kín có purge: 60 °C, RH cathode 100% chạy đủ 1000 h (hỏng do ăn mòn carbon gần cửa ra); RH 50% → thủng màng ở cửa vào; 80 °C chỉ khoảng 400 h. Dấu hiệu sắp hỏng: OCV ≤ 0,9 V/cell, chu kỳ purge rút ngắn 37 → 6 phút.
+- **[SG14] Strahl et al. 2014** (đã có): Horizon H-100, khoảng 280 h và 60 lần bật/tắt không purge N₂, sau đó khoảng 20 h ở trạm trình diễn thì không đạt 60 W nữa; cell 1–2 sát tấm đầu hỏng (ăn mòn carbon cathode).
+- **Macauley et al. 2018, *J. Electrochem. Soc.* 165:F3148** (CC BY; kiểm lại: chưa): ăn mòn carbon gây nén lớp xúc tác, tổn thất truyền chất tới 360 mV so với ≤ 40 mV do hạt Pt lớn lên.
+- **Borup et al. 2020, *Curr. Opin. Electrochem.* 21:192** (OSTI 1659105; kiểm lại: chưa): hoà tan Pt tăng theo hàm mũ trên khoảng 0,85 V; giới hạn điện áp khi chạy không tải (Toyota Mirai) tránh được phần lớn suy giảm xúc tác.
+- **Becker et al. 2024** (xem mục fuel cell ở trên): một phần suy giảm **hồi phục được** (oxit Pt, màng khô); khuyến nghị dòng tối thiểu khi tải thấp, tránh OCV; với nhiều stack, tắt bớt stack khi tải thấp để các stack còn lại ở trên dòng tối thiểu. Liên quan trực tiếp đến cấu hình 3 × 300 W.
+
+### Pin
+- **Edge et al. 2021, *PCCP* 23:8200, doi:10.1039/D1CP00359C** (CC BY; kiểm lại: chưa): khung cơ chế → chế độ (LLI, LAM, trở) → triệu chứng. SEI tăng theo khoảng √t; mạ lithium khi lạnh, sạc nhanh, SoC cao; LCO chỉ bền đến Li₀,₅CoO₂, mất lithium đẩy điện cực dương lên điện thế cao hơn cuối sạc. Table 3 nối cơ chế với tác nhân nhiệt độ / điện áp / dòng.
+
+### Siêu tụ
+- **Pameté et al. 2023, "The Many Deaths of Supercapacitors", *Adv. Energy Mater.* 13:2301008** (CC BY, đọc §2–3.2; kiểm lại: chưa): giữ ở điện áp làm già nhanh hơn nhiều so với chu kỳ; dung môi acetonitrile sinh khí từ khoảng 3,25 V.

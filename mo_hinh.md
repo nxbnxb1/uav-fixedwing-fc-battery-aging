@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*21/12/2026. v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*21/12/2026. v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -480,6 +480,49 @@ Nhận xét:
 - Mức lão hoá đặt thẳng giả định FC và pin già độc lập; thực tế chúng già cùng lúc và ảnh hưởng nhau (FC già → pin gánh nhiều hơn → pin già nhanh hơn).
 - Mọi kết luận về "bao lâu thì tới mức này" còn phụ thuộc mô hình lão hoá chưa đúng linh kiện (issue #1, mục mở #10).
 
+### 8.9 So mô hình lão hoá hiện tại với số đo (v0.4.3)
+
+So bằng các bài đã đọc toàn văn trong đợt 21/12/2026 ([ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md), mục "Đợt đọc 21/12/2026"). Không có bài nào đo đúng linh kiện của mình, nên đây là so **cùng loại gần nhất**, chỉ để biết mô hình lệch về phía nào và cỡ bao nhiêu.
+
+**Pin ([CA15] so với cell graphite/LCO dạng túi, chu kỳ đầy 100% DoD, 25 °C):**
+
+| | Mô hình [CA15] (Ratio 0 / 0,5 / 1) | Số đo |
+|---|---|---|
+| Mất dung lượng sau 290 chu kỳ | 1,3% / 4,3% / 5,1% | 21,7% ([JR20], 1C/1C, 4,2 V) |
+| Tăng điện trở sau 285–290 chu kỳ | 5,0% | 24,7% ([JR20]) |
+| Số chu kỳ đến khi mất 20% | khoảng 91.000 / 7.000 / 4.900 | khoảng 290 ([JR20], cell 4,2 V); knee ở chu kỳ 974 khi 25 °C ([Di19], cell 4,4 V, 0,7C); hãng Tattu ghi "ít nhất 150" đến ">500" chu kỳ (không ghi điều kiện) |
+
+- Cách tính: Ah_n = 2 × 15 Ah mỗi chu kỳ đầy (sạc + xả), SOC_min kẹp ở 0,25, T = 25 °C, CR_eq = 0.
+- **Kết luận: [CA15] đánh giá lão hoá pin LCO thấp hơn thực tế khoảng 4–5 lần ở 290 chu kỳ, và tuổi thọ dài hơn hàng chục lần.** Lý do có thể: [CA15] là NMC-LMO cho xe lai, xả 5C xung ngắn, được fit ở 30–45 °C; LCO kém bền hơn khi chu kỳ đầy. Vì vậy mọi kết quả "pin chưa chạm EoL" ở §8.6–8.7 không đáng tin cho pack Tattu.
+
+**Fuel cell (Chen/Pei, stack 10 kW làm mát nước, so với stack nhỏ):**
+
+| | Mô hình hiện tại | Số đo |
+|---|---|---|
+| Chạy không tải ở OCV | v_low = 8,662 µV/h mỗi cell | 17 µV/h (cell đơn cathode kín 35 °C, không ngắn mạch); **93 µV/h** khi có xung ngắn mạch kiểu Horizon ([Tg20]) |
+| Horizon H-100 hở catốt, khoảng 280 h và 60 lần bật/tắt không purge N₂ | 1,1–3,6 mV/cell (6% ngưỡng EoL 59,5 mV) | stack **không còn đạt 60 W** sau thêm khoảng 20 h; cell 1–2 về 0 V khi trên 2,5 A ([SG14]) |
+
+- **Kết luận: mô hình FC quá lạc quan cho stack hở catốt nhỏ**, và tiêu chí hết tuổi thọ theo sụt áp trung bình không thấy được hỏng cục bộ ở cell đầu stack ([SG14], [Ab15]). Số đo của [SG14] gồm cả điều kiện phòng thí nghiệm thay đổi và khoảng 20 tháng lắp ở trạm trình diễn (chỉ chạy khoảng 20 h), nên chỉ so được về chiều hướng.
+- Chưa có số đo tốc độ suy giảm của stack hở catốt nhỏ trong điều kiện vận hành thật; nguồn gần nhất là Vichard 2020 (1 kW hở catốt, > 5000 h; bài 21 cần tải).
+
+**Siêu tụ:** chưa có trong `main`. Mô hình đề xuất ở PR #2 dùng luật Eyring; bộ số fit trên 23 thử nghiệm là θ₀ = 7,7 K, V₀ = 89 mV, 1470 h ở 2,7 V / 65 °C ([Kv15] Table II), cùng cỡ với datasheet Maxwell (1500 h ở 2,7 V / 65 °C).
+
+### 8.10 Giá linh kiện (tra ngày 21/12/2026, phục vụ bài toán khi nào thay linh kiện nào)
+
+| Linh kiện | Giá | Nguồn | Ghi chú |
+|---|---|---|---|
+| Stack Horizon H-300 (300 W, hở catốt) trọn bộ: stack + bộ điều khiển + van | **2.915 USD** mỗi bộ (3 bộ: 8.745 USD) | fuelcellstore.com, SKU 82132007 (kiểm lại) | Hãng chỉ báo giá theo yêu cầu. **Không tìm được giá stack/MEA thay riêng**; dùng giá trọn bộ là giả thiết. Chưa xác nhận stack của Q25 là Horizon H-300 |
+| Pack Tattu 32000 mAh 6S 22,8 V HV 10C | **579,82 €** (đầu XT90-S); 689,99 € (đầu AS150+XT150) | gensace.de, cửa hàng chính hãng ở Đức (kiểm lại bản XT90-S) | Không ghi VAT. Tuổi thọ hãng ghi: "ít nhất 150 chu kỳ" (grepow.com, kiểm lại) đến ">500" (tattuworld.com) |
+| Siêu tụ 2,7 V khoảng 350 F | **10,64 USD/cell** khi mua 10 (Maxwell BCAP0350 P270 S18, DigiKey) | DigiKey | BCAP0310 P270 T10 nhiều khả năng đã ngừng sản xuất; 10 cell khoảng 106–140 USD |
+| H₂ | **35,47 USD/kg** (bình quân trạm xe ở California, quý 2/2025) | CEC-600-2026-022, tr. 25–26 | Là giá trạm 700 bar cho ô tô, có trợ cấp; **chưa có giá H₂ đóng bình công nghiệp công khai**. Chi phí phân phối + cấp phát 12–13 USD/kg (DOE 2018, cũ) |
+| Bình composite 35 MPa | 1.650 € (3,5 L); 2.350 € (9 L) | hyfindr.com (Spectronik) | Không ghi VAT |
+
+Ước lượng thô (chỉ để thấy cỡ, chưa phải kết quả):
+- H₂ cho một nhiệm vụ 2 h: khoảng 92 g × 35,47 USD/kg ≈ 3,3 USD (theo giá trạm xe).
+- Pin: 580 € chia cho 150–500 chu kỳ ≈ 1,2–3,9 € mỗi chu kỳ.
+- FC: 8.745 USD cho 3 stack; chưa chia được vì chưa có tuổi thọ đáng tin cho stack hở catốt nhỏ (§8.9).
+- Như vậy chi phí lão hoá pin mỗi chuyến cùng cỡ với tiền H₂, còn chi phí FC phụ thuộc hoàn toàn vào tuổi thọ FC: đây là tham số quyết định cho bài toán thay thế.
+
 ## 9. Những điểm còn mở
 
 | # | Mục | Trạng thái | Cách giải quyết |
@@ -493,4 +536,6 @@ Nhận xét:
 | 7 | ~~Hệ số 4,881 µV/h của Q25~~ | **đã xét** | Không có trong [15] và F16; giữ v_mid là siêu tham số 1–6 µV/h |
 | 8 | R(T) của pin | 🟡 đã có dạng | E_ct = 65,47 kJ/mol từ [Tr14]; f_ct và E_s là siêu tham số (§5.3). Còn mở: R(SOC) và E_a riêng cho LiHV |
 | 9 | Vị trí đặt pin trên Mugin (quyết định h) | ⚪ | Tham số kịch bản; h quét 8–48 W/(m²·K) (§5.3) |
-| 10 | Lão hoá pin khi chỉ xả nông ở SOC cao, và lão hoá khi để không | ⚪ | [CA15] chỉ thử SOC_min 25–45% và không có phần lưu kho; v0.4.1 tạm kẹp về biên (§6.2). Cần mô hình đo trên cell LCO/LiHV dạng túi (issue #1) |
+| 10 | Lão hoá pin khi chỉ xả nông ở SOC cao, và lão hoá khi để không | ⚪ (§8.9: [CA15] lạc quan khoảng 4–5 lần so với LCO) | [CA15] chỉ thử SOC_min 25–45% và không có phần lưu kho; v0.4.1 tạm kẹp về biên (§6.2). Cần mô hình đo trên cell LCO/LiHV dạng túi (issue #1) |
+| 11 | Tốc độ suy giảm của stack hở catốt nhỏ trong vận hành thật | ⚪ | Mô hình Chen/Pei quá lạc quan (§8.9). Cần Vichard 2020 (bài 21) và Yoo 2022 (bài 23) |
+| 12 | Giá stack/MEA thay riêng, giá H₂ đóng bình | ⚪ | Chỉ có giá trọn bộ và giá trạm xe (§8.10); cần báo giá |
