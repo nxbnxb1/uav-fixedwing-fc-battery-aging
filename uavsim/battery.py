@@ -6,6 +6,7 @@ from .params import R_GAS
 
 def v_oc_cell(soc):
     """🟡 [CR06] Eq. 2 (cell LiPo 850 mAh). Tối đa ≈ 4,10 V; mục mở ⚪ #1 (datasheet pack thật)."""
+    soc = np.clip(soc, 0.0, 1.0)   # ngoài [0, 1] đường cong không có nghĩa; hết pin được báo ở sim (t_bat_empty_s)
     return (-1.031 * np.exp(-35 * soc) + 3.685 + 0.2156 * soc
             - 0.1178 * soc ** 2 + 0.3201 * soc ** 3)
 
