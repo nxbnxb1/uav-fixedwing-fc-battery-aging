@@ -163,3 +163,16 @@ def test_ca15_clamp_high_soc_min():
     d_edge = BatDegradation(P); d_edge.apply_mission(100.0, 0.45, 0.5, 0.5)
     assert d_hi.R_inc == pytest.approx(d_edge.R_inc, rel=1e-12)
     assert d_hi.S_loss == pytest.approx(d_edge.S_loss, rel=1e-12)
+
+
+def test_aged_fc_uses_more_h2_and_empty_battery_flag():
+    """FC già cần dòng lớn hơn cho cùng công suất nên tốn H2 hơn; pin cạn được báo (mo_hinh §8.8)."""
+    prof = build_profile(P, Scenario(t_cruise=1800))
+    new, aged = System(P), System(P)
+    aged.fc_dV = 0.5 * P.fca.dV_EoL
+    _, s_new = run_mission(new, prof, ems.LoadFollowing(), record=False)
+    _, s_aged = run_mission(aged, prof, ems.LoadFollowing(), record=False)
+    assert s_aged["H2_g"] > s_new["H2_g"]
+    assert s_new["t_bat_empty_s"] == 0.0
+    assert 0 < s_new["V_bat_min"] < 6 * 4.35
+    assert v_oc_cell(-0.5) == pytest.approx(v_oc_cell(0.0))

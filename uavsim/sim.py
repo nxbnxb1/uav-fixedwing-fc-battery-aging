@@ -54,7 +54,8 @@ def run_mission(sys_, profile, ems, record=True):
     P_prev, fc_on = 0.0, True
     soc_min = bat.soc
     Ah, t_dis, t_chg, chg_Ah = 0.0, 0.0, 0.0, 0.0
-    t_infeasible, t_h2_empty = 0.0, None
+    t_infeasible, t_h2_empty, t_empty = 0.0, None, 0.0
+    V_min = np.inf
 
     for k in range(n):
         P_load = profile["P_load"][k]
@@ -79,6 +80,9 @@ def run_mission(sys_, profile, ems, record=True):
         I_bat, ok = bat.current_for(P_bat)
         if not ok:
             t_infeasible += dt
+        if bat.soc <= 0.0 and I_bat > 0:
+            t_empty += dt                # pin đã cạn mà vẫn phải xả: nhiệm vụ không thực hiện được
+        V_min = min(V_min, bat.V_term(I_bat))
         bat.step(I_bat, dt)
         w_Ah[k], T_hist[k] = abs(I_bat) * dt, bat.T
         bat.step_thermal(I_bat, isa(profile["z_msl"][k], dT_day)[0], dt)
@@ -102,6 +106,8 @@ def run_mission(sys_, profile, ems, record=True):
         "SOC_min": soc_min,
         "SOC_violation": soc_min < b.SOC_min,
         "t_bat_infeasible_s": t_infeasible,
+        "t_bat_empty_s": t_empty,
+        "V_bat_min": float(V_min),
         "Ah_throughput": Ah,
         "Ratio": t_dis / max(t_dis + t_chg, dt),     # 🟡 §6.2 ánh xạ "charge-depleting" sang UAV
         "CR_eq": cr_eq,

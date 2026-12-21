@@ -51,6 +51,7 @@ python -m pytest tests                 # kiểm tra mô hình khớp các số t
 python scripts/kiem_chung_q25.py       # tái tạo Q25 Fig. 5, kiểm tra H₂, nhiệm vụ 3 h
 python scripts/do_nhay_mot_bien.py 2   # độ nhạy một biến cho mọi siêu tham số (hành trình 2 h)
 python scripts/nhiet_pin.py            # nhiệt độ pack và ảnh hưởng lên lão hoá pin (mo_hinh §8.7)
+python scripts/bay_thu_lao_hoa.py      # bay thử ở các mức lão hoá cho sẵn của FC và pin (mo_hinh §8.8)
 ```
 
 Ví dụ dùng:

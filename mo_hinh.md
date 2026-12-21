@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*21/12/2026. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*21/12/2026. v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -446,6 +446,39 @@ Nhận xét:
 - Ngày nóng chỉ nóng thêm khoảng 1,8 K (so với 3,3 K ngày chuẩn), vì R(T) giảm khi pin nóng: đúng hiệu ứng ngược chiều nêu ở §5.3.
 - h = 48 hầu như không đổi đỉnh nhiệt VTOL (pha này gần như đoạn nhiệt) mà chỉ làm pack nguội nhanh hơn. Nhắc lại hạn chế số Biot: với h = 48, lõi pack nóng hơn kết quả của mô hình một khối.
 - Độ nhạy một biến 2 h ([ket_qua/do_nhay_2h.txt](ket_qua/do_nhay_2h.txt)): các siêu tham số nhiệt không đổi tuổi thọ, vì ở nhiệm vụ 2 h FC chạm EoL trước pin (khoảng 1750 nhiệm vụ). Mô hình nhiệt chỉ có ý nghĩa với các nhiệm vụ mà pin gánh nhiều (nhiệm vụ dài, H₂ ít, hoặc EMS đẩy tải sang pin để bảo vệ FC).
+
+### 8.8 Bay thử ở các mức lão hoá cho sẵn (v0.4.2, [ket_qua/bay_thu_lao_hoa.txt](ket_qua/bay_thu_lao_hoa.txt), [bay_thu_lao_hoa.png](ket_qua/bay_thu_lao_hoa.png))
+
+Mục đích: xem mô hình ghép (khí động + FC + pin + nhiệt) phản ứng thế nào khi nguồn đã già, trước khi có mô hình lão hoá đúng linh kiện. Mức lão hoá được **đặt thẳng** (FC: 0–150% của ΔV_EoL = 59,5 mV/cell; pin: mất 0–20% dung lượng, điện trở tăng 0–100%), không chạy hàng nghìn nhiệm vụ. EMS bám tải. **Đây chưa phải kiểm chứng với số đo**: chỉ kiểm tra tính hợp lý và tìm điểm yếu của mô hình.
+
+Sửa kèm trong code (🟡):
+- v_oc(SOC) kẹp SOC về [0, 1]; trước đây SOC âm làm hàm mũ của [CR06] nổ ra điện áp vô nghĩa.
+- Kết quả nhiệm vụ thêm `t_bat_empty_s` (thời gian pin đã cạn mà vẫn phải xả) và `V_bat_min`.
+
+Kết quả chính (nhiệm vụ 2 h, ngày chuẩn 15 °C, trừ khi ghi khác):
+
+| Trạng thái | P_max mỗi stack | H₂ dùng | Điện áp pin thấp nhất | Đánh giá |
+|---|---|---|---|---|
+| Mới | 279 W | 91,9 g | 3,51 V/cell | đạt |
+| FC 50% EoL | 265 W | 98,5 g (+7%) | 3,50 | đạt |
+| FC 100% EoL | 250 W | hết 104 g ở phút 118 | 3,49 | **hết H₂** |
+| Pin mất 20% dung lượng | 279 W | 91,9 g | 3,50 (5,9C) | đạt |
+| Pin điện trở ×2 | 279 W | 91,9 g | **2,60** (6,4C) | điện áp quá thấp lúc cất cánh |
+| Pin điện trở ×2, ngày nóng +15 K | 279 W | 90,0 g | 3,42 | đạt |
+
+Nhận xét:
+1. **FC già làm tốn H₂, không chỉ giảm công suất.** Điện áp cell thấp hơn thì cần dòng lớn hơn cho cùng công suất, mà H₂ tỉ lệ với dòng. Ở 100% EoL (sụt 10% điện áp) nhiệm vụ 2 h hết H₂ ở phút 118. Như vậy với nhiệm vụ này, "hết tuổi thọ theo nhiệm vụ" của FC đến **trước** ngưỡng 10% điện áp. Đây là ví dụ cụ thể cho việc nên định nghĩa EoL theo nhiệm vụ (câu hỏi "khi nào thay").
+2. **Biên công suất FC ở hành trình rất mỏng.** Hành trình cần khoảng 246 W net mỗi stack; P_max giảm từ 279 W (mới) xuống 250 W (100% EoL) và 236 W (150% EoL). Từ khoảng 100% EoL, pin bắt đầu phải gánh phần thiếu ngay cả khi bay bằng.
+3. **Điện trở pin là thứ giới hạn pha VTOL, nhất là khi lạnh.** Điện trở ×2 ở 15 °C làm điện áp tụt xuống 2,6 V/cell khi cất cánh, gần điểm công suất cực đại của pin (V ≈ V_oc/2). Cùng mức lão hoá đó nhưng ngày nóng +15 K thì vẫn đạt (3,42 V/cell), vì R(T) giảm khi nóng (§5.3). Mất dung lượng 20% thì gần như không ảnh hưởng nhiệm vụ 2 h.
+   - Kết quả này nhạy với f_ct (🔵 0,25–0,8): ở 15 °C, hệ số R(T) là khoảng 1,6 với f_ct = 0,36.
+   - ⚪ Chưa có điện áp cắt có nguồn cho pack Tattu HV; mốc 3,0 V/cell trong bảng chỉ để đánh dấu.
+4. **Hành trình 1000 m hết H₂ ngay cả khi mới** (phút 133), vì thêm pha leo và mật độ không khí thấp. Nhiệm vụ 2 h ở độ cao cần ít H₂ hơn hoặc hành trình ngắn hơn.
+5. **Nhiệm vụ 3 h vốn đã không khả thi** (§8.6); khi FC hoặc pin già, pin cạn hẳn 1–21 phút trước khi hạ cánh.
+
+Điểm yếu của mô hình lộ ra:
+- Chưa có điện áp cắt của pin và giới hạn dòng của ESC, nên "pin không cấp đủ" chỉ xảy ra ở điểm công suất cực đại lý thuyết. Cần datasheet hoặc số đo.
+- Mức lão hoá đặt thẳng giả định FC và pin già độc lập; thực tế chúng già cùng lúc và ảnh hưởng nhau (FC già → pin gánh nhiều hơn → pin già nhanh hơn).
+- Mọi kết luận về "bao lâu thì tới mức này" còn phụ thuộc mô hình lão hoá chưa đúng linh kiện (issue #1, mục mở #10).
 
 ## 9. Những điểm còn mở
 

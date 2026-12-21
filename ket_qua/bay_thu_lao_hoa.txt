@@ -1,0 +1,47 @@
+Bay thử ở các mức lão hoá cho sẵn. EMS bám tải. Mỗi dòng là một nhiệm vụ.
+Pmax_FC: công suất net tối đa mỗi stack ở mực nước biển. Hết H2: phút hết H2 (— = không hết).
+t_thiếu: thời gian pin không cấp đủ công suất (s). VTOL_maxC: dòng pin lớn nhất (C, theo dung lượng còn lại).
+V/cell: điện áp pin thấp nhất mỗi cell khi có tải. Mốc 3,0 V/cell chỉ để đánh dấu (⚪ chưa có ngưỡng cắt có nguồn
+cho pack Tattu HV). SOC_min < 0,30 là vi phạm giới hạn §5.2.
+
+nhiệm vụ                 trạng thái                               Pmax_FC   H2 g hết H2 SOC_min SOC_end   V/cell  maxC  T_max t_thiếu   ΔV µV  đánh giá
+2 h, ngày chuẩn          mới                                          279   91.9      —   0.937   0.937     3.51  4.74   18.3       0   34.36  đạt
+2 h, ngày chuẩn          FC 50% EoL                                   265   98.5      —   0.935   0.935     3.50  4.82   18.4       0   34.33  đạt
+2 h, ngày chuẩn          FC 100% EoL                                  250  104.0    118   0.868   0.868     3.49  4.90   18.6       0   33.61  hết H2
+2 h, ngày chuẩn          FC 150% EoL                                  236  104.0    114   0.723   0.723     3.48  4.97   18.8       0   20.58  hết H2
+2 h, ngày chuẩn          pin −10% Q                                   279   91.9      —   0.930   0.930     3.50  5.28   18.3       0   34.36  đạt
+2 h, ngày chuẩn          pin −20% Q                                   279   91.9      —   0.921   0.921     3.50  5.94   18.3       0   34.36  đạt
+2 h, ngày chuẩn          pin R ×2                                     279   91.9      —   0.931   0.931     2.60  6.41   22.8       0   34.36  V/cell < 3,0
+2 h, ngày chuẩn          pin −20% Q, R ×2                             279   91.9      —   0.913   0.913     2.59  8.04   22.8       0   34.36  V/cell < 3,0
+2 h, ngày chuẩn          cả hai EoL (FC 100%, pin −20% Q, R ×2)       250  104.0    118   0.824   0.824     2.49  8.58   23.4       0   33.61  V/cell < 3,0, hết H2
+
+2 h, ngày nóng +15 K     mới                                          279   90.0      —   0.937   0.937     3.78  4.55   31.8       0   34.36  đạt
+2 h, ngày nóng +15 K     FC 50% EoL                                   265   96.2      —   0.936   0.936     3.77  4.61   31.9       0   34.33  đạt
+2 h, ngày nóng +15 K     FC 100% EoL                                  250  104.0    122   0.924   0.924     3.77  4.67   32.0       0   34.19  hết H2
+2 h, ngày nóng +15 K     FC 150% EoL                                  236  104.0    114   0.756   0.756     3.77  4.74   32.1       0   20.58  hết H2
+2 h, ngày nóng +15 K     pin −10% Q                                   279   90.0      —   0.930   0.930     3.78  5.05   31.8       0   34.36  đạt
+2 h, ngày nóng +15 K     pin −20% Q                                   279   90.0      —   0.921   0.921     3.77  5.69   31.8       0   34.36  đạt
+2 h, ngày nóng +15 K     pin R ×2                                     279   90.0      —   0.934   0.934     3.42  5.02   34.1       0   34.36  đạt
+2 h, ngày nóng +15 K     pin −20% Q, R ×2                             279   90.0      —   0.917   0.917     3.42  6.28   34.1       0   34.36  đạt
+2 h, ngày nóng +15 K     cả hai EoL (FC 100%, pin −20% Q, R ×2)       250  104.0    122   0.900   0.900     3.40  6.48   34.4       0   34.19  hết H2
+
+2 h, hành trình 1000 m   mới                                          279  104.0    133   0.650   0.650     3.51  4.74   18.3       0   23.60  hết H2
+2 h, hành trình 1000 m   FC 50% EoL                                   265  104.0    121   0.439   0.439     3.50  4.82   18.5       0   22.87  hết H2
+2 h, hành trình 1000 m   FC 100% EoL                                  250  104.0    114   0.238   0.238     3.49  4.90   18.7       0   21.64  SOC < 0,30, hết H2
+2 h, hành trình 1000 m   FC 150% EoL                                  236  104.0    114   0.125   0.125     3.48  4.97   19.0       0   20.60  SOC < 0,30, hết H2
+2 h, hành trình 1000 m   pin −10% Q                                   279  104.0    133   0.610   0.610     3.50  5.28   18.3       0   23.60  hết H2
+2 h, hành trình 1000 m   pin −20% Q                                   279  104.0    133   0.559   0.559     3.50  5.94   18.3       0   23.60  hết H2
+2 h, hành trình 1000 m   pin R ×2                                     279  104.0    133   0.638   0.638     2.60  6.41   22.8       0   23.60  V/cell < 3,0, hết H2
+2 h, hành trình 1000 m   pin −20% Q, R ×2                             279  104.0    133   0.544   0.544     2.59  8.04   22.8       0   23.60  V/cell < 3,0, hết H2
+2 h, hành trình 1000 m   cả hai EoL (FC 100%, pin −20% Q, R ×2)       250  104.0    114   0.009   0.009     2.49  8.58   25.1       0   21.64  V/cell < 3,0, SOC < 0,30, hết H2
+
+3 h, ngày chuẩn          mới                                          279  104.0    138   0.213   0.213     3.51  4.74   25.2       0   37.04  SOC < 0,30, hết H2
+3 h, ngày chuẩn          FC 50% EoL                                   265  104.0    129   0.051   0.051     3.37  4.82   26.4       0   35.46  SOC < 0,30, hết H2
+3 h, ngày chuẩn          FC 100% EoL                                  250  104.0    118  -0.208  -0.208     2.46  4.90   29.7       0   33.61  pin cạn 8 phút, V/cell < 3,0, SOC < 0,30, hết H2
+3 h, ngày chuẩn          FC 150% EoL                                  236  104.0    114  -0.427  -0.427     2.47  4.97   31.7       0   20.58  pin cạn 17 phút, V/cell < 3,0, SOC < 0,30, hết H2
+3 h, ngày chuẩn          pin −10% Q                                   279  104.0    138   0.121   0.121     3.50  5.28   25.3       0   37.04  SOC < 0,30, hết H2
+3 h, ngày chuẩn          pin −20% Q                                   279  104.0    138  -0.002  -0.002     2.43  5.94   25.7       0   37.04  pin cạn 0 phút, V/cell < 3,0, SOC < 0,30, hết H2
+3 h, ngày chuẩn          pin R ×2                                     279  104.0    138   0.192   0.192     2.60  6.41   32.7       0   37.04  V/cell < 3,0, SOC < 0,30, hết H2
+3 h, ngày chuẩn          pin −20% Q, R ×2                             279  104.0    138  -0.041  -0.041     2.27  8.04   34.2       0   37.04  pin cạn 1 phút, V/cell < 3,0, SOC < 0,30, hết H2
+3 h, ngày chuẩn          cả hai EoL (FC 100%, pin −20% Q, R ×2)       250  104.0    118  -0.679  -0.679     2.35  8.58   43.8       0   33.61  pin cạn 21 phút, V/cell < 3,0, SOC < 0,30, hết H2
+
