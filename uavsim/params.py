@@ -132,6 +132,8 @@ class BatAging:
     Q_cell_ref: float = 15.0    # Ah, cell pouch của [CA15]
     S_EoL: float = 20.0         # %, mất 20% dung lượng
     Ratio: float = -1.0         # 🔵 0–1; giá trị âm = tính từ nhiệm vụ (tỉ lệ thời gian SOC giảm ròng, §6.2)
+    soc_min_lo: float = 0.25    # 🟢 [CA15] Table 1: miền SOC_min đã thử 25–45%
+    soc_min_hi: float = 0.45    # 🟢 [CA15] Table 1; ngoài miền thì kẹp về biên (🟡 §6.2, không ngoại suy đa thức)
 
 
 @dataclass(frozen=True)
