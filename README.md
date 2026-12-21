@@ -4,7 +4,7 @@ Nghiên cứu chiến lược quản lý năng lượng / vận hành cho UAV c�
 
 ## Mục đích nghiên cứu
 
-**Câu hỏi chính: khi fuel cell và pin đã lão hoá thì nên vận hành UAV như thế nào?**
+**Câu hỏi chính: khi fuel cell, pin và siêu tụ đã lão hoá thì nên vận hành UAV như thế nào, và khi nào nên thay linh kiện nào?**
 
 Mục đích chính **không phải** làm chậm lão hoá. Lão hoá là điều kiện đầu vào: hệ nguồn ở một mức sức khoẻ nào đó (fuel cell sụt bao nhiêu µV/cell, pin mất bao nhiêu dung lượng và tăng bao nhiêu điện trở), và nghiên cứu tìm cách vận hành phù hợp với mức đó.
 
@@ -14,10 +14,14 @@ Câu hỏi cụ thể:
 3. Chiến lược vận hành có cần đổi theo mức lão hoá không, hay một chiến lược cố định vẫn đủ? Nếu cần đổi, đổi ở ngưỡng nào?
 4. Khi đã lão hoá, nhiệm vụ nào còn làm được (thời gian hành trình, độ cao, ngày nóng, gió) và nhiệm vụ nào phải rút ngắn?
 
+5. Fuel cell, pin và siêu tụ già với tốc độ khác nhau và không thay cùng lúc: **khi nào nên thay linh kiện nào** để chi phí thấp nhất mà UAV vẫn hoàn thành nhiệm vụ?
+
 Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô hình lão hoá cộng dồn qua nhiều chuyến), nhưng đó là hệ quả cần theo dõi, không phải mục tiêu tối ưu chính.
 
 **Phạm vi:**
 - Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell 300 W, pin LiPo 6S 32 Ah.
+- Thêm **siêu tụ** Maxwell BCAP0350, chuỗi 10 cell qua DC/DC, để cắt đỉnh công suất lúc cất cánh. Máy bay gốc không có siêu tụ, nên mọi kết quả so cả hai cấu hình có và không có siêu tụ ([mo_hinh.md](mo_hinh.md) §5.4).
+- Lão hoá phải đúng loại linh kiện (toán, thực nghiệm, kết quả thực nghiệm); giá linh kiện có nguồn ([mo_hinh.md](mo_hinh.md) §8.9–8.10).
 - Chỉ làm mô phỏng.
 - Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
 
@@ -26,7 +30,7 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.4
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.5
 
 ## Code mô phỏng
 
