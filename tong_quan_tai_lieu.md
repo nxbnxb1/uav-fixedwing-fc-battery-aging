@@ -66,7 +66,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [8] Chen 2015, [9] Pei 2008, [10] Wang 2011, [6] Deng 2026, [7] Boukoberine 2022, [5] Yue 2018, [11] de Hoog 2017, [12] Götten 2021, [13] Mus 2025, [14] Pratt 2007, [15] Zhou 2021, [16] Ma 2023, [17] Yan 2025, [18] Cheng 2021, [19] Troxler 2014, [20] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–3, 5–20. Bài mới đánh số tiếp từ **21**.
+**Thư mục `papers/` hiện có:** 1–3, 5–20. Bài mới đánh số tiếp từ **21** (danh sách 21–25 bên dưới, đợt 21/12/2026).
 
 | Số | Tài liệu | Truy cập | Lý do cần |
 |---|---|---|---|
@@ -92,6 +92,11 @@ Bài tải đợt 13/12/2026 (đã đọc hết):
 | 18 | Cheng Z., Liu H., Yu P., Zhu L., Sun T. (2021). Energy management for fuel cell/battery hybrid unmanned aerial vehicle. *Int. J. Electrochem. Sci.* 16:210919. doi:10.20964/2021.09.13 | Open access (bạn tải) | **Đã đọc: LOẠI.** UAV cánh cố định nhưng không có mô hình lão hoá; độ bền chỉ là phạt β·ΔP_fc² trong PMP. Chỉ mô phỏng 1 chuyến. Nhiều lỗi (DP kém hơn PMP, hằng số Nernst 1,299) |
 | 19 | Troxler Y. et al. (2014). The effect of thermal gradients on the performance of lithium-ion batteries. *J. Power Sources* 247:1018–1025. doi:10.1016/j.jpowsour.2013.06.084 | Trả phí | **Đã đọc: DÙNG** ([Tr14], mục E). E_a = 65,47 kJ/mol cho R_ct, cell LiPo pouch → R(T) ở mo_hinh §5.3 |
 | 20 | Maleki H. et al. (1999). Thermal properties of lithium-ion battery and components. *J. Electrochem. Soc.* 146(3):947. doi:10.1149/1.1391704 | Trả phí | **Đã đọc: DÙNG** ([Ma99], mục E). c_p cell LCO 960–1040 J/(kg·K) xác nhận khoảng c_p; k xuyên lớp 3,4 W/(m·K) để kiểm tra số Biot |
+| 21 | Vichard L. et al. (2020). Long term durability test of open-cathode fuel cell system under actual operating conditions. *Energy Convers. Manag.* 212:112813. doi:10.1016/j.enconman.2020.112813 | Trả phí (bản HAL hal-02617445 chặn tải tự động) | **Ưu tiên 1.** Hệ hở catốt 1 kW thương mại, > 5000 h với chu kỳ thật (bật/tắt, không tải, nhiệt độ môi trường thay đổi). Nguồn gần nhất để thay hệ số Chen/Pei cho FC (mo_hinh §8.9) |
+| 22 | Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830 | Trả phí | **Ưu tiên 2.** Mô hình mất dung lượng có hệ số cho cell LCO dạng túi **4,4 V** (gần LiHV nhất), 10–60 °C; cùng bộ dữ liệu mở CALCE với [Di19] |
+| 23 | Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref) | Open access nhưng máy chủ không cho tải tự động | Stack hở catốt 13 cell: −54% hiệu năng sau 1800 lần bật/tắt (theo tóm tắt). Cho hệ số v_ss của stack hở catốt nhỏ |
+| 24 | Pahon E. et al. (2021). Impact of the temperature on calendar aging of an open cathode fuel cell stack. *J. Power Sources* 488:229436. doi:10.1016/j.jpowsour.2020.229436 | Trả phí (HAL hal-03186573 chặn tải tự động) | Lão hoá khi để không của stack hở catốt theo nhiệt độ: cần cho bài toán lưu kho giữa các chuyến |
+| 25 | Luo Y. et al. (2020). Rapid degradation characteristics of an air-cooled PEMFC stack. *Int. J. Energy Res.* 44:4784–4799. doi:10.1002/er.5266 | Trả phí | Stack làm mát không khí: công suất cực đại −39,6% sau 74,6 h (theo tóm tắt) |
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
@@ -137,6 +142,14 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Bx20 | Bills A. et al. (2020). Universal battery performance and degradation model for electric aircraft. arXiv:2008.01527 (v2) | Chỉ dùng **dạng** phương trình nhiệt (Eq. 5). Đã đọc phần chính; phụ lục chứa giá trị tham số chưa đọc, nên không dùng số |
 | Tr14 | Troxler Y. et al. (2014). *J. Power Sources* 247:1018. doi:10.1016/j.jpowsour.2013.06.084 (bài 19) | E_a của R_ct = 65,47 kJ/mol; R_s, R_ct theo nhiệt độ (Fig. 9) → R(T) |
 | Ma99 | Maleki H. et al. (1999). *J. Electrochem. Soc.* 146(3):947. doi:10.1149/1.1391704 (bài 20) | c_p cell LCO (Table III); k xuyên lớp/dọc lớp (Table IV) cho số Biot |
+| We21 | Werner, Paarmann, Wetzel (2021). *Batteries* 7(2):28. doi:10.3390/batteries7020028 | Lão hoá khi để không của cell Kokam graphite/LCO+NCA dạng túi (4,2 V), có hệ số mô hình (Table 3–4) và E_a (Table 6). Ứng viên cho mô hình lưu kho (mục mở #10) |
+| JR20 | Juarez-Robles et al. (2020). *J. Electrochem. Soc.* 167:090547. doi:10.1149/1945-7111/ab9569 | Cell LCO dạng túi 5 Ah: số chu kỳ theo điện áp cắt 4,2–4,8 V; dùng để so mô hình pin (mo_hinh §8.9) |
+| Di19 | Diao, Saxena, Han, Pecht (2019). *Energies* 12:2910. doi:10.3390/en12152910 | Cell LCO dạng túi 4,4 V (CALCE): điểm gãy theo nhiệt độ (Table 1) |
+| Kv15 | Kovaltchouk et al. (2015). *IEEE Trans. Ind. Appl.* 51(3):2405. doi:10.1109/TIA.2014.2369817 | Luật Eyring cho siêu tụ: θ₀ = 7,7 K, V₀ = 89 mV, 1470 h (Table II); C, ESR theo mức lão hoá (Eq. 4–5) |
+| Kr14 | Kreczanik et al. (2014). *IEEE Trans. Ind. Electron.* 61(9):4895. doi:10.1109/TIE.2013.2293695 | Luật lão hoá siêu tụ có dòng hiệu dụng (cell 3000 F) |
+| Ab15 | Abbou et al. (2015). *J. Electrochem. Soc.* 162:F1212. doi:10.1149/2.0511510jes | Anode kín: điện thế cathode cục bộ > 1,2 V gây mất ECSA; khó thấy từ điện áp stack |
+| Mt13 | Matsuura et al. (2013). *IJHE* 38:11346. doi:10.1016/j.ijhydene.2013.06.096 | Anode kín có purge: 1000 h ở 60 °C / 100% RH; dấu hiệu sắp hỏng (OCV ≤ 0,9 V, chu kỳ purge rút ngắn) |
+| Tg20 | Trogadas et al. (2020). *Sustainable Energy Fuels*. doi:10.1039/D0SE00943A | Xung ngắn mạch kiểu Horizon làm suy giảm 93 µV/h so với 17 µV/h ở OCV (cell đơn) |
 | TAR24 | Shcherban V., Eremenko S. (2024). *Trans. Aerospace Res.* doi:10.2478/tar-2024-0024 | Chỉ để đối chiếu thô: nhiệt độ bề mặt pack LiPo 3S trong buồng nhiệt |
 | Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Dữ liệu: DoD là yếu tố chính quyết định tuổi thọ |
 
