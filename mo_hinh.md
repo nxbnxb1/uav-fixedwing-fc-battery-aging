@@ -1,6 +1,6 @@
 # Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
 
-*13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*21/12/2026. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -334,7 +334,10 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
 ```
 
 - **Ah_n = Ah_pack·15/32** (🟡): Ah ở đây là tổng throughput sạc + xả (∫|I|dt). Quy về cell 15 Ah theo cùng nguyên tắc Q25 Eq. 10 chuẩn hoá theo dung lượng cell.
-- **SOC_min:** SOC thấp nhất của nhiệm vụ. Mô hình hợp lệ khi SOC ≥ 25% ([CA15] Table 1), khớp với giới hạn SOC_min ≥ 0,30 ở §5.2.
+- **SOC_min:** SOC thấp nhất của nhiệm vụ. [CA15] Table 1 chỉ thử SOC_min trong **25–45%**.
+  - Đầu dưới khớp với giới hạn SOC_min ≥ 0,30 ở §5.2.
+  - Đầu trên là vấn đề: nhiệm vụ 2 h danh nghĩa có SOC_min ≈ 0,94. Số hạng (SOC_min − 0,25)^5,45 của a_R tăng rất nhanh ngoài miền thử, nên v0.4 trở về trước cho R_inc lớn gấp khoảng 170 lần ở nhiệm vụ này. Lỗi do bạn Quốc Anh phát hiện (PR #2).
+  - Từ v0.4.1 (🟡): kẹp SOC_min về [0,25; 0,45] cho cả a_C và a_R, tức coi lão hoá ở SOC_min cao bằng lão hoá ở biên 45%. Đây là lựa chọn không ngoại suy, không phải kết quả đo: [CA15] không cho biết pin già thế nào khi chỉ xả nông ở SOC cao. Cần mô hình đúng loại pin cho vùng này (xem mục mở #10).
 - **Ratio** (🔵 0–1, đúng miền của [CA15] Table 1):
   - Trong bài, Ratio là tỉ lệ thời gian xe chạy chế độ "charge-depleting".
   - Với UAV, ánh xạ sang tỉ lệ thời gian SOC giảm ròng. Cách ánh xạ này là lựa chọn của chúng ta, nên quét cả miền.
@@ -424,15 +427,18 @@ Cách ghép vào code (🟡):
 - Lão hoá [CA15] cần một nhiệt độ cho mỗi nhiệm vụ. Dùng **nhiệt độ tương đương Arrhenius** có trọng số theo throughput |I|·dt, tính riêng cho mất dung lượng (E_S) và tăng điện trở (E_R). Với R_inc (tuyến tính theo Ah) cách này đúng; với S_loss (mũ 0,48) là gần đúng.
 - Lưu ý: so với v0.3, pin mặc định không còn ở 25 °C mà ở nhiệt độ ISA (15 °C ở mực nước biển). Lão hoá pin danh nghĩa vì thế chậm hơn v0.3.
 
-Kết quả (EMS bám tải, so với pin đẳng nhiệt ở nhiệt độ môi trường lúc cất cánh; lão hoá sau 100 nhiệm vụ):
+Kết quả (EMS bám tải; lão hoá sau 100 nhiệm vụ; "so với đẳng nhiệt" là so với pin giữ ở nhiệt độ môi trường lúc cất cánh). Cập nhật v0.4.1 sau khi kẹp SOC_min:
 
-| Trường hợp | T_max | T_cuối | Mất dung lượng | Tăng điện trở |
+| Trường hợp | T_max | T_cuối | Mất dung lượng sau 100 nhiệm vụ (so với đẳng nhiệt) | Tăng điện trở sau 100 nhiệm vụ (so với đẳng nhiệt) |
 |---|---|---|---|---|
-| 2 h, ngày chuẩn (15 °C), h = 8 | 18,3 °C | 15,8 °C | +7% | +16% |
-| 3 h (hết H₂ ở phút 138, pin gánh phần cuối) | 25,2 °C | 25,2 °C | +21% | +57% |
-| 2 h, ngày nóng +15 K | 31,8 °C | 30,5 °C | +3% | +6% |
-| 2 h, gió cưỡng bức h = 48 | 18,2 °C | 15,1 °C | +6% | +15% |
-| 2 h, dU/dT = −1 mV/K (đầu nhiệt thuận nghịch lớn nhất) | 21,2 °C | 16,7 °C | +11% | +29% |
+| 2 h, ngày chuẩn (15 °C), h = 8 | 18,3 °C | 15,8 °C | 0,52% (+7%) | 0,046% (+18%) |
+| 3 h (hết H₂ ở phút 138, pin gánh phần cuối) | 25,2 °C | 25,2 °C | 1,74% (+21%) | 0,51% (+57%) |
+| 2 h, ngày nóng +15 K | 31,8 °C | 30,5 °C | 0,80% (+2%) | 0,13% (+5%) |
+| 2 h, gió cưỡng bức h = 48 | 18,2 °C | 15,1 °C | 0,52% (+7%) | 0,046% (+18%) |
+| 2 h, dU/dT = −1 mV/K (đầu nhiệt thuận nghịch lớn nhất) | 21,2 °C | 16,7 °C | 0,54% (+12%) | 0,051% (+31%) |
+
+- So với bản v0.4: tỉ lệ "so với đẳng nhiệt" gần như giữ nguyên, nhưng **giá trị tuyệt đối ở các nhiệm vụ 2 h giảm mạnh** (tăng điện trở sau 100 nhiệm vụ từ 7,85% xuống 0,046%; mất dung lượng từ 3,0% xuống 0,52%). Nhiệm vụ 3 h không đổi vì SOC_min = 0,21 đã ở dưới miền và được kẹp ở 0,25 từ trước.
+- Kết luận về nhiệt độ pin (T_max, T_cuối) không đổi.
 
 Nhận xét:
 - Pha VTOL làm pack nóng thêm khoảng 3 K trong khoảng 2 phút, khớp ước lượng §5.3 (3–5 K). Sau đó pack nguội chậm suốt hành trình vì FC gánh hết tải.
@@ -454,3 +460,4 @@ Nhận xét:
 | 7 | ~~Hệ số 4,881 µV/h của Q25~~ | **đã xét** | Không có trong [15] và F16; giữ v_mid là siêu tham số 1–6 µV/h |
 | 8 | R(T) của pin | 🟡 đã có dạng | E_ct = 65,47 kJ/mol từ [Tr14]; f_ct và E_s là siêu tham số (§5.3). Còn mở: R(SOC) và E_a riêng cho LiHV |
 | 9 | Vị trí đặt pin trên Mugin (quyết định h) | ⚪ | Tham số kịch bản; h quét 8–48 W/(m²·K) (§5.3) |
+| 10 | Lão hoá pin khi chỉ xả nông ở SOC cao, và lão hoá khi để không | ⚪ | [CA15] chỉ thử SOC_min 25–45% và không có phần lưu kho; v0.4.1 tạm kẹp về biên (§6.2). Cần mô hình đo trên cell LCO/LiHV dạng túi (issue #1) |

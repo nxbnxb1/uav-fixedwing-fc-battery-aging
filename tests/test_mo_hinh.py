@@ -155,3 +155,11 @@ def test_mission_heats_battery_and_ages_faster():
     apply_aging(sa, s_on, 100)
     apply_aging(sb, s_off, 100)
     assert sa.bat_aging.R_inc > sb.bat_aging.R_inc     # nóng lên → điện trở tăng nhanh hơn ([CA15])
+
+
+def test_ca15_clamp_high_soc_min():
+    """SOC_min ngoài miền [CA15] (0,25–0,45) phải cho cùng kết quả với biên, không ngoại suy."""
+    d_hi = BatDegradation(P); d_hi.apply_mission(100.0, 0.94, 0.5, 0.5)
+    d_edge = BatDegradation(P); d_edge.apply_mission(100.0, 0.45, 0.5, 0.5)
+    assert d_hi.R_inc == pytest.approx(d_edge.R_inc, rel=1e-12)
+    assert d_hi.S_loss == pytest.approx(d_edge.S_loss, rel=1e-12)

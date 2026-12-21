@@ -92,8 +92,10 @@ class BatDegradation:
         a = self.a
         T = self.b.T_cell if T is None else T
         T_R = T if T_R is None else T_R
-        if soc_min < 0.25:
-            soc_min = 0.25   # ngoài miền hợp lệ của [CA15] Table 1; kẹp và báo ở kết quả nhiệm vụ
+        # [CA15] Table 1 chỉ thử SOC_min 25–45%. Ngoài miền đó, đa thức (soc_min − 0,25)^5,45 của Eq. 23
+        # tăng rất nhanh (SOC_min 0,94 cho a_R lớn gấp hàng trăm lần), nên kẹp về biên thay vì ngoại suy.
+        # Lỗi do bạn Quốc Anh phát hiện (PR #2).
+        soc_min = min(max(soc_min, a.soc_min_lo), a.soc_min_hi)
         if a.Ratio >= 0:
             ratio = a.Ratio
         Ah_n = Ah_pack * a.Q_cell_ref / self.b.Q0
