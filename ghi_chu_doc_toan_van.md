@@ -492,7 +492,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 
 # Đợt đọc 21/12/2026: lão hoá đúng linh kiện, cơ chế lão hoá, giá
 
-Mục tiêu (issue #1): tìm mô hình lão hoá cho **đúng ba linh kiện hiện tại**, đủ ba thứ: toán, nghiên cứu thực nghiệm trên đúng loại, kết quả thực nghiệm. Chỉ ghi bài đã đọc toàn văn. Cột "kiểm lại" cho biết số then chốt đã được đối chiếu lại trực tiếp trên bản gốc hay chưa.
+Mục tiêu (issue #1): tìm mô hình lão hoá cho **đúng ba linh kiện hiện tại**, đủ ba thứ: toán, nghiên cứu thực nghiệm trên đúng loại, kết quả thực nghiệm. Chỉ ghi bài đã đọc toàn văn. "Kiểm lại: có" nghĩa là số then chốt đã được đối chiếu lại trực tiếp trên bản gốc. "Kiểm lại: chưa" nghĩa là bài đã được đọc toàn văn trong đợt tìm (có tác tử phụ đọc giúp) nhưng chưa tự đối chiếu lại: **chưa đưa số nào của các bài này vào mô hình** cho đến khi kiểm lại.
 
 ## Pin: graphite / LiCoO₂ dạng túi (gần nhất với Tattu 6S HV)
 
