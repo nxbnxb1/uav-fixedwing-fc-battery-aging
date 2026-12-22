@@ -19,12 +19,29 @@ import numpy as np  # noqa: E402
 from concurrent.futures import ProcessPoolExecutor  # noqa: E402
 
 G = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
-CHU, PHU, LUOI = "#191919", "#5c5c5c", "#ececec"
-XAM, CAM, XANH = "#9a9a9a", "#f47230", "#257de0"           # đối chứng, phương án phụ, phương án đề xuất
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": "#c4c4c4", "axes.labelcolor": PHU, "text.color": CHU,
-                     "xtick.color": PHU, "ytick.color": PHU, "xtick.major.size": 0, "ytick.major.size": 0, "axes.spines.top": False,
-                     "axes.spines.right": False, "grid.color": LUOI, "grid.linewidth": 0.8, "axes.axisbelow": True,
-                     "legend.frameon": False, "axes.titlesize": 10.5, "axes.titlelocation": "left", "axes.titlepad": 8})
+DEN, DO, XANH = "#4d4d4d", "#b0563f", "#1f4e79"           # bám tải, phương án phụ, phương án đề xuất
+
+
+def phong():
+    """Phông có chân kiểu Times có đủ dấu tiếng Việt; không có thì dùng DejaVu Serif."""
+    from matplotlib import font_manager as fm
+    from matplotlib.ft2font import FT2Font
+    for f in ("Times New Roman", "Liberation Serif", "Tinos", "TeX Gyre Termes", "STIXGeneral"):
+        try:
+            c = FT2Font(fm.findfont(f, fallback_to_default=False)).get_charmap()
+        except ValueError:
+            continue
+        if all(ord(x) in c for x in "ếệặữợỹđơư₂"[:-1]):
+            return f
+    return "DejaVu Serif"
+
+
+PHONG = phong()
+plt.rcParams.update({"font.family": [PHONG, "DejaVu Serif"], "mathtext.fontset": "stix", "font.size": 9, "axes.labelsize": 9, "xtick.labelsize": 8,
+                     "ytick.labelsize": 8, "legend.fontsize": 8, "axes.linewidth": 0.6, "axes.edgecolor": "black", "text.color": "black",
+                     "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True, "xtick.major.width": 0.6,
+                     "ytick.major.width": 0.6, "xtick.major.size": 3, "ytick.major.size": 3, "lines.linewidth": 1.1, "patch.linewidth": 0.6,
+                     "hatch.linewidth": 0.5, "legend.frameon": False, "legend.handlelength": 2.2})
 
 
 def doc(ten):
@@ -39,7 +56,7 @@ def luu(fig, ten):
     o = [(t.get_text(), t.get_window_extent(ve)) for t in ch]
     de = [(a[0], b[0]) for i, a in enumerate(o) for b in o[i + 1:] if a[1].overlaps(b[1]) and a[0] != b[0]]
     assert not de, f"{ten}: chữ đè nhau {de}"
-    fig.savefig(os.path.join(G, ten), dpi=220, bbox_inches="tight", pad_inches=0.15, facecolor="white")
+    fig.savefig(os.path.join(G, ten), dpi=300, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)
 
 
@@ -57,33 +74,24 @@ def hinh1():
     Pp, R, _ = P_pin_theo_chuyen(dc.P, ke, Q, Pm)
     ht = ke["phase"] == "hanh_trinh"
     kh = (ke["t"][ht][-1] / 3600, Q * dc.P.bat.n_series * 3.6, 0.6 * ke["P_load"][ht].mean())
-    CB = [("Bám tải", XAM, ems.ChiaTai(P_pin=0.0)),
-          ("FC êm, luôn chừa 35%", CAM, ems.ChiaTai(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=0.35)),
-          ("FC êm, tính theo chuyến", XANH, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R, het_suc=True, ke_hoach=kh))]
-    fig = plt.figure(figsize=(8.2, 6.2))
-    g = fig.add_gridspec(1, 3, left=0.08, right=0.98, bottom=0.68, top=0.94, wspace=0.14)
-    b = fig.add_axes([0.08, 0.08, 0.70, 0.48])
-    NHAN = ("Bám tải", "Luôn chừa 35%", "Tính theo chuyến")
-    for k, (ten, mau, e) in enumerate(CB):
+    CB = [("bám tải", DEN, "-", ems.ChiaTai(P_pin=0.0)),
+          ("FC êm, chừa cố định 35%", DO, (0, (5, 1.5)), ems.ChiaTai(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=0.35)),
+          ("FC êm, gánh tính theo chuyến", XANH, "-", ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R, het_suc=True, ke_hoach=kh))]
+    fig, ax = plt.subplots(4, 1, figsize=(5.6, 5.8), sharex=True, gridspec_kw={"height_ratios": [1, 1, 1, 1.9], "hspace": 0.09})
+    for k, (ten, mau, net, e) in enumerate(CB):
         o, r = run_mission(st.he("già"), h, e)
         t = o["t"] / 60
-        a = fig.add_subplot(g[0, k])
-        a.plot(t, dc.P.fc.eta_dc * o["P_fc"], color=mau, lw=0.9)
-        a.set(ylim=(0, 700), xlim=(0, 126), xticks=(0, 60, 120), yticks=(0, 200, 400, 600))
-        a.set_title(ten, fontsize=10)
-        a.grid(axis="y")
-        if k:
-            a.set_yticklabels([])
-        else:
-            a.set_ylabel("Công suất fuel cell (W)")
-        b.plot(t, 100 * o["soc"], color=mau, lw=2.6 if mau == XANH else 2.2, solid_capstyle="round")
-        b.annotate(f"{100 * o['soc'][-1]:.0f}%  {NHAN[k]}", (t[-1], 100 * o["soc"][-1]), xytext=(10, 0), textcoords="offset points", va="center",
-                   fontweight="bold" if mau == XANH else "normal")
-        b.plot(t[-1], 100 * o["soc"][-1], "o", color=mau, ms=6, clip_on=False, zorder=5)
-    b.axhspan(0, 30, color="#fbe9e7", zorder=0, lw=0)
-    b.text(3, 15, "Vùng không an toàn: pin dưới 30%", va="center", color="#8c2f23")
-    b.set(xlim=(0, 126), ylim=(0, 100), xlabel="Thời gian bay (phút)", ylabel="Mức pin còn lại (%)")
-    b.grid(axis="y")
+        ax[k].plot(t, dc.P.fc.eta_dc * o["P_fc"], color=mau, lw=0.5)
+        ax[k].set(ylim=(0, 700), yticks=(0, 200, 400, 600))
+        ax[k].text(0.015, 0.09, f"({'abc'[k]}) {ten}", transform=ax[k].transAxes)
+        ax[3].plot(t, 100 * o["soc"], color=mau, ls=net, label=ten[0].upper() + ten[1:])
+    ax[1].set_ylabel("Công suất fuel cell (W)")
+    ax[3].axhline(30, color="black", lw=0.7, ls=":")
+    ax[3].text(2, 25.5, "SOC tối thiểu cho phép")
+    ax[3].text(0.015, 0.05, "(d)", transform=ax[3].transAxes)
+    ax[3].set(xlim=(0, 126), ylim=(15, 102), yticks=range(20, 101, 20), xlabel="Thời gian bay (phút)", ylabel="SOC của pin (%)")
+    ax[3].legend(loc="upper right")
+    fig.align_ylabels(ax)
     luu(fig, "hinh_1_chuyen_bay_nguon_gia.png")
 
 
@@ -96,17 +104,18 @@ def hinh2():
             kq[ca][m[1]] = float(m[2])
     CA = [("Nguồn mới\n1 giờ", "nguồn mới, RAAVEN mạnh, 1 h"), ("Nguồn già\n1 giờ", "nguồn già, RAAVEN mạnh, 1 h"), ("Nguồn mới\n2 giờ", "nguồn mới, RAAVEN mạnh, 2 h"),
           ("Nguồn già vừa\n2 giờ", "nguồn già vừa, RAAVEN mạnh, 2 h"), ("Nguồn già\n2 giờ", "nguồn già, RAAVEN mạnh, 2 h")]
-    CB = [("A", "Bám tải", XAM), ("E", "FC êm, gánh cố định 220 W", CAM), ("E*v", "FC êm, gánh tính theo chuyến", XANH)]
-    fig, ax = plt.subplots(figsize=(8.2, 4))
-    for j, (c, ten, mau) in enumerate(CB):
-        x = np.arange(len(CA)) + (j - 1) * 0.27
+    CB = [("A", "Bám tải", "#8c8c8c", None), ("E", "FC êm, gánh cố định 220 W", "#e3c4b8", "////"), ("E*v", "FC êm, gánh tính theo chuyến", XANH, None)]
+    fig, ax = plt.subplots(figsize=(5.6, 2.7))
+    for j, (c, ten, mau, soc) in enumerate(CB):
+        x = np.arange(len(CA)) + (j - 1) * 0.25
         v = [kq[k][c] for _, k in CA]
-        ax.bar(x, v, 0.24, color=mau, label=ten)
+        ax.bar(x, v, 0.25, color=mau, hatch=soc, edgecolor="black", label=ten)
         for a, b in zip(x, v):
-            ax.text(a, b + 2, f"{int(b + 0.5)}", ha="center", va="bottom", fontsize=9.5, fontweight="bold" if mau == XANH else "normal")
-    ax.set_xticks(range(len(CA)), [c[0] for c in CA], color=CHU)
-    ax.set(ylim=(0, 148), yticks=(0, 50, 100), ylabel="Đắt hơn mức tối ưu (%)")
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, handlelength=1, handleheight=1, columnspacing=1.8)
+            ax.text(a, b + 1.5, so(b), ha="center", va="bottom", fontsize=7)
+    ax.set_xticks(range(len(CA)), [c[0] for c in CA])
+    ax.tick_params(axis="x", length=0)
+    ax.set(xlim=(-0.55, len(CA) - 0.45), ylim=(0, 150), yticks=range(0, 151, 30), ylabel="Chi phí vượt mức tối ưu (%)")
+    ax.legend(loc="upper right")
     luu(fig, "hinh_2_so_voi_toi_uu.png")
 
 
@@ -116,31 +125,25 @@ def _o(a):
 
 
 def hinh3():
-    T, M = np.arange(-2.0, 30.1, 2.0), np.arange(0.0, 30.1, 3.0)
+    T, M = np.arange(0.0, 30.1, 2.0), np.arange(0.0, 30.1, 3.0)
     viec = [(m, t, c) for c in ("bay luôn", "siêu tụ") for m in M for t in T]
     with ProcessPoolExecutor() as ex:
         V = np.array(list(ex.map(_o, viec, chunksize=8))).reshape(2, len(M), len(T))
-    # nhiệt độ thấp nhất còn đạt 3,0 V/cell ở mỗi mức mất dung lượng
-    bien = []
-    for k in range(2):
-        b = []
-        for v in V[k]:
-            i = int(np.argmax(v >= 3.0)); assert i > 0
-            b.append(T[i - 1] + (3.0 - v[i - 1]) / (v[i] - v[i - 1]) * (T[i] - T[i - 1]))
-        bien.append(np.array(b))
-    bay, tu = bien
-    fig, ax = plt.subplots(figsize=(8.2, 4.4))
-    ax.fill_betweenx(M, bay, 30, color="#d3e5fa", lw=0)
-    ax.fill_betweenx(M, tu, bay, color="#fde3d3", lw=0)
-    ax.fill_betweenx(M, -2, tu, color="#efefef", lw=0)
-    ax.plot(bay, M, color=XANH, lw=2.6)
-    ax.plot(tu, M, color=CAM, lw=2.6)
-    ax.text(23.5, 10, "Bay luôn được", ha="center", va="center", fontsize=12, fontweight="bold")
-    xm = float(np.interp(15, M, (bay + tu) / 2))
-    ax.text(xm, 15, "Cần siêu tụ\nhoặc sấy pin", ha="center", va="center", fontsize=10.5, fontweight="bold")
-    ax.text(3, 21, "Phải sấy pin", ha="center", va="center", fontsize=12, fontweight="bold")
-    ax.set(xlim=(-2, 30), ylim=(0, 30), xlabel="Nhiệt độ ngoài trời lúc cất cánh (°C)", ylabel="Dung lượng pin đã mất (%)", xticks=range(0, 31, 5), yticks=range(0, 31, 10))
-    print("   biên bay luôn", np.round(bay, 1), "| biên siêu tụ", np.round(tu, 1))
+    muc = np.arange(2.0, 3.81, 0.2)
+    fig, ax = plt.subplots(1, 2, figsize=(5.8, 2.7), sharey=True, gridspec_kw={"wspace": 0.08})
+    for k, ten in enumerate(("(a) không siêu tụ", "(b) có siêu tụ 10S2P")):
+        c = ax[k].contourf(T, M, np.clip(V[k], 2.0, 3.8), levels=muc, cmap="GnBu", alpha=0.9)
+        d = ax[k].contour(T, M, V[k], levels=[2.6, 2.8, 3.2, 3.4, 3.6], colors="black", linewidths=0.5)
+        ax[k].clabel(d, fmt=lambda v: so(v), fontsize=7, inline_spacing=3)
+        e = ax[k].contour(T, M, V[k], levels=[3.0], colors=[DO], linewidths=1.6)
+        ax[k].clabel(e, fmt=lambda v: so(v) + " V", fontsize=8, inline_spacing=3)
+        ax[k].set_title(ten, fontsize=9, pad=4)
+        ax[k].set(xlabel="Nhiệt độ ngoài trời (°C)", xticks=range(0, 31, 5), yticks=range(0, 31, 5))
+    ax[0].set_ylabel("Dung lượng pin đã mất (%)")
+    b = fig.colorbar(c, ax=ax, pad=0.02, aspect=22, ticks=np.arange(2.0, 3.81, 0.4))
+    b.ax.set_yticklabels([("≤ " if v < 2.1 else "") + so(v) for v in np.arange(2.0, 3.81, 0.4)])
+    b.set_label("Điện áp thấp nhất (V/cell)")
+    b.outline.set_linewidth(0.6)
     luu(fig, "hinh_3_cat_canh_khi_pin_gia.png")
 
 
@@ -155,24 +158,26 @@ def hinh4():
                            for t in ("bám tải", "FC êm, dự trữ cố định 35%", "FC êm, dự trữ theo mức già")}
         return o
     a, b = lay("lich_thay_linh_kien_61.txt"), lay("lich_thay_linh_kien.txt")
-    CB = [("bám tải", "Bám tải", XAM, "#d6d6d6"), ("FC êm, dự trữ cố định 35%", "FC êm, luôn chừa 35%", CAM, "#fbcdb4"),
-          ("FC êm, dự trữ theo mức già", "FC êm, chừa theo mức già", XANH, "#b3d2f6")]
+    CB = [("bám tải", "Bám tải", DEN, "o"), ("FC êm, dự trữ cố định 35%", "FC êm, chừa cố định 35%", DO, "s"),
+          ("FC êm, dự trữ theo mức già", "FC êm, chừa theo mức già", XANH, "D")]
     TS = [("mỗi tuần 1 chuyến", "1 chuyến/tuần"), ("mỗi ngày 1 chuyến", "1 chuyến/ngày"), ("mỗi ngày 4 chuyến", "4 chuyến/ngày")]
-    fig, ax = plt.subplots(figsize=(8.2, 4.2))
-    for i, (k, _) in enumerate(TS):
-        for j, (c, ten, mau, nhat) in enumerate(CB):
-            lo, hi = sorted((a[k][c] / 1000, b[k][c] / 1000))
-            y = i + (j - 1) * 0.27
-            ax.barh(y, lo, 0.23, color=mau, label=ten if i == 0 else None)
-            ax.barh(y, hi - lo, 0.23, left=lo, color=nhat)
-            ax.text(hi + 0.12, y, f"{so(lo)}–{so(hi)}", va="center", fontsize=9.5, fontweight="bold" if mau == XANH else "normal")
-    ax.set_yticks(range(3), [t for _, t in TS], color=CHU)
-    ax.set(ylim=(2.5, -0.5), xlim=(0, 13.2), xticks=range(0, 13, 3), xlabel="Chi phí mỗi năm: thay linh kiện và H₂ (nghìn USD)")
-    ax.legend(loc="lower center", bbox_to_anchor=(0.46, 1.0), ncol=3, handlelength=1, handleheight=1, columnspacing=1.8)
+    fig, ax = plt.subplots(figsize=(4.4, 2.9))
+    for j, (c, ten, mau, d) in enumerate(CB):
+        x = np.arange(3) + (j - 1) * 0.17
+        y61, y96 = (np.array([q[k][c] / 1000 for k, _ in TS]) for q in (a, b))
+        ax.vlines(x, np.minimum(y61, y96), np.maximum(y61, y96), color=mau, lw=1.1)
+        ax.plot(x, y61, d, color=mau, mfc="white", ms=4.5, mew=0.9)
+        ax.plot(x, y96, d, color=mau, ms=4.5, mew=0.9, label=ten)
+    ax.plot([], [], "o", color="black", mfc="white", ms=4.5, mew=0.9, label="Rỗng: FC già 61 µV/ngày khi cất kho")
+    ax.plot([], [], "o", color="black", ms=4.5, mew=0.9, label="Đặc: FC già 96 µV/ngày khi cất kho")
+    ax.set_xticks(range(3), [t for _, t in TS])
+    ax.set(xlim=(-0.5, 2.5), ylim=(0, 13), yticks=range(0, 13, 2), ylabel="Chi phí mỗi năm (nghìn USD)")
+    ax.legend(loc="upper left", handlelength=1.2)
     luu(fig, "hinh_4_chi_phi_moi_nam.png")
 
 
 if __name__ == "__main__":
+    print("phông:", PHONG)
     for f in (hinh2, hinh3, hinh4, hinh1):
         f()
         print("xong", f.__name__, flush=True)
