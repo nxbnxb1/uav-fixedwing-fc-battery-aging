@@ -12,7 +12,17 @@ class FuelCellStack:
     def __init__(self, p):
         self.p = p.fc
         self.dV_cell_uV = 0.0      # độ giảm điện áp mỗi cell do lão hoá, µV
+        self.dV_kho_uV = 0.0       # phần của dV_cell_uV do cất kho; phần này sụt nhiều hơn khi dòng lớn ([Zh14])
+        g = np.asarray(p.fca.g_kho, float)
+        self._g = g / g[3:6].mean() if len(g) else None
         self._table = None
+
+    def g_kho(self, I):
+        """Hệ số theo dòng của phần già khi cất, = 1 (trung bình) ở 3/7–5/7 dòng định mức (🟢 [Zh14] Table 1;
+        🟡 quy đổi theo dòng / dòng định mức: 7 A của Horizon H-300 ↔ I_max của stack này)."""
+        if self._g is None:
+            return np.ones_like(np.asarray(I, float))
+        return np.interp(np.asarray(I, float) / self.p.I_max, np.linspace(0, 1, len(self._g)), self._g)
 
     def V0(self, I):
         """Đường phân cực (🟡 fit Q25 Fig. 6): E0 − A ln(1+I/i0) − R I − m exp(n I)."""
@@ -23,7 +33,10 @@ class FuelCellStack:
         """Điện áp stack có độ cao (🔵 γ, [13]) và lão hoá (§6.1)."""
         f = self.p
         I_eff = I * (P0 / p_amb) ** f.gamma_alt
-        return self.V0(I_eff) - f.n_cell * self.dV_cell_uV * 1e-6
+        dV = self.dV_cell_uV
+        if self.dV_kho_uV:
+            dV = dV + self.dV_kho_uV * (self.g_kho(I_eff) - 1.0)
+        return self.V0(I_eff) - f.n_cell * dV * 1e-6
 
     def P_net(self, I, p_amb=P0):
         """P_net = k_amb·(V·I − P_aux) (🟢 [Do24] Eq. 3; 🔵 k_amb [12])."""

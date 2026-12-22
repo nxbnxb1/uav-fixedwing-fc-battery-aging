@@ -45,9 +45,10 @@ def pho(ten):
 
 
 def bay(a):
-    ten, cach, fc, s, sai = a
+    ten, cach, fc, s, sai, *kho = a
     y = System(P)
     y.fc_dV, y.bat_aging.S_loss, y.bat_aging.R_inc = fc * P.fca.dV_EoL, s, 3.3 * s
+    y.fc_kho = (kho[0] if kho else 0.0) * y.fc_dV
     e = ems.ChiaTai(P_pin=220.0, tau=60.0, sai_Q=sai, hoi=True, SOC_giu=0.35) if cach == "E" else ems.ChiaTai(P_pin=0.0 if cach == "A" else 220.0, sai_Q=sai)
     r = run_mission(y, build_profile(P, Scenario(t_cruise=H, h_cruise=100.0, gio=gio(ten))), e, record=False)[1]
     loi = [x for x, c in ((f"hết H2 phút {(r['t_h2_empty_s'] or 0) / 60:.0f}", r["t_h2_empty_s"] is not None), (f"SOC {r['SOC_min']:.2f}", r["SOC_min"] < 0.30),
@@ -79,6 +80,9 @@ def main():
         v = [(c, x, t) for c in "BE" for x, t in S]
         for (c, x, t), k in zip(v, ex.map(bay, [("RAAVEN mạnh", c, 0.5, 15.0, x) for c, x, _ in v])):
             ra(f"  {c} {t:22s}: " + dong(k))
+        ra("\n5. NHƯ MỤC 3 NHƯNG 80% MỨC GIÀ CỦA FC LÀ DO CẤT KHO (sụt nhiều hơn khi dòng lớn, [Zh14]); FC 100% ngưỡng, pin mất 15%")
+        for t, k in zip([(g, c) for g in ds for c in "ABE"], ex.map(bay, [(g, c, 1.0, 15.0, 1.0, 0.8) for g in ds for c in "ABE"])):
+            ra(f"  {t[0]:14s} {t[1]}: " + dong(k))
     open(os.path.join(G, "bay_trong_gio.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
 
 

@@ -320,3 +320,25 @@ def test_bay_ngang_dryden_is_bounded():
     assert u.std() == pytest.approx(0.1 * 7.7 / (0.177 + 0.000823 * 328) ** 0.4, rel=0.25) and w.std() == pytest.approx(0.77, rel=0.2)
     r = bay_ngang(P, u, w, isa(100.0)[2])
     assert np.abs(r["h"]).max() < 60 and r["Va"].min() > 12 and np.isfinite(r["P"]).all()
+
+
+def test_fc_cat_kho_sut_theo_dong():
+    """[Zh14] Table 1: tái tạo mức sụt theo dòng sau 39840 h; công suất cực đại mất gần số đo hơn so với trừ đều."""
+    s = FuelCellStack(P)
+    I = np.arange(8) / 7 * P.fc.I_max
+    assert s.g_kho(I)[3:6].mean() == pytest.approx(1.0)
+    v0 = s.V(I) / P.fc.n_cell
+    s.dV_cell_uV = s.dV_kho_uV = 1660 * np.mean([198, 228, 296]) * 24 / 63
+    mat = (v0 - s.V(I) / P.fc.n_cell) * 1e3
+    assert mat == pytest.approx(np.array([98, 126, 198, 198, 228, 296, 459, 871]) * 39840 / 63e3, rel=1e-6)
+    P1 = s.build_table()
+    s.dV_kho_uV = 0.0
+    assert P1 < s.build_table() < 289                      # trừ đều thì lạc quan hơn
+
+
+def test_apply_aging_tach_phan_cat_kho():
+    y = System(P)
+    r = {"fc_dV_uV": 10.0, "Ah_throughput": 5.0, "SOC_min": 0.8, "Ratio": 1.0, "CR_eq": 0.0, "T_eq_S_K": 298.15, "T_eq_R_K": 298.15}
+    apply_aging(y, r, 3)
+    assert y.fc_kho == pytest.approx(3 * P.fca.v_ngay * P.bata.ngay_moi_chuyen)
+    assert y.fc_dV - y.fc_kho == pytest.approx(30.0)

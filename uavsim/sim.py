@@ -12,6 +12,7 @@ class System:
     def __init__(self, p):
         self.p = p
         self.fc_dV = 0.0                 # µV/cell, tích luỹ
+        self.fc_kho = 0.0                # phần của fc_dV do cất kho (§6.1, [Zh14])
         self.bat_aging = {"LCO": LCODegradation, "CA15": BatDegradation}[p.bata.model](p)
         self.sc_SoA = 0.0                # mức lão hoá siêu tụ [Kv15], 1 = hết tuổi thọ
         self.n_missions = 0
@@ -35,7 +36,7 @@ def run_mission(sys_, profile, ems, record=True):
     f, b = p.fc, p.bat
     dt = profile["dt"]
     stack = FuelCellStack(p)
-    stack.dV_cell_uV = sys_.fc_dV
+    stack.dV_cell_uV, stack.dV_kho_uV = sys_.fc_dV, sys_.fc_kho
     dT_day = profile.get("dT", 0.0)
     bat = BatteryPack(p, T_amb=isa(profile["z_msl"][0], dT_day)[0])
     bat.Q, bat.R25 = sys_.bat_aging.Q(), sys_.bat_aging.R()
@@ -167,7 +168,9 @@ def run_mission(sys_, profile, ems, record=True):
 
 def apply_aging(sys_, summary, n_repeat=1):
     """Cộng lão hoá của n_repeat nhiệm vụ giống nhau (🟡 ngoại suy theo khối, vì lão hoá chậm so với một nhiệm vụ)."""
-    sys_.fc_dV += n_repeat * (summary["fc_dV_uV"] + sys_.p.fca.v_ngay * sys_.p.bata.ngay_moi_chuyen)
+    kho = n_repeat * sys_.p.fca.v_ngay * sys_.p.bata.ngay_moi_chuyen
+    sys_.fc_dV += n_repeat * summary["fc_dV_uV"] + kho
+    sys_.fc_kho += kho
     sys_.bat_aging.apply_mission(n_repeat * summary["Ah_throughput"], summary["SOC_min"],
                                  summary["Ratio"], summary["CR_eq"],
                                  T=summary["T_eq_S_K"], T_R=summary["T_eq_R_K"], n=n_repeat)
