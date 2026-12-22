@@ -30,14 +30,14 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.16
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.17
 - [dan_y_bai_bao.md](dan_y_bai_bao.md): dàn ý bài báo, điều nói được và chưa nói được
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.16. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.17. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
@@ -73,6 +73,7 @@ python scripts/bay_trong_gio.py         # bay trong gió đo thật và Dryden, 
 python scripts/tu_do_muc_gia.py 1       # tự đo mức già trước mỗi chuyến, có sai số cảm biến; phần 1 đến 6 (mo_hinh §8.18, §8.20)
 python scripts/do_chac.py 1             # kết luận có đứng vững không: 1 tham số | 2 độ dài chuyến | 3 nhiệt độ (mo_hinh §8.19)
 python scripts/ban_do_cat_canh.py       # pin già thì bay luôn, sấy, dùng siêu tụ hay thay (mo_hinh §8.21)
+python scripts/fc_gia_cham_dan.py 96     # FC già chậm dần thì có nên bám tải không (mo_hinh §8.22)
 python scripts/thu_sieu_tu.py           # siêu tụ ở nhiều cách dùng (mo_hinh §8.17)
 python scripts/rut_du_lieu_gio.py RAAVEN   # rút lại chuỗi gió đo thật: RAAVEN | BLUECAT5 (chạy trên Actions)
 python scripts/lich_thay_linh_kien.py   # lịch thay linh kiện rẻ nhất mà vẫn bay được (mo_hinh §8.15)

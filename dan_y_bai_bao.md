@@ -39,7 +39,8 @@
 
 | Nói được | Chưa nói được |
 |---|---|
-| FC êm rẻ hơn bám tải trong mọi trường hợp cả hai đạt nhiệm vụ mà đề tài đã thử | FC êm luôn tốt nhất (chưa thử FC già chậm dần, chưa so với EMS tối ưu như quy hoạch động) |
+| FC êm rẻ hơn bám tải trong mọi trường hợp cả hai đạt nhiệm vụ mà đề tài đã thử | FC êm luôn tốt nhất (chưa so với EMS tối ưu như quy hoạch động) |
+| Kết luận trên không đổi khi fuel cell già chậm dần | |
 | Fuel cell già đáng kể khi cất kho (hai stack độc lập khớp nhau) | Tốc độ già khi vừa bay vừa cất |
 | Siêu tụ mở rộng điều kiện cất cánh | Siêu tụ giảm chi phí (kết quả cho thấy không) |
 | Thay cùng lúc đắt hơn 1–6% | Thay lệch nhau là lợi ích lớn |
@@ -47,7 +48,7 @@
 ## Việc phải xong trước khi viết
 
 1. Đọc bài 27, 28, 29 rồi chốt tính mới.
-2. Thử FC già chậm dần (ý 26), vì [Wa19] kết luận ngược.
-3. So với một mốc tối ưu (quy hoạch động biết trước tải) để biết FC êm còn cách tốt nhất bao xa.
+2. ~~Thử FC già chậm dần, vì [Wa19] kết luận ngược~~: đã xong, FC êm vẫn rẻ nhất (mo_hinh §8.22).
+3. So với một mốc tối ưu (quy hoạch động biết trước tải, ý 27) để biết FC êm còn cách tốt nhất bao xa.
 4. Vẽ các hình chính.
 5. Nếu có thiết bị: đo điện trở và dung lượng một pack LiPo đã dùng, hoặc đường phân cực của một stack hở catốt đã cất lâu.

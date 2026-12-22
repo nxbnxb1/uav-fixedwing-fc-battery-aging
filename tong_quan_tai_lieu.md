@@ -228,7 +228,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 4. **Khi nào thay linh kiện nào** cho UAV fuel cell, với tiêu chí còn hoàn thành nhiệm vụ thay cho ngưỡng cố định 10%/20%: chưa thấy.
 5. **Gió đo thật bằng UAV cánh bằng** chưa được dùng trong các bài EMS đã đọc; phần lớn dùng tải định sẵn. Bay êm cho kết luận sai về chia tải (§8.14 so với §8.16).
 
-**Chỗ phải bàn kỹ trong bài báo:** [Wa19] kết luận FC càng già thì càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần nên bảo vệ FC ít lợi hơn. Đề tài này kết luận FC già vẫn nên chạy **êm**. Khác nhau vì: (a) mô hình ở đây coi FC già tuyến tính theo thời gian; (b) stack hở catốt nhỏ, FC già không còn đủ công suất cho tải đỉnh; (c) UAV phải giữ pin cho hạ cánh. Cần thử lại với FC già chậm dần (ý 26).
+**Chỗ phải bàn kỹ trong bài báo:** [Wa19] kết luận FC càng già thì càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần nên bảo vệ FC ít lợi hơn. Đề tài này kết luận FC già vẫn nên chạy **êm**. Khác nhau vì: ở UAV, pin nạp dưới đất gánh một phần tải nên FC êm còn tiết kiệm H₂, và FC đắt hơn pin nhiều. Đã thử lại với FC già chậm dần: kết luận "FC êm" không đổi (mo_hinh §8.22).
 
 **Khoảng trống cũ vẫn đúng nhưng ngoài phạm vi:** đổi quỹ đạo theo mức già (C25, M24b); kiểm chứng bằng thực nghiệm trên UAV (gần như chưa bài nào có, trừ HIL của L22).
 
