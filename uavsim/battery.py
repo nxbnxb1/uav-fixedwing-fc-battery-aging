@@ -34,7 +34,7 @@ class BatteryPack:
                            + (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x))
 
     def heat(self, I):
-        """Nhiệt sinh (W), I > 0 khi xả: Joule I²R − I·T·n_s·dU/dT (dạng Bernardi, [Bx20] Eq. 5 sửa dấu và thừa số T)."""
+        """Nhiệt sinh (W), I > 0 khi xả: Joule I²R − I·T·n_s·dU/dT (dạng Bernardi, dấu theo [Sp23])."""
         return I * I * self.R - I * self.T * self.b.n_series * self.th.dUdT
 
     def step_thermal(self, I, T_amb, dt):
@@ -179,13 +179,13 @@ def arrhenius_T_eq(w, T, Ea):
     return float(-Ea / (R_GAS * np.log(k)))
 
 
-# ---- Wang 2011 [10]: chỉ dùng để kiểm chứng (tái tạo Q25 Fig. 17–18), §6.2 ----
+# ---- Wang 2011 [9]: chỉ dùng để kiểm chứng (tái tạo Q25 Fig. 17–18), §6.2 ----
 _WANG_C = np.array([0.5, 2.0, 6.0, 10.0])
-_WANG_B = np.array([31630.0, 21681.0, 12934.0, 15512.0])   # 🟢 [10] Table 3
+_WANG_B = np.array([31630.0, 21681.0, 12934.0, 15512.0])   # 🟢 [9] Table 3
 
 
 def wang2011_qloss(Ah_discharge_pack, c_rate, T=298.15, Q_pack=32.0):
-    """Q_loss[%] = B(C)·exp(−(31700 − 370,3·C)/RT)·Ah^0,55; 🟢 [10] Eq. 7, Table 3.
+    """Q_loss[%] = B(C)·exp(−(31700 − 370,3·C)/RT)·Ah^0,55; 🟢 [9] Eq. 7, Table 3.
 
     Ah chỉ tính throughput xả, quy về cell 2 Ah: Ah_n = Ah_xả,pack·2/Q_pack. B nội suy tuyến tính theo C.
     """
