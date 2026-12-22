@@ -66,7 +66,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [8] Chen 2015, [9] Pei 2008, [10] Wang 2011, [6] Deng 2026, [7] Boukoberine 2022, [5] Yue 2018, [11] de Hoog 2017, [12] Götten 2021, [13] Mus 2025, [14] Pratt 2007, [15] Zhou 2021, [16] Ma 2023, [17] Yan 2025, [18] Cheng 2021, [19] Troxler 2014, [20] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–3, 5–20. Bài mới đánh số tiếp từ **21** (danh sách 21–25 bên dưới, đợt 21/12/2026).
+**Thư mục `papers/` hiện có:** 1–3, 5–20. Bài mới đánh số tiếp từ **21** (danh sách 21–27 bên dưới).
 
 | Số | Tài liệu | Truy cập | Lý do cần |
 |---|---|---|---|
@@ -93,10 +93,12 @@ Bài tải đợt 13/12/2026 (đã đọc hết):
 | 19 | Troxler Y. et al. (2014). The effect of thermal gradients on the performance of lithium-ion batteries. *J. Power Sources* 247:1018–1025. doi:10.1016/j.jpowsour.2013.06.084 | Trả phí | **Đã đọc: DÙNG** ([Tr14], mục E). E_a = 65,47 kJ/mol cho R_ct, cell LiPo pouch → R(T) ở mo_hinh §5.3 |
 | 20 | Maleki H. et al. (1999). Thermal properties of lithium-ion battery and components. *J. Electrochem. Soc.* 146(3):947. doi:10.1149/1.1391704 | Trả phí | **Đã đọc: DÙNG** ([Ma99], mục E). c_p cell LCO 960–1040 J/(kg·K) xác nhận khoảng c_p; k xuyên lớp 3,4 W/(m·K) để kiểm tra số Biot |
 | 21 | Vichard L. et al. (2020). Long term durability test of open-cathode fuel cell system under actual operating conditions. *Energy Convers. Manag.* 212:112813. doi:10.1016/j.enconman.2020.112813 | Trả phí (bản HAL hal-02617445 chặn tải tự động) | **Ưu tiên 1.** Thử bền dài hạn hệ FC hở catốt thương mại trong điều kiện vận hành thật (theo tên bài). Nhiều khả năng là nguồn để thay hệ số Chen/Pei cho FC (mo_hinh §8.9). Chưa đọc, chưa dùng số nào |
-| 22 | Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830 | Trả phí | **Ưu tiên 2.** Mô hình mất dung lượng có hệ số cho cell LCO dạng túi **4,4 V** (gần LiHV nhất), 10–60 °C; cùng bộ dữ liệu mở CALCE với [Di19] |
+| 22 | Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830 | Trả phí | **Không còn gấp:** dữ liệu gốc của bài đã có trên trang CALCE và đã dùng ở mo_hinh §6.3. Mô hình mất dung lượng có hệ số cho cell LCO dạng túi **4,4 V** (gần LiHV nhất), 10–60 °C; cùng bộ dữ liệu mở CALCE với [Di19] |
 | 23 | Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref) | Open access nhưng máy chủ không cho tải tự động | Lão hoá do bật/tắt của stack hở catốt nhỏ. Chưa đọc, chưa dùng số nào |
 | 24 | Pahon E. et al. (2021). Impact of the temperature on calendar aging of an open cathode fuel cell stack. *J. Power Sources* 488:229436. doi:10.1016/j.jpowsour.2020.229436 | Trả phí (HAL hal-03186573 chặn tải tự động) | Lão hoá khi để không của stack hở catốt theo nhiệt độ: cần cho bài toán lưu kho giữa các chuyến |
 | 25 | Luo Y. et al. (2020). Rapid degradation characteristics of an air-cooled PEMFC stack. *Int. J. Energy Res.* 44:4784–4799. doi:10.1002/er.5266 | Trả phí | Suy giảm nhanh của stack làm mát bằng không khí. Chưa đọc, chưa dùng số nào |
+| 26 | Yoo, Park (2024). Study on accelerated stress test and degradation for open cathode stack in polymer electrolyte membrane fuel cell. *J. Power Sources* 624:235580. doi:10.1016/j.jpowsour.2024.235580 | Có bản preprint (SSRN 4886133) nhưng không mở được | **Ưu tiên 1.** Thử già nhanh đúng loại stack hở catốt (theo tên bài). Chưa đọc, chưa dùng số nào |
+| 27 | Kötz R., Ruch P.W., Cericola D. (2010). Aging and failure mode of electrochemical double layer capacitors during accelerated constant load tests. *J. Power Sources* 195:923. doi:10.1016/j.jpowsour.2009.08.045 | Trả phí | **Ưu tiên 2.** Thử lão hoá đúng cell BCAP0350 (theo mô tả của bài). Chưa đọc, chưa dùng số nào |
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
@@ -150,6 +152,13 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Ab15 | Abbou et al. (2015). *J. Electrochem. Soc.* 162:F1212. doi:10.1149/2.0511510jes | Anode kín: điện thế cathode cục bộ > 1,2 V gây mất ECSA; khó thấy từ điện áp stack |
 | Mt13 | Matsuura et al. (2013). *IJHE* 38:11346. doi:10.1016/j.ijhydene.2013.06.096 | Anode kín có purge: 1000 h ở 60 °C / 100% RH; dấu hiệu sắp hỏng (OCV ≤ 0,9 V, chu kỳ purge rút ngắn) |
 | Tg20 | Trogadas et al. (2020). *Sustainable Energy Fuels*. doi:10.1039/D0SE00943A | Xung ngắn mạch kiểu Horizon làm suy giảm 93 µV/h so với 17 µV/h ở OCV (cell đơn) |
+| DOE | CALCE Battery Accelerated Cycle Life Testing Data (dữ liệu). https://calce.umd.edu/battery-accelerated-cycle-life-testing-data ; trích dẫn Diao, Saxena, Pecht (2019) *JPS* 435:226830 | 192 cell LCO dạng túi 4,4 V; khớp mô hình §6.3 |
+| PL, PLN | CALCE Battery Data, "PL Samples" và "PLN Samples" (dữ liệu). https://web.calce.umd.edu/batteries/data/ | Cell LCO dạng túi 1,5 Ah: sạc xả nông và cất kho; khớp mô hình §6.3 |
+| Tor | Aging dataset LCO battery with mechanical measurements, Politecnico di Torino (2025, dữ liệu, CC BY 4.0). doi:10.5281/zenodo.14914172 | LiPo LCO 22 Ah, 1125 chu kỳ; kiểm tra độc lập §6.3 |
+| Di18 | Diao, Xing, Saxena, Pecht (2018). *Appl. Sci.* 8(10):1786. doi:10.3390/app8101786 | Arrhenius không khớp cho cell LCO trên 10–60 °C |
+| Hahn | Hahn, Barbieri, Sauter, Kötz (Viện Paul Scherrer). Measurement and estimation of supercapacitor life time. OSTI ETDEWEB 20671677 | Đo trên đúng BCAP0350: hệ số tăng tốc theo nhiệt độ và điện áp |
+| HNEI10 | Hawaii Natural Energy Institute, HEET-10 Final Technical Report, mục 1.1 "Fuel cell UAV long term hardware in the loop performance tests" | Hai stack UAV Ion Tiger, 300 h, bám tải so với chạy đều |
+| HNEI08, HNEI09 | HNEI, HEET-08 và HEET-09 Final Technical Report (mục về Ion Tiger) | Xung ngắn mạch phục hồi điện áp; hệ lai một phần FC + pin cho UAV |
 | TAR24 | Shcherban V., Eremenko S. (2024). *Trans. Aerospace Res.* doi:10.2478/tar-2024-0024 | Chỉ để đối chiếu thô: nhiệt độ bề mặt pack LiPo 3S trong buồng nhiệt |
 | Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Dữ liệu: DoD là yếu tố chính quyết định tuổi thọ |
 

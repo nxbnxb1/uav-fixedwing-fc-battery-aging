@@ -597,3 +597,28 @@ Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc �
 
 ### Siêu tụ
 - **Pameté et al. 2023, "The Many Deaths of Supercapacitors", *Adv. Energy Mater.* 13:2301008** (CC BY, đọc §2–3.2; kiểm lại: có): dung môi acetonitrile sinh khí từ khoảng 3,25 V. Đã bỏ câu "giữ ở điện áp làm già nhanh hơn nhiều so với chu kỳ" vì không tìm lại được trong bản trích văn bản.
+
+# Đợt đọc 22/12/2026: dữ liệu đo thật cho lão hoá
+
+### [Di18] Diao, Xing, Saxena, Pecht 2018, *Appl. Sci.* 8:1786 (open access) — đọc toàn văn
+- Thử cell LCO/graphite dạng túi 3,36 Ah, 3,0–4,4 V ở 10, 25, 45, 60 °C (8 cell mỗi mức, xả 1C, cắt sạc C/5).
+- Logarit của mức mất dung lượng không tuyến tính theo 1/T; năng lượng kích hoạt đổi theo số chu kỳ. Các tác giả khuyên không giả định trước mô hình Arrhenius, và chỉ dùng trong khoảng nhiệt độ đã thử.
+- Hệ quả: mo_hinh §6.3 nội suy hệ số chu kỳ theo từng nhiệt độ.
+
+### [HNEI10] HEET-10 Final Technical Report — đọc toàn văn mục thử dài hạn stack UAV (tr. 31–41)
+- Hai stack 36 cell của UAV Ion Tiger (NRL), anode kín có purge, khí catốt làm ẩm khoảng 75%, **làm mát bằng nước** 55 °C: khác stack hở catốt của mình.
+- Bám tải (dữ liệu bay 24 h lặp lại, 0,05–593 W, trung bình 311 W): 307 h. Chạy đều 370–375 W: 300 h.
+- Đường phân cực đầu và cuối trùng nhau trong sai số ở cả hai. Trở kháng ở dòng thấp tăng ở stack bám tải (xúc tác suy giảm), stack chạy đều ít hơn hẳn. Stack bám tải có cell 1 yếu, điện áp dưới 0,3 V quanh giờ 290–310.
+- Báo cáo không cho tốc độ suy giảm bằng số.
+
+### [HNEI08] HEET-08 — đọc mục 1.1.3.2 (xung ngắn mạch, tới Table 1.1.4)
+- Ngắn mạch 120 ms. Lặp mỗi 10 s giảm 5,4% H₂ so với lúc đầu thử (6,6% so với lúc cuối); mỗi 100 s trở lên gần như không lợi (dưới 1,5%).
+- Trái chiều với [Tg20] về lão hoá: [Tg20] thấy ngắn mạch làm già nhanh hơn. Báo cáo này chỉ thử vài giờ nên không kết luận được về lão hoá.
+
+### [HNEI09] HEET-09 — đọc mục 1.1.2 (hệ lai một phần), phần mô tả và cân bằng năng lượng
+- Hệ lai một phần (pin chỉ gánh đỉnh, FC gánh phần còn lại) bay lâu hơn khoảng 10% so với không lai và 30% so với lai hoàn toàn (FC chạy đều), ngoại suy từ thử 20 phút.
+- Stack không lai đã suy giảm sau hơn 150 h nên không đáp ứng nổi công suất đỉnh; hệ lai một phần vẫn hoàn thành nhiệm vụ. **Đây là bằng chứng thực nghiệm trên UAV cho câu hỏi chính của đề tài:** khi FC già, để pin gánh đỉnh thì vẫn bay được.
+
+### [Hahn] Hahn, Barbieri, Sauter, Kötz (PSI) — đọc toàn văn (1 trang)
+- Đo dòng rò của BCAP0350 ở 2,5–3,0 V, −40 đến 60 °C: tăng 1,7–2,4 lần mỗi 10 °C, 1,5–2 lần mỗi 0,1 V.
+- Ước lượng tuổi thọ trên 100 năm ở 2,5 V / 25 °C và khoảng 10 năm ở 2,5 V / 65 °C: lạc quan hơn nhiều so với [Kv15] (vì suy từ dòng rò, không chạy tới lúc hỏng). Vì vậy chỉ lấy hệ số tăng tốc, không lấy tuổi thọ.

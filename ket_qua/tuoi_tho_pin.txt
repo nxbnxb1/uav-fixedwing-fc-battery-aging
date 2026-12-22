@@ -1,0 +1,52 @@
+Nhiệm vụ 2 h: pin quay vòng 0.03 chu kỳ đầy tương đương, xả sâu 6%, nhiệt độ tương đương 17 °C
+Nhiệm vụ 3 h (pin gánh cuối chuyến): pin quay vòng 0.39 chu kỳ đầy tương đương, xả sâu 79%, nhiệt độ tương đương 21 °C
+
+A. Mỗi ngày một chuyến 2 h, đổi cách cất giữ
+  cất ở 15 °C, SOC 50%                                         4950 chuyến   13.6 năm   cất giữ 100%   điện trở +37%
+  cất ở 15 °C, SOC 100%                                        3160 chuyến    8.7 năm   cất giữ 100%   điện trở +37%
+  cất ở 25 °C, SOC 50%                                         2275 chuyến    6.2 năm   cất giữ 100%   điện trở +66%
+  cất ở 25 °C, SOC 100%                                        1455 chuyến    4.0 năm   cất giữ 100%   điện trở +66%
+  cất ở 35 °C, SOC 50%                                         1100 chuyến    3.0 năm   cất giữ 100%   điện trở +85%
+  cất ở 35 °C, SOC 100%                                         705 chuyến    1.9 năm   cất giữ 100%   điện trở +86%
+  cất ở 45 °C, SOC 50%                                          560 chuyến    1.5 năm   cất giữ 100%   điện trở +106%
+  cất ở 45 °C, SOC 100%                                         355 chuyến    1.0 năm   cất giữ 100%   điện trở +104%
+
+B. Đổi mật độ bay (cất 25 °C, SOC 50%)
+  nhiệm vụ 2 h, 0.25 ngày một chuyến                           9100 chuyến    6.2 năm   cất giữ 100%   điện trở +66%
+  nhiệm vụ 2 h, 1 ngày một chuyến                              2275 chuyến    6.2 năm   cất giữ 100%   điện trở +66%
+  nhiệm vụ 2 h, 7 ngày một chuyến                               326 chuyến    6.3 năm   cất giữ 100%   điện trở +66%
+  nhiệm vụ 3 h (pin gánh cuối chuyến), 0.25 ngày một chuyến    2500 chuyến    1.7 năm   cất giữ  52%   điện trở +61%
+  nhiệm vụ 3 h (pin gánh cuối chuyến), 1 ngày một chuyến       1140 chuyến    3.1 năm   cất giữ  71%   điện trở +62%
+  nhiệm vụ 3 h (pin gánh cuối chuyến), 7 ngày một chuyến        256 chuyến    4.9 năm   cất giữ  89%   điện trở +65%
+
+C. Độ bất định của mô hình (chuyến 2 h và 3 h, mỗi ngày một chuyến, cất 25 °C, SOC 50%)
+  2 h: bộ hệ số cất giữ z = 0.5                                2275 chuyến    6.2 năm   cất giữ 100%   điện trở +66%
+  2 h: bộ hệ số cất giữ z = 0.75                               2010 chuyến    5.5 năm   cất giữ 100%   điện trở +66%
+  2 h: bộ hệ số cất giữ z = 1.0                                1795 chuyến    4.9 năm   cất giữ 100%   điện trở +66%
+  2 h: q_knee = 8.0                                            1625 chuyến    4.5 năm   cất giữ 100%   điện trở +66%
+  2 h: q_knee = 20.0                                           7185 chuyến   19.7 năm   cất giữ 100%   điện trở +66%
+  2 h: n_dod = 1.0                                             2240 chuyến    6.1 năm   cất giữ  99%   điện trở +66%
+  2 h: n_dod = 3.0                                             2280 chuyến    6.2 năm   cất giữ 100%   điện trở +66%
+  3 h: bộ hệ số cất giữ z = 0.5                                1140 chuyến    3.1 năm   cất giữ  71%   điện trở +62%
+  3 h: bộ hệ số cất giữ z = 0.75                               1235 chuyến    3.4 năm   cất giữ  69%   điện trở +63%
+  3 h: bộ hệ số cất giữ z = 1.0                                1245 chuyến    3.4 năm   cất giữ  69%   điện trở +64%
+  3 h: q_knee = 8.0                                             835 chuyến    2.3 năm   cất giữ  72%   điện trở +63%
+  3 h: q_knee = 20.0                                           3310 chuyến    9.1 năm   cất giữ  68%   điện trở +62%
+  3 h: n_dod = 1.0                                              995 chuyến    2.7 năm   cất giữ  66%   điện trở +62%
+  3 h: n_dod = 3.0                                             1290 chuyến    3.5 năm   cất giữ  75%   điện trở +63%
+
+D. Cách cất giữ có lợi bao nhiêu, theo từng bộ hệ số (chuyến 2 h, mỗi ngày một chuyến)
+  z = 0.5: cất 25 °C, SOC 100%                                 1455 chuyến    4.0 năm   cất giữ 100%   điện trở +66%
+  z = 0.5: cất 25 °C, SOC 50%                                  2275 chuyến    6.2 năm   cất giữ 100%   điện trở +66%
+  z = 0.5: cất 15 °C, SOC 50%                                  4950 chuyến   13.6 năm   cất giữ 100%   điện trở +37%
+  z = 0.5: cất 40 °C, SOC 100%                                  500 chuyến    1.4 năm   cất giữ 100%   điện trở +96%
+  z = 0.75: cất 25 °C, SOC 100%                                1170 chuyến    3.2 năm   cất giữ 100%   điện trở +66%
+  z = 0.75: cất 25 °C, SOC 50%                                 2010 chuyến    5.5 năm   cất giữ 100%   điện trở +66%
+  z = 0.75: cất 15 °C, SOC 50%                                 4280 chuyến   11.7 năm   cất giữ 100%   điện trở +37%
+  z = 0.75: cất 40 °C, SOC 100%                                 415 chuyến    1.1 năm   cất giữ 100%   điện trở +98%
+  z = 1.0: cất 25 °C, SOC 100%                                  960 chuyến    2.6 năm   cất giữ 100%   điện trở +67%
+  z = 1.0: cất 25 °C, SOC 50%                                  1795 chuyến    4.9 năm   cất giữ 100%   điện trở +66%
+  z = 1.0: cất 15 °C, SOC 50%                                  3800 chuyến   10.4 năm   cất giữ 100%   điện trở +37%
+  z = 1.0: cất 40 °C, SOC 100%                                  340 chuyến    0.9 năm   cất giữ 100%   điện trở +96%
+
+Ghi chú: dữ liệu cất kho chỉ dài 8 tháng, nên mọi tuổi thọ trên 1 năm ở đây là NGOẠI SUY.
