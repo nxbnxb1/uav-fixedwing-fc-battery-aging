@@ -632,3 +632,23 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Tuyến phẳng: thay FC 5 lần, pin 3 lần; tuyến đồi và núi: thay FC 23 và 20 lần, vì đổi tải nhiều. Chi phí thay chiếm phần lớn, chi phí năng lượng dưới 0,5 €/km.
 - Pin quá nhỏ làm FC bật/tắt nhiều, già nhanh hơn. Ngưỡng thay cố định, không tối ưu; EMS không đổi theo tuổi.
 - Dùng để đối chiếu: cùng kết luận đổi tải và chi phí thay FC là phần quyết định.
+
+# Đợt đọc 22/12/2026: ba bài EMS cho UAV năm 2026 (kiểm tra tính mới)
+
+### 27 [Yu26] Yue et al. 2026, *Energy and AI* 26:100944 (CC BY-NC-ND) — đọc trọn
+- FC 3 kW làm mát khí + pin 24 V 2,5 Ah; một chuyến khoảng 600 s (treo, leo, hành trình, hạ). MPC 5 bước + TD3 chỉnh ±300 W.
+- Hao mòn FC theo hệ số Pei (bỏ bật/tắt), pin theo Wang 2011 ở 40 °C cố định; đổi hết ra H₂ tương đương. Tổng 37,6 g so với 40,2 (MPC) và 52,9 (ECMS).
+- Không cập nhật mức già, không có gió đo thật, một hồ sơ bay duy nhất cho cả huấn luyện và đánh giá (tác giả tự nêu).
+- Lưu ý: giới hạn pin ±1200 W trên pin 2,5 Ah là khoảng 20C; bài không bàn.
+
+### 28 [De26] Deng et al. 2026, *Green Energy and Intelligent Transportation* (bản trước khi in) — đọc trọn
+- UAV bốn cánh quạt khoảng 8–12 kW, FC 9 kW + pin 48 V 40 Ah + siêu tụ, chuyến 360 s. Tách tải thành ba dải tần (0,06 và 0,35 Hz): FC, pin, siêu tụ; SAC chỉnh ±10%.
+- "Suy giảm FC" là **chỉ số phạt** (đổi công suất và tải cao), tác giả nói rõ không phải mô hình lão hoá. Không có hao mòn pin, siêu tụ.
+- So với DP, ECMS, MPC, SAC. Kết quả gần DP, nhưng chỉ trình bày bằng hình chuẩn hoá, ít số tuyệt đối.
+- **Gần "FC êm" nhất về ý tưởng chia tần số.** Vì vậy bản thân việc chia tần số không phải đóng góp của đề tài.
+
+### 29 [Pa26] Pang et al. 2026, *IEEE MESA 2026*, tr. 21–26 — đọc trọn
+- Tối ưu lồng nhau cỡ FC, pin và cách chia tải (DP), rồi MPC thời gian thực. Có xét lạnh −15 °C: để pin gánh lúc đầu tới khi FC ấm, giảm chi phí suy giảm FC 64%, tổng 26%.
+- **Có kịch bản "đổi tải + nguồn già"** (Table 3): tổng chi phí MPC 72,75, theo luật 100,55, DP bù bằng pin 43,43 USD (nhưng SOC cuối bằng 0). Bài không nêu mức già là bao nhiêu.
+- Chỗ không khớp trong bài: lời văn nói MPC giảm hơn một phần ba tổng chi phí so với kịch bản chỉ đổi tải, nhưng Table 3 cho thấy tăng từ 65,66 lên 72,75.
+- Không xét: còn bay được không, mức pin chừa lại, già khi cất kho, khi nào thay.
