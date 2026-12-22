@@ -1,0 +1,87 @@
+FC già khi cất 61 µV/cell/ngày; CÓ siêu tụ
+
+1. NHIỆM VỤ 2 h, theo mức già (hàng: FC % ngưỡng 10% điện áp; cột: pin mất 0 / 10 / 20 / 30%)
+  FC già do chạy (trừ đều)
+   bám tải
+    FC   0%:   92 g 3.60 V ok       |   92 g 3.45 V ok       |   93 g 3.31 V ok       |   93 g 3.17 V ok      
+    FC  50%:   95 g 3.60 V ok       |   96 g 3.45 V ok       |   96 g 3.31 V ok       |   96 g 3.17 V ok      
+    FC 100%:   99 g 3.60 V ok       |   99 g 3.45 V ok       |  100 g 3.31 V ok       |  100 g 3.17 V ok      
+    FC 150%:  102 g 3.60 V ok       |  102 g 3.45 V ok       |  103 g 3.31 V ok       |  103 g 3.17 V ok      
+    FC 200%:  105 g 3.60 V x H2     |  105 g 3.45 V x H2     |  105 g 3.31 V x H2     |  105 g 3.17 V x H2    
+   FC êm, mức dự trữ thấp nhất còn đạt
+    FC   0%: dự trữ 35%   68 g 3.59 V ok       | dự trữ 35%   72 g 3.45 V ok       | dự trữ 35%   75 g 3.31 V ok       | dự trữ 35%   79 g 3.17 V ok      
+    FC  50%: dự trữ 35%   72 g 3.59 V ok       | dự trữ 35%   76 g 3.45 V ok       | dự trữ 35%   81 g 3.31 V ok       | dự trữ 35%   85 g 3.17 V ok      
+    FC 100%: dự trữ 35%   76 g 3.60 V ok       | dự trữ 35%   81 g 3.45 V ok       | dự trữ 35%   86 g 3.31 V ok       | dự trữ 35%   90 g 3.17 V ok      
+    FC 150%: dự trữ 35%   81 g 3.60 V ok       | dự trữ 45%   90 g 3.45 V ok       | dự trữ 45%   93 g 3.31 V ok       | dự trữ 45%   97 g 3.17 V ok      
+    FC 200%: dự trữ 45%   90 g 3.60 V ok       | dự trữ 45%   93 g 3.45 V ok       | dự trữ 55%  100 g 3.31 V ok       | dự trữ 65%  107 g 3.17 V x H2    
+  FC già do cất kho (sụt nhiều khi dòng lớn)
+   bám tải
+    FC   0%:   92 g 3.60 V ok       |   92 g 3.45 V ok       |   93 g 3.31 V ok       |   93 g 3.17 V ok      
+    FC  50%:   97 g 3.60 V ok       |   97 g 3.45 V ok       |   97 g 3.31 V ok       |   97 g 3.17 V ok      
+    FC 100%:   90 g 3.60 V ok       |   90 g 3.45 V ok       |   90 g 3.31 V ok       |   90 g 3.17 V ok      
+    FC 150%:   91 g 3.60 V ok       |   91 g 3.45 V ok       |   91 g 3.31 V x SOC    |   92 g 3.13 V x SOC   
+    FC 200%:   92 g 3.58 V ok       |   93 g 3.45 V x SOC    |   93 g 3.31 V x SOC    |   93 g 2.20 V x SOC V 
+   FC êm, mức dự trữ thấp nhất còn đạt
+    FC   0%: dự trữ 35%   68 g 3.59 V ok       | dự trữ 35%   72 g 3.45 V ok       | dự trữ 35%   75 g 3.31 V ok       | dự trữ 35%   79 g 3.17 V ok      
+    FC  50%: dự trữ 35%   74 g 3.60 V ok       | dự trữ 35%   79 g 3.45 V ok       | dự trữ 45%   89 g 3.31 V ok       | dự trữ 45%   93 g 3.17 V ok      
+    FC 100%: dự trữ 45%   78 g 3.60 V ok       | dự trữ 45%   80 g 3.45 V ok       | dự trữ 55%   86 g 3.31 V ok       | dự trữ 65%   91 g 3.17 V ok      
+    FC 150%: dự trữ 55%   85 g 3.60 V ok       | dự trữ 65%   90 g 3.45 V ok       | dự trữ 65%   91 g 3.31 V x SOC    | dự trữ 65%   92 g 3.13 V x SOC   
+    FC 200%: dự trữ 65%   91 g 3.60 V x SOC    | dự trữ 65%   92 g 3.45 V x SOC    | dự trữ 65%   93 g 3.31 V x SOC    | dự trữ 65%   94 g 2.25 V x SOC V 
+
+2. LỊCH THAY (USD mỗi năm, gồm H2). Giá FC: 3 stack × 2.000 USD (stack rời) và 3 × 2.915 USD (trọn bộ)
+
+  mỗi ngày 1 chuyến; FC 6000 USD
+    bám tải                        tốt nhất trong vùng có số đo   4280 (FC 120%, pin 20%; 10 năm thay FC 4.5 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   4483 | nếu FC trừ đều như trước v0.12   4465 | ngoại suy   3041 (FC 200%, pin 30%)
+    FC êm, dự trữ cố định 35%      tốt nhất trong vùng có số đo   5195 (FC 75%, pin 10%; 10 năm thay FC 6.0 lần, pin 6.0 lần) | cùng ngưỡng nhưng thay cùng lúc   5230 | nếu FC trừ đều như trước v0.12   3595 | ngoại suy   5195 (FC 75%, pin 10%)
+    FC êm, dự trữ cố định 45%      tốt nhất trong vùng có số đo   3615 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 2.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3697 | nếu FC trừ đều như trước v0.12   3666 | ngoại suy   3379 (FC 150%, pin 10%)
+    FC êm, dự trữ cố định 55%      tốt nhất trong vùng có số đo   3659 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 2.0 lần) | cùng ngưỡng nhưng thay cùng lúc   3765 | nếu FC trừ đều như trước v0.12   3747 | ngoại suy   3181 (FC 150%, pin 25%)
+    FC êm, dự trữ cố định 65%      tốt nhất trong vùng có số đo   3715 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3835 | nếu FC trừ đều như trước v0.12   3827 | ngoại suy   2908 (FC 200%, pin 10%)
+    FC êm, dự trữ theo mức già     tốt nhất trong vùng có số đo   3565 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 2.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3638 | nếu FC trừ đều như trước v0.12   3595 | ngoại suy   2776 (FC 200%, pin 15%)
+
+  mỗi ngày 1 chuyến; FC 8745 USD
+    bám tải                        tốt nhất trong vùng có số đo   5618 (FC 120%, pin 20%; 10 năm thay FC 4.5 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   5821 | nếu FC trừ đều như trước v0.12   5877 | ngoại suy   3812 (FC 200%, pin 30%)
+    FC êm, dự trữ cố định 35%      tốt nhất trong vùng có số đo   6938 (FC 75%, pin 10%; 10 năm thay FC 6.0 lần, pin 6.0 lần) | cùng ngưỡng nhưng thay cùng lúc   6988 | nếu FC trừ đều như trước v0.12   4701 | ngoại suy   6938 (FC 75%, pin 10%)
+    FC êm, dự trữ cố định 45%      tốt nhất trong vùng có số đo   4704 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 2.5 lần) | cùng ngưỡng nhưng thay cùng lúc   4786 | nếu FC trừ đều như trước v0.12   4785 | ngoại suy   4248 (FC 150%, pin 10%)
+    FC êm, dự trữ cố định 55%      tốt nhất trong vùng có số đo   4749 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 2.0 lần) | cùng ngưỡng nhưng thay cùng lúc   4854 | nếu FC trừ đều như trước v0.12   4873 | ngoại suy   4049 (FC 150%, pin 25%)
+    FC êm, dự trữ cố định 65%      tốt nhất trong vùng có số đo   4804 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   4924 | nếu FC trừ đều như trước v0.12   4966 | ngoại suy   3555 (FC 200%, pin 10%)
+    FC êm, dự trữ theo mức già     tốt nhất trong vùng có số đo   4648 (FC 120%, pin 20%; 10 năm thay FC 3.5 lần, pin 2.5 lần) | cùng ngưỡng nhưng thay cùng lúc   4721 | nếu FC trừ đều như trước v0.12   4701 | ngoại suy   3421 (FC 200%, pin 15%)
+
+  mỗi ngày 4 chuyến; FC 6000 USD
+    bám tải                        tốt nhất trong vùng có số đo  11537 (FC 120%, pin 20%; 10 năm thay FC 10.5 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc  12103 | nếu FC trừ đều như trước v0.12  11858 | ngoại suy   8719 (FC 200%, pin 30%)
+    FC êm, dự trữ cố định 35%      tốt nhất trong vùng có số đo   8891 (FC 120%, pin 10%; 10 năm thay FC 6.5 lần, pin 16.0 lần) | cùng ngưỡng nhưng thay cùng lúc   9314 | nếu FC trừ đều như trước v0.12   8291 | ngoại suy   8891 (FC 120%, pin 10%)
+    FC êm, dự trữ cố định 45%      tốt nhất trong vùng có số đo   8474 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 3.0 lần) | cùng ngưỡng nhưng thay cùng lúc   8638 | nếu FC trừ đều như trước v0.12   8634 | ngoại suy   7694 (FC 150%, pin 15%)
+    FC êm, dự trữ cố định 55%      tốt nhất trong vùng có số đo   8749 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 2.5 lần) | cùng ngưỡng nhưng thay cùng lúc   8957 | nếu FC trừ đều như trước v0.12   8968 | ngoại suy   7184 (FC 200%, pin 15%)
+    FC êm, dự trữ cố định 65%      tốt nhất trong vùng có số đo   9041 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 2.0 lần) | cùng ngưỡng nhưng thay cùng lúc   9289 | nếu FC trừ đều như trước v0.12   9320 | ngoại suy   7407 (FC 200%, pin 20%)
+    FC êm, dự trữ theo mức già     tốt nhất trong vùng có số đo   8227 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 4.0 lần) | cùng ngưỡng nhưng thay cùng lúc   8333 | nếu FC trừ đều như trước v0.12   8291 | ngoại suy   6845 (FC 200%, pin 25%)
+
+  mỗi ngày 4 chuyến; FC 8745 USD
+    bám tải                        tốt nhất trong vùng có số đo  14485 (FC 120%, pin 20%; 10 năm thay FC 10.5 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc  15054 | nếu FC trừ đều như trước v0.12  14938 | ngoại suy  10336 (FC 200%, pin 30%)
+    FC êm, dự trữ cố định 35%      tốt nhất trong vùng có số đo  10697 (FC 120%, pin 10%; 10 năm thay FC 6.5 lần, pin 16.0 lần) | cùng ngưỡng nhưng thay cùng lúc  11566 | nếu FC trừ đều như trước v0.12  10147 | ngoại suy  10697 (FC 120%, pin 10%)
+    FC êm, dự trữ cố định 45%      tốt nhất trong vùng có số đo  10314 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 3.0 lần) | cùng ngưỡng nhưng thay cùng lúc  10478 | nếu FC trừ đều như trước v0.12  10539 | ngoại suy   9147 (FC 150%, pin 15%)
+    FC êm, dự trữ cố định 55%      tốt nhất trong vùng có số đo  10606 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 2.5 lần) | cùng ngưỡng nhưng thay cùng lúc  10814 | nếu FC trừ đều như trước v0.12  10913 | ngoại suy   8257 (FC 200%, pin 15%)
+    FC êm, dự trữ cố định 65%      tốt nhất trong vùng có số đo  10915 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 2.0 lần) | cùng ngưỡng nhưng thay cùng lúc  11164 | nếu FC trừ đều như trước v0.12  11305 | ngoại suy   8486 (FC 200%, pin 20%)
+    FC êm, dự trữ theo mức già     tốt nhất trong vùng có số đo  10033 (FC 120%, pin 20%; 10 năm thay FC 6.5 lần, pin 4.0 lần) | cùng ngưỡng nhưng thay cùng lúc  10139 | nếu FC trừ đều như trước v0.12  10148 | ngoại suy   7905 (FC 200%, pin 25%)
+
+  mỗi tuần 1 chuyến; FC 6000 USD
+    bám tải                        tốt nhất trong vùng có số đo   2309 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   2420 | nếu FC trừ đều như trước v0.12   2351 | ngoại suy   1526 (FC 200%, pin 15%)
+    FC êm, dự trữ cố định 35%      tốt nhất trong vùng có số đo   3597 (FC 75%, pin 10%; 10 năm thay FC 5.0 lần, pin 5.0 lần) | cùng ngưỡng nhưng thay cùng lúc   3969 | nếu FC trừ đều như trước v0.12   2218 | ngoại suy   3597 (FC 75%, pin 10%)
+    FC êm, dự trữ cố định 45%      tốt nhất trong vùng có số đo   2317 (FC 120%, pin 10%; 10 năm thay FC 3.0 lần, pin 3.0 lần) | cùng ngưỡng nhưng thay cùng lúc   2479 | nếu FC trừ đều như trước v0.12   2227 | ngoại suy   2317 (FC 120%, pin 10%)
+    FC êm, dự trữ cố định 55%      tốt nhất trong vùng có số đo   2223 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   2324 | nếu FC trừ đều như trước v0.12   2247 | ngoại suy   1904 (FC 150%, pin 10%)
+    FC êm, dự trữ cố định 65%      tốt nhất trong vùng có số đo   2231 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   2334 | nếu FC trừ đều như trước v0.12   2256 | ngoại suy   1843 (FC 150%, pin 30%)
+    FC êm, dự trữ theo mức già     tốt nhất trong vùng có số đo   2210 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   2309 | nếu FC trừ đều như trước v0.12   2218 | ngoại suy   1824 (FC 150%, pin 30%)
+
+  mỗi tuần 1 chuyến; FC 8745 USD
+    bám tải                        tốt nhất trong vùng có số đo   3227 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3338 | nếu FC trừ đều như trước v0.12   3287 | ngoại suy   2072 (FC 200%, pin 15%)
+    FC êm, dự trữ cố định 35%      tốt nhất trong vùng có số đo   5014 (FC 75%, pin 10%; 10 năm thay FC 5.0 lần, pin 5.0 lần) | cùng ngưỡng nhưng thay cùng lúc   5542 | nếu FC trừ đều như trước v0.12   3107 | ngoại suy   5014 (FC 75%, pin 10%)
+    FC êm, dự trữ cố định 45%      tốt nhất trong vùng có số đo   3201 (FC 120%, pin 10%; 10 năm thay FC 3.0 lần, pin 3.0 lần) | cùng ngưỡng nhưng thay cùng lúc   3433 | nếu FC trừ đều như trước v0.12   3116 | ngoại suy   3201 (FC 120%, pin 10%)
+    FC êm, dự trữ cố định 55%      tốt nhất trong vùng có số đo   3106 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3208 | nếu FC trừ đều như trước v0.12   3142 | ngoại suy   2613 (FC 150%, pin 10%)
+    FC êm, dự trữ cố định 65%      tốt nhất trong vùng có số đo   3115 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3218 | nếu FC trừ đều như trước v0.12   3151 | ngoại suy   2552 (FC 150%, pin 30%)
+    FC êm, dự trữ theo mức già     tốt nhất trong vùng có số đo   3094 (FC 120%, pin 20%; 10 năm thay FC 3.0 lần, pin 1.5 lần) | cùng ngưỡng nhưng thay cùng lúc   3193 | nếu FC trừ đều như trước v0.12   3107 | ngoại suy   2533 (FC 150%, pin 30%)
+
+3. ĐỘ NHẠY (mỗi ngày 1 chuyến, 6000 USD), lịch tốt nhất, USD mỗi năm
+  bám tải                        ngưỡng 2,8 V/cell: 4280 | 3,2 V/cell: 4280 | tắt FC sai cách (+80 µV mỗi chuyến): 6774 | đổi tải không hại FC: 3680 | đổi tải hại gấp đôi: 4906
+  FC êm, dự trữ cố định 35%      ngưỡng 2,8 V/cell: 5195 | 3,2 V/cell: 5195 | tắt FC sai cách (+80 µV mỗi chuyến): 6323 | đổi tải không hại FC: 5058 | đổi tải hại gấp đôi: 5113
+  FC êm, dự trữ cố định 45%      ngưỡng 2,8 V/cell: 3615 | 3,2 V/cell: 3615 | tắt FC sai cách (+80 µV mỗi chuyến): 6086 | đổi tải không hại FC: 3552 | đổi tải hại gấp đôi: 3680
+  FC êm, dự trữ cố định 55%      ngưỡng 2,8 V/cell: 3659 | 3,2 V/cell: 3659 | tắt FC sai cách (+80 µV mỗi chuyến): 6150 | đổi tải không hại FC: 3601 | đổi tải hại gấp đôi: 3712
+  FC êm, dự trữ cố định 65%      ngưỡng 2,8 V/cell: 3715 | 3,2 V/cell: 3715 | tắt FC sai cách (+80 µV mỗi chuyến): 6197 | đổi tải không hại FC: 3665 | đổi tải hại gấp đôi: 3768
+  FC êm, dự trữ theo mức già     ngưỡng 2,8 V/cell: 3565 | 3,2 V/cell: 3565 | tắt FC sai cách (+80 µV mỗi chuyến): 5997 | đổi tải không hại FC: 3502 | đổi tải hại gấp đôi: 3634

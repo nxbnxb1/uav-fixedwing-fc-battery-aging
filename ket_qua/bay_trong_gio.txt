@@ -64,3 +64,36 @@
   E biết đúng             : H2  71.1 g | SOC 0.34 | 3.07 V | pin quay vòng  25.1 Ah | FC già thêm  12.9 µV (do đổi tải  2.4) | ĐẠT
   E thấp hơn 5%           : H2  72.7 g | SOC 0.37 | 3.07 V | pin quay vòng  24.8 Ah | FC già thêm  13.0 µV (do đổi tải  2.3) | ĐẠT
   E thấp hơn 10%          : H2  74.3 g | SOC 0.41 | 3.07 V | pin quay vòng  24.4 Ah | FC già thêm  13.2 µV (do đổi tải  2.4) | ĐẠT
+
+5. NHƯ MỤC 3 NHƯNG 80% MỨC GIÀ CỦA FC LÀ DO CẤT KHO (sụt nhiều hơn khi dòng lớn, [Zh14]); FC 100% ngưỡng, pin mất 15%
+  (E45, E55, E65: FC êm với mức dự trữ pin 45, 55, 65% thay cho 35%)
+  êm             A  : H2  96.4 g | SOC 0.56 | 3.05 V | pin quay vòng  12.0 Ah | FC già thêm   9.8 µV (do đổi tải  0.1) | ĐẠT
+  êm             B  : H2  73.2 g | SOC 0.25 | 3.05 V | pin quay vòng  20.4 Ah | FC già thêm   9.9 µV (do đổi tải  0.2) | KHÔNG: SOC 0.25
+  êm             E  : H2  75.6 g | SOC 0.28 | 3.05 V | pin quay vòng  20.0 Ah | FC già thêm   9.8 µV (do đổi tải  0.1) | KHÔNG: SOC 0.28
+  êm             E45: H2  79.6 g | SOC 0.33 | 3.05 V | pin quay vòng  18.6 Ah | FC già thêm   9.8 µV (do đổi tải  0.1) | ĐẠT
+  êm             E55: H2  83.5 g | SOC 0.39 | 3.05 V | pin quay vòng  17.2 Ah | FC già thêm   9.8 µV (do đổi tải  0.1) | ĐẠT
+  êm             E65: H2  87.5 g | SOC 0.44 | 3.05 V | pin quay vòng  15.7 Ah | FC già thêm   9.8 µV (do đổi tải  0.1) | ĐẠT
+  RAAVEN mạnh    A  : H2  87.0 g | SOC 0.47 | 3.05 V | pin quay vòng  18.2 Ah | FC già thêm  19.0 µV (do đổi tải  9.3) | ĐẠT
+  RAAVEN mạnh    B  : H2  70.8 g | SOC 0.20 | 3.05 V | pin quay vòng  24.0 Ah | FC già thêm  26.5 µV (do đổi tải 16.7) | KHÔNG: SOC 0.20
+  RAAVEN mạnh    E  : H2  73.8 g | SOC 0.26 | 3.05 V | pin quay vòng  25.8 Ah | FC già thêm  11.0 µV (do đổi tải  1.3) | KHÔNG: SOC 0.26
+  RAAVEN mạnh    E45: H2  78.1 g | SOC 0.32 | 3.05 V | pin quay vòng  24.9 Ah | FC già thêm  10.8 µV (do đổi tải  1.1) | ĐẠT
+  RAAVEN mạnh    E55: H2  82.5 g | SOC 0.39 | 3.05 V | pin quay vòng  23.9 Ah | FC già thêm  10.5 µV (do đổi tải  0.8) | ĐẠT
+  RAAVEN mạnh    E65: H2  86.6 g | SOC 0.45 | 3.05 V | pin quay vòng  22.8 Ah | FC già thêm  10.3 µV (do đổi tải  0.6) | ĐẠT
+  BLUECAT5 mạnh  A  : H2  86.6 g | SOC 0.44 | 3.05 V | pin quay vòng  17.9 Ah | FC già thêm  18.1 µV (do đổi tải  8.4) | ĐẠT
+  BLUECAT5 mạnh  B  : H2  72.3 g | SOC 0.19 | 3.05 V | pin quay vòng  23.3 Ah | FC già thêm  24.7 µV (do đổi tải 14.9) | KHÔNG: SOC 0.19
+  BLUECAT5 mạnh  E  : H2  74.7 g | SOC 0.25 | 3.05 V | pin quay vòng  25.3 Ah | FC già thêm  11.1 µV (do đổi tải  1.4) | KHÔNG: SOC 0.25
+  BLUECAT5 mạnh  E45: H2  78.8 g | SOC 0.31 | 3.05 V | pin quay vòng  24.2 Ah | FC già thêm  10.9 µV (do đổi tải  1.2) | ĐẠT
+  BLUECAT5 mạnh  E55: H2  82.8 g | SOC 0.37 | 3.05 V | pin quay vòng  23.3 Ah | FC già thêm  10.7 µV (do đổi tải  0.9) | ĐẠT
+  BLUECAT5 mạnh  E65: H2  87.0 g | SOC 0.43 | 3.05 V | pin quay vòng  22.3 Ah | FC già thêm  10.4 µV (do đổi tải  0.7) | ĐẠT
+  Dryden vừa     A  : H2  76.3 g | SOC 0.23 | 3.05 V | pin quay vòng  28.8 Ah | FC già thêm  23.7 µV (do đổi tải 13.9) | KHÔNG: SOC 0.23
+  Dryden vừa     B  : H2  66.3 g | SOC 0.03 | 3.05 V | pin quay vòng  32.4 Ah | FC già thêm  26.9 µV (do đổi tải 16.8) | KHÔNG: SOC 0.03
+  Dryden vừa     E  : H2  75.5 g | SOC 0.19 | 3.05 V | pin quay vòng  35.1 Ah | FC già thêm  11.6 µV (do đổi tải  1.9) | KHÔNG: SOC 0.19
+  Dryden vừa     E45: H2  80.6 g | SOC 0.27 | 3.05 V | pin quay vòng  34.6 Ah | FC già thêm  11.2 µV (do đổi tải  1.5) | KHÔNG: SOC 0.27
+  Dryden vừa     E55: H2  84.1 g | SOC 0.33 | 3.05 V | pin quay vòng  33.9 Ah | FC già thêm  10.9 µV (do đổi tải  1.2) | ĐẠT
+  Dryden vừa     E65: H2  89.0 g | SOC 0.41 | 3.05 V | pin quay vòng  33.1 Ah | FC già thêm  10.6 µV (do đổi tải  0.9) | ĐẠT
+  Dryden mạnh    A  : H2  66.6 g | SOC -0.08 | 2.22 V | pin quay vòng  41.6 Ah | FC già thêm  26.7 µV (do đổi tải 16.6) | KHÔNG: SOC -0.08, 2.22 V/cell
+  Dryden mạnh    B  : H2  59.9 g | SOC -0.28 | 2.23 V | pin quay vòng  46.0 Ah | FC già thêm  28.2 µV (do đổi tải 17.9) | KHÔNG: SOC -0.28, 2.23 V/cell
+  Dryden mạnh    E  : H2  79.0 g | SOC 0.16 | 3.05 V | pin quay vòng  45.3 Ah | FC già thêm  12.5 µV (do đổi tải  2.7) | KHÔNG: SOC 0.16
+  Dryden mạnh    E45: H2  83.5 g | SOC 0.24 | 3.05 V | pin quay vòng  45.2 Ah | FC già thêm  12.0 µV (do đổi tải  2.2) | KHÔNG: SOC 0.24
+  Dryden mạnh    E55: H2  86.5 g | SOC 0.29 | 3.05 V | pin quay vòng  44.9 Ah | FC già thêm  11.5 µV (do đổi tải  1.8) | KHÔNG: SOC 0.29
+  Dryden mạnh    E65: H2  90.7 g | SOC 0.35 | 3.05 V | pin quay vòng  44.8 Ah | FC già thêm  10.9 µV (do đổi tải  1.1) | ĐẠT
