@@ -342,3 +342,15 @@ def test_apply_aging_tach_phan_cat_kho():
     apply_aging(y, r, 3)
     assert y.fc_kho == pytest.approx(3 * P.fca.v_ngay * P.bata.ngay_moi_chuyen)
     assert y.fc_dV - y.fc_kho == pytest.approx(30.0)
+
+
+def test_do_muc_gia():
+    """Cảm biến không sai thì đo đúng dung lượng; FC yếu hơn thì phải chừa pin nhiều hơn; quá yếu thì không cho bay."""
+    from uavsim.do_muc_gia import CamBien, do_pin, du_tru
+    r = np.random.default_rng(0)
+    assert do_pin(28.0, CamBien(0, 0, 0, 0), r)[0] == pytest.approx(28.0)
+    assert abs(do_pin(28.0, CamBien(2.5, 0, 0, 0), r)[0] / 28 - 1) < 2.5 * 2 / (0.65 * 28) + 1e-9
+    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
+    R = [du_tru(P, h, 28.0, x)[0] for x in (850, 650, 600)]
+    assert 0.35 <= R[0] < R[1] < R[2] < 1
+    assert du_tru(P, h, 28.0, 850)[1] and not du_tru(P, h, 28.0, 300)[1]
