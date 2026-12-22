@@ -209,10 +209,11 @@ def hinh5():
     mat = 100 * (1 - q / np.median(q[:4]))
 
     fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.75), gridspec_kw={"wspace": 0.42})
+    duoi = dict(loc="upper center", bbox_to_anchor=(0.5, -0.24), handletextpad=0.3, fontsize=7.5, borderaxespad=0)
     a = ax[0]
     a.plot([0.5, 400], [0.5, 400], color="black", lw=0.6)
     for nhom, kieu, nhan in ((0, dict(marker="o", color=XANH), "dùng để khớp"), (1, dict(marker="o", color=XANH, mfc="white"), "kiểm tra độc lập"),
-                             (2, dict(marker="x", color=DO), "tắt máy không kiểm soát\nhoặc vận hành sai")):
+                             (2, dict(marker="x", color=DO), "ngoài phạm vi mô hình")):
         P = [(x, y) for _, x, y, g in FC if g == nhom]
         a.plot([p[0] for p in P], [p[1] for p in P], ls="", ms=5, mew=1.0, label=nhan, **kieu)
     for ten, x, y, g in FC:
@@ -220,7 +221,7 @@ def hinh5():
     a.set(xscale="log", yscale="log", xlim=(40, 300), ylim=(0.5, 400), xlabel="Đo (mV/cell)", ylabel="Mô hình (mV/cell)")
     a.set_xticks([50, 100, 200], ["50", "100", "200"]); a.set_xticks([], minor=True)
     a.set_yticks([1, 10, 100], ["1", "10", "100"])
-    a.legend(loc="lower left", bbox_to_anchor=(-0.02, 0.24), handletextpad=0.2, fontsize=7)
+    a.legend(**duoi)
     a.set_title("(a) fuel cell: sụt điện áp", fontsize=9, pad=4)
     b = ax[1]
     b.plot([30, 3e5], [30, 3e5], color="black", lw=0.6)
@@ -228,14 +229,14 @@ def hinh5():
     b.plot([x for x, _, e in SC if not e], [y for _, y, e in SC if not e], ls="", marker="o", color=XANH, mfc="white", ms=5, mew=1.0, label="đo")
     b.plot([x for x, _, e in SC if e], [y for _, y, e in SC if e], ls="", marker="s", color=DEN, mfc="white", ms=5, mew=1.0, label="tác giả ngoại suy")
     b.set(xscale="log", yscale="log", xlim=(50, 3e5), ylim=(30, 3e5), xlabel="Đo (giờ)", ylabel="Mô hình (giờ)")
-    b.legend(loc="upper left", handletextpad=0.2, fontsize=7)
+    b.legend(**duoi)
     b.set_title("(b) siêu tụ: tuổi thọ", fontsize=9, pad=4)
     c = ax[2]
     N = np.linspace(1, 1125, 200)
     c.plot(n, mat, ls="", marker="o", color=XANH, mfc="white", ms=3.5, mew=0.8, label="đo")
     c.plot(N, k25 * (N / 100) ** z, color="black", label="mô hình")
     c.set(xlim=(0, 1150), ylim=(0, 30), xlabel="Số chu kỳ đầy", ylabel="Dung lượng đã mất (%)", xticks=range(0, 1001, 250))
-    c.legend(loc="upper left", fontsize=7)
+    c.legend(**duoi)
     c.set_title("(c) pin: kiểm tra độc lập", fontsize=9, pad=4)
     print("   FC:", FC, "| SC:", len(SC), "| pin k25, z:", k25, z, "| đo cuối", round(float(mat[-1]), 1))
     luu(fig, "hinh_5_lao_hoa_so_voi_so_do.png")
