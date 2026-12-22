@@ -62,6 +62,7 @@ class FCDegradation:
     def __init__(self, p):
         self.a = p.fca
         self.fc = p.fc
+        self.T_amb_C = 20.0          # °C, nhiệt độ môi trường trung bình của nhiệm vụ (sim đặt)
         self.reset_counters()
 
     def reset_counters(self):
@@ -105,7 +106,8 @@ class FCDegradation:
             "tai_cao": a.v_high * self.t_high,
             "chuyen_tai": self.chg_term(),
         }
-        return {k: v * a.k_env for k, v in d.items()}
+        k = a.k_env * a.k_dung * (1 + a.k_T * max(self.T_amb_C - 20.0, 0.0))   # [Vi20]
+        return {n: v * k for n, v in d.items()}
 
     def dV(self):
         return sum(self.breakdown().values())

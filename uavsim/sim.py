@@ -43,6 +43,7 @@ def run_mission(sys_, profile, ems, record=True):
     I_lim = p.sc.C_lim * b.Q0
     sc_E, t_sc_short = 0.0, 0.0
     deg = FCDegradation(p)
+    deg.T_amb_C = float(np.mean([isa(z, dT_day)[0] for z in profile["z_msl"][::60]])) - 273.15
     deg.start()                          # một lần khởi động FC mỗi nhiệm vụ ([15] §4.3.3)
 
     tables = {}
@@ -157,7 +158,7 @@ def run_mission(sys_, profile, ems, record=True):
 
 def apply_aging(sys_, summary, n_repeat=1):
     """Cộng lão hoá của n_repeat nhiệm vụ giống nhau (🟡 ngoại suy theo khối, vì lão hoá chậm so với một nhiệm vụ)."""
-    sys_.fc_dV += n_repeat * summary["fc_dV_uV"]
+    sys_.fc_dV += n_repeat * (summary["fc_dV_uV"] + sys_.p.fca.v_ngay * sys_.p.bata.ngay_moi_chuyen)
     sys_.bat_aging.apply_mission(n_repeat * summary["Ah_throughput"], summary["SOC_min"],
                                  summary["Ratio"], summary["CR_eq"],
                                  T=summary["T_eq_S_K"], T_R=summary["T_eq_R_K"], n=n_repeat)

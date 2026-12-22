@@ -622,3 +622,36 @@ Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc �
 ### [Hahn] Hahn, Barbieri, Sauter, Kötz (PSI) — đọc toàn văn (1 trang)
 - Đo dòng rò của BCAP0350 ở 2,5–3,0 V, −40 đến 60 °C: tăng 1,7–2,4 lần mỗi 10 °C, 1,5–2 lần mỗi 0,1 V.
 - Ước lượng tuổi thọ trên 100 năm ở 2,5 V / 25 °C và khoảng 10 năm ở 2,5 V / 65 °C: lạc quan hơn nhiều so với [Kv15] (vì suy từ dòng rò, không chạy tới lúc hỏng). Vì vậy chỉ lấy hệ số tăng tốc, không lấy tuổi thọ.
+
+# Đợt đọc 22/12/2026 (chiều): bài 21, 24–27
+
+Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem trực tiếp hình cần lấy số.
+
+### 21 [Vi20] Vichard et al. 2020, *Energy Convers. Manag.* 212:112813
+- Hệ H2SYS AIRCELL 1 kW, hở catốt, anode kín, tự làm ẩm bằng xung ngắn mạch, 50 A, 62 °C. Chu trình: chạy 4 h ở định mức, nghỉ 2 h. Tổng 5165 h, khoảng 1300 lần bật/tắt.
+- Kết quả: 11 µV/cell/h và mất 9% hiệu suất trước giờ 5000; 13 µV/cell/h và khoảng 10% ở cuối. Một lần **ngắt khẩn cấp** gần giờ 5000 gây tụt điện áp rõ và đổi hẳn điện dung lớp kép.
+- Table 2 (điện áp hệ, V theo giờ): 20 °C −5,2·10⁻⁴; 30 °C −9,12·10⁻⁴; về 20 °C −0,255·10⁻⁴; khoảng 10 °C +0,73·10⁻⁴; 20 °C −4,9·10⁻⁴; khoảng 10 °C +1,74·10⁻⁴.
+- Tác giả giải thích bằng độ ẩm màng: trời nóng thì quạt thổi mạnh, màng khô. Khoảng 5–12 °C là tốt nhất.
+- Hạn chế: một hệ; công suất không đổi trong mỗi lần chạy nên không nói được về dao động tải; bài không ghi số cell; phần suy giảm hồi phục và không hồi phục lẫn nhau.
+
+### 24 [Pa21] Pahon et al. 2021, *J. Power Sources* 488:229436
+- Hai stack Ballard FCgen-1020ACS, 13 cell, hở catốt. Stack 1 để trong phòng 20 °C, độ ẩm 50% hai năm. Stack 2 chịu chu kỳ −30 đến −2 °C.
+- Công suất ở 65 A: stack 1 từ 529 còn 467 W (−12%); stack 2 mất 20%, nhanh nhất trong 4 tháng đầu.
+- Một phần mất mát hồi được sau vài lần chạy; số của stack 1 đo sau ba lần chạy phục hồi.
+- Hạn chế: mỗi điều kiện một stack; stack 1 chỉ đo đầu và cuối; tác giả thừa nhận chưa tách được ảnh hưởng của nhiệt độ và của số giờ chạy đo.
+
+### 25 [Lu20] Luo et al. 2020, *Int. J. Energy Res.* 44:4784
+- Stack làm mát bằng không khí 40 cell, 68,5 cm², định mức 20 A, anode kín. Đã chạy 74,6 h, trên 107 lần bật/tắt, bị quá tải, đổi tải liên tục và thiếu khí.
+- Công suất cực đại 674 còn 407 W (−39,6%); điện áp ở 20 A 25,071 còn 20,355 V. Màng thủng, rò H₂ 4,4 L/phút, cell 16 đảo cực, cell 39 gần 0 V.
+- Dùng làm ví dụ vận hành sai, **không** dùng làm tốc độ suy giảm bình thường.
+
+### 26 [Yo24] Yoo, Park 2024, *J. Power Sources* 624:235580
+- Stack Horizon FCS-C12, 13 cell, 12 W, 7 cm², hở catốt. Mỗi chu kỳ: cấp H₂ 30 s, chạy, tắt 2 phút không purge N₂, đầu ra để hở.
+- Chạy dòng không đổi 5 phút (CC): tăng 32% sau 200 lần (hoạt hoá), giảm hơn 40% sau 1800 lần. Đổi tải kiểu drone (LC, 36 lần mỗi chu kỳ): giảm hơn 40% sau 1000 lần.
+- Cell đầu và cuối, và nửa MEA phía ra của H₂, hỏng nặng nhất; nguyên nhân là ăn mòn carbon do mặt tiếp xúc H₂/không khí khi bật/tắt, cộng với hạt Pt lớn lên do đổi tải.
+- Số µV mỗi lần bật/tắt (82–123 với CC, 96 với LC) là **tự tính** từ Fig. 1 ở khoảng 0,18 A/cm², không phải số trong bài.
+
+### 27 [Ko10] Kötz, Ruch, Cericola 2010, *J. Power Sources* 195:923
+- BCAP0350 (đời định mức 2,5 V), giữ điện áp không đổi. Thời gian tới khi mất 20% điện dung (Fig. 9): 2,5 V/70 °C khoảng 2500 h (phần chữ ghi khoảng 1600 h); 2,5 V/85 °C khoảng 400 h; 3,0 V/70 °C khoảng 150 h; 3,3 V/30 °C khoảng 180 h. Điểm 2,5 V/30 °C là tác giả ngoại suy.
+- Quy tắc của bài: già nhanh gấp đôi mỗi 0,1 V hoặc mỗi 10 °C. Điện dung luôn chạm ngưỡng trước điện trở. Hỏng cuối cùng là bung van an toàn, không chập mạch.
+- Dòng rò **không** phải thước đo tin cậy của lão hoá, nên hệ số suy từ dòng rò của [Hahn] chỉ để tham khảo.

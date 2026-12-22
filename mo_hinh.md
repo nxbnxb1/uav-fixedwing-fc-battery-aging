@@ -1,6 +1,6 @@
-# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin + siêu tụ (phiên bản 0.7)
+# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin + siêu tụ (phiên bản 0.8)
 
-*22/12/2026. v0.7: mô hình lão hoá pin mới khớp từ số đo trên cell LCO dạng túi (§6.3), tuổi thọ pin khi bay UAV (§8.12); **đính chính** kết luận "[CA15] lạc quan 4–5 lần" (§8.9). v0.6: cài siêu tụ vào `uavsim`, bay thử có/không siêu tụ (§8.11), cấu hình danh nghĩa 10S2P giữ pin dưới 4C. v0.5 (21/12): chọn siêu tụ Maxwell BCAP0350, chuỗi 10S qua DC/DC, mô hình lão hoá [Kv15] (§5.4). v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*22/12/2026. v0.8: lão hoá FC kiểm bằng số đo trên stack hở catốt, thêm phần cất giữ, nhiệt độ môi trường, tắt máy không kiểm soát (§6.1); siêu tụ kiểm bằng số đo trên đúng BCAP0350 (§8.9); ước lượng khi nào thay linh kiện (§8.13). v0.7: mô hình lão hoá pin mới khớp từ số đo trên cell LCO dạng túi (§6.3), tuổi thọ pin khi bay UAV (§8.12); **đính chính** kết luận "[CA15] lạc quan 4–5 lần" (§8.9). v0.6: cài siêu tụ vào `uavsim`, bay thử có/không siêu tụ (§8.11), cấu hình danh nghĩa 10S2P giữ pin dưới 4C. v0.5 (21/12): chọn siêu tụ Maxwell BCAP0350, chuỗi 10S qua DC/DC, mô hình lão hoá [Kv15] (§5.4). v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -394,7 +394,25 @@ V_st(I) = V_st,0(I) − n_cell·ΔV_cell                       (phản hồi v�
   - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (667 lần nếu dùng 0,04185 của [Hu20]; code dùng giá trị này vì truy được về [8]) (🟡 tính từ hai công thức trên).
   - Nhận xét (🟡): stack của [8] có công suất 100 W/cell, nên một chu kỳ của [8] ứng với 0,2 kW mỗi cell, tức khoảng 2,1 µV cho mỗi kW/cell. Hệ số của [Hu20] nhỏ hơn mức này khoảng 50 lần, nên cách quy đổi theo kW **không nhất quán** với chính [8].
   - Vì hai đầu khoảng chênh nhau gần 3 bậc độ lớn, phải quét **theo thang logarit**.
+- [Yo24] cho thấy chuyển tải kiểu bay drone (36 lần mỗi chu kỳ) làm số lần bật/tắt tới khi mất 40% hiệu năng giảm từ 1800 xuống 1000, tức chuyển tải **có** hại rõ ở stack hở catốt. Bài không đủ số để tách riêng µV mỗi lần chuyển tải.
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
+
+**Bổ sung cho stack hở catốt (v0.8), từ các bài 21, 24, 25, 26 đã đọc toàn văn:**
+```
+ΔV_cell = k_dung · f_T · (tổng ở trên) + v_ngày · số ngày
+f_T = 1 + 0,075 · max(T_môi trường − 20 °C, 0)
+```
+
+| Hệ số | Giá trị | Nguồn |
+|---|---|---|
+| Phần khi chạy | k_dung = 1 (giữ Chen/Pei) hoặc 0,46 | 🟡 [Vi20]: hệ hở catốt 1 kW, 5165 h, 1300 lần bật/tắt, 13 µV/cell/h (11 trước khi hệ bị ngắt khẩn cấp). Chen/Pei với k = 1 cho 70 mV, đo được 67 mV: **khớp mà không cần chỉnh** |
+| v_ngày (cất giữ) | 0 hoặc 96 µV/cell/ngày | 🟡 [Pa21]: stack Ballard hở catốt để ở 20 °C, độ ẩm 50% trong 2 năm, công suất ở 65 A từ 529 còn 467 W (−12%), tức 73 mV/cell. Chỉ một stack và hai lần đo, coi là tuyến tính |
+| f_T | 1,75 lần ở 30 °C so với 20 °C | 🟡 [Vi20] Table 2, giai đoạn 1 và 2. Dưới khoảng 15 °C điện áp còn **hồi lại**; mô hình không tính phần hồi này (thiên về an toàn) |
+| v_ss khi tắt không kiểm soát | 40–120 µV mỗi lần, danh nghĩa 80 | 🔵 [Yo24] Fig. 1: stack Horizon 12 W hở catốt, tắt máy không purge N₂, đầu ra để hở. Không nhân k_dung |
+
+- k_dung và v_ngày đi thành **bộ** (`FC_SETS`): [Vi20] kéo dài khoảng một năm nên đã chứa sẵn phần cất giữ. Hai bộ (1; 0) và (0,46; 96) đều khớp [Vi20], chỉ bộ sau khớp [Pa21]. Mặc định dùng bộ sau. Bài không nói số cell của [Vi20]; suy ra khoảng 28 từ các số trong bài.
+- Điện áp trung bình không cho thấy cell đầu và cuối stack hỏng trước: [Yo24], [SG14] và [Lu20] đều gặp.
+- [Lu20] (40 cell, làm mát khí, 74,6 h, bị quá tải và thiếu khí) mất 118 mV/cell, gấp khoảng 50 lần mô hình. Vận hành sai thì không mô hình đếm giờ nào đúng.
 
 ### 6.2 Lão hoá pin
 
@@ -630,10 +648,11 @@ So bằng các bài đã đọc toàn văn trong đợt 21/12/2026 ([ghi_chu_doc
 
 - **Số đo trên stack của UAV thật** ([HNEI10], đọc toàn văn phần liên quan): hai stack 36 cell, 500 W của UAV Ion Tiger, anode kín có purge, **làm mát bằng nước, khí có làm ẩm**. Một stack bám tải theo dữ liệu bay thật 24 h (0,05–593 W) trong 307 h, một stack chạy đều (pin gánh dao động) trong 300 h. Đường phân cực của cả hai không đổi trong sai số đo; phổ trở kháng cho thấy xúc tác catốt của stack bám tải bắt đầu suy giảm, stack chạy đều ít hơn hẳn. Mô hình của mình cho vài mV/cell sau 300 h, phù hợp với "không thấy được".
 - Vậy hai stack nhỏ cho hai kết cục trái ngược sau khoảng 300 h: được vận hành đúng cách thì gần như không đổi, còn bật/tắt không kiểm soát ở stack hở catốt ([SG14]) thì hỏng. **Cách bật/tắt và làm ẩm quan trọng hơn số giờ chạy.**
-- **Kết luận: mô hình FC quá lạc quan cho stack hở catốt nhỏ bật/tắt không kiểm soát**, và tiêu chí hết tuổi thọ theo sụt áp trung bình không thấy được hỏng cục bộ ở cell đầu stack ([SG14], [Ab15]). Số đo của [SG14] gồm cả điều kiện phòng thí nghiệm thay đổi và khoảng 20 tháng lắp ở trạm trình diễn (chỉ chạy khoảng 20 h), nên chỉ so được về chiều hướng.
-- Chưa có số đo tốc độ suy giảm của stack hở catốt nhỏ trong điều kiện vận hành thật; bài cần đọc trước tiên là Vichard 2020 (thử bền hệ hở catốt; bài 21 cần tải).
+- **Đính chính (v0.8):** với hệ hở catốt được điều khiển đúng, mô hình Chen/Pei **khớp** số đo dài nhất hiện có ([Vi20]: đo 67 mV, mô hình 70 mV). Nó chỉ sai khi bật/tắt không kiểm soát (thấp hơn khoảng 5–8 lần so với [Yo24]) và khi cất kho (không có phần này, trong khi [Pa21] mất 73 mV/cell trong 2 năm). Bảng đầy đủ: [ket_qua/kiem_lao_hoa_fc_sieu_tu.txt](ket_qua/kiem_lao_hoa_fc_sieu_tu.txt).
+- **Mô hình FC quá lạc quan cho stack hở catốt nhỏ bật/tắt không kiểm soát**, và tiêu chí hết tuổi thọ theo sụt áp trung bình không thấy được hỏng cục bộ ở cell đầu stack ([SG14], [Ab15]). Số đo của [SG14] gồm cả điều kiện phòng thí nghiệm thay đổi và khoảng 20 tháng lắp ở trạm trình diễn (chỉ chạy khoảng 20 h), nên chỉ so được về chiều hướng.
+- Còn thiếu: số đo trên đúng stack 300 W, 40 cell, và tốc độ già khi cất kho với nhiều hơn một stack.
 
-**Siêu tụ:** luật Eyring (§5.4); bộ số fit trên 23 thử nghiệm là θ₀ = 7,7 K, V₀ = 89 mV, 1470 h ở 2,7 V / 65 °C ([Kv15] Table II), cùng cỡ với datasheet Maxwell (1500 h ở 2,7 V / 65 °C). Có thêm số đo trên **đúng cell BCAP0350** ([Hahn], đọc toàn văn): dòng rò tăng 1,7–2,4 lần mỗi 10 °C và 1,5–2 lần mỗi 0,1 V, tức θ₀ = 7,9–13,1 K và V₀ = 0,100–0,171 V. Các hệ số của [Kv15] nằm ở (hoặc sát ngoài) đầu già nhanh của khoảng này, nên dùng [Kv15] khi nóng là thiên về an toàn.
+**Siêu tụ:** luật Eyring (§5.4); bộ số fit trên 23 thử nghiệm là θ₀ = 7,7 K, V₀ = 89 mV, 1470 h ở 2,7 V / 65 °C ([Kv15] Table II), cùng cỡ với datasheet Maxwell (1500 h ở 2,7 V / 65 °C). Có thêm số đo trên **đúng cell BCAP0350** ([Hahn], đọc toàn văn): dòng rò tăng 1,7–2,4 lần mỗi 10 °C và 1,5–2 lần mỗi 0,1 V, tức θ₀ = 7,9–13,1 K và V₀ = 0,100–0,171 V. **Đính chính (v0.8):** bản trước nói dùng [Kv15] là thiên về an toàn; điều đó không đúng. So với 8 điểm đo tuổi thọ trên BCAP0350 ([Ko10] Fig. 9, 30–85 °C, 2,5–3,5 V), [Kv15] lệch từ 0,6 đến 2,5 lần, trung bình lạc quan hơn 1,2 lần: khớp chấp nhận được. Nhưng khi ngoại suy về điều kiện dùng thật (2,52 V, 25 °C) thì [Kv15] cho 22 năm, còn bộ hệ số khớp riêng theo [Ko10] cho khoảng 6 năm. Vậy tuổi thọ siêu tụ của mình là **6–22 năm**. [Ko10] thử đời cell định mức 2,5 V; [Kv15] có thể đã dùng một phần số liệu này nên phép so không hoàn toàn độc lập.
 
 ### 8.10 Giá linh kiện (tra ngày 21/12/2026, phục vụ bài toán khi nào thay linh kiện nào)
 
@@ -696,6 +715,30 @@ Nhận xét:
 
 Độ bất định lớn nhất là điểm gãy: với chuyến 2 h, q_k từ 8 đến 20% cho tuổi thọ từ 4,5 đến 20 năm. Mọi tuổi thọ trên 1 năm là ngoại suy.
 
+### 8.13 Khi nào phải thay linh kiện: ước lượng đầu tiên (v0.8)
+
+`scripts/khi_nao_thay.py`, kết quả đầy đủ ở [ket_qua/khi_nao_thay.txt](ket_qua/khi_nao_thay.txt). Ngưỡng thông dụng: FC sụt 10% điện áp, pin mất 20% dung lượng, siêu tụ mất 20% điện dung. Giá ở §8.10 (1 EUR = 1,1 USD là giả thiết).
+
+| Kịch bản | FC (năm) | Pin (năm) | Siêu tụ (năm) | Chi phí thay FC / pin / siêu tụ (USD mỗi năm) |
+|---|---|---|---|---|
+| Mỗi ngày một chuyến 2 h, cất 25 °C | 1,5–4,7 | 4,2–10,7 | 5,8–22 | 1.840–6.000 / 60–154 / 10–37 |
+| Mỗi ngày bốn chuyến 2 h | 1,0–1,2 | 4,2–10,7 | 5,8–22 | 7.370–8.540 / 60–154 / 10–37 |
+| Mỗi tuần một chuyến | 1,7–33 | 4,2–10,7 | 5,8–22 | 263–5.270 / 59–153 / 10–37 |
+| Mỗi ngày một chuyến, trời nóng, cất 40 °C, pin sạc đầy | 1,3–2,7 | **0,8–2,3** | 1,9–5,8 | 3.230–6.630 / 273–808 / 37–111 |
+| Mỗi ngày một chuyến, tắt FC không kiểm soát | 0,7–2,7 | 4,2–10,7 | 5,8–22 | 3.250–12.100 / 60–154 / 10–37 |
+| Mỗi ngày bốn chuyến, tắt FC không kiểm soát | **0,3–0,7** | 4,2–10,7 | 5,8–22 | 13.000–32.900 / 60–154 / 10–37 |
+
+Khoảng là do các bộ hệ số khớp ngang nhau, chưa gồm sai khác giữa các cell. H₂ tốn thêm khoảng 1.190 USD mỗi năm nếu bay mỗi ngày một chuyến.
+
+Nhận xét:
+1. **Fuel cell tốn nhất trong mọi kịch bản, và phải thay sớm nhất khi bay mỗi ngày với cách cất bình thường.** Chi phí thay FC mỗi năm thường gấp hàng chục lần pin và siêu tụ. Riêng khi cất nóng và pin sạc đầy thì pin phải thay trước. Chính sách thay linh kiện vì vậy gần như là chính sách giữ FC.
+2. **Cách tắt máy là đòn bẩy rẻ nhất:** tắt không kiểm soát làm tuổi thọ FC giảm khoảng 2–3 lần.
+3. **Nóng hại cả ba** cùng lúc: FC già nhanh hơn khi chạy, pin và siêu tụ già nhanh hơn khi cất.
+4. **Bay thưa thì chưa biết chắc:** tuổi thọ FC khi bay mỗi tuần một chuyến là từ 1,7 đến 33 năm, tuỳ phần cất giữ có thật như [Pa21] hay không. Đây là số thiếu quan trọng nhất hiện nay.
+5. Ba linh kiện có nhịp thay rất khác nhau nên thay cùng lúc là lãng phí: pin và siêu tụ còn dùng được qua nhiều đời FC.
+
+Chưa làm: linh kiện già khiến linh kiện khác già nhanh hơn; tiêu chí "còn hoàn thành nhiệm vụ không" thay cho ngưỡng 10% và 20%; giá stack rời (đang dùng giá trọn bộ, nên chi phí FC là cận trên).
+
 ## 9. Những điểm còn mở
 
 | # | Mục | Trạng thái | Cách giải quyết |
@@ -710,6 +753,6 @@ Nhận xét:
 | 8 | R(T) của pin | 🟡 đã có dạng | E_ct = 65,47 kJ/mol từ [Tr14]; f_ct và E_s là siêu tham số (§5.3). Còn mở: R(SOC) và E_a riêng cho LiHV |
 | 9 | Vị trí đặt pin trên Mugin (quyết định h) | ⚪ | Tham số kịch bản; h quét 8–48 W/(m²·K) (§5.3) |
 | 10 | Lão hoá pin LiHV: điểm gãy cuối đời, dòng 4–6C lúc cất cánh, cất giữ trên 8 tháng | ⚪ | Phần xả nông và cất giữ đã có mô hình từ số đo (§6.3) |
-| 11 | Tốc độ suy giảm của stack hở catốt nhỏ trong vận hành thật | ⚪ | Mô hình Chen/Pei quá lạc quan (§8.9). Cần Vichard 2020 (bài 21) và Yoo 2022 (bài 23) |
+| 11 | Lão hoá FC hở catốt khi cất kho | ⚪ | Chỉ có một stack, hai lần đo ([Pa21]). Quyết định kết quả khi bay thưa (§8.13). Phần khi chạy đã khớp [Vi20] (§6.1) |
 | 12 | Giá stack/MEA thay riêng, giá H₂ đóng bình | ⚪ | Chỉ có giá trọn bộ và giá trạm xe (§8.10); cần báo giá |
 | 13 | Hiệu suất và khối lượng DC/DC hai chiều 1–2 kW, mạch cân bằng cell; giới hạn dòng pin theo mức lão hoá | ⚪ | §5.4, §8.11. Khối lượng DC/DC có thể quyết định siêu tụ có đáng dùng không |

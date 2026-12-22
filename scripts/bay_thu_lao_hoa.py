@@ -20,7 +20,8 @@ from uavsim.fuelcell import FuelCellStack
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
 E = ems.LoadFollowing()
-P = Params()
+from uavsim.params import FC_SETS  # noqa: E402
+P = Params().with_(**FC_SETS["cu"])   # mức già đặt sẵn; cột ΔV giữ mô hình trước v0.8
 
 # (tên, phần FC đã dùng so với EoL, S_loss %, R_inc %)
 STATES = [

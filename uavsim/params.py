@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.7.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.8.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn
@@ -129,6 +129,10 @@ class FCAging:
     low_frac: float = 0.2       # 🟢 [Hu20] Table II
     high_frac: float = 0.8      # 🟢 [Hu20] Table II
     k_env: float = 1.0          # 🔵 1,0–1,72, [9] §3.2, [8] Eq. 5
+    # Bổ sung từ số đo trên stack hở catốt (v0.8, mo_hinh §6.1). k_dung và v_ngay đi thành BỘ, xem FC_SETS
+    k_dung: float = 0.46        # 🟡 hệ số cho phần khi chạy, để tổng khớp [Vi20] sau khi đã trừ phần cất giữ
+    v_ngay: float = 96.0        # µV/cell mỗi ngày cất giữ, 🟡 [Pa21]: mất 62 W trong 2 năm ở 20 °C (một stack, hai lần đo)
+    k_T: float = 0.075          # 1/K, 🟡 [Vi20] Table 2: ở 30 °C suy giảm nhanh gấp 1,75 lần ở 20 °C; không giảm khi dưới 20 °C
     dV_EoL: float = 59.5e3      # µV/cell, 🟡 10% điện áp cell tại 12,2 A (Q25 Fig. 6); [15] Table 5 dùng 60 mV
 
 
@@ -224,6 +228,16 @@ class Params:
 # Ba bộ hệ số cất giữ khớp gần tốt như nhau (RMSE 0,57 / 0,61 / 0,68 %), ket_qua/khop_lao_hoa_pin.txt
 CAL_SETS = {z: {"bata.z_cal": z, "bata.kc": k, "bata.Ea_cal": e, "bata.b_soc": b}
             for z, k, e, b in ((0.5, 2.358, 27800.0, 0.45), (0.75, 1.186, 40600.0, 0.81), (1.0, 0.627, 53600.0, 1.26))}
+
+
+# Lão hoá FC: hai cách chia phần "khi chạy" và "cất giữ" đều khớp [Vi20]; "cu" là mô hình trước v0.8 (tái tạo kết quả đã lưu)
+FC_SETS = {
+    "co_cat_giu": {"fca.k_dung": 0.46, "fca.v_ngay": 96.0, "fca.k_T": 0.075},
+    "khong_cat_giu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.075},
+    "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0},
+}
+# Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 40–120 µV mỗi lần bật/tắt, đọc [Yo24] Fig. 1a
+V_SS_KHONG_KIEM_SOAT = (40.0, 80.0, 120.0)
 
 
 # Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.4). "log" = quét thang logarit.

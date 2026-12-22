@@ -11,6 +11,7 @@ from uavsim.fuelcell import FuelCellStack, FCDegradation, G_PER_AS
 from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, LCODegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
 from uavsim.sim import apply_aging
 from uavsim import with_supercap
+from uavsim.params import FC_SETS
 from uavsim.supercap import SupercapBank, rate_SoA
 
 P = Params()
@@ -58,7 +59,7 @@ def test_altitude_lowers_voltage():
 
 def test_fc_aging_chen2015_eq3():
     """[8] Eq. 3: 1 start-stop + 13 phút idle + 56 chu kỳ chuyển tải + 14 phút tải cao = 41,44 µV."""
-    d = FCDegradation(P)
+    d = FCDegradation(P.with_(**FC_SETS["cu"]))
     d.start()
     d.t_low, d.t_high = 13 / 60, 14 / 60
     d.sum_dP = 56 * 2 * P.fc.P_rated
@@ -66,8 +67,8 @@ def test_fc_aging_chen2015_eq3():
 
 
 def test_fc_aging_kw_mode_is_about_650x_smaller():                            # §6.1
-    a = FCDegradation(P)
-    b = FCDegradation(P.with_(**{"fca.chg_mode": "kW"}))
+    a = FCDegradation(P.with_(**FC_SETS["cu"]))
+    b = FCDegradation(P.with_(**{**FC_SETS["cu"], "fca.chg_mode": "kW"}))
     a.sum_dP = b.sum_dP = 600.0
     assert 600 < a.chg_term() / b.chg_term() < 700   # 634 với 0,0441 của [15], 667 với 0,04185 của [Hu20]
 
@@ -256,3 +257,26 @@ def test_lco_state_accumulates_consistently():
     s, f = LCODegradation(P), LCODegradation(P)
     s.chu_ky(100, 0.2, 25); f.chu_ky(100, 1.0, 25)
     assert s.S_loss < 0.1 * f.S_loss                                       # xả nông hại ít hơn nhiều ([PL])
+
+
+# ---- Lão hoá FC hở catốt (§6.1, v0.8) ----
+def test_fc_matches_vichard_and_pahon():
+    """[Vi20]: 13 µV/cell/h sau 5165 h, 1291 chu kỳ 4 h; [Pa21]: 73 mV/cell sau 2 năm cất ở 20 °C."""
+    for ten in ("co_cat_giu", "khong_cat_giu"):
+        p = P.with_(**FC_SETS[ten])
+        d = FCDegradation(p)
+        d.start()
+        for _ in range(4 * 60):
+            d.step(300.0, 0.0, 60.0)
+        tong = 1291 * d.dV() + 365 * p.fca.v_ngay
+        assert tong == pytest.approx(13.0 * 5165, rel=0.10)
+    assert 760 * P.fca.v_ngay == pytest.approx(73e3, rel=0.02)
+    d.T_amb_C = 30.0
+    nong = d.dV(); d.T_amb_C = 20.0
+    assert nong / d.dV() == pytest.approx(1.75)
+
+
+def test_supercap_life_vs_kotz():
+    """Tuổi thọ đo trên BCAP0350 ([Ko10] Fig. 9) và mô hình [Kv15] lệch không quá 2,6 lần."""
+    for V, T, h in ((2.5, 70, 2500), (3.0, 70, 150), (2.8, 50, 2000), (3.0, 50, 500), (3.2, 50, 100), (3.3, 30, 180), (3.5, 30, 100), (2.5, 85, 400)):
+        assert 1 / 2.6 < 1 / rate_SoA(P.sc, V, T) / h < 2.6

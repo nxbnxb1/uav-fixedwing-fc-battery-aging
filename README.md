@@ -30,13 +30,13 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.7
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.8
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.7. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.8. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
@@ -63,6 +63,8 @@ python scripts/co_sieu_tu.py           # cỡ siêu tụ khi cắt đỉnh lúc 
 python scripts/so_sanh_sieu_tu.py      # bay thử có và không có siêu tụ (mo_hinh §8.11)
 python scripts/khop_lao_hoa_pin.py      # khớp mô hình lão hoá pin LCO với số đo (mo_hinh §6.3)
 python scripts/tuoi_tho_pin.py          # tuổi thọ pin khi bay UAV (mo_hinh §8.12)
+python scripts/kiem_lao_hoa_fc_sieu_tu.py   # so lão hoá FC và siêu tụ với số đo (mo_hinh §8.9)
+python scripts/khi_nao_thay.py          # ước lượng khi nào thay linh kiện nào, chi phí mỗi năm (mo_hinh §8.13)
 python scripts/rut_du_lieu_pin.py calce # rút lại số liệu từ dữ liệu gốc: calce | polito | pln | pl (tải tới 1 GB, chạy trên Actions)
 ```
 

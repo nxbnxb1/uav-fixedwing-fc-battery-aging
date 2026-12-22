@@ -25,7 +25,8 @@ def metrics(p):
 
 print(f"Hành trình {t_cr} h, EMS bám tải. N_EoL: số nhiệm vụ đến khi FC hoặc pin chạm EoL (khối 50 nhiệm vụ)")
 print(f"{'tham số':18s} {'giá trị':>10s} {'SOC_min':>8s} {'H2 g':>6s} {'ΔV µV':>7s} {'N_EoL':>12s}")
-GOC = {"bata.model": "CA15"}   # kết quả đã lưu tính với CA15
+from uavsim.params import FC_SETS  # noqa: E402
+GOC = {"bata.model": "CA15", **FC_SETS["cu"]}   # kết quả đã lưu tính với CA15
 base = metrics(Params().with_(**GOC))
 print(f"{'danh nghĩa':18s} {'':>10s} {base[0]:8.3f} {base[1]:6.1f} {base[2]:7.2f} "
       f"{('FC ' + str(base[3])) if base[3] else ('pin ' + str(base[4])):>12s}")
