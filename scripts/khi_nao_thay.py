@@ -63,7 +63,8 @@ for ten, h, ngay, T, soc, dT, xau in KB:
             p = Params().with_(**{**bo, "bata.q_knee": q, "bata.T_store": T, "bata.SOC_store": soc})
             pinv.append(nam_pin(p, s, ngay))
     sc = Params().sc
-    scv = [1 / rate_SoA(sc, 2.52, T) / 8766 / k for k in (1.0, 2.5)]      # 2,5: lệch lớn nhất so với [Ko10]
+    # đầu dài [Kv15]; đầu ngắn: bộ khớp riêng 8 điểm [Ko10] trên BCAP0350 (ket_qua/kiem_lao_hoa_fc_sieu_tu.txt)
+    scv = [1 / rate_SoA(sc, 2.52, T) / 8766, 883 * 2 ** (-(T - 65) / 9.4) * 2 ** (-(2.52 - 2.7) / 0.113) / 8766]
     c = lambda t, v: f"{GIA[t] / max(v):.0f}–{GIA[t] / min(v):.0f}"
     ra(f"{ten:58s} |                 {khoang(fcv):>9s}  {khoang(pinv):>9s}  {khoang(scv):>9s} |          {c('FC', fcv):>11s} {c('pin', pinv):>9s} {c('siêu tụ', scv):>8s} {s['H2_g'] / 1000 * 35.47 * 365 / ngay:6.0f}")
 ra("\nKhoảng của mỗi linh kiện là do các bộ hệ số khớp ngang nhau, chưa gồm sai số giữa các cell và ngoại suy.")
