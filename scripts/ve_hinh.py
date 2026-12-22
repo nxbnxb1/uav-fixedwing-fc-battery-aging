@@ -232,20 +232,26 @@ def hinh5():
     b.legend(**duoi)
     b.set_title("(b) siêu tụ: tuổi thọ", fontsize=9, pad=4)
     c = ax[2]
-    N = np.linspace(1, 1125, 200)
+    from uavsim import Params
+    from uavsim.battery import LCODegradation
+    dg, N, M = LCODegradation(Params()), [0], [0.0]              # đúng mô hình dùng trong mô phỏng (có điểm gãy), 24 °C, xả hết
+    while N[-1] < 1300:
+        dg.chu_ky(5, 1.0, 24.0); N.append(N[-1] + 5); M.append(dg.S_loss)
     c.plot(n, mat, ls="", marker="o", color=XANH, mfc="white", ms=3.5, mew=0.8, label="đo")
-    c.plot(N, k25 * (N / 100) ** z, color="black", label="mô hình")
-    c.set(xlim=(0, 1150), ylim=(0, 30), xlabel="Số chu kỳ đầy", ylabel="Dung lượng đã mất (%)", xticks=range(0, 1001, 250))
+    c.plot(N, M, color="black", label="mô hình")
+    c.set(xlim=(0, 1300), ylim=(0, 30), xlabel="Số chu kỳ đầy", ylabel="Dung lượng đã mất (%)", xticks=range(0, 1201, 400))
+    print("   mô hình ở chu kỳ 500/700/900/1000/1125:", [round(float(np.interp(x, N, M)), 1) for x in (500, 700, 900, 1000, 1125)],
+          "| đo:", [round(float(mat[np.argmin(np.abs(n - x))]), 1) for x in (500, 700, 900, 1000, 1125)], "| k25, z trong file khớp:", k25, z)
     c.legend(**duoi)
     c.set_title("(c) pin: kiểm tra độc lập", fontsize=9, pad=4)
-    print("   FC:", FC, "| SC:", len(SC), "| pin k25, z:", k25, z, "| đo cuối", round(float(mat[-1]), 1))
+    print("   FC:", FC, "| SC:", len(SC))
     luu(fig, "hinh_5_lao_hoa_so_voi_so_do.png")
 
 
 def hinh6():
     from matplotlib.patches import FancyArrowPatch, Rectangle
     fig, ax = plt.subplots(figsize=(7.0, 5.0))
-    ax.set(xlim=(0, 100), ylim=(0, 82)); ax.axis("off")
+    ax.set(xlim=(-1, 103), ylim=(0, 82)); ax.axis("off")
 
     def hop(x, y, w, h, chu, net="-", co=8):
         ax.add_patch(Rectangle((x, y), w, h, fc="white", ec="black", lw=0.7, ls=net))
@@ -257,7 +263,7 @@ def hinh6():
     # (a) hệ nguồn
     ax.text(0, 80, "(a)", fontsize=9)
     hop(1, 64, 11, 9, "Bình H₂\n104 g"); hop(18, 64, 22, 9, "3 stack PEMFC\n300 W, hở catốt"); hop(46, 64, 13, 9, "DC/DC")
-    hop(18, 51.5, 22, 9, "Pin LiPo 6S\n32 Ah"); hop(18, 39, 22, 9, "Siêu tụ 10S2P\n2 × 35 F"); hop(46, 39, 13, 9, "DC/DC\nhai chiều")
+    hop(18, 51.5, 22, 9, "Pin LiPo 6S\n32 Ah"); hop(18, 39, 22, 9, "Siêu tụ 10S2P\n70 F, 27 V"); hop(46, 39, 13, 9, "DC/DC\nhai chiều")
     ax.plot([66, 66], [37, 75], color="black", lw=2.2, solid_capstyle="butt"); ax.text(66, 76.5, "Bus DC", ha="center", fontsize=8)
     hop(73, 64, 26, 9, "Động cơ đẩy\n(hành trình)"); hop(73, 51.5, 26, 9, "4 động cơ nâng\n(cất, hạ cánh)"); hop(73, 39, 26, 9, "Điện tử, tải trọng")
     mt(12, 68.5, 18, 68.5); mt(40, 68.5, 46, 68.5); mt(59, 68.5, 66, 68.5)
@@ -265,11 +271,11 @@ def hinh6():
     mt(66, 68.5, 73, 68.5); mt(66, 56, 73, 56); mt(66, 43.5, 73, 43.5)
     hop(40, 76.5, 19, 5, "Điều phối năng lượng", net=(0, (4, 2)))
     mt(52.5, 76.5, 52.5, 73, net=(0, (4, 2)))
-    ax.text(38.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5)
+    ax.text(31.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5); mt(32.5, 79, 40, 79, net=(0, (4, 2)))
     # (b) quy trình mỗi chuyến bay
     ax.text(0, 30.5, "(b)", fontsize=9)
-    hop(1, 13, 21, 14, "Đo trước bay:\ndung lượng và điện trở pin,\ncông suất tối đa\ncủa fuel cell", co=7.5)
-    hop(28, 13, 21, 14, "Tính:\nmức pin gánh, mức chừa,\nđiện áp lúc cất cánh", co=7.5)
+    hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất tối đa\ncủa fuel cell", co=7.5)
+    hop(28, 11.5, 21, 17, "Tính:\nmức pin gánh,\nmức pin chừa lại,\nđiện áp lúc cất cánh", co=7.5)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
     hop(76, 20.5, 23, 9, "Bay: fuel cell chạy êm,\ntính lại mức gánh khi bay", co=7.5)
     hop(76, 6, 23, 11, "Sấy pin, dùng siêu tụ,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
@@ -277,7 +283,7 @@ def hinh6():
     ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)
     ax.plot([69, 72, 72], [18, 18, 11.5], color="black", lw=0.7); mt(72, 11.5, 76, 11.5)
     ax.text(70.2, 26.3, "đủ", fontsize=7.5, ha="center"); ax.text(69.7, 9.8, "không", fontsize=7.5, ha="center")
-    ax.plot([99, 100.5, 100.5, 11.5], [25, 25, 2, 2], color="black", lw=0.7); mt(11.5, 2, 11.5, 13)
+    ax.plot([99, 100.5, 100.5, 11.5], [25, 25, 2, 2], color="black", lw=0.7); mt(11.5, 2, 11.5, 11.5)
     ax.text(50, 3.2, "sau mỗi chuyến: cập nhật mức già của fuel cell, pin và siêu tụ", ha="center", fontsize=7.5)
     luu(fig, "hinh_6_so_do.png")
 
