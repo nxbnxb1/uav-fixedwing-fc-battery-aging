@@ -363,3 +363,13 @@ def test_P_pin_theo_chuyen():
     Pp, R, bay = P_pin_theo_chuyen(P, h, P.bat.Q0, P_max_fc(P, 0.0, 0.0))
     r = run_mission(System(P), h, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R), record=False)[1]
     assert bay and r["SOC_min"] == pytest.approx(R, abs=0.05)
+
+
+def test_ke_hoach_tinh_lai_khi_bay():
+    """Tính lại mức gánh khi bay: kế hoạch lập sai dung lượng 5% vẫn về gần mức chừa; lúc cất cánh FC phát hết sức nên điện áp cao hơn."""
+    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
+    het = h["t"][h["phase"] == "hanh_trinh"][-1] / 3600
+    chay = lambda **k: run_mission(System(P), h, ems.ChiaTai(tau=60.0, hoi=True, SOC_giu=0.35, **k), record=False)[1]
+    r = chay(het_suc=True, ke_hoach=(het, 0.95 * P.bat.Q0 * 6 * 3.6, 400.0))
+    assert r["SOC_min"] == pytest.approx(0.35, abs=0.03)
+    assert chay(P_pin=400.0, het_suc=True)["V_bat_min"] > chay(P_pin=400.0)["V_bat_min"]
