@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.4.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.6.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn
@@ -25,6 +25,7 @@ class Platform:
     V_stall: float = 15.0       # m/s, 🟢 Q25 Table 1
     D_rotor: float = 24 * 0.0254  # m, 4 rotor nâng 24", 🟢 Q25 Table 1
     n_rotor: int = 4
+    m_extra: float = 0.0        # kg, khối lượng thêm so với Q25 (siêu tụ, DC/DC); m vẫn là khối lượng dùng để hiệu chỉnh C_D0, P_hover
 
     @property
     def AR(self):               # 🟡 12,25
@@ -33,6 +34,14 @@ class Platform:
     @property
     def W(self):
         return self.m * G0
+
+    @property
+    def m_tot(self):
+        return self.m + self.m_extra
+
+    @property
+    def W_tot(self):
+        return self.m_tot * G0
 
     @property
     def CL_max(self):           # 🟡 2mg/(ρ₀V_stall²S) = 1,57
@@ -137,6 +146,43 @@ class BatAging:
 
 
 @dataclass(frozen=True)
+class Supercap:
+    """§5.4. Siêu tụ Maxwell BCAP0350 qua DC/DC. Mặc định tắt: Q25 không có siêu tụ. [DS] = datasheet Maxwell BC 1017105.4."""
+    on: bool = False
+    n_s: int = 10               # 🟡 2,52 V/cell ở bus 25,2 V
+    n_p: int = 2                # 🔵 1–3, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §8.11)
+    C_cell: float = 350.0       # F, 🟢 [DS]
+    ESR_cell: float = 3.2e-3    # Ω, 🟢 [DS] (giá trị tối đa ban đầu)
+    m_cell: float = 0.060       # kg, 🟢 [DS]
+    I_max_cell: float = 170.0   # A, 🟢 [DS] dòng tối đa tuyệt đối
+    R_ca: float = 10.9          # K/W, 🟢 [DS]
+    C_th: float = 60.0          # J/K, 🟢 [DS]
+    V_hold: float = 2.52        # V/cell, 🔵 điện áp giữ khi chờ và khi hành trình; tối đa 2,70 [DS]
+    V_min_cell: float = 1.26    # V/cell, 🟡 xả tới một nửa V_hold (75% năng lượng)
+    eta_dcdc: float = 0.90      # ⚪ giả thiết, chưa có nguồn cho bộ DC/DC cụ thể
+    m_dcdc: float = 0.0         # kg, ⚪ chưa có nguồn; 0 = chưa tính
+    P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
+    C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
+    # Lão hoá, 🟢 [Kv15] Table III
+    T_ref_life: float = 1470.0  # h ở 2,7 V, 65 °C
+    theta_ref: float = 65.0     # °C
+    theta0: float = 7.7         # K
+    V_ref: float = 2.7          # V
+    V0: float = 0.089           # V, 🔵 0,089–0,2 ([Kv15]; [Kr14])
+    K_low: float = 0.029
+    k_rms: float = 68.0         # s/V, 🔵 0–68; chỉ fit trên cell 2600–3000 F
+    tau_rms: float = 45.0       # s
+    # Thời gian nằm đất giữa hai nhiệm vụ (kịch bản, chưa có số liệu): 0 = chỉ tính lão hoá khi bay
+    t_ground_h: float = 0.0
+    V_store: float = 2.52       # V/cell khi cất kho
+    T_store: float = 25.0       # °C
+
+    @property
+    def mass(self):
+        return self.n_s * self.n_p * self.m_cell + self.m_dcdc
+
+
+@dataclass(frozen=True)
 class Params:
     plat: Platform = field(default_factory=Platform)
     aero: Aero = field(default_factory=Aero)
@@ -145,6 +191,7 @@ class Params:
     fca: FCAging = field(default_factory=FCAging)
     bata: BatAging = field(default_factory=BatAging)
     batt: BatThermal = field(default_factory=BatThermal)
+    sc: Supercap = field(default_factory=Supercap)
 
     def with_(self, **kw):
         """Đổi tham số theo dạng 'nhom.ten', ví dụ p.with_(**{'aero.e': 0.6})."""

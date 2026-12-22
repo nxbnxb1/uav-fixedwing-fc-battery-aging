@@ -1,0 +1,62 @@
+So sánh có và không có siêu tụ BCAP0350 (EMS bám tải). C tính theo 32 Ah.
+
+A. mới, 2 h, ngày chuẩn
+  không siêu tụ                                  đỉnh pin 4.74C  V/cell min 3.51  SOC_min 0.937  H2  91.9 g  hết H2    —
+  10S1P, giữ pin 4C, nặng thêm                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.936  H2  94.2 g  hết H2    —  | siêu tụ: cấp 1.64 Wh, V min 1.48 V/cell, max  48 A, hụt  0 s, ΔSoA   4.2e-6
+  10S1P, giữ pin 4C, giữ 22 kg                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.939  H2  92.0 g  hết H2    —  | siêu tụ: cấp 1.18 Wh, V min 1.85 V/cell, max  26 A, hụt  0 s, ΔSoA   4.2e-6
+  10S2P, giữ pin 4C, nặng thêm                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.932  H2  96.5 g  hết H2    —  | siêu tụ: cấp 2.10 Wh, V min 1.94 V/cell, max  22 A, hụt  0 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 4C, giữ 22 kg                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.939  H2  92.0 g  hết H2    —  | siêu tụ: cấp 1.18 Wh, V min 2.22 V/cell, max  11 A, hụt  0 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 3C, nặng thêm                   đỉnh pin 4.25C  V/cell min 3.58  SOC_min 0.935  H2  96.7 g  hết H2    —  | siêu tụ: cấp 3.70 Wh, V min 1.26 V/cell, max  60 A, hụt 14 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.00C  V/cell min 3.72  SOC_min 0.942  H2  92.2 g  hết H2    —  | siêu tụ: cấp 2.92 Wh, V min 1.64 V/cell, max  38 A, hụt  0 s, ΔSoA   4.1e-6
+  10S3P, giữ pin 3C, nặng thêm                   đỉnh pin 3.00C  V/cell min 3.72  SOC_min 0.933  H2  99.4 g  hết H2    —  | siêu tụ: cấp 5.26 Wh, V min 1.40 V/cell, max  37 A, hụt  0 s, ΔSoA   4.0e-6
+  10S3P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.00C  V/cell min 3.72  SOC_min 0.942  H2  92.2 g  hết H2    —  | siêu tụ: cấp 2.92 Wh, V min 1.99 V/cell, max  20 A, hụt  0 s, ΔSoA   4.1e-6
+
+A. pin −20% Q, R ×2, 2 h, ngày chuẩn
+  không siêu tụ                                  đỉnh pin 6.43C  V/cell min 2.59  SOC_min 0.913  H2  91.9 g  hết H2    —
+  10S1P, giữ pin 4C, nặng thêm                   đỉnh pin 6.23C  V/cell min 2.78  SOC_min 0.913  H2  94.2 g  hết H2    —  | siêu tụ: cấp 1.80 Wh, V min 1.27 V/cell, max  78 A, hụt  4 s, ΔSoA   4.3e-6
+  10S1P, giữ pin 4C, giữ 22 kg                   đỉnh pin 5.47C  V/cell min 2.91  SOC_min 0.919  H2  92.1 g  hết H2    —  | siêu tụ: cấp 1.81 Wh, V min 1.28 V/cell, max  64 A, hụt  3 s, ΔSoA   4.3e-6
+  10S2P, giữ pin 4C, nặng thêm                   đỉnh pin 4.00C  V/cell min 3.17  SOC_min 0.910  H2  96.6 g  hết H2    —  | siêu tụ: cấp 2.96 Wh, V min 1.62 V/cell, max  38 A, hụt  0 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 4C, giữ 22 kg                   đỉnh pin 4.00C  V/cell min 3.15  SOC_min 0.920  H2  92.1 g  hết H2    —  | siêu tụ: cấp 2.08 Wh, V min 1.95 V/cell, max  21 A, hụt  0 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 3C, nặng thêm                   đỉnh pin 6.46C  V/cell min 2.69  SOC_min 0.912  H2  96.7 g  hết H2    —  | siêu tụ: cấp 3.67 Wh, V min 1.26 V/cell, max  68 A, hụt 20 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.03C  V/cell min 3.37  SOC_min 0.924  H2  92.3 g  hết H2    —  | siêu tụ: cấp 3.70 Wh, V min 1.28 V/cell, max  54 A, hụt  1 s, ΔSoA   4.1e-6
+  10S3P, giữ pin 3C, nặng thêm                   đỉnh pin 3.83C  V/cell min 3.28  SOC_min 0.911  H2  99.4 g  hết H2    —  | siêu tụ: cấp 5.65 Wh, V min 1.26 V/cell, max  48 A, hụt 15 s, ΔSoA   4.0e-6
+  10S3P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.00C  V/cell min 3.37  SOC_min 0.924  H2  92.3 g  hết H2    —  | siêu tụ: cấp 3.70 Wh, V min 1.81 V/cell, max  25 A, hụt  0 s, ΔSoA   4.0e-6
+
+A. siêu tụ hết tuổi thọ (SoA 1), 2 h, ngày chuẩn
+  không siêu tụ                                  đỉnh pin 4.74C  V/cell min 3.51  SOC_min 0.937  H2  91.9 g  hết H2    —
+  10S1P, giữ pin 4C, nặng thêm                   đỉnh pin 4.66C  V/cell min 3.54  SOC_min 0.936  H2  94.2 g  hết H2    —  | siêu tụ: cấp 1.49 Wh, V min 1.31 V/cell, max  51 A, hụt  2 s, ΔSoA   4.2e-6
+  10S1P, giữ pin 4C, giữ 22 kg                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.939  H2  92.0 g  hết H2    —  | siêu tụ: cấp 1.18 Wh, V min 1.67 V/cell, max  30 A, hụt  0 s, ΔSoA   4.2e-6
+  10S2P, giữ pin 4C, nặng thêm                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.932  H2  96.5 g  hết H2    —  | siêu tụ: cấp 2.10 Wh, V min 1.80 V/cell, max  25 A, hụt  0 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 4C, giữ 22 kg                   đỉnh pin 4.00C  V/cell min 3.60  SOC_min 0.939  H2  92.0 g  hết H2    —  | siêu tụ: cấp 1.18 Wh, V min 2.15 V/cell, max  11 A, hụt  0 s, ΔSoA   4.1e-6
+  10S2P, giữ pin 3C, nặng thêm                   đỉnh pin 5.06C  V/cell min 3.49  SOC_min 0.934  H2  96.7 g  hết H2    —  | siêu tụ: cấp 3.02 Wh, V min 1.26 V/cell, max  61 A, hụt 17 s, ΔSoA   4.2e-6
+  10S2P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.23C  V/cell min 3.70  SOC_min 0.942  H2  92.2 g  hết H2    —  | siêu tụ: cấp 2.88 Wh, V min 1.38 V/cell, max  46 A, hụt  1 s, ΔSoA   4.1e-6
+  10S3P, giữ pin 3C, nặng thêm                   đỉnh pin 3.42C  V/cell min 3.68  SOC_min 0.932  H2  99.3 g  hết H2    —  | siêu tụ: cấp 4.66 Wh, V min 1.26 V/cell, max  45 A, hụt 13 s, ΔSoA   4.0e-6
+  10S3P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.00C  V/cell min 3.72  SOC_min 0.942  H2  92.2 g  hết H2    —  | siêu tụ: cấp 2.92 Wh, V min 1.86 V/cell, max  22 A, hụt  0 s, ΔSoA   4.1e-6
+
+A. cả ba già, 2 h, ngày chuẩn
+  không siêu tụ                                  đỉnh pin 6.87C  V/cell min 2.49  SOC_min 0.824  H2 104.0 g  hết H2  118
+  10S1P, giữ pin 4C, nặng thêm                   đỉnh pin 6.51C  V/cell min 2.71  SOC_min 0.735  H2 104.0 g  hết H2  114  | siêu tụ: cấp 1.44 Wh, V min 1.26 V/cell, max  88 A, hụt  6 s, ΔSoA   0.6e-6
+  10S1P, giữ pin 4C, giữ 22 kg                   đỉnh pin 6.00C  V/cell min 2.81  SOC_min 0.828  H2 104.0 g  hết H2  118  | siêu tụ: cấp 1.47 Wh, V min 1.27 V/cell, max  72 A, hụt  5 s, ΔSoA   0.6e-6
+  10S2P, giữ pin 4C, nặng thêm                   đỉnh pin 5.68C  V/cell min 2.88  SOC_min 0.685  H2 104.0 g  hết H2  114  | siêu tụ: cấp 2.97 Wh, V min 1.32 V/cell, max  50 A, hụt  2 s, ΔSoA   0.5e-6
+  10S2P, giữ pin 4C, giữ 22 kg                   đỉnh pin 4.00C  V/cell min 3.15  SOC_min 0.831  H2 104.0 g  hết H2  118  | siêu tụ: cấp 2.31 Wh, V min 1.70 V/cell, max  28 A, hụt  0 s, ΔSoA   0.5e-6
+  10S2P, giữ pin 3C, nặng thêm                   đỉnh pin 7.10C  V/cell min 2.59  SOC_min 0.684  H2 104.0 g  hết H2  114  | siêu tụ: cấp 2.97 Wh, V min 1.26 V/cell, max  72 A, hụt 24 s, ΔSoA   0.6e-6
+  10S2P, giữ pin 3C, giữ 22 kg                   đỉnh pin 5.71C  V/cell min 2.83  SOC_min 0.832  H2 104.0 g  hết H2  118  | siêu tụ: cấp 3.03 Wh, V min 1.26 V/cell, max  57 A, hụt 17 s, ΔSoA   0.5e-6
+  10S3P, giữ pin 3C, nặng thêm                   đỉnh pin 6.57C  V/cell min 2.67  SOC_min 0.638  H2 104.0 g  hết H2  114  | siêu tụ: cấp 4.59 Wh, V min 1.26 V/cell, max  53 A, hụt 24 s, ΔSoA   0.5e-6
+  10S3P, giữ pin 3C, giữ 22 kg                   đỉnh pin 3.00C  V/cell min 3.37  SOC_min 0.835  H2 104.0 g  hết H2  118  | siêu tụ: cấp 4.24 Wh, V min 1.45 V/cell, max  33 A, hụt  0 s, ΔSoA   0.5e-6
+
+B. Độ nhạy DC/DC (giả thiết): pin −20% Q, R ×2, 10S2P giữ pin 3C, nặng thêm
+  hiệu suất 0.85, DC/DC nặng 0.0 kg              đỉnh pin 6.71C  V/cell min 2.64  SOC_min 0.911  H2  96.8 g  hết H2    —  | siêu tụ: cấp 3.45 Wh, V min 1.26 V/cell, max  72 A, hụt 21 s, ΔSoA   4.2e-6
+  hiệu suất 0.85, DC/DC nặng 0.5 kg              đỉnh pin 7.38C  V/cell min 2.55  SOC_min 0.906  H2  98.8 g  hết H2    —  | siêu tụ: cấp 3.42 Wh, V min 1.26 V/cell, max  78 A, hụt 23 s, ΔSoA   4.2e-6
+  hiệu suất 0.85, DC/DC nặng 1.0 kg              đỉnh pin 8.04C  V/cell min 2.42  SOC_min 0.900  H2 100.9 g  hết H2    —  | siêu tụ: cấp 3.41 Wh, V min 1.26 V/cell, max  85 A, hụt 26 s, ΔSoA   4.2e-6
+  hiệu suất 0.90, DC/DC nặng 0.0 kg              đỉnh pin 6.46C  V/cell min 2.69  SOC_min 0.912  H2  96.7 g  hết H2    —  | siêu tụ: cấp 3.67 Wh, V min 1.26 V/cell, max  68 A, hụt 20 s, ΔSoA   4.1e-6
+  hiệu suất 0.90, DC/DC nặng 0.5 kg              đỉnh pin 7.33C  V/cell min 2.54  SOC_min 0.906  H2  98.8 g  hết H2    —  | siêu tụ: cấp 3.64 Wh, V min 1.26 V/cell, max  75 A, hụt 23 s, ΔSoA   4.1e-6
+  hiệu suất 0.90, DC/DC nặng 1.0 kg              đỉnh pin 7.97C  V/cell min 2.41  SOC_min 0.901  H2 100.9 g  hết H2    —  | siêu tụ: cấp 3.62 Wh, V min 1.26 V/cell, max  80 A, hụt 26 s, ΔSoA   4.2e-6
+  hiệu suất 0.97, DC/DC nặng 0.0 kg              đỉnh pin 5.80C  V/cell min 2.82  SOC_min 0.913  H2  96.7 g  hết H2    —  | siêu tụ: cấp 3.97 Wh, V min 1.26 V/cell, max  64 A, hụt 19 s, ΔSoA   4.2e-6
+  hiệu suất 0.97, DC/DC nặng 0.5 kg              đỉnh pin 7.08C  V/cell min 2.57  SOC_min 0.907  H2  98.7 g  hết H2    —  | siêu tụ: cấp 3.95 Wh, V min 1.26 V/cell, max  69 A, hụt 22 s, ΔSoA   4.2e-6
+  hiệu suất 0.97, DC/DC nặng 1.0 kg              đỉnh pin 7.98C  V/cell min 2.43  SOC_min 0.902  H2 100.9 g  hết H2    —  | siêu tụ: cấp 3.93 Wh, V min 1.26 V/cell, max  74 A, hụt 25 s, ΔSoA   4.2e-6
+
+C. Tuổi thọ siêu tụ khi nằm đất (năm), theo điện áp cất và nhiệt độ, V0 = 89 mV / 200 mV
+  cất ở 2.70 V/cell: 25 °C:    6.0 /    6.0   40 °C:    1.5 /    1.5   55 °C:    0.4 /    0.4
+  cất ở 2.52 V/cell: 25 °C:   22.3 /   10.9   40 °C:    5.8 /    2.8   55 °C:    1.5 /    0.7
+  cất ở 2.30 V/cell: 25 °C:   83.7 /   22.0   40 °C:   21.7 /    5.7   55 °C:    5.6 /    1.5
+  cất ở 1.26 V/cell: 25 °C:  211.7 /  171.6   40 °C:   54.9 /   44.5   55 °C:   14.2 /   11.5

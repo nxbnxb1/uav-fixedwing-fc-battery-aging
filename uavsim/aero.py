@@ -26,12 +26,12 @@ def quasi_static(p, V_a, rho, gamma=0.0, psi_dot=0.0, V_dot=0.0):
     """
     pl = p.plat
     phi = math.atan2(V_a * psi_dot, G0)
-    L = pl.W * math.cos(gamma) / math.cos(phi)
+    L = pl.W_tot * math.cos(gamma) / math.cos(phi)
     q = 0.5 * rho * V_a ** 2
     CL = L / (q * pl.S)
     CD = CD0_from_cruise(p) + K_induced(p) * CL ** 2
     D = q * pl.S * CD
-    T = D + pl.W * math.sin(gamma) + pl.m * V_dot
+    T = D + pl.W_tot * math.sin(gamma) + pl.m_tot * V_dot
     return T, CL, phi
 
 
@@ -45,8 +45,8 @@ def P_cruise(p, V_a=None, rho=RHO0, gamma=0.0, psi_dot=0.0, V_dot=0.0):
 
 
 def P_vtol(p, TW, rho=RHO0):
-    """🟢 Lý thuyết động lượng + FM ([R16]): P = P_hover·(T/W)^1,5·√(ρ₀/ρ)."""
-    return p.aero.P_hover * TW ** 1.5 * math.sqrt(RHO0 / rho)
+    """🟢 Lý thuyết động lượng + FM ([R16]): P = P_hover·(T/W)^1,5·√(ρ₀/ρ); khối lượng thêm: ×(m_tot/m)^1,5."""
+    return p.aero.P_hover * (p.plat.m_tot / p.plat.m) ** 1.5 * TW ** 1.5 * math.sqrt(RHO0 / rho)
 
 
 def FM_eta(p):
@@ -70,7 +70,7 @@ def rhs_3dof(p, state, T, CL, phi, rho, wind=(0.0, 0.0, 0.0)):
         V * math.cos(g) * math.cos(psi) + wind[0],
         V * math.cos(g) * math.sin(psi) + wind[1],
         V * math.sin(g) - wind[2],
-        (T - D - pl.W * math.sin(g)) / pl.m,
-        (L * math.cos(phi) - pl.W * math.cos(g)) / (pl.m * V),
-        L * math.sin(phi) / (pl.m * V * math.cos(g)),
+        (T - D - pl.W_tot * math.sin(g)) / pl.m_tot,
+        (L * math.cos(phi) - pl.W_tot * math.cos(g)) / (pl.m_tot * V),
+        L * math.sin(phi) / (pl.m_tot * V * math.cos(g)),
     )

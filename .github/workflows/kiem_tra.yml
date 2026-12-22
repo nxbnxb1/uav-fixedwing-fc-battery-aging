@@ -38,6 +38,9 @@ jobs:
       - name: Cỡ siêu tụ (mo_hinh §5.4)
         if: always()
         run: python scripts/co_sieu_tu.py
+      - name: So sánh có và không có siêu tụ (mo_hinh §8.11)
+        if: always()
+        run: python scripts/so_sanh_sieu_tu.py
       - name: So kết quả với bản đã lưu trong repo
         if: always()
         run: git diff --stat -- ket_qua/ && git diff -- ket_qua/*.txt
