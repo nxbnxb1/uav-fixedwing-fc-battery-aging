@@ -321,7 +321,7 @@ Lý do (theo thứ tự quan trọng):
 
 | Mục tiêu | Siêu tụ mới | SoA = 1 theo [Kv15] (C 80%, ESR ×1,43) | Hết tuổi thọ theo datasheet (C 80%, ESR ×2) |
 |---|---|---|---|
-| Pin dưới 4C | 1P (0,6 kg) đủ | 1P đủ | 1P hụt chút ít (giữ 9,1 trên 9,7 s); 2P đủ |
+| Pin dưới 4C | 1P (0,6 kg) đủ | 1P đủ | 1P hụt chút ít (giữ 9,0 trên 9,8 s); 2P đủ |
 | Pin dưới 3C | 2P (1,2 kg) đủ | 2P **hụt** (8,1 trên 9,9 s); 3P (1,8 kg) đủ | 2P **hụt** (7,3 trên 9,9 s); 3P đủ |
 
 - *Đính chính 22/12/2026:* bản trước ghi 10S2P đủ giữ pin dưới 3C đến hết tuổi thọ. Điều đó sai vì chưa trừ tổn hao ESR.
