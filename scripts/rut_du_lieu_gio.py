@@ -98,7 +98,7 @@ for ten, rec, loc, ham in (("RAAVEN", 5142491, ("RAAVEN",), raaven), ("BLUECAT5"
     st = {}
     for ng, ks in ngay.items():
         u, w = (np.concatenate([kq[k][i] for k in ks]) for i in (0, 1)); st[ng] = (w.std(), u, w)
-    for nhan, ng in (("vua", sorted(st, key=lambda q: st[q][0])[len(st) // 2]), ("manh", max(st, key=lambda q: st[q][0]))):
+    for nhan, ng in (("vua", sorted(st, key=lambda q: st[q][0])[(len(st) - 1) // 2]), ("manh", max(st, key=lambda q: st[q][0]))):
         s, u, w = st[ng]; m = int(3.2 * 3600 / DT); u, w = np.resize(u, m), np.resize(w, m)     # lặp lại nếu ngắn hơn 3,2 h
         luu[f"{ten}_{nhan}_u"], luu[f"{ten}_{nhan}_w"] = (np.clip(np.round(100 * x), -32000, 32000).astype(np.int16) for x in (u, w))
         ra(f"  → chuỗi '{nhan}': ngày {ng}, {len(st[ng][1]) * DT / 3600:.1f} h đo, σ_u {st[ng][1].std():.2f}, σ_w {s:.2f} m/s")

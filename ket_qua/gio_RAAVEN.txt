@@ -1,0 +1,16 @@
+RAAVEN: 12/12 chuyến có trên 5 phút gió dùng được
+  chuyến                                       phút  σ_u   σ_w  max|u| max|w|  L_u(m) L_w(m)  u20 tương đương (kt, từ σ_w/0,1)
+  WiscoDisco_CU-RAAVEN_20210521_143248_B1.nc     59  1.36  1.11    5.9    4.5     128     49      22
+  WiscoDisco_CU-RAAVEN_20210521_183149_B1.nc     80  1.03  0.82    5.0    3.3      71     52      16
+  WiscoDisco_CU-RAAVEN_20210522_135007_B1.nc     82  0.82  0.65    4.2    3.1      81     43      13
+  WiscoDisco_CU-RAAVEN_20210522_165119_B1.nc     70  0.91  0.67    4.8    3.4      95     40      13
+  WiscoDisco_CU-RAAVEN_20210522_192513_B1.nc     86  0.66  0.48    3.6    2.4      96     35       9
+  WiscoDisco_CU-RAAVEN_20210524_141137_B1.nc     88  0.68  0.21    3.9    1.1     317     50       4
+  WiscoDisco_CU-RAAVEN_20210524_173749_B1.nc     78  1.02  0.45    4.0    3.1     233     44       9
+  WiscoDisco_CU-RAAVEN_20210524_203843_B1.nc     58  0.84  0.30    4.3    2.0     423     52       6
+  WiscoDisco_CU-RAAVEN_20210525_132707_B1.nc     83  1.26  0.83    5.0    3.2     184     43      16
+  WiscoDisco_CU-RAAVEN_20210526_132208_B1.nc     57  1.27  0.69    5.5    2.9     223     42      13
+  WiscoDisco_CU-RAAVEN_20210526_162619_B1.nc     73  1.54  1.05    6.8    4.2     201     46      20
+  WiscoDisco_CU-RAAVEN_20210526_192344_B1.nc     62  1.89  1.08    7.1    4.4     246     56      21
+  → chuỗi 'vua': ngày 20210525, 1.4 h đo, σ_u 1.26, σ_w 0.83 m/s
+  → chuỗi 'manh': ngày 20210526, 3.2 h đo, σ_u 1.59, σ_w 0.97 m/s
