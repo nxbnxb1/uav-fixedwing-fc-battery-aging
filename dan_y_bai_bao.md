@@ -46,7 +46,15 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Chi phí mỗi năm theo tần suất bay và cách bay](ket_qua/hinh_4_chi_phi_moi_nam.png)
 
-**Còn cần:** sơ đồ hệ nguồn và quy trình đo trước bay; mô hình lão hoá so với số đo (đã có `ket_qua/khop_lao_hoa_pin.png` cho pin); bảng tỉ lệ chuyến đạt theo loại gió (số ở mo_hinh §8.18, §8.20).
+**Hình 5. Mô hình lão hoá so với số đo.** (a) Fuel cell, sụt điện áp mỗi cell: 1 = [Vi20], hệ hở catốt chạy 5165 h; 2 = [Pa21], cất kho 2 năm; 3 = [Zh14], cất kho 4,5 năm, vừa lấy ra; 4 = [Zh14] sau phục hồi (so với bộ hệ số 61 µV/ngày); 5–7 = [Yo24], bật/tắt không purge; 8 = [Lu20], quá tải và thiếu khí. Điểm 1, 2, 4 dùng để khớp hệ số nên nằm trên đường chéo là do cách dựng; chỉ điểm 3 là kiểm tra độc lập. Điểm 5–8 cho thấy mô hình đếm giờ không dùng được khi tắt máy không kiểm soát hoặc vận hành sai. (b) Siêu tụ, thời gian tới khi mất 20% điện dung: [Ko10] đo trên BCAP0350 so với luật [Kv15]; hai đường đứt là lệch 2 lần. (c) Pin: pack LiPo 22 Ah của [Tor], không dùng để khớp; đường liền là đúng mô hình dùng trong mô phỏng (điểm gãy đặt ở 10%). Mô hình cao hơn số đo tới khoảng 2,5 điểm % trước chu kỳ 1000 và gãy muộn hơn pack thật khoảng 150 chu kỳ.
+
+![Mô hình lão hoá so với số đo cho fuel cell, siêu tụ và pin](ket_qua/hinh_5_lao_hoa_so_voi_so_do.png)
+
+**Hình 6. (a) Hệ nguồn. (b) Quy trình mỗi chuyến bay.**
+
+![Sơ đồ hệ nguồn và quy trình mỗi chuyến bay](ket_qua/hinh_6_so_do.png)
+
+**Còn cần:** bảng tỉ lệ chuyến đạt theo loại gió (số ở mo_hinh §8.18, §8.20).
 
 ## Điều nói được và chưa nói được
 
@@ -63,5 +71,5 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 1. ~~Đọc bài 27, 28, 29 rồi chốt tính mới~~: đã xong.
 2. ~~Thử FC già chậm dần, vì [Wa19] kết luận ngược~~: đã xong, FC êm vẫn rẻ nhất (mo_hinh §8.22).
 3. ~~So với quy hoạch động biết trước tải~~: đã xong (mo_hinh §8.23).
-4. ~~Vẽ các hình chính~~: đã có bốn hình; còn sơ đồ và hình đối chiếu lão hoá.
+4. ~~Vẽ các hình chính~~: đã có sáu hình.
 5. Nếu có thiết bị: đo điện trở và dung lượng một pack LiPo đã dùng, hoặc đường phân cực của một stack hở catốt đã cất lâu.

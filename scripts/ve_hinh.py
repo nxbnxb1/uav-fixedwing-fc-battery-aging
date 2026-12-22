@@ -5,6 +5,8 @@ Hình 1: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, g
 Hình 2: chi phí mỗi chuyến đắt hơn bao nhiêu % so với quy hoạch động (ket_qua/so_voi_toi_uu.txt).
 Hình 3: vùng cất cánh được theo nhiệt độ và mức mất dung lượng (tính lại trên lưới mịn bằng ban_do_cat_canh.V_min).
 Hình 4: chi phí mỗi năm theo tần suất bay (ket_qua/lich_thay_linh_kien.txt và _61.txt).
+Hình 5: mô hình lão hoá so với số đo: fuel cell và siêu tụ (ket_qua/kiem_lao_hoa_fc_sieu_tu.txt), pin (ket_qua/khop_lao_hoa_pin.txt và dữ liệu Torino).
+Hình 6: sơ đồ hệ nguồn và quy trình mỗi chuyến bay.
 """
 import os
 import re
@@ -181,8 +183,114 @@ def hinh4():
     luu(fig, "hinh_4_chi_phi_moi_nam.png")
 
 
+def hinh5():
+    d = doc("kiem_lao_hoa_fc_sieu_tu.txt")
+    cot = d.split("\n")[1].split()
+    i_macdinh, i_phuchoi = cot.index("co_cat_giu") - len(cot), cot.index("cat_giu_phuc_hoi") - len(cot)
+
+    def dong(khoa, do, cot_mh):
+        l = next(x for x in d.split("\n") if khoa in x)
+        return do, float(l.split()[cot_mh])
+    # (đo mV/cell, mô hình mV/cell), nhóm: 0 = dùng để khớp hệ số, 1 = kiểm tra độc lập, 2 = ngoài phạm vi (tắt máy không kiểm soát, vận hành sai)
+    FC = [("1", *dong("[Vi20] 1291", 67.0, i_macdinh), 0), ("2", *dong("[Pa21] cất", 73.0, i_macdinh), 0), ("3", *dong("vừa lấy ra, trung bình", 152.0, i_macdinh), 1),
+          ("4", *dong("sau 6 tuần chạy phục hồi", 102.0, i_phuchoi), 0), ("5", *dong("từ lần 200 tới 1600", 115.0, i_macdinh), 2),
+          ("6", *dong("CC: từ lần 200 tới 1800", 197.0, i_macdinh), 2), ("7", *dong("LC (kiểu bay drone)", 77.0, i_macdinh), 2), ("8", *dong("[Lu20] 74,6 h", 118.0, i_macdinh), 2)]
+    SC = [(float(m[3]), float(m[4]), "ngoại suy" in m[0]) for m in re.finditer(r"(  (\d\.\d) V, (?:\d+) °C: đo\s+(\d+) h[^|]*)\| \[Kv15\]\s+(\d+) h", d)]
+    assert len(SC) == 9, len(SC)
+    k = doc("khop_lao_hoa_pin.txt")
+    k25 = float(re.search(r"25 °C ([\d.]+) ± [\d.]+%, 45 °C", k)[1]); z = float(re.search(r"z = ([\d.]+) ± [\d.]+;  RMSE = [\d.]+%\n   Điểm gãy", k)[1])
+    import csv
+    cyA = ([10, 20, 30, 52, 73] + list(range(100, 1126, 25)))[:47]
+    qa = {}
+    for row in csv.DictReader(open(os.path.join(G, "du_lieu_pin_polito_dung_luong.csv"), encoding="utf-8")):
+        if row["toc_do"] == "1C" and 15 < float(row["Q_Ah"]) < 23:
+            qa.setdefault(int(row["rpt"]), []).append(float(row["Q_Ah"]))
+    n = np.array([cyA[i] for i in sorted(qa)]); q = np.array([np.median(qa[i]) for i in sorted(qa)])
+    mat = 100 * (1 - q / np.median(q[:4]))
+
+    fig, ax = plt.subplots(1, 3, figsize=(7.4, 2.75), gridspec_kw={"wspace": 0.42})
+    duoi = dict(loc="upper center", bbox_to_anchor=(0.5, -0.24), handletextpad=0.3, fontsize=7.5, borderaxespad=0)
+    a = ax[0]
+    a.plot([0.5, 400], [0.5, 400], color="black", lw=0.6)
+    for nhom, kieu, nhan in ((0, dict(marker="o", color=XANH), "dùng để khớp"), (1, dict(marker="o", color=XANH, mfc="white"), "kiểm tra độc lập"),
+                             (2, dict(marker="x", color=DO), "ngoài phạm vi mô hình")):
+        P = [(x, y) for _, x, y, g in FC if g == nhom]
+        a.plot([p[0] for p in P], [p[1] for p in P], ls="", ms=5, mew=1.0, label=nhan, **kieu)
+    for ten, x, y, g in FC:
+        a.annotate(ten, (x, y), xytext=((5, -8) if ten in "2468" else (-9, 3)), textcoords="offset points", fontsize=7)
+    a.set(xscale="log", yscale="log", xlim=(40, 300), ylim=(0.5, 400), xlabel="Đo (mV/cell)", ylabel="Mô hình (mV/cell)")
+    a.set_xticks([50, 100, 200], ["50", "100", "200"]); a.set_xticks([], minor=True)
+    a.set_yticks([1, 10, 100], ["1", "10", "100"])
+    a.legend(**duoi)
+    a.set_title("(a) fuel cell: sụt điện áp", fontsize=9, pad=4)
+    b = ax[1]
+    b.plot([30, 3e5], [30, 3e5], color="black", lw=0.6)
+    b.plot([30, 3e5], [60, 6e5], color="black", lw=0.5, ls="--"); b.plot([60, 3e5], [30, 1.5e5], color="black", lw=0.5, ls="--")
+    b.plot([x for x, _, e in SC if not e], [y for _, y, e in SC if not e], ls="", marker="o", color=XANH, mfc="white", ms=5, mew=1.0, label="đo")
+    b.plot([x for x, _, e in SC if e], [y for _, y, e in SC if e], ls="", marker="s", color=DEN, mfc="white", ms=5, mew=1.0, label="tác giả ngoại suy")
+    b.set(xscale="log", yscale="log", xlim=(50, 3e5), ylim=(30, 3e5), xlabel="Đo (giờ)", ylabel="Mô hình (giờ)")
+    b.legend(**duoi)
+    b.set_title("(b) siêu tụ: tuổi thọ", fontsize=9, pad=4)
+    c = ax[2]
+    from uavsim import Params
+    from uavsim.battery import LCODegradation
+    dg, N, M = LCODegradation(Params()), [0], [0.0]              # đúng mô hình dùng trong mô phỏng (có điểm gãy), 24 °C, xả hết
+    while N[-1] < 1300:
+        dg.chu_ky(5, 1.0, 24.0); N.append(N[-1] + 5); M.append(dg.S_loss)
+    c.plot(n, mat, ls="", marker="o", color=XANH, mfc="white", ms=3.5, mew=0.8, label="đo")
+    c.plot(N, M, color="black", label="mô hình")
+    c.set(xlim=(0, 1300), ylim=(0, 30), xlabel="Số chu kỳ đầy", ylabel="Dung lượng đã mất (%)", xticks=range(0, 1201, 400))
+    print("   mô hình ở chu kỳ 500/700/900/1000/1125:", [round(float(np.interp(x, N, M)), 1) for x in (500, 700, 900, 1000, 1125)],
+          "| đo:", [round(float(mat[np.argmin(np.abs(n - x))]), 1) for x in (500, 700, 900, 1000, 1125)], "| k25, z trong file khớp:", k25, z)
+    c.legend(**duoi)
+    c.set_title("(c) pin: kiểm tra độc lập", fontsize=9, pad=4)
+    print("   FC:", FC, "| SC:", len(SC))
+    luu(fig, "hinh_5_lao_hoa_so_voi_so_do.png")
+
+
+def hinh6():
+    from matplotlib.patches import FancyArrowPatch, Rectangle
+    fig, ax = plt.subplots(figsize=(7.0, 5.0))
+    ax.set(xlim=(-1, 103), ylim=(0, 82)); ax.axis("off")
+
+    def hop(x, y, w, h, chu, net="-", co=8):
+        ax.add_patch(Rectangle((x, y), w, h, fc="white", ec="black", lw=0.7, ls=net))
+        ax.text(x + w / 2, y + h / 2, chu, ha="center", va="center", fontsize=co, linespacing=1.25)
+
+    def mt(x1, y1, x2, y2, hai=False, net="-"):
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="<|-|>" if hai else "-|>", mutation_scale=7, lw=0.7, color="black", ls=net, shrinkA=0, shrinkB=0))
+
+    # (a) hệ nguồn
+    ax.text(0, 80, "(a)", fontsize=9)
+    hop(1, 64, 11, 9, "Bình H₂\n104 g"); hop(18, 64, 22, 9, "3 stack PEMFC\n300 W, hở catốt"); hop(46, 64, 13, 9, "DC/DC")
+    hop(18, 51.5, 22, 9, "Pin LiPo 6S\n32 Ah"); hop(18, 39, 22, 9, "Siêu tụ 10S2P\n70 F, 27 V"); hop(46, 39, 13, 9, "DC/DC\nhai chiều")
+    ax.plot([66, 66], [37, 75], color="black", lw=2.2, solid_capstyle="butt"); ax.text(66, 76.5, "Bus DC", ha="center", fontsize=8)
+    hop(73, 64, 26, 9, "Động cơ đẩy\n(hành trình)"); hop(73, 51.5, 26, 9, "4 động cơ nâng\n(cất, hạ cánh)"); hop(73, 39, 26, 9, "Điện tử, tải trọng")
+    mt(12, 68.5, 18, 68.5); mt(40, 68.5, 46, 68.5); mt(59, 68.5, 66, 68.5)
+    mt(40, 56, 66, 56, hai=True); mt(40, 43.5, 46, 43.5, hai=True); mt(59, 43.5, 66, 43.5, hai=True)
+    mt(66, 68.5, 73, 68.5); mt(66, 56, 73, 56); mt(66, 43.5, 73, 43.5)
+    hop(40, 76.5, 19, 5, "Điều phối năng lượng", net=(0, (4, 2)))
+    mt(52.5, 76.5, 52.5, 73, net=(0, (4, 2)))
+    ax.text(31.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5); mt(32.5, 79, 40, 79, net=(0, (4, 2)))
+    # (b) quy trình mỗi chuyến bay
+    ax.text(0, 30.5, "(b)", fontsize=9)
+    hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất tối đa\ncủa fuel cell", co=7.5)
+    hop(28, 11.5, 21, 17, "Tính:\nmức pin gánh,\nmức pin chừa lại,\nđiện áp lúc cất cánh", co=7.5)
+    hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
+    hop(76, 20.5, 23, 9, "Bay: fuel cell chạy êm,\ntính lại mức gánh khi bay", co=7.5)
+    hop(76, 6, 23, 11, "Sấy pin, dùng siêu tụ,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
+    mt(22, 20, 28, 20); mt(49, 20, 55, 20)
+    ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)
+    ax.plot([69, 72, 72], [18, 18, 11.5], color="black", lw=0.7); mt(72, 11.5, 76, 11.5)
+    ax.text(70.2, 26.3, "đủ", fontsize=7.5, ha="center"); ax.text(69.7, 9.8, "không", fontsize=7.5, ha="center")
+    ax.plot([99, 100.5, 100.5, 11.5], [25, 25, 2, 2], color="black", lw=0.7); mt(11.5, 2, 11.5, 11.5)
+    ax.text(50, 3.2, "sau mỗi chuyến: cập nhật mức già của fuel cell, pin và siêu tụ", ha="center", fontsize=7.5)
+    luu(fig, "hinh_6_so_do.png")
+
+
 if __name__ == "__main__":
     print("phông:", PHONG)
-    for f in (hinh2, hinh3, hinh4, hinh1):
+    chon = [int(x) for x in sys.argv[1:]] or [2, 3, 4, 5, 6, 1]
+    for f in [dict(zip((1, 2, 3, 4, 5, 6), (hinh1, hinh2, hinh3, hinh4, hinh5, hinh6)))[i] for i in chon]:
         f()
         print("xong", f.__name__, flush=True)
