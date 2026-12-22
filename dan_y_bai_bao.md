@@ -30,19 +30,19 @@
 
 Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
-**Hình 1. Ba cách bay khi nguồn đã già** (fuel cell tới 100% ngưỡng, phần lớn do cất kho; pin mất 15%; gió RAAVEN mạnh). Fuel cell chỉ còn phát tối đa 607 W, dưới tải hành trình. Chừa pin cố định 35% thì cuối chuyến còn 27%, dưới mức cho phép.
+**Hình 1. Ba cách bay khi nguồn đã già:** (a)–(c) công suất fuel cell, (d) SOC của pin. Fuel cell tới 100% ngưỡng, 80% do cất kho; pin mất 15%; gió RAAVEN mạnh. Fuel cell chỉ còn phát tối đa 607 W trong khi hành trình cần khoảng 700 W. Chừa cố định 35% thì cuối chuyến SOC còn 27%, dưới mức cho phép 30%.
 
 ![Công suất fuel cell và mức pin theo thời gian của ba cách bay](ket_qua/hinh_1_chuyen_bay_nguon_gia.png)
 
-**Hình 2. Chi phí mỗi chuyến đắt hơn mức tối ưu bao nhiêu phần trăm** (gió RAAVEN mạnh; mức tối ưu là quy hoạch động biết trước toàn bộ tải).
+**Hình 2. Chi phí mỗi chuyến vượt mức tối ưu bao nhiêu phần trăm.** Mức tối ưu là quy hoạch động biết trước toàn bộ tải; gió RAAVEN mạnh.
 
 ![Chi phí mỗi chuyến của ba cách bay so với quy hoạch động](ket_qua/hinh_2_so_voi_toi_uu.png)
 
-**Hình 3. Pin già và trời lạnh thì cất cánh thế nào** (tiêu chí: trên 3,0 V/cell; sấy tới 25 °C đạt trong toàn vùng vẽ; mức mất trên 20% ít số đo hơn).
+**Hình 3. Điện áp thấp nhất của pin khi cất cánh** theo nhiệt độ và mức mất dung lượng: (a) không siêu tụ, (b) có siêu tụ. Đường đậm là giới hạn 3,0 V/cell; bên trái đường này phải sấy pin. Mức mất trên 20% ít số đo hơn.
 
 ![Mức mất dung lượng tối đa theo nhiệt độ ngoài trời](ket_qua/hinh_3_cat_canh_khi_pin_gia.png)
 
-**Hình 4. Chi phí mỗi năm theo tần suất bay** (3 stack giá 6.000 USD, lịch thay tốt nhất trong vùng có số đo). Phần đậm ứng với fuel cell già 61 µV/cell mỗi ngày khi cất kho, tính cả phần nhạt là 96; riêng bám tải ở 4 chuyến/ngày thì ngược lại.
+**Hình 4. Chi phí mỗi năm theo tần suất bay,** gồm thay linh kiện và H₂; 3 stack giá 6.000 USD, lịch thay tốt nhất trong vùng có số đo. Tốc độ già khi cất kho tính theo µV mỗi cell mỗi ngày.
 
 ![Chi phí mỗi năm theo tần suất bay và cách bay](ket_qua/hinh_4_chi_phi_moi_nam.png)
 
