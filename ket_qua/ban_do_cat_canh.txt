@@ -1,0 +1,24 @@
+1. PIN ĐƯỢC PHÉP MẤT TỐI ĐA BAO NHIÊU % DUNG LƯỢNG mà cất cánh vẫn trên 3.0 V/cell (– = pin mới cũng không đạt)
+   ngoài trời (°C):           -10   -5    0    5   10   15   20   25   30   35
+   bay luôn                    –    –    –    –     5   17   29  >40  >40  >40
+   sấy 25 °C                  >40  >40  >40  >40  >40  >40  >40  >40  >40  >40
+   siêu tụ                     –    –    –     8   22   35  >40  >40  >40  >40
+   sấy + siêu tụ              >40  >40  >40  >40  >40  >40  >40  >40  >40  >40
+
+1. PIN ĐƯỢC PHÉP MẤT TỐI ĐA BAO NHIÊU % DUNG LƯỢNG mà cất cánh vẫn trên 3.2 V/cell (– = pin mới cũng không đạt)
+   ngoài trời (°C):           -10   -5    0    5   10   15   20   25   30   35
+   bay luôn                    –    –    –    –    –    10   21   31  >40  >40
+   sấy 25 °C                   35   35   34   33   33   32   32   31  >40  >40
+   siêu tụ                     –    –    –     1   14   28  >40  >40  >40  >40
+   sấy + siêu tụ              >40  >40  >40  >40  >40  >40  >40  >40  >40  >40
+
+2. ĐỘ NHẠY VỚI TỈ LỆ TĂNG ĐIỆN TRỞ (bay luôn, 3,0 V/cell): điện trở tăng 2,5 / 3,3 / 4,5% cho mỗi 1% dung lượng mất
+   2.5:   –    –    –    –     6   22   38  >40  >40  >40
+   3.3:   –    –    –    –     5   17   29  >40  >40  >40
+   4.5:   –    –    –    –     4   12   21   30   38  >40
+
+3. ĐO ĐIỆN TRỞ THẤP HƠN THẬT: 160 trường hợp ngẫu nhiên (pin mất 2–22%, 0–30 °C), luật: bay nếu điện áp dự đoán ≥ 3,0 V + biên
+   đo thấp hơn 5%: biên 0.00 V: bay 95, trong đó sụt dưới 3,0 V 10 | biên 0.05 V: bay 88, trong đó sụt dưới 3,0 V 3 | biên 0.10 V: bay 84, trong đó sụt dưới 3,0 V 0 | biên 0.15 V: bay 82, trong đó sụt dưới 3,0 V 0 | biên 0.20 V: bay 81, trong đó sụt dưới 3,0 V 0 | biên 0.30 V: bay 73, trong đó sụt dưới 3,0 V 0
+   đo thấp hơn 10%: biên 0.00 V: bay 100, trong đó sụt dưới 3,0 V 15 | biên 0.05 V: bay 95, trong đó sụt dưới 3,0 V 10 | biên 0.10 V: bay 91, trong đó sụt dưới 3,0 V 6 | biên 0.15 V: bay 85, trong đó sụt dưới 3,0 V 0 | biên 0.20 V: bay 82, trong đó sụt dưới 3,0 V 0 | biên 0.30 V: bay 77, trong đó sụt dưới 3,0 V 0
+   đo thấp hơn 15%: biên 0.00 V: bay 104, trong đó sụt dưới 3,0 V 19 | biên 0.05 V: bay 103, trong đó sụt dưới 3,0 V 18 | biên 0.10 V: bay 99, trong đó sụt dưới 3,0 V 14 | biên 0.15 V: bay 95, trong đó sụt dưới 3,0 V 10 | biên 0.20 V: bay 87, trong đó sụt dưới 3,0 V 2 | biên 0.30 V: bay 81, trong đó sụt dưới 3,0 V 0
+   (thật sự đạt: 85/160)
