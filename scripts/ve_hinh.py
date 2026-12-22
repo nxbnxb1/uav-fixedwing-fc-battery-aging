@@ -59,23 +59,26 @@ def hinh1():
     kh = (ke["t"][ht][-1] / 3600, Q * dc.P.bat.n_series * 3.6, 0.6 * ke["P_load"][ht].mean())
     CB = [("Bám tải", XAM, ems.ChiaTai(P_pin=0.0)),
           ("FC êm, luôn chừa 35%", CAM, ems.ChiaTai(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=0.35)),
-          ("FC êm, gánh tính theo chuyến", XANH, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R, het_suc=True, ke_hoach=kh))]
-    fig = plt.figure(figsize=(8.2, 6.6))
-    g = fig.add_gridspec(2, 3, height_ratios=[1, 1.65], hspace=0.5, wspace=0.12)
-    b = fig.add_subplot(g[1, :])
+          ("FC êm, tính theo chuyến", XANH, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R, het_suc=True, ke_hoach=kh))]
+    fig = plt.figure(figsize=(8.2, 6.2))
+    g = fig.add_gridspec(1, 3, left=0.08, right=0.98, bottom=0.68, top=0.94, wspace=0.14)
+    b = fig.add_axes([0.08, 0.08, 0.70, 0.48])
+    NHAN = ("Bám tải", "Luôn chừa 35%", "Tính theo chuyến")
     for k, (ten, mau, e) in enumerate(CB):
         o, r = run_mission(st.he("già"), h, e)
         t = o["t"] / 60
         a = fig.add_subplot(g[0, k])
         a.plot(t, dc.P.fc.eta_dc * o["P_fc"], color=mau, lw=0.9)
-        a.set(ylim=(0, 700), xlim=(0, 126), xticks=(0, 60, 120), yticks=(0, 200, 400, 600), title=ten)
+        a.set(ylim=(0, 700), xlim=(0, 126), xticks=(0, 60, 120), yticks=(0, 200, 400, 600))
+        a.set_title(ten, fontsize=10)
         a.grid(axis="y")
         if k:
             a.set_yticklabels([])
         else:
             a.set_ylabel("Công suất fuel cell (W)")
         b.plot(t, 100 * o["soc"], color=mau, lw=2.6 if mau == XANH else 2.2, solid_capstyle="round")
-        b.annotate(f"{ten}: còn {100 * o['soc'][-1]:.0f}%", (t[-1], 100 * o["soc"][-1]), xytext=(8, 0), textcoords="offset points", va="center")
+        b.annotate(f"{100 * o['soc'][-1]:.0f}%  {NHAN[k]}", (t[-1], 100 * o["soc"][-1]), xytext=(10, 0), textcoords="offset points", va="center",
+                   fontweight="bold" if mau == XANH else "normal")
         b.plot(t[-1], 100 * o["soc"][-1], "o", color=mau, ms=6, clip_on=False, zorder=5)
     b.axhspan(0, 30, color="#fbe9e7", zorder=0, lw=0)
     b.text(3, 15, "Vùng không an toàn: pin dưới 30%", va="center", color="#8c2f23")
@@ -100,10 +103,9 @@ def hinh2():
         v = [kq[k][c] for _, k in CA]
         ax.bar(x, v, 0.24, color=mau, label=ten)
         for a, b in zip(x, v):
-            ax.text(a, b + 2, f"{b:.0f}", ha="center", va="bottom", fontsize=9.5, fontweight="bold" if mau == XANH else "normal")
+            ax.text(a, b + 2, f"{int(b + 0.5)}", ha="center", va="bottom", fontsize=9.5, fontweight="bold" if mau == XANH else "normal")
     ax.set_xticks(range(len(CA)), [c[0] for c in CA], color=CHU)
     ax.set(ylim=(0, 148), yticks=(0, 50, 100), ylabel="Đắt hơn mức tối ưu (%)")
-    ax.grid(axis="y")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, handlelength=1, handleheight=1, columnspacing=1.8)
     luu(fig, "hinh_2_so_voi_toi_uu.png")
 
@@ -166,7 +168,6 @@ def hinh4():
             ax.text(hi + 0.12, y, f"{so(lo)}–{so(hi)}", va="center", fontsize=9.5, fontweight="bold" if mau == XANH else "normal")
     ax.set_yticks(range(3), [t for _, t in TS], color=CHU)
     ax.set(ylim=(2.5, -0.5), xlim=(0, 13.2), xticks=range(0, 13, 3), xlabel="Chi phí mỗi năm: thay linh kiện và H₂ (nghìn USD)")
-    ax.grid(axis="x")
     ax.legend(loc="lower center", bbox_to_anchor=(0.46, 1.0), ncol=3, handlelength=1, handleheight=1, columnspacing=1.8)
     luu(fig, "hinh_4_chi_phi_moi_nam.png")
 
