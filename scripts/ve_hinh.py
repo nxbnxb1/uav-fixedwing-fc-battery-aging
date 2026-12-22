@@ -133,15 +133,15 @@ def hinh3():
     fig, ax = plt.subplots(1, 2, figsize=(5.8, 2.7), sharey=True, gridspec_kw={"wspace": 0.08})
     for k, ten in enumerate(("(a) không siêu tụ", "(b) có siêu tụ 10S2P")):
         c = ax[k].contourf(T, M, np.clip(V[k], 2.0, 3.8), levels=muc, cmap="GnBu", alpha=0.9)
-        d = ax[k].contour(T, M, V[k], levels=[2.6, 2.8, 3.2, 3.4, 3.6], colors="black", linewidths=0.5)
+        d = ax[k].contour(T, M, V[k], levels=[2.6, 3.4], colors="black", linewidths=0.5)
         def vi_tri(muc_V, m):                       # điểm trên đường mức ở mức mất dung lượng m
             v = V[k][int(m / 3)]
             i = int(np.argmax(v >= muc_V))
             return None if v[0] >= muc_V or i == 0 else (float(np.interp(muc_V, v[i - 1:i + 1], T[i - 1:i + 1])), m)
-        cho = [q for q in (vi_tri(v, m) for v, m in ((2.6, 27), (2.8, 21), (3.2, 12), (3.4, 6), (3.6, 3))) if q and 1.5 < q[0] < 28.5]
+        cho = [q for q in (vi_tri(v, m) for v, m in ((2.6, 27), (3.4, 6))) if q and 1.5 < q[0] < 28.5]
         ax[k].clabel(d, fmt=lambda v: so(v), fontsize=7, inline_spacing=3, manual=cho)
         e = ax[k].contour(T, M, V[k], levels=[3.0], colors=[DO], linewidths=1.6)
-        ax[k].clabel(e, fmt=lambda v: so(v) + " V", fontsize=8, inline_spacing=3, manual=[vi_tri(3.0, 18)])
+        ax[k].clabel(e, fmt=lambda v: so(v) + " V", fontsize=8, inline_spacing=3, manual=[vi_tri(3.0, 15)])
         ax[k].set_title(ten, fontsize=9, pad=4)
         ax[k].set(xlabel="Nhiệt độ ngoài trời (°C)", xticks=range(0, 31, 5), yticks=range(0, 31, 5))
     ax[0].set_ylabel("Dung lượng pin đã mất (%)")
