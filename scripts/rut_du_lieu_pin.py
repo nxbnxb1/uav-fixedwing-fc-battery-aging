@@ -216,25 +216,66 @@ def pln():
         print(r)
 
 
-def pl():
-    """PL: sạc xả nông. File .mat chứa bảng MATLAB nên cần thư viện mat-io."""
-    subprocess.run([sys.executable, "-m", "pip", "-q", "install", "mat-io", "pandas"], check=True)
-    tai("https://web.calce.umd.edu/batteries/data/pl/SOC_40-60_2C.zip", "/tmp/p.zip")
-    z = zipfile.ZipFile("/tmp/p.zip"); print(z.read([x for x in z.namelist() if x.endswith("txt")][0]).decode("latin1")[-900:])
-    n = [x for x in z.namelist() if x.endswith("mat")][0]
-    open("/tmp/p.mat", "wb").write(z.read(n))
+PL = ["0-60_HalfC", "40-60_HalfC", "40-60_2C", "0-100_HalfC", "0-100_2C", "20-80_2C", "40-100_HalfC", "20-80_HalfC"]
+
+
+def doc_pl(a):
+    """Một cell PL: [(điều kiện, cell, chu kỳ riêng phần, Ah xả luỹ kế, dung lượng đo ở phép thử đầy, thao tác, ngày)]."""
+    import warnings
+    warnings.filterwarnings("ignore")
     import matio
-    d = matio.load_from_mat("/tmp/p.mat")
-    for k, v in d.items():
-        if k[0] == "_":
-            continue
-        v = np.asarray(v, object); print(k, v.shape)
-        for r in v[:60]:
-            t = r[-1]
-            print(str(r[0])[:80], "|", str(r[1])[:40], "|", type(t).__name__, getattr(t, "shape", None))
-        for r in v[:4]:
-            if hasattr(r[-1], "columns"):
-                print(r[-1].columns.tolist()); print(r[-1].head(2).to_string()); print(r[-1].tail(2).to_string())
+    dk, f, ten = a
+    g = f"/tmp/{dk}_{os.path.basename(ten)}"
+    open(g, "wb").write(zipfile.ZipFile(f).read(ten))
+    kq, N, Ah = [], 0, 0.0
+    try:
+        d = matio.load_from_mat(g)
+        v = np.asarray(next(x for k, x in d.items() if k[0] != "_"), object)
+        for r in v[1:]:
+            op = str(np.asarray(r[0], object).ravel()[0])
+            ngay = str(np.asarray(r[1], object).ravel()[0])
+            t = r[2]
+            pr = getattr(t, "properties", None)
+            if pr is None:
+                m = re.match(r"(\d+)", op)
+                N += int(m[1]) if m else 0
+                kq.append((dk, ten.split("/")[-1][:-4], N, Ah, np.nan, op, ngay))
+                continue
+            pr = pr if isinstance(pr, dict) else np.asarray(pr).ravel()[0]
+            C = [np.asarray(x, float).ravel() for x in np.asarray(pr["data"], object).ravel()]
+            step, cyc, I, V, Qd = C[2], C[3], C[4], C[5], C[7]
+            # mỗi đoạn xả liên tục: Ah là phần tăng của Qd
+            dq = np.diff(Qd, prepend=Qd[0]); dq[dq < 0] = 0
+            seg = np.cumsum((I > -0.01).astype(int))
+            xa = I <= -0.01
+            tong = dq[xa].sum()
+            b = np.bincount(seg[xa], dq[xa]) if xa.any() else np.array([0.0])
+            # phép đo dung lượng đầy: đoạn xả dài nhất kết thúc ở ≤ 2,80 V
+            Vm = np.full(len(b), 9.0); np.minimum.at(Vm, seg[xa], V[xa])
+            Vx = np.zeros(len(b)); np.maximum.at(Vx, seg[xa], V[xa])
+            ok = (Vm < 2.80) & (Vx > 4.0)
+            kq.append((dk, ten.split("/")[-1][:-4], N, Ah, b[ok].max() if ok.any() else np.nan, op, ngay))
+            m = re.match(r"(\d+)", op)
+            N += int(m[1]) if m else 1
+            Ah += tong
+    except Exception as e:
+        kq.append(("LOI", ten, repr(e)[:200], 0, 0, 0, 0))
+    return kq
+
+
+def pl():
+    """PL: sạc xả nông, 25 °C, cell 1,5 Ah, 4,2 V. File .mat chứa bảng MATLAB nên cần thư viện mat-io."""
+    from concurrent.futures import ThreadPoolExecutor
+    subprocess.run([sys.executable, "-m", "pip", "-q", "install", "mat-io"], check=True)
+    list(ThreadPoolExecutor(8).map(lambda k: tai(f"https://web.calce.umd.edu/batteries/data/pl/SOC_{k}.zip", f"/tmp/{k}.zip"), PL))
+    viec = [(k, f"/tmp/{k}.zip", x) for k in PL for x in zipfile.ZipFile(f"/tmp/{k}.zip").namelist() if x.endswith("mat")]
+    with ProcessPoolExecutor() as ex:
+        kq = [r for k in ex.map(doc_pl, viec) for r in k]
+    with open(os.path.join(OUT, "du_lieu_pin_calce_xa_nong.csv"), "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["SOC_dong", "cell", "chu_ky_truoc", "Ah_xa_truoc", "Q_do_Ah", "thao_tac", "ngay"])
+        w.writerows([(*r[:3], *(f"{x:.4f}" if isinstance(x, float) else x for x in r[3:5]), *r[5:]) for r in kq])
+    for r in kq:
+        print(*r, sep=" | ")
 
 
 {"calce": calce, "polito": polito, "pln": pln, "pl": pl}[sys.argv[1]]()
