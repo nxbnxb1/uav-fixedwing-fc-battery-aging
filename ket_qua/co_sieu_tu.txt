@@ -1,0 +1,24 @@
+Cỡ siêu tụ BCAP0350, chuỗi 10S, cắt đỉnh lúc cất cánh (mo_hinh §5.4)
+Hiệu suất DC/DC 0,9 là giả thiết.
+
+Giữ pin dưới 4C: cần 1.35 Wh, đỉnh 499 W, tương đương 9.8 s ở công suất đỉnh
+  mới                            10S1P (0.6 kg cell): ĐỦ  giữ  9.8 s, dòng max   33 A/cell, tổn hao ESR 0.06 Wh
+  mới                            10S2P (1.2 kg cell): ĐỦ  giữ  9.8 s, dòng max   13 A/cell, tổn hao ESR 0.02 Wh
+  mới                            10S3P (1.8 kg cell): ĐỦ  giữ  9.8 s, dòng max    8 A/cell, tổn hao ESR 0.02 Wh
+  SoA = 1 theo [Kv15] Eq. 4-5    10S1P (0.6 kg cell): ĐỦ  giữ  9.8 s, dòng max   43 A/cell, tổn hao ESR 0.11 Wh
+  SoA = 1 theo [Kv15] Eq. 4-5    10S2P (1.2 kg cell): ĐỦ  giữ  9.8 s, dòng max   14 A/cell, tổn hao ESR 0.04 Wh
+  SoA = 1 theo [Kv15] Eq. 4-5    10S3P (1.8 kg cell): ĐỦ  giữ  9.8 s, dòng max    8 A/cell, tổn hao ESR 0.02 Wh
+  hết tuổi thọ theo datasheet    10S1P (0.6 kg cell): HỤT giữ  9.0 s, dòng max   44 A/cell, tổn hao ESR 0.15 Wh
+  hết tuổi thọ theo datasheet    10S2P (1.2 kg cell): ĐỦ  giữ  9.8 s, dòng max   14 A/cell, tổn hao ESR 0.05 Wh
+  hết tuổi thọ theo datasheet    10S3P (1.8 kg cell): ĐỦ  giữ  9.8 s, dòng max    8 A/cell, tổn hao ESR 0.03 Wh
+
+Giữ pin dưới 3C: cần 3.23 Wh, đỉnh 1173 W, tương đương 9.9 s ở công suất đỉnh
+  mới                            10S1P (0.6 kg cell): HỤT giữ  4.5 s, dòng max  103 A/cell, tổn hao ESR 0.21 Wh
+  mới                            10S2P (1.2 kg cell): ĐỦ  giữ  9.9 s, dòng max   46 A/cell, tổn hao ESR 0.21 Wh
+  mới                            10S3P (1.8 kg cell): ĐỦ  giữ  9.9 s, dòng max   23 A/cell, tổn hao ESR 0.11 Wh
+  SoA = 1 theo [Kv15] Eq. 4-5    10S1P (0.6 kg cell): HỤT giữ  3.0 s, dòng max  103 A/cell, tổn hao ESR 0.21 Wh
+  SoA = 1 theo [Kv15] Eq. 4-5    10S2P (1.2 kg cell): HỤT giữ  8.1 s, dòng max   52 A/cell, tổn hao ESR 0.27 Wh
+  SoA = 1 theo [Kv15] Eq. 4-5    10S3P (1.8 kg cell): ĐỦ  giữ  9.9 s, dòng max   26 A/cell, tổn hao ESR 0.17 Wh
+  hết tuổi thọ theo datasheet    10S1P (0.6 kg cell): HỤT giữ  2.2 s, dòng max  103 A/cell, tổn hao ESR 0.23 Wh
+  hết tuổi thọ theo datasheet    10S2P (1.2 kg cell): HỤT giữ  7.3 s, dòng max   52 A/cell, tổn hao ESR 0.34 Wh
+  hết tuổi thọ theo datasheet    10S3P (1.8 kg cell): ĐỦ  giữ  9.9 s, dòng max   28 A/cell, tổn hao ESR 0.26 Wh

@@ -536,9 +536,9 @@ Kết luận chung: **không có bài mở nào** cho mô hình có hệ số đ
 
 Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc độ suy giảm (µV/h, µV/chu kỳ) của stack hở catốt nhỏ.** Hệ số Pei/Chen (stack 10 kW làm mát nước) vẫn chưa có bản thay thế. Hai nguồn nhiều khả năng có số thật là Vichard 2020 và Yoo 2022 (xem danh sách cần tải, bài 21 và 23).
 
-### Becker et al. 2024, *Appl. Energy* 363:123048, doi:10.1016/j.apenergy.2024.123048 (CC BY) — kiểm lại: chưa
+### Becker et al. 2024, *Appl. Energy* 363:123048, doi:10.1016/j.apenergy.2024.123048 (CC BY) — kiểm lại: có
 - Stack Intelligent Energy AC64 hở catốt, 2 kW, 72 cell; purge mỗi 30 s, có tuần hoàn H₂ anode. Stack đã qua sử dụng, **không ghi số giờ trước đó**.
-- Làm thiếu O₂ khoảng 100 s (tắt quạt): điện áp ở 35 A tăng 41,37 → 47,79 V, sau 10 phút còn 43,56 V. Tức là **một phần suy giảm hồi phục được** (oxit Pt, màng khô).
+- Làm thiếu O₂ khoảng 100 s (tắt quạt): điện áp ở 35 A tăng lên 47,79 V, sau 10 phút còn 43,56 V. Giá trị trước khi làm **không nhất quán trong bài**: tóm tắt ghi 41,37 V, phần kết quả ghi 41,85 V (và 41,37 V là số đo ở 30 A). Tức là **một phần suy giảm hồi phục được** (oxit Pt, màng khô).
 - Không có mô hình tốc độ suy giảm.
 
 ### Trogadas et al. 2020, *Sustainable Energy Fuels*, doi:10.1039/D0SE00943A (open access) — kiểm lại: có
@@ -546,10 +546,10 @@ Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc �
 - Kết luận: ngắn mạch làm mất ECSA 46% (so với 18%), suy giảm điện áp **93 so với 17 µV/h** (bản trích văn bản mất ký hiệu µ; bài so với mục tiêu ô tô 10 µV/h nên đơn vị là µV/h). Mật độ dòng ở 0,6 V giảm 42% so với 29%.
 - Ý nghĩa: chế độ ngắn mạch định kỳ mà stack Horizon dùng để tăng công suất **làm già nhanh hơn**; mô hình hiện chưa tính.
 
-### Do, Vi, Doan 2026, *IJRED* 15(4):693, doi:10.61435/ijred.2026.62153 (open access) — kiểm lại: chưa
+### Do, Vi, Doan 2026, *IJRED* 15(4):693, doi:10.61435/ijred.2026.62153 (open access) — kiểm lại: có
 - Stack Horizon 100 W, 20 cell, anode kín, purge 0,1 s. Khoảng purge tốt nhất 540 / 360 / 280 / 60 s ở 1 / 3 / 5 / 8 A. Chỉ là sụt áp hồi phục được giữa hai lần purge, không có lão hoá dài hạn.
 
-### Knights et al. (Ballard) 2011, *ECS Trans.* 41(1), OSTI 1084386 — kiểm lại: chưa
+### Knights et al. (Ballard) 2011, *ECS Trans.* 41(1), OSTI 1084386 — kiểm lại: có (chỉ phần chữ, không đọc được số trên hình)
 - Stack làm mát bằng không khí 27 cell, khoảng 7000 h trong hai thử nghiệm hệ thống: thêm thời gian chạy không tải/OCV thì bớt số lần khởi động và giảm tốc độ sụt áp, nhưng màng bắt đầu rò quanh 4000 h. Số liệu chỉ có trên hình.
 
 ### Ý nghĩa chung cho chiến lược vận hành (suy ra từ các bài trên, chưa định lượng)
@@ -575,8 +575,8 @@ Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc �
 - Luật động có dòng hiệu dụng: τ = τ₀·exp(−θ/θ₀′ − v/v₀′ − I_rms/I₀′), θ₀′ = 10/ln2, v₀′ = 0,2/ln2, I₀′ = 30/ln2 (Eq. 8, 20).
 - Fit trên cell 2,7 V **3000 F** (R₀ = 0,27 mΩ), không phải BCAP0310. Độ chính xác vừa phải (Table IV: một pack dự báo 33,1 ngày, thực tế 8,2 ngày).
 
-### Alcicek 2014, luận án TS, UTBM (tel-01417591) — đọc toàn văn, kiểm lại: chưa
-- Dữ liệu lão hoá duy nhất tìm được trên cell Maxwell **310 F**, nhưng là thế hệ 2,5 V: thả nổi 65/70 °C ở 2,5/2,3/1,9 V; chu kỳ 62 A, 2,5 ↔ 1,25 V, khoảng 70 °C: sau 358.486 chu kỳ điện dung −14%, ESR +58%.
+### Alcicek 2014, luận án TS, UTBM (tel-01417591) — đọc toàn văn, kiểm lại: có (phần chu kỳ)
+- Dữ liệu lão hoá duy nhất tìm được trên cell Maxwell **310 F**, nhưng là thế hệ 2,5 V: thả nổi 65/70 °C ở 2,5/2,3/1,9 V; chu kỳ 62 A, 2,5 ↔ 1,25 V, khoảng 70 °C: sau 358.486 chu kỳ điện dung −14%, ESR ở 10 mHz +56% theo bảng (phần chữ ghi "khoảng 58%", là số của lần đo trước đó, 330.623 chu kỳ).
 
 ### Lưu ý thiết kế
 - 10 cell nối tiếp trên bus 6S (25,2 V) → 2,52 V/cell, thấp hơn định mức 0,18 V. Theo V₀ = 89 mV ([Kv15]) tuổi thọ gấp khoảng 4 lần; theo 0,2 V/lần gấp đôi ([Kr14]) chỉ khoảng 1,9 lần → để V₀ là siêu tham số 89–200 mV.
@@ -588,12 +588,12 @@ Kết luận chung: **chưa có bài nào đọc được toàn văn cho tốc �
 - **[Ab15] Abbou et al. 2015, *J. Electrochem. Soc.* 162:F1212, doi:10.1149/2.0511510jes** (CC BY; kiểm lại: có). Anode kín (dead-ended): N₂ và nước dồn về cuối anode → điện thế cathode cục bộ vượt **1,2 V** → mất tới khoảng 98% ECSA cục bộ. Mất ECSA gần tuyến tính theo thời gian ở trên 1,2 V. Điện thế cục bộ tăng 220 mV mà điện áp cell chỉ giảm 30 mV, nên **khó thấy từ điện áp stack**.
 - **[Mt13] Matsuura, Chen, Siegel, Stefanopoulou 2013, *IJHE* 38:11346, doi:10.1016/j.ijhydene.2013.06.096** (kiểm lại: có). Anode kín có purge: 60 °C, RH cathode 100% chạy đủ 1000 h (hỏng do ăn mòn carbon gần cửa ra); RH 50% → thủng màng ở cửa vào; 80 °C chỉ khoảng 400 h. Dấu hiệu sắp hỏng: OCV ≤ 0,9 V/cell, chu kỳ purge rút ngắn 37 → 6 phút.
 - **[SG14] Strahl et al. 2014** (đã có): Horizon H-100, khoảng 280 h và 60 lần bật/tắt không purge N₂, sau đó khoảng 20 h ở trạm trình diễn thì không đạt 60 W nữa; cell 1–2 sát tấm đầu hỏng (ăn mòn carbon cathode).
-- **Macauley et al. 2018, *J. Electrochem. Soc.* 165:F3148** (CC BY; kiểm lại: chưa): ăn mòn carbon gây nén lớp xúc tác, tổn thất truyền chất tới 360 mV so với ≤ 40 mV do hạt Pt lớn lên.
-- **Borup et al. 2020, *Curr. Opin. Electrochem.* 21:192** (OSTI 1659105; kiểm lại: chưa): hoà tan Pt tăng theo hàm mũ trên khoảng 0,85 V; giới hạn điện áp khi chạy không tải (Toyota Mirai) tránh được phần lớn suy giảm xúc tác.
+- **Macauley et al. 2018, *J. Electrochem. Soc.* 165:F3148** (CC BY; kiểm lại: có): ăn mòn carbon gây nén lớp xúc tác, tổn thất truyền chất tới 360 mV so với ≤ 40 mV do hạt Pt lớn lên.
+- **Borup et al. 2020, *Curr. Opin. Electrochem.* 21:192** (OSTI 1659105; kiểm lại: có): hoà tan Pt tăng theo hàm mũ trên khoảng 0,85 V; giới hạn điện áp khi chạy không tải (Toyota Mirai) tránh được phần lớn suy giảm xúc tác.
 - **Becker et al. 2024** (xem mục fuel cell ở trên): một phần suy giảm **hồi phục được** (oxit Pt, màng khô); khuyến nghị dòng tối thiểu khi tải thấp, tránh OCV; với nhiều stack, tắt bớt stack khi tải thấp để các stack còn lại ở trên dòng tối thiểu. Liên quan trực tiếp đến cấu hình 3 × 300 W.
 
 ### Pin
-- **Edge et al. 2021, *PCCP* 23:8200, doi:10.1039/D1CP00359C** (CC BY; kiểm lại: chưa): khung cơ chế → chế độ (LLI, LAM, trở) → triệu chứng. SEI tăng theo khoảng √t; mạ lithium khi lạnh, sạc nhanh, SoC cao; LCO chỉ bền đến Li₀,₅CoO₂, mất lithium đẩy điện cực dương lên điện thế cao hơn cuối sạc. Table 3 nối cơ chế với tác nhân nhiệt độ / điện áp / dòng.
+- **Edge et al. 2021, *PCCP* 23:8200, doi:10.1039/D1CP00359C** (CC BY; kiểm lại: có, trừ Table 3): khung cơ chế → chế độ (LLI, LAM, trở) → triệu chứng. SEI tăng theo khoảng √t; mạ lithium khi lạnh, sạc nhanh, SoC cao; LCO chỉ bền đến Li₀,₅CoO₂, mất lithium đẩy điện cực dương lên điện thế cao hơn cuối sạc. Table 3 nối cơ chế với tác nhân nhiệt độ / điện áp / dòng.
 
 ### Siêu tụ
-- **Pameté et al. 2023, "The Many Deaths of Supercapacitors", *Adv. Energy Mater.* 13:2301008** (CC BY, đọc §2–3.2; kiểm lại: chưa): giữ ở điện áp làm già nhanh hơn nhiều so với chu kỳ; dung môi acetonitrile sinh khí từ khoảng 3,25 V.
+- **Pameté et al. 2023, "The Many Deaths of Supercapacitors", *Adv. Energy Mater.* 13:2301008** (CC BY, đọc §2–3.2; kiểm lại: có): dung môi acetonitrile sinh khí từ khoảng 3,25 V. Đã bỏ câu "giữ ở điện áp làm già nhanh hơn nhiều so với chu kỳ" vì không tìm lại được trong bản trích văn bản.
