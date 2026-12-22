@@ -780,10 +780,10 @@ Chi phí mỗi năm (USD, gồm H₂), FC tính theo stack rời 6.000 USD, khô
 | 1 chuyến/tuần, FC có già khi cất | 4.760 | 4.060 | 3.790 | **3.220** |
 | 1 chuyến/tuần, FC không già khi cất | 430 | 1.360 | 350 | **330** |
 
-1. **Cách bay ảnh hưởng nhiều hơn lịch thay:** đổi từ bám tải sang pin gánh giảm khoảng 24–42% chi phí; tối ưu lịch thay giảm thêm khoảng 5–15% so với ngưỡng chung.
+1. **Cách bay ảnh hưởng nhiều hơn lịch thay:** đổi từ bám tải sang pin gánh (cùng ngưỡng thay chung) giảm khoảng 19–37% chi phí; tối ưu lịch thay giảm thêm khoảng 5–15%. Cả hai cộng lại giảm 24–42%.
 2. **Lịch nên theo:** FC dùng tới khoảng 120% ngưỡng 10% điện áp (sụt khoảng 71 mV/cell), pin thay khi mất gần 20% dung lượng hoặc khi cất cánh xuống dưới 3,0 V/cell, siêu tụ thay theo số năm. Mỗi ngày một chuyến: khoảng 5 lần thay FC (hoặc 1 lần, nếu FC không già khi cất) và 2–3 lần thay pin trong 10 năm.
 3. **Không nên thay cùng lúc:** đắt hơn lịch tốt nhất 8–50% khi bay đều, gấp khoảng 4 lần khi bay thưa và FC không già khi cất.
-4. **Siêu tụ không giúp giảm chi phí** ở nhiệm vụ này: tốn thêm khoảng 10–235 USD mỗi năm với cách pin gánh (dù chưa tính DC/DC), và làm bám tải tệ hơn hẳn vì 1,2 kg thêm làm hết H₂ sớm. Lợi ích của nó là **an toàn**: tăng điện áp pin lúc cất cánh. Pin gánh mà không có siêu tụ thì pin phải thay ở khoảng 19–20%; có siêu tụ thì về mặt điện áp dùng được tới 30%.
+4. **Siêu tụ không giúp giảm chi phí** ở nhiệm vụ này: tốn thêm khoảng 30–235 USD mỗi năm với cách pin gánh (dù chưa tính DC/DC), và làm bám tải tệ hơn hẳn vì 1,2 kg thêm làm hết H₂ sớm. Lợi ích của nó là **an toàn**: tăng điện áp pin lúc cất cánh. Pin gánh mà không có siêu tụ thì pin phải thay ở khoảng 19–20%; có siêu tụ thì về mặt điện áp dùng được tới 30%.
 5. **Tắt FC sai cách** làm chi phí tăng khoảng 57%, lớn hơn lợi ích của việc tối ưu lịch thay.
 
 Độ tin cậy: số đo lão hoá FC chỉ tới khoảng 120% ngưỡng ([Vi20], [Pa21]); nếu tin ngoại suy tới 200% thì rẻ hơn nữa, nhưng stack hở catốt thật thường hỏng ở cell đầu trước đó ([Yo24], [SG14]), nên **không** khuyến nghị. Khoảng chênh lớn nhất vẫn là FC có già khi cất hay không (4.270 so với 1.710 USD).
