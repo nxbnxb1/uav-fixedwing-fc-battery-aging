@@ -280,3 +280,18 @@ def test_supercap_life_vs_kotz():
     """Tuổi thọ đo trên BCAP0350 ([Ko10] Fig. 9) và mô hình [Kv15] lệch không quá 2,6 lần."""
     for V, T, h in ((2.5, 70, 2500), (3.0, 70, 150), (2.8, 50, 2000), (3.0, 50, 500), (3.2, 50, 100), (3.3, 30, 180), (3.5, 30, 100), (2.5, 85, 400)):
         assert 1 / 2.6 < 1 / rate_SoA(P.sc, V, T) / h < 2.6
+
+
+# ---- Pin gánh một phần tải (§8.14) ----
+def test_pin_ganh_saves_h2_and_keeps_reserve():
+    prof = build_profile(P, Scenario(t_cruise=7200))
+    _, a = run_mission(System(P), prof, ems.LoadFollowing(), record=False)
+    _, a0 = run_mission(System(P), prof, ems.ChiaTai(P_pin=0.0), record=False)
+    assert a0["H2_g"] == a["H2_g"]                                         # P_pin = 0 chính là bám tải
+    _, b = run_mission(System(P), prof, ems.ChiaTai(P_pin=220.0), record=False)
+    assert b["H2_g"] < 0.7 * a["H2_g"] and b["SOC_min"] >= 0.30
+    gia = System(P)
+    gia.fc_dV = P.fca.dV_EoL
+    _, g = run_mission(gia, prof, ems.LoadFollowing(), record=False)
+    _, h = run_mission(gia, prof, ems.ChiaTai(P_pin=220.0), record=False)
+    assert g["t_h2_empty_s"] is not None and h["t_h2_empty_s"] is None     # FC hết đời: bám tải hết H2, pin gánh thì không
