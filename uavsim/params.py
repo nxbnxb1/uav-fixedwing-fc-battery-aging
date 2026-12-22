@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.11.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.12.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn
@@ -132,6 +132,8 @@ class FCAging:
     # Bổ sung từ số đo trên stack hở catốt (v0.8, mo_hinh §6.1). k_dung và v_ngay đi thành BỘ, xem FC_SETS
     k_dung: float = 0.46        # 🟡 hệ số cho phần khi chạy, để tổng khớp [Vi20] sau khi đã trừ phần cất giữ
     v_ngay: float = 96.0        # µV/cell mỗi ngày cất giữ, 🟡 [Pa21]: mất 62 W trong 2 năm ở 20 °C; [Zh14] độc lập cho 92 ở 3–5 A; 🔵 61–96
+    # Phần già khi cất phụ thuộc dòng: [Zh14] Table 1 (µV/h của stack, 0–7 A), chia cho trung bình 3–5 A. () = trừ đều mọi dòng
+    g_kho: tuple = (98, 126, 198, 198, 228, 296, 459, 871)      # 🟢 [Zh14], khi vừa lấy ra khỏi kho
     k_T: float = 0.075          # 1/K, 🟡 [Vi20] Table 2: ở 30 °C suy giảm nhanh gấp 1,75 lần ở 20 °C; không giảm khi dưới 20 °C
     dV_EoL: float = 59.5e3      # µV/cell, 🟡 10% điện áp cell tại 12,2 A (Q25 Fig. 6); [14] Table 5 dùng 60 mV
 
@@ -236,7 +238,8 @@ FC_SETS = {
     "co_cat_giu": {"fca.k_dung": 0.46, "fca.v_ngay": 96.0, "fca.k_T": 0.075},
     # [Zh14] Horizon H-300 cất 4,5 năm: 92 µV/cell/ngày ở 3–5 A khi mới lấy ra (khớp 96 của [Pa21]), còn 61 sau 6 tuần chạy phục hồi.
     # k_dung tính lại để tổng vẫn khớp [Vi20]: (67,1 − 0,365·61)/70
-    "cat_giu_phuc_hoi": {"fca.k_dung": 0.64, "fca.v_ngay": 61.0, "fca.k_T": 0.075},
+    "cat_giu_phuc_hoi": {"fca.k_dung": 0.64, "fca.v_ngay": 61.0, "fca.k_T": 0.075,
+                         "fca.g_kho": (68, 48, 110, 123, 168, 193, 228, 419)},
     # chỉ để so sánh và để lập bảng: hai stack độc lập đều già khi cất
     "khong_cat_giu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.075},
     "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0},

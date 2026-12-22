@@ -12,6 +12,9 @@ phép thử                                                               đo   
   [Vi20]: 67 = 13 µV/h × 5165 h; 55 = 11 µV/h × 4950 h, trước khi hệ bị ngắt khẩn cấp.
   [Zh14]: Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63. Từng dòng, mV/cell:
     0 A: 62/43, 1 A: 80/30, 2 A: 125/70, 3 A: 125/78, 4 A: 144/106, 5 A: 187/122, 6 A: 290/144, 7 A: 551/265  (vừa lấy ra / sau phục hồi)
+  Công suất cực đại sau 1660 ngày cất, so với lúc mới (đo [Zh14]: vừa lấy ra −42%, sau phục hồi −29%):
+    vừa lấy ra: mô hình sụt theo dòng -44%, mô hình trừ đều (trước v0.12) -27%
+    sau phục hồi: mô hình sụt theo dòng -29%, mô hình trừ đều (trước v0.12) -17%
   [Lu20]: (25,071 − 20,355) V / 40 cell. [Yo24]: đọc trên Fig. 1, sai số đọc khoảng ±10 mV.
   Mô hình khớp hệ được điều khiển đúng; thấp hơn nhiều khi bật/tắt không kiểm soát:
     [Yo24] CC tới lần 1600: 82 µV mỗi lần bật/tắt

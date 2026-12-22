@@ -45,6 +45,16 @@ for ten, do, a in CA:
 ra("  [Vi20]: 67 = 13 µV/h × 5165 h; 55 = 11 µV/h × 4950 h, trước khi hệ bị ngắt khẩn cấp.")
 ra("  [Zh14]: Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63. Từng dòng, mV/cell:")
 ra("    " + ", ".join(f"{i} A: {a * 39840 / 63e3:.0f}/{b * 39840 / 63e3:.0f}" for i, (a, b) in enumerate(zip((98, 126, 198, 198, 228, 296, 459, 871), (68, 48, 110, 123, 168, 193, 228, 419)))) + "  (vừa lấy ra / sau phục hồi)")
+from uavsim.fuelcell import FuelCellStack  # noqa: E402
+ra("  Công suất cực đại sau 1660 ngày cất, so với lúc mới (đo [Zh14]: vừa lấy ra −42%, sau phục hồi −29%):")
+for ten, bo in (("vừa lấy ra", "co_cat_giu"), ("sau phục hồi", "cat_giu_phuc_hoi")):
+    kq = []
+    for g in (True, False):
+        p = Params().with_(**{**FC_SETS[bo], "fc.P_aux": 0.0, **({} if g else {"fca.g_kho": ()})})
+        s = FuelCellStack(p); P0_ = s.build_table()
+        s.dV_cell_uV = s.dV_kho_uV = 1660 * p.fca.v_ngay
+        kq.append(100 * (s.build_table() / P0_ - 1))
+    ra(f"    {ten}: mô hình sụt theo dòng {kq[0]:.0f}%, mô hình trừ đều (trước v0.12) {kq[1]:.0f}%")
 ra("  [Lu20]: (25,071 − 20,355) V / 40 cell. [Yo24]: đọc trên Fig. 1, sai số đọc khoảng ±10 mV.")
 ra("  Mô hình khớp hệ được điều khiển đúng; thấp hơn nhiều khi bật/tắt không kiểm soát:")
 for ten, dV, n in (("[Yo24] CC tới lần 1600", 115.0, 1400), ("[Yo24] CC tới lần 1800", 197.0, 1600), ("[Yo24] LC tới lần 1000", 77.0, 800)):
