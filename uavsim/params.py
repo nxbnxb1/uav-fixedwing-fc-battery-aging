@@ -83,8 +83,8 @@ class FuelCell:
     I_max: float = 12.2         # A, biên số liệu Fig. 6
     P_aux: float = 10.0         # W mỗi stack, 🔵 10–30, Q25 §2.5; [Om21]; [Do24]
     k_purge: float = 0.0        # 🔵 0–0,056, Q25; [DBF26] Table 6
-    gamma_alt: float = 1.0      # 🔵 1–1,8, [14] Pratt 2007
-    k_amb: float = 1.0          # 🔵 0,95–1,05, [13] Mus 2025
+    gamma_alt: float = 1.0      # 🔵 1–1,8, [13] Pratt 2007
+    k_amb: float = 1.0          # 🔵 0,95–1,05, [12] Mus 2025
 
 
 @dataclass(frozen=True)
@@ -119,21 +119,21 @@ class BatThermal:
 @dataclass(frozen=True)
 class FCAging:
     """§6.1. Đếm điều kiện vận hành, hệ số trên mỗi cell."""
-    v_ss: float = 13.79         # µV/chu kỳ, 🔵 0,164–13,79, [8] Table 1, [9] Fig. 12
-    v_low: float = 8.662        # µV/h, 🟢 [8] Table 1
+    v_ss: float = 13.79         # µV/chu kỳ, 🔵 0,164–13,79, [7] Table 1, [8] Fig. 12
+    v_low: float = 8.662        # µV/h, 🟢 [7] Table 1
     v_mid: float = 3.5          # µV/h, 🔵 1–6, [De24] Table 3.1
-    v_high: float = 10.00       # µV/h, 🟢 [8] Table 1
-    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [8] Table 1
-    chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [15] Eq. 21)
+    v_high: float = 10.00       # µV/h, 🟢 [7] Table 1
+    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1
+    chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [14] Eq. 21)
     v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
     low_frac: float = 0.2       # 🟢 [Hu20] Table II
     high_frac: float = 0.8      # 🟢 [Hu20] Table II
-    k_env: float = 1.0          # 🔵 1,0–1,72, [9] §3.2, [8] Eq. 5
+    k_env: float = 1.0          # 🔵 1,0–1,72, [8] §3.2, [7] Eq. 5
     # Bổ sung từ số đo trên stack hở catốt (v0.8, mo_hinh §6.1). k_dung và v_ngay đi thành BỘ, xem FC_SETS
     k_dung: float = 0.46        # 🟡 hệ số cho phần khi chạy, để tổng khớp [Vi20] sau khi đã trừ phần cất giữ
     v_ngay: float = 96.0        # µV/cell mỗi ngày cất giữ, 🟡 [Pa21]: mất 62 W trong 2 năm ở 20 °C (một stack, hai lần đo)
     k_T: float = 0.075          # 1/K, 🟡 [Vi20] Table 2: ở 30 °C suy giảm nhanh gấp 1,75 lần ở 20 °C; không giảm khi dưới 20 °C
-    dV_EoL: float = 59.5e3      # µV/cell, 🟡 10% điện áp cell tại 12,2 A (Q25 Fig. 6); [15] Table 5 dùng 60 mV
+    dV_EoL: float = 59.5e3      # µV/cell, 🟡 10% điện áp cell tại 12,2 A (Q25 Fig. 6); [14] Table 5 dùng 60 mV
 
 
 @dataclass(frozen=True)

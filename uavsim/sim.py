@@ -44,7 +44,7 @@ def run_mission(sys_, profile, ems, record=True):
     sc_E, t_sc_short = 0.0, 0.0
     deg = FCDegradation(p)
     deg.T_amb_C = float(np.mean([isa(z, dT_day)[0] for z in profile["z_msl"][::60]])) - 273.15
-    deg.start()                          # một lần khởi động FC mỗi nhiệm vụ ([15] §4.3.3)
+    deg.start()                          # một lần khởi động FC mỗi nhiệm vụ ([14] §4.3.3)
 
     tables = {}
 

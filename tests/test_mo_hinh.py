@@ -58,7 +58,7 @@ def test_altitude_lowers_voltage():
 
 
 def test_fc_aging_chen2015_eq3():
-    """[8] Eq. 3: 1 start-stop + 13 phút idle + 56 chu kỳ chuyển tải + 14 phút tải cao = 41,44 µV."""
+    """[7] Eq. 3: 1 start-stop + 13 phút idle + 56 chu kỳ chuyển tải + 14 phút tải cao = 41,44 µV."""
     d = FCDegradation(P.with_(**FC_SETS["cu"]))
     d.start()
     d.t_low, d.t_high = 13 / 60, 14 / 60
@@ -70,7 +70,7 @@ def test_fc_aging_kw_mode_is_about_650x_smaller():                            # 
     a = FCDegradation(P.with_(**FC_SETS["cu"]))
     b = FCDegradation(P.with_(**{**FC_SETS["cu"], "fca.chg_mode": "kW"}))
     a.sum_dP = b.sum_dP = 600.0
-    assert 600 < a.chg_term() / b.chg_term() < 700   # 634 với 0,0441 của [15], 667 với 0,04185 của [Hu20]
+    assert 600 < a.chg_term() / b.chg_term() < 700   # 634 với 0,0441 của [14], 667 với 0,04185 của [Hu20]
 
 
 def test_battery_ocv_and_current():

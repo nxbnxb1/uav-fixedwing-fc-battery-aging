@@ -20,13 +20,13 @@ class FuelCellStack:
         return f.E0 - f.A * np.log1p(I / f.i0) - f.R * I - f.m_conc * np.exp(f.n_conc * I)
 
     def V(self, I, p_amb=P0):
-        """Điện áp stack có độ cao (🔵 γ, [14]) và lão hoá (§6.1)."""
+        """Điện áp stack có độ cao (🔵 γ, [13]) và lão hoá (§6.1)."""
         f = self.p
         I_eff = I * (P0 / p_amb) ** f.gamma_alt
         return self.V0(I_eff) - f.n_cell * self.dV_cell_uV * 1e-6
 
     def P_net(self, I, p_amb=P0):
-        """P_net = k_amb·(V·I − P_aux) (🟢 [Do24] Eq. 3; 🔵 k_amb [13])."""
+        """P_net = k_amb·(V·I − P_aux) (🟢 [Do24] Eq. 3; 🔵 k_amb [12])."""
         f = self.p
         return f.k_amb * (self.V(I, p_amb) * I - f.P_aux)
 
@@ -93,7 +93,7 @@ class FCDegradation:
         if a.chg_mode == "tuong_doi":
             return a.v_chg * self.sum_dP / (2 * self.fc.P_rated)        # 🟡 danh nghĩa
         if a.chg_mode == "kW":
-            return a.v_chg_kW * self.sum_dP / (1000 * self.fc.n_cell)   # 🟢 [15] Eq. 21 (đầu dưới)
+            return a.v_chg_kW * self.sum_dP / (1000 * self.fc.n_cell)   # 🟢 [14] Eq. 21 (đầu dưới)
         raise ValueError(a.chg_mode)
 
     def breakdown(self):
