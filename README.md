@@ -30,13 +30,13 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.5
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.6
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.4 (siêu tụ ở §5.4 chưa cài). Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.6. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
@@ -46,6 +46,7 @@ Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.4 (siêu tụ ở §5.4 
 | `mission.py` | Kịch bản nhiệm vụ Q25 → profile công suất |
 | `fuelcell.py` | Đường phân cực, độ cao, H₂, lão hoá FC (đếm điều kiện vận hành) |
 | `battery.py` | Pin R-int với R(T), mô hình nhiệt một khối, lão hoá Cordoba-Arenas 2015 theo nhiệt độ tương đương; Wang 2011 để kiểm chứng |
+| `supercap.py` | Siêu tụ BCAP0350 qua DC/DC: điện, nhiệt, lão hoá Kovaltchouk 2015 |
 | `ems.py` | EMS cơ sở (bám tải, công suất hằng). EMS nghiên cứu sẽ thêm sau |
 | `sim.py` | Mô phỏng một nhiệm vụ và vòng đời nhiều nhiệm vụ có phản hồi lão hoá |
 
@@ -59,6 +60,7 @@ python scripts/do_nhay_mot_bien.py 2   # độ nhạy một biến cho mọi si�
 python scripts/nhiet_pin.py            # nhiệt độ pack và ảnh hưởng lên lão hoá pin (mo_hinh §8.7)
 python scripts/bay_thu_lao_hoa.py      # bay thử ở các mức lão hoá cho sẵn của FC và pin (mo_hinh §8.8)
 python scripts/co_sieu_tu.py           # cỡ siêu tụ khi cắt đỉnh lúc cất cánh (mo_hinh §5.4)
+python scripts/so_sanh_sieu_tu.py      # bay thử có và không có siêu tụ (mo_hinh §8.11)
 ```
 
 Không cần chạy trên máy riêng: mỗi lần đẩy code GitHub Actions tự chạy "Kiểm tra mô hình"; muốn chạy một script bất kỳ thì vào tab Actions → "Chạy thí nghiệm".
@@ -70,6 +72,10 @@ from uavsim import Params, Scenario, build_profile, System, run_mission, run_lif
 p = Params().with_(**{"fca.chg_mode": "kW", "bat.R0": 0.023})   # đổi siêu tham số
 prof = build_profile(p, Scenario(h_cruise=200, u20=7.7))         # 200 m AGL, rối nhẹ
 out, tom_tat = run_mission(System(p), prof, ems.LoadFollowing())
+
+from uavsim import with_supercap
+p2 = with_supercap(Params(), 2, C_lim=4.0)                       # siêu tụ 10S2P, giữ pin dưới 4C
+out2, tom_tat2 = run_mission(System(p2), build_profile(p2, Scenario()), ems.LoadFollowing())
 ```
 
 Kết quả chạy lưu trong [ket_qua/](ket_qua/).

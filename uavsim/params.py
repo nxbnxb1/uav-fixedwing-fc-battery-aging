@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.4.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.6.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn
@@ -150,7 +150,7 @@ class Supercap:
     """§5.4. Siêu tụ Maxwell BCAP0350 qua DC/DC. Mặc định tắt: Q25 không có siêu tụ. [DS] = datasheet Maxwell BC 1017105.4."""
     on: bool = False
     n_s: int = 10               # 🟡 2,52 V/cell ở bus 25,2 V
-    n_p: int = 1                # 🔵 1–3, siêu tham số thiết kế
+    n_p: int = 2                # 🔵 1–3, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §8.11)
     C_cell: float = 350.0       # F, 🟢 [DS]
     ESR_cell: float = 3.2e-3    # Ω, 🟢 [DS] (giá trị tối đa ban đầu)
     m_cell: float = 0.060       # kg, 🟢 [DS]
