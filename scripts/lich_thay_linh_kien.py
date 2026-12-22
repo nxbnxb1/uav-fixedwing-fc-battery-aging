@@ -4,11 +4,11 @@ Cách làm:
  1. Lập bảng: với mỗi mức già (FC, pin), mô phỏng nhiệm vụ để biết H2 cần, SOC thấp nhất, điện áp pin thấp nhất, mức già thêm.
  2. Chạy 20 năm theo bước 5 ngày. Linh kiện được thay khi chạm ngưỡng đặt trước, hoặc khi nhiệm vụ không còn bay được
     (thay cái rẻ nhất đủ làm bay lại được). Mỗi linh kiện già làm linh kiện kia đổi cách làm việc, qua bảng ở bước 1.
- Vùng có số đo: FC tới khoảng 120% ngưỡng ([Vi20] 67 mV, [Pa21] 73 mV); pin tới 20%. Xa hơn là ngoại suy.
+ Vùng có số đo: FC tới khoảng 120% ngưỡng ([Vi20] 67 mV, [Pa21] 73 mV; [Zh14] tới 125–187 mV nhưng công suất cực đại đã mất 29–42%); pin tới 20%. Xa hơn là ngoại suy.
  3. Quét ngưỡng thay, lấy chi phí mỗi năm thấp nhất (linh kiện + H2).
 Cách bay: A = bám tải; B = pin gánh 220 W suốt chuyến (§8.14); E = "FC êm" (§8.16). Có hoặc không có siêu tụ 10S2P giữ pin dưới 4C
 (với E thì siêu tụ còn lọc dao động dưới 20 s). Mọi chuyến bay trong gió đo thật (RAAVEN vừa), ở 100 m.
-Cả ba linh kiện đều già khi cất kho; trường hợp FC không già khi cất chỉ còn là phép thử độ nhạy.
+Cả ba linh kiện đều già khi cất kho. FC: 96 µV/ngày ([Pa21], [Zh14] khi mới lấy ra) hoặc 61 ([Zh14] sau phục hồi).
 Siêu tụ thay theo thời gian cất (V giữ 2,52 V, 25 °C), không tính ảnh hưởng của siêu tụ già lên chuyến bay (§8.14 mục 3: 4C vẫn đủ).
 """
 import itertools
@@ -118,7 +118,7 @@ def main():
     TF, TB = (0.5, 0.75, 1.0, 1.2, 1.5, 2.0), (10.0, 15.0, 20.0, 25.0, 30.0)
     ra("\n2. LỊCH THAY (USD mỗi năm, gồm H2). Giá FC: 3 stack × 2.000 USD (stack rời) và 3 × 2.915 USD (trọn bộ)")
     for ngay, tn in ((1.0, "mỗi ngày 1 chuyến"), (0.25, "mỗi ngày 4 chuyến"), (7.0, "mỗi tuần 1 chuyến")):
-        for bo, tb_ in (("co_cat_giu", "cả ba đều già khi cất"),):
+        for bo, tb_ in (("co_cat_giu", "FC già khi cất 96 µV/ngày"), ("cat_giu_phuc_hoi", "FC già khi cất 61 µV/ngày (đã phục hồi)")):
             for gia in (6000.0, 8745.0):
                 ra(f"\n  {tn}; {tb_}; FC {gia:.0f} USD")
                 for k in K:
@@ -141,7 +141,7 @@ def main():
             dong.append(f"ngưỡng {V0} V/cell: " + (f"{min(z[0] for z in q):.0f}" if q else "không bay được"))
         q = [vong_doi(T[k], "co_cat_giu", 1.0, f, b, 6000.0, xau=80.0) for f, b in itertools.product(TF[:4], TB[:3])]
         dong.append(f"tắt FC sai cách (+80 µV mỗi chuyến): {min(z[0] for z in q if z):.0f}")
-        for t, bo, chg in (("đổi tải không hại FC", "co_cat_giu", 0.0), ("đổi tải hại gấp đôi", "co_cat_giu", 2.0), ("FC không già khi cất", "khong_cat_giu", 1.0)):
+        for t, bo, chg in (("đổi tải không hại FC", "co_cat_giu", 0.0), ("đổi tải hại gấp đôi", "co_cat_giu", 2.0), ("FC già khi cất 61 µV/ngày", "cat_giu_phuc_hoi", 1.0), ("FC không già khi cất (trái số đo)", "khong_cat_giu", 1.0)):
             q = [vong_doi(T[k], bo, 1.0, f, b, 6000.0, chg=chg) for f, b in itertools.product(TF[:4], TB[:3])]
             dong.append(f"{t}: " + (f"{min(z[0] for z in q if z):.0f}" if any(q) else "không bay được"))
         ra(f"  {ten[k]:32s} " + " | ".join(dong))

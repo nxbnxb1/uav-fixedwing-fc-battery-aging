@@ -51,7 +51,7 @@ KB = [("1 chuyến 2 h mỗi ngày, cất 25 °C", 2, 1.0, 25.0, 0.5, 0.0, False
 ra(f"{'kịch bản':58s} | tuổi thọ (năm): {'FC':>9s} {'pin':>10s} {'siêu tụ':>10s} | USD/năm: {'FC':>11s} {'pin':>9s} {'siêu tụ':>8s} {'H2':>6s}")
 for ten, h, ngay, T, soc, dT, xau in KB:
     fcv, pinv = [], []
-    for bo in ("co_cat_giu", "khong_cat_giu"):
+    for bo in ("co_cat_giu", "cat_giu_phuc_hoi"):
         for v in (V_SS_KHONG_KIEM_SOAT if xau else (None,)):
             p = Params().with_(**FC_SETS[bo])
             s = chay(p, h, dT)
@@ -68,5 +68,5 @@ for ten, h, ngay, T, soc, dT, xau in KB:
     c = lambda t, v: f"{GIA[t] / max(v):.0f}–{GIA[t] / min(v):.0f}"
     ra(f"{ten:58s} |                 {khoang(fcv):>9s}  {khoang(pinv):>9s}  {khoang(scv):>9s} |          {c('FC', fcv):>11s} {c('pin', pinv):>9s} {c('siêu tụ', scv):>8s} {s['H2_g'] / 1000 * 35.47 * 365 / ngay:6.0f}")
 ra("\nKhoảng của mỗi linh kiện là do các bộ hệ số khớp ngang nhau, chưa gồm sai số giữa các cell và ngoại suy.")
-ra("FC: đầu dài ứng với giả thiết phần cất giữ bằng 0, đầu ngắn ứng với số đo cất kho 2 năm của [Pa21] (một stack).")
+ra("FC: đầu ngắn ứng với cất giữ 96 µV/ngày ([Pa21], [Zh14] khi mới lấy ra), đầu dài 61 µV/ngày ([Zh14] sau phục hồi).")
 open(os.path.join(os.path.dirname(__file__), "..", "ket_qua", "khi_nao_thay.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")

@@ -1,6 +1,6 @@
 """So mô hình lão hoá FC và siêu tụ với số đo trên đúng loại linh kiện (mo_hinh §8.9).
 
-FC: [Vi20] hệ hở catốt 1 kW, 5165 h; [Pa21] Ballard hở catốt, cất kho 2 năm; [Yo24] Horizon 12 W hở catốt, bật/tắt không purge;
+FC: [Vi20] hệ hở catốt 1 kW, 5165 h; [Pa21] Ballard hở catốt, cất kho 2 năm; [Zh14] Horizon H-300 63 cell hở catốt, cất kho 4,5 năm; [Yo24] Horizon 12 W hở catốt, bật/tắt không purge;
     [Lu20] stack làm mát khí 40 cell, dùng quá mức; [HNEI10] stack UAV Ion Tiger (làm mát nước).
 Siêu tụ: [Ko10] Fig. 9, BCAP0350, thời gian tới khi mất 20% điện dung.
 """
@@ -33,6 +33,8 @@ ra("A. FUEL CELL: sụt điện áp mỗi cell (mV) tại dòng định mức")
 ra(f"{'phép thử':62s} {'đo':>10s} " + " ".join(f"{k:>14s}" for k in FC_SETS))
 CA = [("[Vi20] 1291 lần × 4 h ở định mức, khoảng 365 ngày", "67 (55)", (1291, 5165, 365, 300.0, 1291)),
       ("[Pa21] cất ở 20 °C hai năm (khoảng 760 ngày), không chạy", "73", (0, 0, 760, 0.0, 0)),
+      ("[Zh14] cất ở 24 °C 1660 ngày, vừa lấy ra, trung bình 3–5 A", "152", (0, 0, 1660, 0.0, 0)),
+      ("[Zh14] như trên, sau 6 tuần chạy phục hồi", "102", (0, 0, 1660, 0.0, 0)),
       ("[HNEI10] chạy đều 317 h, stack UAV làm mát nước", "không thấy", (1, 317, 14, 200.0, 1)),
       ("[Lu20] 74,6 h, 107 lần bật/tắt, quá tải, thiếu khí", "118", (107, 74.6, 0, 300.0, 107)),
       ("[Yo24] CC: từ lần 200 tới 1600, 0,18 A/cm², không purge", "115", (1400, 117, 12, 300.0, 1400)),
@@ -41,6 +43,8 @@ CA = [("[Vi20] 1291 lần × 4 h ở định mức, khoảng 365 ngày", "67 (55
 for ten, do, a in CA:
     ra(f"{ten:62s} {do:>10s} " + " ".join(f"{fc(Params().with_(**s), *a):14.1f}" for s in FC_SETS.values()))
 ra("  [Vi20]: 67 = 13 µV/h × 5165 h; 55 = 11 µV/h × 4950 h, trước khi hệ bị ngắt khẩn cấp.")
+ra("  [Zh14]: Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63. Từng dòng, mV/cell:")
+ra("    " + ", ".join(f"{i} A: {a * 39840 / 63e3:.0f}/{b * 39840 / 63e3:.0f}" for i, (a, b) in enumerate(zip((98, 126, 198, 198, 228, 296, 459, 871), (68, 48, 110, 123, 168, 193, 228, 419)))) + "  (vừa lấy ra / sau phục hồi)")
 ra("  [Lu20]: (25,071 − 20,355) V / 40 cell. [Yo24]: đọc trên Fig. 1, sai số đọc khoảng ±10 mV.")
 ra("  Mô hình khớp hệ được điều khiển đúng; thấp hơn nhiều khi bật/tắt không kiểm soát:")
 for ten, dV, n in (("[Yo24] CC tới lần 1600", 115.0, 1400), ("[Yo24] CC tới lần 1800", 197.0, 1600), ("[Yo24] LC tới lần 1000", 77.0, 800)):
