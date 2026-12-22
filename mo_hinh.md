@@ -317,8 +317,16 @@ Lý do (theo thứ tự quan trọng):
 **Cấu hình: chuỗi 10 cell nối tiếp (10S), nối vào bus qua bộ DC/DC hai chiều.**
 - 10S ở điện áp bus tối đa 25,2 V → 2,52 V/cell, thấp hơn định mức 0,18 V. Theo [Kv15] (V₀ = 89 mV) tuổi thọ lưu kho gấp khoảng 4 lần so với giữ ở 2,7 V.
 - Nối thẳng song song với pin (thụ động) thì siêu tụ chỉ dùng được phần điện áp pin dao động 21–25,2 V, tức khoảng 30% năng lượng, và chia dòng theo trở kháng nên không điều khiển được. Vì vậy chọn **bán chủ động** (DC/DC), cho phép xả từ 25,2 xuống 12,6 V (dùng được 75% năng lượng).
-- Năng lượng dùng được khi đã hết tuổi thọ (điện dung còn 80%): 10S1P = 1,85 Wh (0,60 kg cell), đủ giữ pin dưới **4C**; 10S2P = 3,70 Wh (1,20 kg cell), đủ giữ pin dưới **3C**. Chọn 1P hay 2P là **siêu tham số thiết kế** 🔵: đánh đổi khối lượng (bớt H₂ hoặc tải) với mức giảm dòng pin.
-- Dòng mỗi cell khi cắt đỉnh 1173 W ở khoảng 20 V là khoảng 60 A trong 10 s: dưới 170 A tuyệt đối; tăng nhiệt khoảng I²·ESR·t/C_th ≈ 2 K.
+- **Số chuỗi song song** (tính có tổn hao ESR, `scripts/co_sieu_tu.py`, kết quả ở `ket_qua/co_sieu_tu.txt`; hiệu suất DC/DC 0,9 là giả thiết):
+
+| Mục tiêu | Siêu tụ mới | SoA = 1 theo [Kv15] (C 80%, ESR ×1,43) | Hết tuổi thọ theo datasheet (C 80%, ESR ×2) |
+|---|---|---|---|
+| Pin dưới 4C | 1P (0,6 kg) đủ | 1P đủ | 1P hụt chút ít (giữ 9,1 trên 9,7 s); 2P đủ |
+| Pin dưới 3C | 2P (1,2 kg) đủ | 2P **hụt** (8,1 trên 9,9 s); 3P (1,8 kg) đủ | 2P **hụt** (7,3 trên 9,9 s); 3P đủ |
+
+- *Đính chính 22/12/2026:* bản trước ghi 10S2P đủ giữ pin dưới 3C đến hết tuổi thọ. Điều đó sai vì chưa trừ tổn hao ESR.
+- Số chuỗi (1P, 2P, 3P) là **siêu tham số thiết kế** 🔵: đánh đổi khối lượng (bớt H₂ hoặc tải) với mức giảm dòng pin. Khối lượng trên chỉ là cell, chưa gồm DC/DC, khung, mạch cân bằng.
+- Dòng lớn nhất trong các trường hợp đủ là khoảng 45 A mỗi cell, dưới giới hạn 170 A; tăng nhiệt I²·ESR·t/C_th khoảng 1–2 K mỗi lần cất cánh.
 - ⚪ Chưa có nguồn: hiệu suất và khối lượng DC/DC, mạch cân bằng cell. Để là siêu tham số đến khi có datasheet bộ DC/DC cụ thể.
 - ⚪ Chưa kiểm được mã đang bán: datasheet ghi BCAP0350 E270 T11; theo kết quả tra cứu, mã BCAP0350 P270 S18 đang bán khoảng 10,6 USD/cell (DigiKey chặn truy cập tự động nên chưa mở được trang).
 
@@ -335,7 +343,7 @@ dSoA/dt = (1 / T_ref) · 2^((θ_c − 65)/θ₀) · [2^((V − 2,7)/V₀) + K] �
 - Hạ điện áp giữ siêu tụ khi hành trình hoặc khi cất kho là một biến vận hành có tác dụng lớn (mỗi 89 mV gấp đôi tuổi thọ); nhưng [Kv15] lưu ý số hạng K (lão hoá ở điện áp thấp, nhiệt độ cao) mới là điều chỉnh tạm, chưa được kiểm chứng đủ.
 
 **Hạn chế của mô hình khi áp vào UAV:**
-- Phần chu kỳ (k_RMS) chỉ fit trên cell 2600 F và 3000 F, với Ĩ_RMS/C₀ khoảng 40–70 mA/F (Fig. 5). Khi cắt đỉnh 3C, dòng 60 A trên cell 350 F cho Ĩ_RMS/C₀ khoảng 0,08 A/F sau 10 s: ra ngoài miền fit một chút. Để k_RMS là siêu tham số trong khoảng [0, 68] s/V.
+- Phần chu kỳ (k_RMS) chỉ fit trên cell 2600 F và 3000 F, với Ĩ_RMS/C₀ khoảng 40–70 mA/F (Fig. 5). Dòng khoảng 45 A mỗi cell trong 10 s, qua bộ lọc 45 s, cho Ĩ_RMS/C₀ khoảng 57 mA/F: nằm trong miền fit, nhưng cỡ cell khác. Để k_RMS là siêu tham số trong khoảng [0, 68] s/V.
 - Không tách được thử nghiệm nào trong 23 thử nghiệm là trên cell 350 F; bộ số là chung cho công nghệ Maxwell.
 - Bỏ qua phần hồi phục khi nghỉ và pha "burn-in" ban đầu (C nhảy từ 100% xuống 95%).
 - Chưa có nghiên cứu lão hoá siêu tụ dưới rung động, áp suất thấp.

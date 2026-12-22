@@ -33,7 +33,11 @@ jobs:
         if: always()
         run: python scripts/nhiet_pin.py
       - name: Bay thử ở các mức lão hoá (mo_hinh §8.8)
+        if: always()
         run: python scripts/bay_thu_lao_hoa.py
+      - name: Cỡ siêu tụ (mo_hinh §5.4)
+        if: always()
+        run: python scripts/co_sieu_tu.py
       - name: So kết quả với bản đã lưu trong repo
         if: always()
         run: git diff --stat -- ket_qua/ && git diff -- ket_qua/*.txt

@@ -31,10 +31,12 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
 - [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.5
+- [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
+- [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt đúng mo_hinh.md v0.4. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.4 (siêu tụ ở §5.4 chưa cài). Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
@@ -56,7 +58,10 @@ python scripts/kiem_chung_q25.py       # tái tạo Q25 Fig. 5, kiểm tra H₂,
 python scripts/do_nhay_mot_bien.py 2   # độ nhạy một biến cho mọi siêu tham số (hành trình 2 h)
 python scripts/nhiet_pin.py            # nhiệt độ pack và ảnh hưởng lên lão hoá pin (mo_hinh §8.7)
 python scripts/bay_thu_lao_hoa.py      # bay thử ở các mức lão hoá cho sẵn của FC và pin (mo_hinh §8.8)
+python scripts/co_sieu_tu.py           # cỡ siêu tụ khi cắt đỉnh lúc cất cánh (mo_hinh §5.4)
 ```
+
+Không cần chạy trên máy riêng: mỗi lần đẩy code GitHub Actions tự chạy "Kiểm tra mô hình"; muốn chạy một script bất kỳ thì vào tab Actions → "Chạy thí nghiệm".
 
 Ví dụ dùng:
 
