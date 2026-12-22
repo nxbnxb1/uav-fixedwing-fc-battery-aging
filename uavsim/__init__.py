@@ -1,4 +1,4 @@
-"""uavsim: mô phỏng UAV cánh bằng VTOL lai PEMFC + pin có lão hoá, theo mo_hinh.md v0.12."""
+"""uavsim: mô phỏng UAV cánh bằng VTOL lai PEMFC + pin có lão hoá, theo mo_hinh.md v0.13."""
 from .params import Params, HYPER
 from .mission import Scenario, build_profile
 from .sim import System, run_mission, apply_aging, run_lifetime

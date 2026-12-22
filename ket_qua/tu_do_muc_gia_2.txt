@@ -1,0 +1,7 @@
+2. 48 CHUYẾN 2 h NGẪU NHIÊN MỖI DÒNG
+  Hall, không chỉnh 0, biên 5%                       cho bay 48/48 | đạt 29/48 | SOC thấp nhất 0.15, phân vị 5% 0.18 | H2 tb 77.3 g | mức chừa 0.35–0.85 (tb 0.48) | sai số Q đo -32.1…+30.6%
+  Hall, không chỉnh 0, biên 10%                      cho bay 45/48 | đạt 36/45 | SOC thấp nhất 0.16, phân vị 5% 0.19 | H2 tb 80.0 g | mức chừa 0.40–0.86 (tb 0.54) | sai số Q đo -32.1…+30.6% | không cho bay: 3, trong đó bay vẫn đạt 2
+  Hall, chỉnh 0 trước bay, biên 5%                   cho bay 48/48 | đạt 44/48 | SOC thấp nhất 0.29, phân vị 5% 0.30 | H2 tb 78.2 g | mức chừa 0.35–0.76 (tb 0.48) | sai số Q đo -10.7…+9.8%
+  Hall, chỉnh 0 trước bay, biên 10%                  cho bay 46/48 | đạt 46/46 | SOC thấp nhất 0.33, phân vị 5% 0.34 | H2 tb 82.0 g | mức chừa 0.40–0.90 (tb 0.55) | sai số Q đo -10.7…+9.8% | không cho bay: 2, trong đó bay vẫn đạt 2
+  shunt, biên 5%                                     cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.32, phân vị 5% 0.34 | H2 tb 77.0 g | mức chừa 0.36–0.69 (tb 0.45) | sai số Q đo -6.1…+4.9%
+  shunt, biên 10%                                    cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.37, phân vị 5% 0.39 | H2 tb 81.0 g | mức chừa 0.41–0.80 (tb 0.53) | sai số Q đo -6.1…+4.9%
