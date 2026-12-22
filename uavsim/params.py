@@ -195,6 +195,7 @@ class Supercap:
     K_low: float = 0.029
     k_rms: float = 68.0         # s/V, 🔵 0–68; chỉ fit trên cell 2600–3000 F
     tau_rms: float = 45.0       # s
+    tau_loc: float = 0.0        # s, tham số điều khiển: > 0 thì khi hành trình siêu tụ gánh phần công suất đổi nhanh hơn tau_loc (§8.17)
     # Thời gian nằm đất giữa hai nhiệm vụ (kịch bản, chưa có số liệu): 0 = chỉ tính lão hoá khi bay
     t_ground_h: float = 0.0
     V_store: float = 2.52       # V/cell khi cất kho

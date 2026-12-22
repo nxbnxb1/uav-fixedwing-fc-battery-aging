@@ -42,6 +42,7 @@ def run_mission(sys_, profile, ems, record=True):
     sc = SupercapBank(p, sys_.sc_SoA, isa(profile["z_msl"][0], dT_day)[0]) if p.sc.on else None
     I_lim = p.sc.C_lim * b.Q0
     sc_E, t_sc_short = 0.0, 0.0
+    P_lp, loc = None, False
     deg = FCDegradation(p)
     deg.T_amb_C = float(np.mean([isa(z, dT_day)[0] for z in profile["z_msl"][::60]])) - 273.15
     deg.start()                          # một lần khởi động FC mỗi nhiệm vụ ([14] §4.3.3)
@@ -72,7 +73,8 @@ def run_mission(sys_, profile, ems, record=True):
         P_load = profile["P_load"][k]
         Pmax_stack = table_for(profile["z_msl"][k])
         P_chg = 0.0
-        if sc and fc_on and sc.V < 0.999 * p.sc.V_hold * p.sc.n_s \
+        loc = bool(sc) and p.sc.tau_loc > 0 and profile["phase"][k] == "hanh_trinh"
+        if sc and not loc and fc_on and sc.V < 0.999 * p.sc.V_hold * p.sc.n_s \
                 and P_load + p.sc.P_chg <= f.eta_dc * f.n_stack * Pmax_stack:
             P_chg = p.sc.P_chg               # FC còn dư công suất: nạp lại siêu tụ
         P_dem = P_load + P_chg
@@ -94,7 +96,14 @@ def run_mission(sys_, profile, ems, record=True):
 
         P_bat = P_load - f.eta_dc * P_fc
         P_sc = 0.0
-        if sc:
+        if loc:
+            # siêu tụ gánh phần đổi nhanh; phần chậm kéo điện áp về 90% V_hold để còn chỗ cho cả nạp lẫn xả
+            P_lp = P_bat if P_lp is None else P_lp + (P_bat - P_lp) * dt / (p.sc.tau_loc + dt)
+            P_ve = 0.5 * sc.C * (sc.V ** 2 - (0.9 * p.sc.V_hold * p.sc.n_s) ** 2) / (5 * p.sc.tau_loc)
+            P_sc = sc.step(P_bat - P_lp + P_ve, dt, isa(profile["z_msl"][k], dT_day)[0])
+            P_bat -= P_sc
+            sc_E += max(P_sc, 0.0) * dt / 3600
+        elif sc:
             I_l = min(I_lim, bat.V_oc() / (2 * bat.R))
             P_over = P_bat - bat.V_term(I_l) * I_l       # phần vượt giới hạn dòng pin
             P_sc = sc.step(P_over if P_over > 0 else -P_chg, dt, isa(profile["z_msl"][k], dT_day)[0])
