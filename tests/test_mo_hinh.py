@@ -295,3 +295,25 @@ def test_pin_ganh_saves_h2_and_keeps_reserve():
     _, g = run_mission(gia, prof, ems.LoadFollowing(), record=False)
     _, h = run_mission(gia, prof, ems.ChiaTai(P_pin=220.0), record=False)
     assert g["t_h2_empty_s"] is not None and h["t_h2_empty_s"] is None     # FC hết đời: bám tải hết H2, pin gánh thì không
+
+
+# ---- Bay trong gió (§7.1) ----
+def test_bay_ngang_calm_and_downdraft():
+    from uavsim.gio import bay_ngang, TECS
+    rho = isa(100.0)[2]
+    n = 3000
+    P0 = aero.P_cruise(P, rho=rho)[0]
+    r = bay_ngang(P, np.zeros(n), np.zeros(n), rho)
+    assert np.allclose(r["P"], P0, rtol=1e-6) and np.abs(r["h"]).max() < 1e-6     # êm: đúng công suất hành trình
+    for w in (-0.5, 0.5):                                                         # gió đứng đều: cân bằng năng lượng P = P0 − W·w/η
+        r = bay_ngang(P, np.zeros(30000), np.full(30000, w), rho, k=TECS(he_so=10))
+        assert r["P"][-60:].mean() == pytest.approx(P0 - P.plat.W * w / P.aero.eta_cr, rel=0.06)
+        assert abs(r["h"][-1]) < 3.0
+
+
+def test_bay_ngang_dryden_is_bounded():
+    from uavsim.gio import bay_ngang, chuoi_dryden
+    u, w = chuoi_dryden(100.0, 7.7, 21.0, 12000, seed=3)
+    assert u.std() == pytest.approx(0.1 * 7.7 / (0.177 + 0.000823 * 328) ** 0.4, rel=0.25) and w.std() == pytest.approx(0.77, rel=0.2)
+    r = bay_ngang(P, u, w, isa(100.0)[2])
+    assert np.abs(r["h"]).max() < 60 and r["Va"].min() > 12 and np.isfinite(r["P"]).all()

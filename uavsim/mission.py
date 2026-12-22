@@ -7,7 +7,7 @@ import math
 from dataclasses import dataclass
 import numpy as np
 from . import aero
-from .atmosphere import isa, DrydenGust
+from .atmosphere import isa
 
 
 @dataclass
@@ -19,8 +19,9 @@ class Scenario:
     gamma_climb_deg: float = 3.0   # góc leo/hạ khi h_cruise > 0 (tham số kịch bản; Q25 không có pha leo)
     V_a: float = None              # m/s, mặc định V_cruise
     dT: float = 0.0                # K, ngày nóng/lạnh (🔵 tham số kịch bản, §7)
-    u20: float = 0.0               # m/s, gió ở 20 ft; 0 = không rối. Nhẹ/vừa/mạnh = 15/30/45 kt (MIL-F-8785C)
+    u20: float = 0.0               # m/s, gió ở 20 ft; 0 = không rối; h_cruise < 100 m thì tính rối ở 100 m. Nhẹ/vừa/mạnh = 15/30/45 kt (MIL-F-8785C)
     seed: int = 0
+    gio: tuple = None              # (u, w) m/s lấy mẫu 10 Hz, đã trừ gió nền; ưu tiên hơn u20 (§7.1)
     dt: float = 1.0                # s
 
 
@@ -58,17 +59,18 @@ def build_profile(p, sc: Scenario):
     zc = zg + sc.h_cruise
     rho_c = isa(zc, sc.dT)[2]
     n_c = int(sc.t_cruise / dt)
-    if sc.u20 > 0:
-        V_min = p.plat.V_stall * math.sqrt(1.225 / rho_c * p.plat.m_tot / p.plat.m) + 0.01
-        gust = DrydenGust(max(sc.h_cruise, 10 * 0.3048 * 1.01), sc.u20, V, dt, sc.seed)
-        # Gió nền (mean_wind) chỉ đổi vận tốc so với đất, không đổi P trong chế độ chuẩn tĩnh (§2)
+    if sc.gio is not None or sc.u20 > 0:
+        # Gió nền chỉ đổi vận tốc so với đất; phần rối u, w đi qua động lực học dọc và bộ điều khiển TECS (§7.1)
+        from .gio import bay_ngang, chuoi_dryden
+        m = int(math.ceil(sc.t_cruise * 10)) + 10
+        if sc.gio is not None:
+            u, w = (np.resize(x, m) for x in sc.gio)
+        else:
+            u, w = chuoi_dryden(max(sc.h_cruise, 100.0), sc.u20, V, m, seed=sc.seed)
+        Pg = bay_ngang(p, u, w, rho_c, V)["P"]
 
         def pc(k):
-            # 🟡 [BM] §4.4: gió giật dọc u_g đổi V_a; gió giật đứng w_g đổi α, tức đổi lực nâng. Ở chế độ
-            # chuẩn tĩnh, autopilot giữ L = W nên w_g không đổi lực đẩy cần thiết và được bỏ qua.
-            ug, _, _ = gust.step()
-            Va = max(V + ug, V_min)   # kẹp ở vận tốc thất tốc tại độ cao này (giữ C_L ≤ C_L,max)
-            return aero.P_cruise(p, Va, rho_c)[0]
+            return Pg[min(int(k * dt), len(Pg) - 1)]
     else:
         Pc = aero.P_cruise(p, V, rho_c)[0]
 

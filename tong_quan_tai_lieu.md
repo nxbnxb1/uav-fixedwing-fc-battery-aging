@@ -66,7 +66,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–24, liền mạch, tất cả đã đọc toàn văn. Bài tiếp theo: **25**.
+**Thư mục `papers/` hiện có:** 1–24, liền mạch, tất cả đã đọc toàn văn. Bài tiếp theo: **27** (25 và 26 đang chờ tải).
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 
@@ -98,6 +98,13 @@ Bài tải đợt 13/12/2026 (đã đọc hết):
 | 22 | Luo Y. et al. (2020). Rapid degradation characteristics of an air-cooled PEMFC stack. *Int. J. Energy Res.* 44:4784–4799. doi:10.1002/er.5266 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Lu20]). Dùng ở mo_hinh §6.1, §8.9 |
 | 23 | Yoo, Park (2024). Study on accelerated stress test and degradation for open cathode stack in polymer electrolyte membrane fuel cell. *J. Power Sources* 624:235580. doi:10.1016/j.jpowsour.2024.235580 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Yo24]). Dùng ở mo_hinh §6.1, §8.9 |
 | 24 | Kötz R., Ruch P.W., Cericola D. (2010). Aging and failure mode of electrochemical double layer capacitors during accelerated constant load tests. *J. Power Sources* 195:923. doi:10.1016/j.jpowsour.2009.08.045 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Ko10]). Dùng ở mo_hinh §6.1, §8.9 |
+
+Cần tải (chưa đọc, chưa dùng số nào):
+
+| Số | Tài liệu | Lý do cần |
+|---|---|---|
+| 25 | Zhan, Guo, Zhu, Li (2014). Natural degradation and stimulated recovery of a proton exchange membrane fuel cell. *Int. J. Hydrogen Energy* 39:12849. doi:10.1016/j.ijhydene.2014.06.073 | Lão hoá FC khi cất kho dài; quyết định khoảng chênh lớn nhất ở mo_hinh §8.15 |
+| 26 | Zhao, Luo, Yang, Chen (2025). Experimental study of PEMFC stack performance degradation considering the shutdown and rest processes. *Int. J. Energy Res.* 2025. doi:10.1155/er/3246950 (truy cập mở, máy chủ chặn tải tự động) | Ảnh hưởng của lần tắt máy và thời gian nghỉ |
 
 Từng định đọc nhưng không có hoặc không còn cần (không đánh số): Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090; Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830; Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref).
 
@@ -191,8 +198,12 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | MIL | MIL-F-8785C (1980), §3.7 | Gió rối Dryden, gió nền |
 | Ma18 | Madden M.M. (2018). Verifying implementation of the Dryden turbulence model… AIAA Aviation (NTRS 20190000875) | Bộ lọc, rời rạc hoá, tần số cập nhật |
 | BM | Beard R.W., McLain T.W. *Small Unmanned Aircraft: Theory and Practice* (Princeton 2012; bản thảo bổ sung 2025) | Gió trong mô hình 3-DOF |
+| CW19 | Cole K., Wickenheiser A. (2019). Spatio-temporal wind modeling for UAV simulations. arXiv:1905.09954 | Vì sao Dryden/von Kármán dùng được cho UAV nhỏ; tổng quan mô hình gió giật |
+| Ba20 | Bailey et al. (2020). *Earth Syst. Sci. Data* 12:1759. doi:10.5194/essd-12-1759-2020 (đọc bản thảo mở essd-2020-84); dữ liệu doi:10.5281/zenodo.3701845 | Gió đo bằng UAV cánh bằng BLUECAT5 |
+| Cl22 | Cleary et al. (2022). *Earth Syst. Sci. Data* 14:2129. doi:10.5194/essd-14-2129-2022; dữ liệu doi:10.5281/zenodo.5142491 | Gió đo bằng UAV cánh bằng RAAVEN |
+| PX4 | PX4 Autopilot v1.15.4, `src/lib/tecs/TECS.cpp` và tham số mặc định FW_T_* | Bộ điều khiển độ cao, tốc độ và ga |
 
-Đọc một phần, **không dùng**: Cole & Wickenheiser 2019 (arXiv:1905.09954); Deskos et al. (arXiv:1908.00372).
+Đọc một phần, **không dùng**: Deskos et al. (arXiv:1908.00372).
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
