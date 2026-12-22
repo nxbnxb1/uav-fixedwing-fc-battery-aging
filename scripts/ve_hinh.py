@@ -78,16 +78,16 @@ def hinh2():
             kq[ca][m[1]] = float(m[2])
     CA = [("Mới, 1 giờ", "nguồn mới, RAAVEN mạnh, 1 h"), ("Già, 1 giờ", "nguồn già, RAAVEN mạnh, 1 h"), ("Mới, 2 giờ", "nguồn mới, RAAVEN mạnh, 2 h"),
           ("Già vừa, 2 giờ", "nguồn già vừa, RAAVEN mạnh, 2 h"), ("Già, 2 giờ", "nguồn già, RAAVEN mạnh, 2 h")]
-    CB = [("A", "Bám tải", CAM, "o"), ("E", "FC êm, gánh 220 W", NGOC, "s"), ("E*v", "FC êm, gánh tính theo chuyến", XANH, "D")]
+    CB = [("A", "Bám tải", CAM, "o", 0), ("E", "FC êm, gánh 220 W", NGOC, "s", -0.16), ("E*v", "FC êm, gánh tính theo chuyến", XANH, "D", 0.16)]
     fig, ax = plt.subplots(figsize=(7, 3.2))
     for i, (_, k) in enumerate(CA):
         v = kq[k]
         ax.plot([v["DP"], v["A"]], [i, i], color="#d0d0d0", lw=1.5, zorder=1)
         ax.plot([v["DP"]] * 2, [i - 0.28, i + 0.28], color=CHU, lw=2, zorder=3, label="Tối ưu, biết trước tải" if i == 0 else None)
-        for c, ten, mau, d in CB:
-            ax.plot(v[c], i, d, color=mau, ms=8, mec="white", mew=1.2, zorder=4, label=ten if i == 0 else None)
+        for c, ten, mau, d, le in CB:
+            ax.plot(v[c], i + le, d, color=mau, ms=7, mec="white", mew=1.2, zorder=4, label=ten if i == 0 else None)
         ax.annotate(f"+{100 * (v['A'] / v['DP'] - 1):.0f}%", (v["A"], i), xytext=(8, -3), textcoords="offset points", fontsize=8)
-        ax.annotate(f"+{100 * (v['E*v'] / v['DP'] - 1):.0f}%", (v["E*v"], i), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=8)
+        ax.annotate(f"+{100 * (v['E*v'] / v['DP'] - 1):.0f}%", (v["E*v"], i + 0.16), xytext=(8, -4), textcoords="offset points", fontsize=8)
     ax.set_yticks(range(len(CA)), [c[0] for c in CA]); ax.invert_yaxis()
     ax.set(xlim=(0, 6.8), ylim=(len(CA) - 0.4, -0.6), xlabel="USD mỗi chuyến (H₂ + hao mòn do bay); % là phần đắt hơn mức tối ưu")
     ax.grid(axis="y", visible=False)
@@ -104,14 +104,14 @@ def hinh3():
         v[ten] = [None if x == "–" else (40.0 if x == ">40" else float(x)) for x in s]
         assert len(v[ten]) == len(T)
     fig, ax = plt.subplots(figsize=(7, 3.4))
-    for ten, nhan, mau, x, y in (("bay luôn", "Bay luôn", CAM, 17.5, 19), ("siêu tụ", "Có siêu tụ", NGOC, 6, 19), ("sấy 25 °C", "Sấy pin tới 25 °C", XANH, -9, 36.5)):
+    for ten, nhan, mau, x, y in (("bay luôn", "Bay luôn", CAM, 15.8, 14), ("siêu tụ", "Có siêu tụ", NGOC, 1.3, 14), ("sấy 25 °C", "Sấy pin tới 25 °C", XANH, -9, 36.5)):
         p = [(a, b) for a, b in zip(T, v[ten]) if b is not None]
         x0 = [a for a, _ in p]; y0 = [b for _, b in p]
         ax.plot(x0, y0, color=mau, marker="o", ms=5, mec="white", mew=0.8, zorder=3)
         ax.annotate(nhan, (x, y), color=CHU, fontsize=9)
     moc(ax, 20, "ngưỡng thay thông dụng 20%", 1.0, "right")
     ax.axhspan(30, 41.5, color="#f4f4f4", zorder=0)
-    ax.annotate("ngoại suy, ngoài vùng có số đo tin cậy", (1.0, 31), xycoords=("axes fraction", "data"), ha="right", color=PHU, fontsize=8)
+    ax.annotate("ngoại suy, ngoài vùng có số đo tin cậy", (-9, 31), xycoords="data", ha="left", color=PHU, fontsize=8)
     ax.set(xlim=(-10.5, 35.5), ylim=(0, 41.5), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Dung lượng pin đã mất tối đa (%)")
     ax.set_yticks([0, 10, 20, 30, 40], ["0", "10", "20", "30", "≥ 40"])
     luu(fig, "hinh_3_cat_canh_khi_pin_gia.png")
@@ -135,8 +135,8 @@ def hinh4():
         for j, (c, ten, mau) in enumerate(CB):
             lo, hi = sorted((a[k][c] / 1000, b[k][c] / 1000))
             y = i + (j - 1) * 0.25
-            ax.plot([lo, hi], [y, y], color=mau, lw=7, solid_capstyle="round", zorder=3, label=ten if i == 0 else None)
-            ax.annotate(f"{lo:.1f}–{hi:.1f}", (hi, y), xytext=(9, -3), textcoords="offset points", fontsize=8)
+            ax.plot([lo, hi], [y, y], color=mau, lw=7, solid_capstyle="butt", zorder=3, label=ten if i == 0 else None)
+            ax.annotate(f"{lo:.1f}–{hi:.1f}".replace(".", ","), (hi, y), xytext=(5, -3), textcoords="offset points", fontsize=8)
     ax.set_yticks(range(3), [t for _, t in TS]); ax.set_ylim(2.55, -0.55)
     ax.set(xlim=(0, 13.2), xlabel="Nghìn USD mỗi năm (thay linh kiện + H₂)\nKhoảng: fuel cell già 61 đến 96 µV/cell mỗi ngày khi cất kho")
     ax.grid(axis="y", visible=False)
