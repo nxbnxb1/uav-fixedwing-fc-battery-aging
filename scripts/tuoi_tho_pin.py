@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # noqa: E402
 from uavsim.battery import LCODegradation  # noqa: E402
+from uavsim.params import CAL_SETS  # noqa: E402
 
 P = Params()
 L = []
@@ -53,7 +54,13 @@ for ten, s in NV.items():
         dong(f"nhiệm vụ {ten}, {ng:g} ngày một chuyến", tuoi_tho(s, ngay_moi_chuyen=ng))
 ra("\nC. Độ bất định của mô hình (chuyến 2 h và 3 h, mỗi ngày một chuyến, cất 25 °C, SOC 50%)")
 for ten, s in (("2 h", s2), ("3 h", s3)):
-    for k, v in (("z_cal", 0.5), ("z_cal", 0.75), ("z_cal", 1.0), ("q_knee", 8.0), ("q_knee", 20.0), ("n_dod", 1.0), ("n_dod", 3.0)):
+    for z, bo in CAL_SETS.items():
+        dong(f"{ten}: bộ hệ số cất giữ z = {z}", tuoi_tho(s, **{k[5:]: v for k, v in bo.items()}))
+    for k, v in (("q_knee", 8.0), ("q_knee", 20.0), ("n_dod", 1.0), ("n_dod", 3.0)):
         dong(f"{ten}: {k} = {v}", tuoi_tho(s, **{k: v}))
+ra("\nD. Cách cất giữ có lợi bao nhiêu, theo từng bộ hệ số (chuyến 2 h, mỗi ngày một chuyến)")
+for z, bo in CAL_SETS.items():
+    for T, soc in ((25.0, 1.0), (25.0, 0.5), (15.0, 0.5), (40.0, 1.0)):
+        dong(f"z = {z}: cất {T:.0f} °C, SOC {soc:.0%}", tuoi_tho(s2, T_store=T, SOC_store=soc, **{k[5:]: v for k, v in bo.items()}))
 ra("\nGhi chú: dữ liệu cất kho chỉ dài 8 tháng, nên mọi tuổi thọ trên 1 năm ở đây là NGOẠI SUY.")
 open(os.path.join(os.path.dirname(__file__), "..", "ket_qua", "tuoi_tho_pin.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")

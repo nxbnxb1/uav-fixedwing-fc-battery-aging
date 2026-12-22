@@ -137,10 +137,11 @@ class BatAging:
     """§6.2 (CA15) và §6.3 (LCO). model chọn mô hình dùng trong mô phỏng vòng đời."""
     model: str = "LCO"          # "LCO": khớp dữ liệu cell LCO dạng túi (§6.3); "CA15": Cordoba-Arenas 2015, cell NMC-LMO (§6.2)
     # --- LCO, khớp bằng scripts/khop_lao_hoa_pin.py (ket_qua/khop_lao_hoa_pin.txt) ---
-    kc: float = 2.386           # % sau 100 ngày cất ở 25 °C, SOC 50%; 🟡 khớp [PLN]
-    Ea_cal: float = 27600.0     # J/mol, 🟡 khớp [PLN] (25 và 50 °C)
+    # Bốn hệ số cất giữ đi thành BỘ (CAL_SETS): đổi z_cal mà không đổi ba số kia là sai
+    kc: float = 2.358           # % sau 100 ngày cất ở 25 °C, SOC 50%; 🟡 khớp [PLN]
+    Ea_cal: float = 27800.0     # J/mol, 🟡 khớp [PLN] (25 và 50 °C)
     b_soc: float = 0.45         # 🟡 khớp [PLN]
-    z_cal: float = 0.50         # 🔵 0,5–1,0: dữ liệu chỉ dài 8 tháng nên không phân biệt được chắc chắn
+    z_cal: float = 0.50         # 🔵 0,5 / 0,75 / 1,0: dữ liệu chỉ dài 8 tháng nên chưa phân biệt chắc chắn được
     k_cyc: tuple = (1.75, 2.18, 3.56, 6.45)      # % sau 100 chu kỳ đầy ở T_cyc; 🟡 khớp [DOE], không ép Arrhenius ([Di18])
     T_cyc: tuple = (10.0, 25.0, 45.0, 60.0)      # °C
     z_cyc: float = 0.63         # 🟡 khớp [DOE]
@@ -220,6 +221,11 @@ class Params:
         return replace(self, **{g: replace(getattr(self, g), **d) for g, d in groups.items()})
 
 
+# Ba bộ hệ số cất giữ khớp gần tốt như nhau (RMSE 0,57 / 0,61 / 0,68 %), ket_qua/khop_lao_hoa_pin.txt
+CAL_SETS = {z: {"bata.z_cal": z, "bata.kc": k, "bata.Ea_cal": e, "bata.b_soc": b}
+            for z, k, e, b in ((0.5, 2.358, 27800.0, 0.45), (0.75, 1.186, 40600.0, 0.81), (1.0, 0.627, 53600.0, 1.26))}
+
+
 # Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.4). "log" = quét thang logarit.
 HYPER = {
     "aero.e": (0.60, 0.77, "lin"),
@@ -236,7 +242,6 @@ HYPER = {
     "fca.chg_mode": ("kW", "tuong_doi", "cat"),
     "fca.k_env": (1.0, 1.72, "lin"),
     "bata.Ratio": (0.0, 1.0, "lin"),
-    "bata.z_cal": (0.5, 1.0, "lin"),
     "bata.n_dod": (1.0, 3.0, "lin"),
     "bata.q_knee": (8.0, 20.0, "lin"),
     "batt.cp": (912.0, 1168.0, "lin"),
