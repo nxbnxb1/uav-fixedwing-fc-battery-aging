@@ -1,0 +1,7 @@
+3. 48 CHUYẾN 2 h NGẪU NHIÊN MỖI DÒNG
+  shunt, sai số OCV ±5 mV/cell, biên 5%              cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.33, phân vị 5% 0.34 | H2 tb 76.8 g | mức chừa 0.36–0.67 (tb 0.45) | sai số Q đo -3.5…+2.5%
+  shunt, sai số OCV ±20 mV/cell, biên 5%             cho bay 48/48 | đạt 47/48 | SOC thấp nhất 0.29, phân vị 5% 0.32 | H2 tb 77.2 g | mức chừa 0.36–0.72 (tb 0.46) | sai số Q đo -11.1…+9.9%
+  shunt, sai số công suất FC ±2%, biên 5%            cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.32, phân vị 5% 0.34 | H2 tb 76.8 g | mức chừa 0.36–0.67 (tb 0.45) | sai số Q đo -6.1…+4.9%
+  shunt, sai số công suất FC ±10%, biên 5%           cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.31, phân vị 5% 0.32 | H2 tb 77.6 g | mức chừa 0.35–0.70 (tb 0.46) | sai số Q đo -6.1…+4.9%
+  shunt, gió Dryden vừa, biên 5%                     cho bay 48/48 | đạt 42/48 | SOC thấp nhất 0.29, phân vị 5% 0.29 | H2 tb 79.4 g | mức chừa 0.36–0.69 (tb 0.45) | sai số Q đo -6.1…+4.9%
+  shunt, gió Dryden vừa, biên 15%                    cho bay 46/48 | đạt 46/46 | SOC thấp nhất 0.39, phân vị 5% 0.40 | H2 tb 86.7 g | mức chừa 0.46–0.84 (tb 0.60) | sai số Q đo -6.1…+4.9% | không cho bay: 2, trong đó bay vẫn đạt 2

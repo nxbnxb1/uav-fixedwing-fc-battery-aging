@@ -1,0 +1,10 @@
+0. PIN HỤT Ở ĐÂU: FC êm chừa 35%, bay êm, FC 100% ngưỡng (80% do cất), pin mất 15%
+   FC phát tối đa 607 W trên bus, tải hành trình 713 W; SOC chạm 0,35 ở phút 100, cuối hành trình 0.282, sau hạ cánh 0.286
+
+1. 48 CHUYẾN 2 h NGẪU NHIÊN MỖI DÒNG
+  không đo, chừa cố định 35%                         cho bay 48/48 | đạt  4/48 | SOC thấp nhất 0.15, phân vị 5% 0.17 | H2 tb 68.1 g | mức chừa 0.35–0.35 (tb 0.35) | sai số Q đo +2.6…+21.9%
+  không đo, chừa cố định 45%                         cho bay 48/48 | đạt 34/48 | SOC thấp nhất 0.22, phân vị 5% 0.24 | H2 tb 73.9 g | mức chừa 0.45–0.45 (tb 0.45) | sai số Q đo +2.6…+21.9%
+  không đo, chừa cố định 55%                         cho bay 48/48 | đạt 47/48 | SOC thấp nhất 0.28, phân vị 5% 0.31 | H2 tb 79.9 g | mức chừa 0.55–0.55 (tb 0.55) | sai số Q đo +2.6…+21.9%
+  không đo, chừa cố định 65%                         cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.35, phân vị 5% 0.38 | H2 tb 86.0 g | mức chừa 0.65–0.65 (tb 0.65) | sai số Q đo +2.6…+21.9%
+  đo đúng tuyệt đối, biên 0%                         cho bay 48/48 | đạt 47/48 | SOC thấp nhất 0.30, phân vị 5% 0.30 | H2 tb 72.5 g | mức chừa 0.31–0.57 (tb 0.37) | sai số Q đo +0.0…+0.0%
+  đo đúng tuyệt đối, biên 5%                         cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.35, phân vị 5% 0.35 | H2 tb 76.5 g | mức chừa 0.36–0.69 (tb 0.45) | sai số Q đo +0.0…+0.0%

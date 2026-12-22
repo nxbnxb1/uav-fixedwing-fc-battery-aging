@@ -199,6 +199,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Ba20 | Bailey et al. (2020). *Earth Syst. Sci. Data* 12:1759. doi:10.5194/essd-12-1759-2020 (đọc bản thảo mở essd-2020-84); dữ liệu doi:10.5281/zenodo.3701845 | Gió đo bằng UAV cánh bằng BLUECAT5 |
 | Cl22 | Cleary et al. (2022). *Earth Syst. Sci. Data* 14:2129. doi:10.5194/essd-14-2129-2022; dữ liệu doi:10.5281/zenodo.5142491 | Gió đo bằng UAV cánh bằng RAAVEN |
 | PX4 | PX4 Autopilot v1.15.4, `src/lib/tecs/TECS.cpp` và tham số mặc định FW_T_* | Bộ điều khiển độ cao, tốc độ và ga |
+| ACS758 | Allegro MicroSystems, ACS758xCB datasheet, Rev. 20 (3/2025). https://www.allegromicro.com/-/media/files/datasheets/acs758-datasheet.pdf (đọc trọn) | Sai số cảm biến dòng Hall |
+| INA226 | Texas Instruments, INA226 datasheet, SBOS547C (8/2026). https://www.ti.com/lit/ds/symlink/ina226.pdf (đọc trọn) | Sai số đo dòng bằng shunt và đo điện áp |
 
 Đọc một phần, **không dùng**: Deskos et al. (arXiv:1908.00372).
 
