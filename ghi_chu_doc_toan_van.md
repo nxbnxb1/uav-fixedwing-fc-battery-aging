@@ -618,3 +618,17 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Ở 0,8 A/cm²: 0,691 → 0,671 V sau 1000 chu kỳ (−2,9%), phần lớn mất trong 200–300 chu kỳ đầu, sau đó gần như ổn định. Điện áp hồi sau mỗi đêm nghỉ (Fig. 8).
 - Tác giả đoán do nước ứ thoát ra khi nghỉ; không có phép đo trực tiếp. Không tách phần già khi nghỉ.
 - Ý nghĩa: thử liên tục có thể đánh giá sai tuổi thọ của hệ chạy ngắt quãng như UAV. Khác loại stack nên chỉ dùng định tính.
+
+# Đợt đọc 22/12/2026: chiến lược đổi theo tuổi và số lần thay (xe buýt, tàu hoả)
+
+### [Wa19] Wang, Moura, Advani, Prasad 2019, *Int. J. Hydrogen Energy* 44:8479 — đọc trọn (bản của phòng thí nghiệm eCAL, Berkeley)
+- Xe buýt, FC 150 kW, pin 11 kWh. FC già theo mất diện tích xúc tác (ECSA), quy các hệ số Pei 2008 sang ECSA; pin theo Wang 2011. Hết đời khi sụt 10% điện áp ở 0,5 A/cm².
+- Quy hoạch động, hàm chi phí H₂ + suy giảm. Trọng số suy giảm FC 0,01 → 1 kéo tuổi thọ FC từ 1842 lên 4086 h, chi phí chạy giảm 25%, pin già nhanh hơn. FC chạy gần như đều quanh điểm hiệu suất cao.
+- **Càng già càng chuyển về bám tải**, vì tốc độ mất ECSA chậm dần. Tính lại chính sách theo mốc 100–4000 h.
+- Chỉ mô phỏng. Không xét già khi cất kho, không xét còn đủ công suất hay không. Giá theo mục tiêu DOE (40 USD/kW).
+
+### [Ag25] Agati et al. 2025, *Energies* 18:5457 (CC BY) — đọc trọn
+- Tàu hoả lai FC + pin LFP, ba tuyến ở Ý, 20 năm, EMS theo luật. FC già theo bốn điều kiện (họ Pei/Zhao, k = 1,72); pin có phần theo thời gian và theo chu kỳ, hết đời ở 80%.
+- Tuyến phẳng: thay FC 5 lần, pin 3 lần; tuyến đồi và núi: thay FC 23 và 20 lần, vì đổi tải nhiều. Chi phí thay chiếm phần lớn, chi phí năng lượng dưới 0,5 €/km.
+- Pin quá nhỏ làm FC bật/tắt nhiều, già nhanh hơn. Ngưỡng thay cố định, không tối ưu; EMS không đổi theo tuổi.
+- Dùng để đối chiếu: cùng kết luận đổi tải và chi phí thay FC là phần quyết định.

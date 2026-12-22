@@ -66,7 +66,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–26, liền mạch, tất cả đã đọc toàn văn. Bài tiếp theo: **27**.
+**Thư mục `papers/` hiện có:** 1–26, liền mạch, tất cả đã đọc toàn văn. Bài tiếp theo: **30** (27, 28, 29 đang chờ tải, xem mục D).
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 
@@ -195,6 +195,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | MIL | MIL-F-8785C (1980), §3.7 | Gió rối Dryden, gió nền |
 | Ma18 | Madden M.M. (2018). Verifying implementation of the Dryden turbulence model… AIAA Aviation (NTRS 20190000875) | Bộ lọc, rời rạc hoá, tần số cập nhật |
 | BM | Beard R.W., McLain T.W. *Small Unmanned Aircraft: Theory and Practice* (Princeton 2012; bản thảo bổ sung 2025) | Gió trong mô hình 3-DOF |
+| Wa19 | Wang Y., Moura S.J., Advani S.G., Prasad A.K. (2019). Power management system for a fuel cell/battery hybrid vehicle incorporating fuel cell and battery degradation. *Int. J. Hydrogen Energy* 44:8479. doi:10.1016/j.ijhydene.2019.02.003 | Xe buýt: chiến lược tối ưu đổi theo tuổi FC, **theo hướng ngược với đề tài này** (xem mục D) |
+| Ag25 | Agati G., Borello D., Ruvio A., Venturini P. (2025). Fuel cell–battery hybrid trains for non-electrified lines. *Energies* 18:5457. doi:10.3390/en18205457 | Tàu hoả: đếm số lần thay FC và pin trong 20 năm, chi phí thay chiếm phần lớn |
 | CW19 | Cole K., Wickenheiser A. (2019). Spatio-temporal wind modeling for UAV simulations. arXiv:1905.09954 | Vì sao Dryden/von Kármán dùng được cho UAV nhỏ; tổng quan mô hình gió giật |
 | Ba20 | Bailey et al. (2020). *Earth Syst. Sci. Data* 12:1759. doi:10.5194/essd-12-1759-2020 (đọc bản thảo mở essd-2020-84); dữ liệu doi:10.5281/zenodo.3701845 | Gió đo bằng UAV cánh bằng BLUECAT5 |
 | Cl22 | Cleary et al. (2022). *Earth Syst. Sci. Data* 14:2129. doi:10.5194/essd-14-2129-2022; dữ liệu doi:10.5281/zenodo.5142491 | Gió đo bằng UAV cánh bằng RAAVEN |
@@ -206,11 +208,35 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
+*Viết lại 22/12/2026 theo mục đích hiện tại: nguồn **đã** già thì vận hành thế nào và khi nào thay linh kiện nào.*
 
-1. **Chưa có EMS nào cho UAV cánh bằng dùng SOH tích luỹ cả đời (dưới dạng suy giảm vật lý: µV của FC, dung lượng của pin) của cả FC lẫn pin trong vòng lặp điều khiển.** [4] (xe điện) chỉ đưa RUL của pin vào EMS và cập nhật một lần. Gần nhất là [5] (quadrotor): ứng suất FC tích luỹ nằm trong state RL, nhưng bị đặt về 0 mỗi chuyến, và không có lão hoá pin. Q25 có mô hình lão hoá cho cả hai nguồn nhưng chỉ dùng làm chỉ số đánh giá. G23 đưa chi phí lão hoá của cả hai nguồn vào reward, nhưng chỉ tính trong một chuyến bay; SOH không có trong state, nên chính sách không đổi khi hệ đã lão hoá. B19 (2019) cho thấy vấn đề lão hoá hầu như chưa được đề cập. M24 (§5) và A25 (§4.3, §5) đều xác nhận đây là khoảng trống.
-2. **Có đánh đổi giữa tiết kiệm H₂ và lão hoá FC** (Q25, Fig. 18; F16). EMS cần trọng số thích nghi theo SOH và theo mục tiêu nhiệm vụ.
-3. **Lão hoá phụ thuộc lẫn nhau giữa FC và pin** (A25 §5): làm trơn công suất FC sẽ đẩy dòng quá độ sang pin, mà dòng quá độ làm pin lão hoá nhanh (K26b). Chưa bài nào tối ưu đồng thời hai chi phí lão hoá này.
-4. **Thích nghi nhiệm vụ và quỹ đạo theo SOH** cho UAV hydro chưa có nghiên cứu nào (C25). Mẫu RL có điều kiện theo sức khoẻ (M24b) mới chỉ làm cho pin trên multirotor.
-5. **Điều kiện môi trường** (độ cao, độ ẩm, nhiệt độ) làm PEMFC open-cathode của UAV cánh bằng suy giảm mạnh (M24, Bảng 3–4), nhưng chưa được đưa vào EMS.
-6. **Thiếu kiểm chứng thực nghiệm**: các bài đã đọc đều chỉ mô phỏng, trừ L22 có HIL trên mặt đất.
-7. **Chưa có EMS UAV FC/pin nào ghép mô hình nhiệt pin với lão hoá pin.** Q25, G23, K26 cố định nhiệt độ pin; Rostami 2025 chỉ dùng hệ số tuyến tính tuỳ ý. Trong khi đó, chính mô hình lão hoá Arrhenius mà các bài này dùng lại phụ thuộc nhiệt độ (mo_hinh §5.3).
+**Các nghiên cứu gần nhất đã làm tới đâu**
+
+| Bài | Lão hoá FC + pin | Chiến lược đổi khi nguồn già | Còn bay/chạy được không khi già | Già khi cất kho | Khi nào thay |
+|---|---|---|---|---|---|
+| Q25 (UAV VTOL cánh bằng, cùng máy bay) | có, chỉ để đánh giá | không | không | không | không |
+| G23 (UAV cánh bằng) | có, là chi phí trong một chuyến | không (SOH không nằm trong trạng thái) | không | không | không |
+| K26 (UAV bốn cánh quạt) | FC sụt điện áp qua 100 chu kỳ | không | một phần (thời gian bay) | không | không |
+| Wa19 (xe buýt) | có, cả vòng đời | **có** | không | không | tính tới hết đời, không tối ưu ngưỡng |
+| Ag25 (tàu hoả) | có, 20 năm | không | có (ngưỡng SOC) | có, chỉ cho pin | đếm số lần thay, ngưỡng cố định |
+
+**Khoảng trống mà đề tài nhắm tới**
+
+1. **Chưa bài UAV nào (trong các bài đã đọc) coi mức già là điều kiện đầu vào** rồi hỏi: chuyến này còn bay được không, chia tải thế nào, chừa bao nhiêu pin. Các bài UAV hoặc bỏ qua lão hoá, hoặc coi nó là chi phí cần giảm.
+2. **FC già mất công suất cực đại** (đo được −29 đến −42% sau 4,5 năm cất kho, [Zh14]) chưa được nối với an toàn chuyến bay. Khi công suất cực đại xuống dưới tải hành trình, mức chừa pin cố định không còn đủ (mo_hinh §8.16, §8.18).
+3. **Già khi cất kho** gần như vắng mặt trong các bài EMS đã đọc, trong khi UAV nằm kho nhiều hơn bay. Trong mô hình này nó quyết định tuổi thọ pin, và phần lớn tuổi thọ FC khi bay thưa (§8.12, §8.13).
+4. **Khi nào thay linh kiện nào** cho UAV fuel cell, với tiêu chí còn hoàn thành nhiệm vụ thay cho ngưỡng cố định 10%/20%: chưa thấy.
+5. **Gió đo thật bằng UAV cánh bằng** chưa được dùng trong các bài EMS đã đọc; phần lớn dùng tải định sẵn. Bay êm cho kết luận sai về chia tải (§8.14 so với §8.16).
+
+**Chỗ phải bàn kỹ trong bài báo:** [Wa19] kết luận FC càng già thì càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần nên bảo vệ FC ít lợi hơn. Đề tài này kết luận FC già vẫn nên chạy **êm**. Khác nhau vì: (a) mô hình ở đây coi FC già tuyến tính theo thời gian; (b) stack hở catốt nhỏ, FC già không còn đủ công suất cho tải đỉnh; (c) UAV phải giữ pin cho hạ cánh. Cần thử lại với FC già chậm dần (ý 26).
+
+**Khoảng trống cũ vẫn đúng nhưng ngoài phạm vi:** đổi quỹ đạo theo mức già (C25, M24b); kiểm chứng bằng thực nghiệm trên UAV (gần như chưa bài nào có, trừ HIL của L22).
+
+**Chưa kết luận được về tính mới** cho tới khi đọc ba bài năm 2026 dưới đây (mới chỉ thấy tóm tắt, chưa dùng):
+
+| Số | Tài liệu | Vì sao cần |
+|---|---|---|
+| 27 | Dual-layer energy management strategy combining model predictive control and deep reinforcement learning for fuel cell-battery hybrid power systems. *Energy and AI* (2026). doi:10.1016/j.egyai.2026.100944 | EMS có xét sức khoẻ cả hai nguồn |
+| 28 | A physics-guided adaptive frequency-decoupling energy management strategy for multi-source unmanned aerial vehicles. *Green Energy and Intelligent Transportation* (2026). doi:10.1016/j.geits.2026.100465 | FC + pin + siêu tụ trên UAV, chia tần số; gần "FC êm" nhất |
+| 29 | Optimal design and control of a hydrogen fuel cell–lithium battery hybrid power system for unmanned aerial vehicles. *IEEE MESA 2026*. doi:10.1109/MESA70578.2026.11684288 | Thiết kế và điều khiển có chi phí suy giảm của cả hai nguồn |
+

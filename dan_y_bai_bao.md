@@ -1,0 +1,53 @@
+# Dàn ý bài báo (bản nháp 1, 22/12/2026)
+
+**Tên tạm:** Vận hành và thay thế nguồn của UAV cánh bằng dùng fuel cell, pin và siêu tụ khi các nguồn đã lão hoá
+
+**Câu hỏi:** khi fuel cell, pin và siêu tụ đã già tới một mức nào đó, nên bay thế nào, và nên thay linh kiện nào, lúc nào?
+
+## Đóng góp dự kiến
+
+*Chỉ chốt sau khi đọc bài 27, 28, 29 ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D).*
+
+1. **Mô hình lão hoá của đúng loại linh kiện, gồm cả lúc cất kho,** khớp với số đo công bố: pin LCO dạng túi (dữ liệu CALCE), fuel cell hở catốt (ba nguồn đo), siêu tụ cùng mã.
+2. **Quy tắc vận hành theo mức già:** fuel cell chạy êm, pin gánh dao động; mức pin chừa lại hoặc mức gánh tính bằng công thức từ hai phép đo trước chuyến bay.
+3. **Bản đồ quyết định** cho pin già: bay luôn, sấy, dùng siêu tụ, hay thay, theo nhiệt độ.
+4. **Lịch thay** theo tiêu chí còn hoàn thành nhiệm vụ, thay cho ngưỡng cố định 10%/20%.
+
+## Cấu trúc
+
+| Mục | Nội dung chính | Bằng chứng |
+|---|---|---|
+| 1. Mở đầu | UAV nằm kho nhiều hơn bay; các EMS coi lão hoá là chi phí, chưa coi là điều kiện đầu vào | tong_quan mục D |
+| 2. Mô hình | Mugin EV-350, fuel cell, pin có nhiệt độ, siêu tụ, gió, TECS | mo_hinh §1–7 |
+| 3. Lão hoá và đối chiếu số đo | Pin §6.3; fuel cell §6.1; siêu tụ §5.4 | §8.9, §8.12 |
+| 4. Cách vận hành | Bám tải, gánh cố định, FC êm; công thức mức chừa và mức gánh; đo trước bay | §8.16, §8.18–8.20 |
+| 5. Kết quả vận hành | Nguồn mới và già, trong gió đo thật và Dryden; độ nhạy | §8.16–8.20 |
+| 6. Cất cánh khi pin già | Bản đồ nhiệt độ × mức già; vai trò siêu tụ và sấy pin | §8.17, §8.21 |
+| 7. Khi nào thay | Lịch rẻ nhất, độ nhạy theo giá và tốc độ già khi cất | §8.13, §8.15 |
+| 8. Bàn luận | Vì sao khác [Wa19]; siêu tụ có đáng không; hạn chế | tong_quan mục D |
+
+## Hình và bảng chính
+
+1. Sơ đồ hệ nguồn và quy trình đo trước bay → đặt mức chừa → bay → quyết định thay.
+2. Mô hình lão hoá so với số đo (pin, fuel cell).
+3. Công suất và SOC theo thời gian của ba cách bay trong gió đo thật, nguồn già.
+4. Bảng: tỉ lệ chuyến đạt theo cách bay và loại gió.
+5. Bản đồ cất cánh: nhiệt độ × phần trăm dung lượng đã mất.
+6. Chi phí mỗi năm theo cách bay và tần suất bay.
+
+## Điều nói được và chưa nói được
+
+| Nói được | Chưa nói được |
+|---|---|
+| FC êm rẻ hơn bám tải trong mọi trường hợp cả hai đạt nhiệm vụ mà đề tài đã thử | FC êm luôn tốt nhất (chưa thử FC già chậm dần, chưa so với EMS tối ưu như quy hoạch động) |
+| Fuel cell già đáng kể khi cất kho (hai stack độc lập khớp nhau) | Tốc độ già khi vừa bay vừa cất |
+| Siêu tụ mở rộng điều kiện cất cánh | Siêu tụ giảm chi phí (kết quả cho thấy không) |
+| Thay cùng lúc đắt hơn 1–6% | Thay lệch nhau là lợi ích lớn |
+
+## Việc phải xong trước khi viết
+
+1. Đọc bài 27, 28, 29 rồi chốt tính mới.
+2. Thử FC già chậm dần (ý 26), vì [Wa19] kết luận ngược.
+3. So với một mốc tối ưu (quy hoạch động biết trước tải) để biết FC êm còn cách tốt nhất bao xa.
+4. Vẽ các hình chính.
+5. Nếu có thiết bị: đo điện trở và dung lượng một pack LiPo đã dùng, hoặc đường phân cực của một stack hở catốt đã cất lâu.
