@@ -262,7 +262,7 @@ def test_lco_state_accumulates_consistently():
 # ---- Lão hoá FC hở catốt (§6.1, v0.8) ----
 def test_fc_matches_vichard_and_pahon():
     """[Vi20]: 13 µV/cell/h sau 5165 h, 1291 chu kỳ 4 h; [Pa21]: 73 mV/cell sau 2 năm cất ở 20 °C."""
-    for ten in ("co_cat_giu", "khong_cat_giu"):
+    for ten in ("co_cat_giu", "cat_giu_phuc_hoi", "khong_cat_giu"):
         p = P.with_(**FC_SETS[ten])
         d = FCDegradation(p)
         d.start()
@@ -271,6 +271,9 @@ def test_fc_matches_vichard_and_pahon():
         tong = 1291 * d.dV() + 365 * p.fca.v_ngay
         assert tong == pytest.approx(13.0 * 5165, rel=0.10)
     assert 760 * P.fca.v_ngay == pytest.approx(73e3, rel=0.02)
+    # [Zh14] Table 1, 3–5 A, µV/h của stack 63 cell, hai trạng thái
+    assert P.fca.v_ngay == pytest.approx(np.mean([198, 228, 296]) * 24 / 63, rel=0.06)
+    assert FC_SETS["cat_giu_phuc_hoi"]["fca.v_ngay"] == pytest.approx(np.mean([123, 168, 193]) * 24 / 63, rel=0.02)
     d.T_amb_C = 30.0
     nong = d.dV(); d.T_amb_C = 20.0
     assert nong / d.dV() == pytest.approx(1.75)

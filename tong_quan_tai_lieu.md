@@ -66,7 +66,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–24, liền mạch, tất cả đã đọc toàn văn. Bài tiếp theo: **27** (25 và 26 đang chờ tải).
+**Thư mục `papers/` hiện có:** 1–26, liền mạch, tất cả đã đọc toàn văn. Bài tiếp theo: **27**.
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 
@@ -98,13 +98,8 @@ Bài tải đợt 13/12/2026 (đã đọc hết):
 | 22 | Luo Y. et al. (2020). Rapid degradation characteristics of an air-cooled PEMFC stack. *Int. J. Energy Res.* 44:4784–4799. doi:10.1002/er.5266 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Lu20]). Dùng ở mo_hinh §6.1, §8.9 |
 | 23 | Yoo, Park (2024). Study on accelerated stress test and degradation for open cathode stack in polymer electrolyte membrane fuel cell. *J. Power Sources* 624:235580. doi:10.1016/j.jpowsour.2024.235580 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Yo24]). Dùng ở mo_hinh §6.1, §8.9 |
 | 24 | Kötz R., Ruch P.W., Cericola D. (2010). Aging and failure mode of electrochemical double layer capacitors during accelerated constant load tests. *J. Power Sources* 195:923. doi:10.1016/j.jpowsour.2009.08.045 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Ko10]). Dùng ở mo_hinh §6.1, §8.9 |
-
-Cần tải (chưa đọc, chưa dùng số nào):
-
-| Số | Tài liệu | Lý do cần |
-|---|---|---|
-| 25 | Zhan, Guo, Zhu, Li (2014). Natural degradation and stimulated recovery of a proton exchange membrane fuel cell. *Int. J. Hydrogen Energy* 39:12849. doi:10.1016/j.ijhydene.2014.06.073 | Lão hoá FC khi cất kho dài; quyết định khoảng chênh lớn nhất ở mo_hinh §8.15 |
-| 26 | Zhao, Luo, Yang, Chen (2025). Experimental study of PEMFC stack performance degradation considering the shutdown and rest processes. *Int. J. Energy Res.* 2025. doi:10.1155/er/3246950 (truy cập mở, máy chủ chặn tải tự động) | Ảnh hưởng của lần tắt máy và thời gian nghỉ |
+| 25 | Zhan Y., Guo Y., Zhu J., Li L. (2014). Natural degradation and stimulated recovery of a proton exchange membrane fuel cell. *Int. J. Hydrogen Energy* 39:12849. doi:10.1016/j.ijhydene.2014.06.073 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Zh14]). Dùng ở mo_hinh §6.1, §8.15 |
+| 26 | Zhao Y., Luo M., Yang J., et al. (2025). Experimental study of PEMFC stack performance degradation considering the shutdown and rest processes. *Int. J. Energy Res.* 2025:3246950. doi:10.1155/er/3246950 | Đã tải | **Đã đọc toàn văn 22/12/2026** ([Zh25]). Đối chiếu định tính, không cấp hệ số |
 
 Từng định đọc nhưng không có hoặc không còn cần (không đánh số): Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090; Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830; Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref).
 
@@ -157,6 +152,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Tg20 | Trogadas et al. (2020). *Sustainable Energy Fuels*. doi:10.1039/D0SE00943A | Xung ngắn mạch kiểu Horizon làm suy giảm 93 µV/h so với 17 µV/h ở OCV (cell đơn) |
 | Vi20 | Vichard et al. (2020). *Energy Convers. Manag.* 212:112813. doi:10.1016/j.enconman.2020.112813 | Hệ FC hở catốt 1 kW, 5165 h, 1300 lần bật/tắt, 10–30 °C: 11–13 µV/cell/h |
 | Pa21 | Pahon, Jemei, Chabriat, Hissel (2021). *J. Power Sources* 488:229436. doi:10.1016/j.jpowsour.2020.229436 | Stack Ballard hở catốt cất kho 2 năm: −12% công suất ở 20 °C, −20% khi đóng băng/tan băng |
+| Zh14 | Zhan, Guo, Zhu, Li (2014). *Int. J. Hydrogen Energy* 39:12849. doi:10.1016/j.ijhydene.2014.06.073 | Horizon H-300 hở catốt cất kho 4,5 năm: tốc độ già khi cất, phần hồi được |
+| Zh25 | Zhao et al. (2025). *Int. J. Energy Res.* 2025:3246950. doi:10.1155/er/3246950 | Điện áp hồi lại sau khi tắt và nghỉ qua đêm |
 | Lu20 | Luo, Huang, Cheng, Jian (2020). *Int. J. Energy Res.* 44:4784. doi:10.1002/er.5266 | Stack làm mát khí 40 cell bị vận hành sai: −39,6% công suất sau 74,6 h |
 | Yo24 | Yoo, Park (2024). *J. Power Sources* 624:235580. doi:10.1016/j.jpowsour.2024.235580 | Stack Horizon 12 W hở catốt, bật/tắt không purge: −40% sau 1800 lần, hoặc 1000 lần khi có chuyển tải kiểu drone |
 | Ko10 | Kötz, Ruch, Cericola (2010). *J. Power Sources* 195:923. doi:10.1016/j.jpowsour.2009.08.045 | Tuổi thọ đo trên BCAP0350 ở 2,5–3,5 V, 30–85 °C |
