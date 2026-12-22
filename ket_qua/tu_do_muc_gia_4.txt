@@ -1,0 +1,7 @@
+4. 48 CHUYẾN 2 h NGẪU NHIÊN MỖI DÒNG
+  A, bám tải                                         cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.39, phân vị 5% 0.44 | H2 tb 89.5 g | mức chừa 0.31–0.57 (tb 0.37) | sai số Q đo +0.0…+0.0% | 4.86 USD/chuyến | dưới 3,0 V/cell 4 chuyến
+  E, shunt, biên 5%                                  cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.32, phân vị 5% 0.34 | H2 tb 77.0 g | mức chừa 0.36–0.69 (tb 0.45) | sai số Q đo -6.1…+4.9% | 3.69 USD/chuyến | dưới 3,0 V/cell 4 chuyến
+  E*, shunt, biên 5%                                 cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.31, phân vị 5% 0.32 | H2 tb 72.3 g | mức chừa 0.36–0.36 (tb 0.36) | sai số Q đo -6.1…+4.9% | 3.58 USD/chuyến | dưới 3,0 V/cell 4 chuyến
+  E*v, shunt, biên 5%                                cho bay 48/48 | đạt 48/48 | SOC thấp nhất 0.33, phân vị 5% 0.33 | H2 tb 72.4 g | mức chừa 0.36–0.36 (tb 0.36) | sai số Q đo -6.1…+4.9% | 3.59 USD/chuyến | dưới 3,0 V/cell 4 chuyến
+  E*, Hall chỉnh 0, biên 5%                          cho bay 48/48 | đạt 44/48 | SOC thấp nhất 0.28, phân vị 5% 0.29 | H2 tb 72.1 g | mức chừa 0.35–0.36 (tb 0.36) | sai số Q đo -10.7…+9.8% | 3.57 USD/chuyến | dưới 3,0 V/cell 4 chuyến
+  E*v, Hall chỉnh 0, biên 5%                         cho bay 48/48 | đạt 46/48 | SOC thấp nhất 0.29, phân vị 5% 0.30 | H2 tb 72.2 g | mức chừa 0.35–0.36 (tb 0.36) | sai số Q đo -10.7…+9.8% | 3.59 USD/chuyến | dưới 3,0 V/cell 4 chuyến
