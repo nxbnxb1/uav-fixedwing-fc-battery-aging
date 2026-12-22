@@ -34,15 +34,15 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Công suất fuel cell và mức pin theo thời gian của ba cách bay](ket_qua/hinh_1_chuyen_bay_nguon_gia.png)
 
-**Hình 2. Chi phí mỗi chuyến so với mức tối ưu biết trước tải** (gió RAAVEN mạnh).
+**Hình 2. Chi phí mỗi chuyến đắt hơn mức tối ưu bao nhiêu phần trăm** (gió RAAVEN mạnh; mức tối ưu là quy hoạch động biết trước toàn bộ tải).
 
 ![Chi phí mỗi chuyến của ba cách bay so với quy hoạch động](ket_qua/hinh_2_so_voi_toi_uu.png)
 
-**Hình 3. Pin mất bao nhiêu dung lượng thì còn cất cánh được** (trên 3,0 V/cell).
+**Hình 3. Pin già và trời lạnh thì cất cánh thế nào** (tiêu chí: trên 3,0 V/cell; sấy tới 25 °C đạt trong toàn vùng vẽ; mức mất trên 20% ít số đo hơn).
 
 ![Mức mất dung lượng tối đa theo nhiệt độ ngoài trời](ket_qua/hinh_3_cat_canh_khi_pin_gia.png)
 
-**Hình 4. Chi phí mỗi năm theo tần suất bay** (3 stack giá 6.000 USD, lịch thay tốt nhất trong vùng có số đo).
+**Hình 4. Chi phí mỗi năm theo tần suất bay** (3 stack giá 6.000 USD, lịch thay tốt nhất trong vùng có số đo). Phần đậm ứng với fuel cell già 61 µV/cell mỗi ngày khi cất kho, tính cả phần nhạt là 96; riêng bám tải ở 4 chuyến/ngày thì ngược lại.
 
 ![Chi phí mỗi năm theo tần suất bay và cách bay](ket_qua/hinh_4_chi_phi_moi_nam.png)
 
