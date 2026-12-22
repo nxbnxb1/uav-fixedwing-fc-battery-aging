@@ -75,22 +75,28 @@ def chon(Bs, x, s, w, V0):
     return r
 
 
-def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=0.0, chg=1.0, deu=False):
+def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=0.0, chg=1.0, deu=False, z=1.0, doi=None, B2=None):
     """Trả (USD/năm tổng, linh kiện, số lần thay FC, pin mỗi 10 năm, tỉ lệ thời gian không bay được)."""
+    # z < 1: FC già chậm dần, mức già = D0·(phần tuyến tính/D0)^z, giữ nguyên ở D0 = 67 mV, nơi có số đo ([Vi20], [Pa21])
+    D0 = 67.1e3 / Params().fca.dV_EoL
+    cong = lambda a: D0 * (a / D0) ** z if a > 0 else 0.0
+    thang = lambda x: D0 * (x / D0) ** (1 / z) if x > 0 else 0.0
+    # doi: từ mức già FC này trở lên thì đổi sang bảng B2 (cách bay khác)
+    bang = lambda x: B2 if doi is not None and x >= doi else B
     p = Params().with_(**{**FC_SETS[bo], "bata.ngay_moi_chuyen": ngay})
     dt = max(5.0, ngay)
     n = dt / ngay
-    fc, kho, pin = 0.0, 0.0, LCODegradation(p)                   # kho: phần của fc do cất
+    fc, fa, kho, pin = 0.0, 0.0, 0.0, LCODegradation(p)                   # kho: phần của fc do cất
     nf, nb, h2, lk = 1, 1, 0.0, 0.0
     df, db = min(tf, 2.0), tb                                     # mức già lúc thay gần nhất, để tính giá trị còn lại
     t = 0.0
     while t < nam * 365:
         thay_f, thay_b = fc >= tf, pin.S_loss >= tb
-        w = 0.0 if deu or not fc else kho / fc
-        r = chon(B, 0.0 if thay_f else fc, 0.0 if thay_b else pin.S_loss, w, V0)
+        w = 0.0 if deu or not fa else kho / fa
+        r = chon(bang(0.0 if thay_f else fc), 0.0 if thay_f else fc, 0.0 if thay_b else pin.S_loss, w, V0)
         if not be(r, V0):                                             # ngưỡng chưa tới nhưng không còn bay được
             for f2, b2 in ((thay_f, True), (True, thay_b), (True, True)):
-                r = chon(B, 0.0 if f2 else fc, 0.0 if b2 else pin.S_loss, w, V0)
+                r = chon(bang(0.0 if f2 else fc), 0.0 if f2 else fc, 0.0 if b2 else pin.S_loss, w, V0)
                 if be(r, V0):
                     thay_f, thay_b = f2, b2
                     break
@@ -98,22 +104,23 @@ def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=
                 return None                                       # mới tinh cũng không bay được
         if cung_luc and (thay_f or thay_b):
             thay_f = thay_b = True
-            r = chon(B, 0.0, 0.0, 0.0, V0)
+            r = chon(bang(0.0), 0.0, 0.0, 0.0, V0)
         if t > 0:
             nf, nb = nf + thay_f, nb + thay_b
             df, db = (fc if thay_f else df), (pin.S_loss if thay_b else db)
         if thay_f:
-            fc = kho = 0.0
+            fc = fa = kho = 0.0
         if thay_b:
             pin = LCODegradation(p)
-        fc += (n * ((r[3] - (1 - chg) * r[6]) * p.fca.k_dung + xau) + dt * p.fca.v_ngay) / p.fca.dV_EoL
+        fa += (n * ((r[3] - (1 - chg) * r[6]) * p.fca.k_dung + xau) + dt * p.fca.v_ngay) / p.fca.dV_EoL
         kho += dt * p.fca.v_ngay / p.fca.dV_EoL
+        fc = cong(fa)
         pin.apply_mission(n * r[4], r[1], 0, 0, T=r[5], n=n)
         h2 += n * r[0] * GIA_H2
         t += dt
     y = t / 365
     # trừ phần giá trị còn lại của linh kiện đang dùng để các lịch so được với nhau
-    lk = (nf - max(0, 1 - fc / max(df, 1e-9))) * gia_fc + (nb - max(0, 1 - pin.S_loss / max(db, 1e-9))) * GIA_PIN
+    lk = (nf - max(0, 1 - fa / max(thang(df), 1e-9))) * gia_fc + (nb - max(0, 1 - pin.S_loss / max(db, 1e-9))) * GIA_PIN
     return (lk + h2) / y, lk / y, 10 * (nf - 1) / y, 10 * (nb - 1) / y
 
 
