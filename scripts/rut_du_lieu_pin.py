@@ -26,6 +26,23 @@ def tai(u, f):
             time.sleep(5)
 
 
+def dien_tro(wb, ch):
+    """(V nghỉ − V sau 100–140 s xả)/I ở lần xả cuối, mΩ. Gồm cả phần sụt OCV do xả ~2% nên chỉ dùng để so tăng/giảm."""
+    try:
+        s = [x for x in wb.sheet_names if re.match(rf"Channel_{ch}(_|$)", x)]
+        d = [x for y in s for x in wb.get_sheet_by_name(y).to_python()[1:]]
+        h = [str(x).strip() for x in wb.get_sheet_by_name(s[0]).to_python()[0]]
+        a = np.array([[float(x[h.index(k)]) for k in ("Step_Time(s)", "Voltage(V)", "Current(A)")] for x in d if x[h.index("Current(A)")] != ""])
+        k = [i for i in range(1, len(a)) if a[i, 2] < -0.5 and a[i - 1, 2] > -0.05]
+        for i in k[::-1]:
+            j = [m for m in range(i, min(i + 20, len(a))) if 100 <= a[m, 0] <= 140]
+            if j and abs(a[i - 1, 2]) < 0.01 and a[i - 1, 1] > 4.2:
+                return 1e3 * (a[i - 1, 1] - a[j[0], 1]) / -a[j[0], 2]
+    except Exception:
+        pass
+    return np.nan
+
+
 def doc(a):
     """Trả [(cell, chu kỳ, dung lượng xả Ah, điện áp xả trung bình V, sheet)] của một file xlsx."""
     f, ten = a
@@ -53,7 +70,7 @@ def doc(a):
                 q += [(float(x[iq]), float(x[ie])) for x in d[1:] if x[iq] not in ("", None) and float(x[iq]) > 0.3]
             if q:
                 Q, E = q[-1]                       # chu kỳ đo sau cùng (sau khi đã sạc bằng quy trình chuẩn)
-                kq.append((cell, n, Q, E / Q, len(q)))
+                kq.append((cell, n, Q, E / Q, dien_tro(wb, ch)))
     except Exception as e:
         return [("LOI", ten, repr(e)[:150])]
     return kq
@@ -74,18 +91,18 @@ def calce():
     kq = sorted(r for r in kq if r[0] != "LOI")
     with open(os.path.join(OUT, "du_lieu_pin_calce.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["cell", "dieu_kien", "T_C", "C_xa", "C_cat_sac", "chu_ky", "Q_Ah", "V_xa_tb"])
-        for c, n, Q, V, _ in kq:
+        w.writerow(["cell", "dieu_kien", "T_C", "C_xa", "C_cat_sac", "chu_ky", "Q_Ah", "V_xa_tb", "R_120s_mOhm"])
+        for c, n, Q, V, Rx in kq:
             dk = (c - 1) // 8 + 1
             w.writerow([c, dk, (10, 25, 45, 60)[(dk - 1) // 6], (0.7, 1, 2)[((dk - 1) % 6) // 2],
-                        (0.2, 0.025)[(dk - 1) % 2], n, f"{Q:.4f}", f"{V:.4f}"])
+                        (0.2, 0.025)[(dk - 1) % 2], n, f"{Q:.4f}", f"{V:.4f}", f"{Rx:.2f}"])
     print("số dòng", len(kq), "số cell", len({r[0] for r in kq}), "chu kỳ", sorted({r[1] for r in kq}))
     for dk in range(1, 25):
         s = {}
         for c, n, Q, V, _ in kq:
             if (c - 1) // 8 + 1 == dk:
-                s.setdefault(n, []).append(Q)
-        print(dk, " ".join(f"{n}:{np.median(v):.3f}({len(v)})" for n, v in sorted(s.items())))
+                s.setdefault(n, []).append((Q, _))
+        print(dk, " ".join(f"{n}:{np.median([x[0] for x in v]):.3f}/{np.nanmedian([x[1] for x in v]):.0f}({len(v)})" for n, v in sorted(s.items())))
 
 
 def polito():
