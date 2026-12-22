@@ -46,21 +46,22 @@ def dat(r, V=3.0):
 def main():
     C = ems.ChiaTai
     with ProcessPoolExecutor() as ex:
-        ra("1. LỌC DAO ĐỘNG DO GIÓ (2 h, pin gánh 220 W, FC chỉ bám tải đổi chậm hơn 60 s; pin mất 10%)")
+        ra("1. LỌC DAO ĐỘNG DO GIÓ (2 h, pin gánh 220 W, FC êm; pin mất 10%)")
         cf = [("không siêu tụ", he()), ("1P, lọc 20 s", he(1, tau=20.0)), ("2P, lọc 20 s", he(2, tau=20.0)), ("2P, lọc 60 s", he(2, tau=60.0))]
         G = ["RAAVEN mạnh", "BLUECAT5 mạnh", "Dryden mạnh"]
-        v = [(p, 10.0, 0.5, 0.0, dict(t_cruise=7200, h_cruise=100.0), C(P_pin=220.0, tau=60.0), g) for g in G for _, p in cf]
+        v = [(p, 10.0, 0.5, 0.0, dict(t_cruise=7200, h_cruise=100.0), C(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=0.35), g) for g in G for _, p in cf]
         for (g, t), r in zip([(g, t) for g in G for t, _ in cf], ex.map(chay, v)):
             ra(f"  {g:14s} {t:14s} H2 {r['H2_g']:5.1f} g | pin quay vòng {r['Ah_throughput']:5.1f} Ah | pin nóng nhất {r['T_bat_max_K'] - 273.15:4.1f} °C | {r['V_bat_min'] / 6:.2f} V/cell | "
                f"siêu tụ {r.get('sc_E_Wh', 0):5.1f} Wh, già thêm {1e6 * r.get('sc_dSoA', 0):5.1f}e-6 | {dat(r)}")
         ra("\n2. CẤT CÁNH THEO NHIỆT ĐỘ NGÀY: điện áp pin thấp nhất (V/cell); * = siêu tụ cạn")
         T = (-20.0, -10.0, 0.0, 15.0)
         cf = [("không siêu tụ", he()), ("1P, 4C", he(1)), ("2P, 4C", he(2)), ("2P, 3,5C", he(2, C_lim=3.5)), ("3P, 3,5C", he(3, C_lim=3.5))]
+        cf.append(("không siêu tụ, sấy pin lên 25 °C", "say"))
         for s in (0.0, 15.0, 25.0):
             for t, p in cf:
-                R = list(ex.map(chay, [(p, s, 0.0, 0.0, dict(t_cruise=300, dT=x), C(), "êm") for x in T]))
-                ra(f"  pin mất {s:2.0f}% | {t:14s} " + "  ".join(f"{15 + x:4.0f} °C: {r['V_bat_min'] / 6:4.2f}{'*' if r.get('t_sc_short_s') else ' '}{'(quá tải)' if r['t_bat_infeasible_s'] else ''}" for x, r in zip(T, R)))
-        ra("\n3. THAY MỘT PHẦN PIN BẰNG SIÊU TỤ (chuyến 2 h, RAAVEN mạnh; pin gánh tối đa mà SOC ≥ 0,33)")
+                R = list(ex.map(chay, [(p if p != "say" else he().with_(**{"batt.dT0": max(0.0, 10.0 - x)}), s, 0.0, 0.0, dict(t_cruise=300, dT=x), C(), "êm") for x in T]))
+                ra(f"  pin mất {s:2.0f}% | {t:33s} " + "  ".join(f"{15 + x:4.0f} °C: {r['V_bat_min'] / 6:4.2f}{'*' if r.get('t_sc_short_s') else ' '}{'(quá tải)' if r['t_bat_infeasible_s'] else ''}" for x, r in zip(T, R)))
+        ra("\n3. THAY MỘT PHẦN PIN BẰNG SIÊU TỤ (chuyến 2 h, RAAVEN mạnh; FC êm; pin gánh tối đa mà SOC ≥ 0,31)")
         for s, fc in ((0.0, 0.0), (15.0, 1.0)):
             ra(f"  Pin mất {s:.0f}%, FC {fc * 100:.0f}% ngưỡng")
             cf = [(k, n) for k in (1.0, 0.75, 0.5, 0.375) for n in (0, 2, 3)]
@@ -78,8 +79,8 @@ def main():
 
 def toi_uu(a):
     p, s, fc = a
-    f = lambda P: chay((p, s, fc, 0.0, dict(t_cruise=7200, h_cruise=100.0), ems.ChiaTai(P_pin=P), "RAAVEN mạnh"))
-    P = ems.tim_P_pin(f, P_max=300.0, n=5)
+    f = lambda P: chay((p, s, fc, 0.0, dict(t_cruise=7200, h_cruise=100.0), ems.ChiaTai(P_pin=P, tau=60.0, hoi=True, SOC_giu=0.35), "RAAVEN mạnh"))
+    P = ems.tim_P_pin(f, P_max=300.0, SOC_dich=0.31, n=5)
     return P, f(P)
 
 

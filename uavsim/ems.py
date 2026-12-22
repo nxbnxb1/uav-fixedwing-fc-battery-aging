@@ -44,6 +44,8 @@ class ChiaTai(LoadFollowing):
     SOC_giu: float = 0.32       # 🟡 ngưỡng hạ cánh 0,30 ([Ku18]) cộng 0,02 cho pha hạ cánh
     tau: float = 0.0            # s, > 0: FC chỉ bám phần tải đổi chậm hơn tau, pin (và siêu tụ) gánh dao động nhanh
     sai_Q: float = 1.0          # dung lượng bộ quản lý pin tin là có / dung lượng thật; SOC đọc được tính từ số này
+    hoi: bool = False           # True: pin xuống dưới SOC_giu thì FC phát dư để nạp lại (tối đa P_hoi), thay vì chỉ thôi gánh
+    P_hoi: float = 220.0        # W
     name: str = "chia_tai"
 
     def __post_init__(self):
@@ -56,7 +58,12 @@ class ChiaTai(LoadFollowing):
             x = min(P_load, P_rated_total * eta_dc)
             self._lp = x if self._lp is None or P_load > 2 * P_rated_total else self._lp + (x - self._lp) * dt / (self.tau + dt)
             P_load = self._lp
-        P = P_load - (self.P_pin if soc > self.SOC_giu else 0.0)
+        if self.hoi:
+            x = (soc - self.SOC_giu) / 0.02
+            P_b = self.P_pin * min(x, 1.0) if x > 0 else self.P_hoi * max(x, -1.0)
+        else:
+            P_b = self.P_pin if soc > self.SOC_giu else 0.0
+        P = P_load - P_b
         return super().__call__(max(P, 0.0), soc, P_prev, dt, P_rated_total, eta_dc)
 
 

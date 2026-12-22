@@ -6,7 +6,9 @@ Cách làm:
     (thay cái rẻ nhất đủ làm bay lại được). Mỗi linh kiện già làm linh kiện kia đổi cách làm việc, qua bảng ở bước 1.
  Vùng có số đo: FC tới khoảng 120% ngưỡng ([Vi20] 67 mV, [Pa21] 73 mV); pin tới 20%. Xa hơn là ngoại suy.
  3. Quét ngưỡng thay, lấy chi phí mỗi năm thấp nhất (linh kiện + H2).
-Cách bay: A = bám tải; B = pin gánh 220 W suốt chuyến (§8.14). Có hoặc không có siêu tụ 10S2P giữ pin dưới 4C.
+Cách bay: A = bám tải; B = pin gánh 220 W suốt chuyến (§8.14); E = "FC êm" (§8.16). Có hoặc không có siêu tụ 10S2P giữ pin dưới 4C
+(với E thì siêu tụ còn lọc dao động dưới 20 s). Mọi chuyến bay trong gió đo thật (RAAVEN vừa), ở 100 m.
+Cả ba linh kiện đều già khi cất kho; trường hợp FC không già khi cất chỉ còn là phép thử độ nhạy.
 Siêu tụ thay theo thời gian cất (V giữ 2,52 V, 25 °C), không tính ảnh hưởng của siêu tụ già lên chuyến bay (§8.14 mục 3: 4C vẫn đủ).
 """
 import itertools
@@ -15,7 +17,9 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np  # noqa: E402
+from bay_trong_gio import gio  # noqa: E402
 from uavsim import Params, Scenario, System, build_profile, ems, run_mission, with_supercap  # noqa: E402
 from uavsim.battery import LCODegradation  # noqa: E402
 from uavsim.params import FC_SETS  # noqa: E402
@@ -27,14 +31,19 @@ GIA_H2, GIA_PIN, GIA_SC = 35.47e-3, 579.82 * 1.1, 20 * 10.64      # USD/g, USD, 
 NAM_SC = (5.8, 22.3)                                                # tuổi thọ siêu tụ, §8.13
 
 
+HO = {}
+
+
 def o(a):
     cach, sc, x, s = a
     p = Params().with_(**{**FC_SETS["khong_cat_giu"], "fc.H2_mass": 400.0})      # đủ H2 để biết lượng cần
-    p = with_supercap(p, 2, C_lim=4.0) if sc else p
+    p = with_supercap(p, 2, C_lim=4.0, tau_loc=20.0 if cach == "E" else 0.0) if sc else p
+    if sc not in HO:
+        HO[sc] = build_profile(p, Scenario(t_cruise=7200, h_cruise=100.0, gio=gio("RAAVEN vừa")))
     y = System(p)
     y.fc_dV, y.bat_aging.S_loss, y.bat_aging.R_inc = x * p.fca.dV_EoL, s, r_Q * s
-    r = run_mission(y, build_profile(p, Scenario(t_cruise=7200)), ems.ChiaTai(P_pin=220.0 if cach == "B" else 0.0), record=False)[1]
-    return [r["H2_g"], r["SOC_min"], 0.0 if r["t_bat_infeasible_s"] else r["V_bat_min"] / 6, r["fc_dV_uV"], r["Ah_throughput"], r["T_eq_S_K"]]
+    r = run_mission(y, HO[sc], ems.ChiaTai(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=0.35) if cach == "E" else ems.ChiaTai(P_pin=220.0 if cach == "B" else 0.0), record=False)[1]
+    return [r["H2_g"], r["SOC_min"], 0.0 if r["t_bat_infeasible_s"] else r["V_bat_min"] / 6, r["fc_dV_uV"], r["Ah_throughput"], r["T_eq_S_K"], r["fc_breakdown_uV"]["chuyen_tai"]]
 
 
 def tra(B, x, s):
@@ -44,7 +53,7 @@ def tra(B, x, s):
     return (1 - u) * (1 - v) * B[i, j] + u * (1 - v) * B[i + 1, j] + (1 - u) * v * B[i, j + 1] + u * v * B[i + 1, j + 1]
 
 
-def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=0.0):
+def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=0.0, chg=1.0):
     """Trả (USD/năm tổng, linh kiện, số lần thay FC, pin mỗi 10 năm, tỉ lệ thời gian không bay được)."""
     p = Params().with_(**{**FC_SETS[bo], "bata.ngay_moi_chuyen": ngay})
     dt = max(5.0, ngay)
@@ -75,7 +84,7 @@ def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=
             fc = 0.0
         if thay_b:
             pin = LCODegradation(p)
-        fc += (n * (r[3] * p.fca.k_dung + xau) + dt * p.fca.v_ngay) / p.fca.dV_EoL
+        fc += (n * ((r[3] - (1 - chg) * r[6]) * p.fca.k_dung + xau) + dt * p.fca.v_ngay) / p.fca.dV_EoL
         pin.apply_mission(n * r[4], r[1], 0, 0, T=r[5], n=n)
         h2 += n * r[0] * GIA_H2
         t += dt
@@ -90,12 +99,12 @@ def main():
 
     def ra(x=""):
         print(x, flush=True); L.append(x)
-    K = [(c, sc) for c in "AB" for sc in (False, True)]
+    K = [(c, sc) for c in "ABE" for sc in (False, True)]
     viec = [(c, sc, x, s) for c, sc in K for x in FCX for s in BX]
     with ProcessPoolExecutor() as ex:
         kq = list(ex.map(o, viec, chunksize=4))
-    T = {k: np.array(kq[i * 20:(i + 1) * 20]).reshape(5, 4, 6) for i, k in enumerate(K)}
-    ten = {k: f"{'bám tải' if k[0] == 'A' else 'pin gánh 220 W'}, {'có' if k[1] else 'không'} siêu tụ" for k in K}
+    T = {k: np.array(kq[i * 20:(i + 1) * 20]).reshape(5, 4, 7) for i, k in enumerate(K)}
+    ten = {k: f"{dict(A='bám tải', B='pin gánh 220 W', E='FC êm')[k[0]]}, {'có' if k[1] else 'không'} siêu tụ" for k in K}
     ra("1. NHIỆM VỤ 2 h CÒN BAY ĐƯỢC KHÔNG, theo mức già (hàng: FC % ngưỡng 10% điện áp; cột: pin mất 0 / 10 / 20 / 30%)")
     for k in K:
         ra(f"  {ten[k]}")
@@ -109,7 +118,7 @@ def main():
     TF, TB = (0.5, 0.75, 1.0, 1.2, 1.5, 2.0), (10.0, 15.0, 20.0, 25.0, 30.0)
     ra("\n2. LỊCH THAY (USD mỗi năm, gồm H2). Giá FC: 3 stack × 2.000 USD (stack rời) và 3 × 2.915 USD (trọn bộ)")
     for ngay, tn in ((1.0, "mỗi ngày 1 chuyến"), (0.25, "mỗi ngày 4 chuyến"), (7.0, "mỗi tuần 1 chuyến")):
-        for bo, tb_ in (("co_cat_giu", "FC có già khi cất"), ("khong_cat_giu", "FC không già khi cất")):
+        for bo, tb_ in (("co_cat_giu", "cả ba đều già khi cất"),):
             for gia in (6000.0, 8745.0):
                 ra(f"\n  {tn}; {tb_}; FC {gia:.0f} USD")
                 for k in K:
@@ -132,6 +141,9 @@ def main():
             dong.append(f"ngưỡng {V0} V/cell: " + (f"{min(z[0] for z in q):.0f}" if q else "không bay được"))
         q = [vong_doi(T[k], "co_cat_giu", 1.0, f, b, 6000.0, xau=80.0) for f, b in itertools.product(TF[:4], TB[:3])]
         dong.append(f"tắt FC sai cách (+80 µV mỗi chuyến): {min(z[0] for z in q if z):.0f}")
+        for t, bo, chg in (("đổi tải không hại FC", "co_cat_giu", 0.0), ("đổi tải hại gấp đôi", "co_cat_giu", 2.0), ("FC không già khi cất", "khong_cat_giu", 1.0)):
+            q = [vong_doi(T[k], bo, 1.0, f, b, 6000.0, chg=chg) for f, b in itertools.product(TF[:4], TB[:3])]
+            dong.append(f"{t}: " + (f"{min(z[0] for z in q if z):.0f}" if any(q) else "không bay được"))
         ra(f"  {ten[k]:32s} " + " | ".join(dong))
     open(OUT, "w", encoding="utf-8").write("\n".join(L) + "\n")
 

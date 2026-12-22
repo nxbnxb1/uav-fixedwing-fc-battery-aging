@@ -1,6 +1,7 @@
 """Bay thử 2 h trong gió: gió đo thật (RAAVEN, BLUECAT5) và Dryden (MIL-F-8785C) nhẹ/vừa/mạnh ở 100 m (mo_hinh §8.16).
 
-So ba cách chia tải: A bám tải; B pin gánh 220 W, FC bám phần còn lại; E như B nhưng FC chỉ bám phần đổi chậm hơn 60 s ("FC êm").
+So ba cách chia tải: A bám tải; B pin gánh 220 W, FC bám phần còn lại; E "FC êm": như B nhưng FC chỉ bám phần đổi chậm hơn 60 s,
+và khi pin xuống tới mức dự trữ 0,35 thì FC phát dư để nạp lại.
 Thử thêm: nguồn đã già, bộ quản lý pin tin sai dung lượng, độ chặt của bộ điều khiển bay.
 """
 import os
@@ -47,7 +48,7 @@ def bay(a):
     ten, cach, fc, s, sai = a
     y = System(P)
     y.fc_dV, y.bat_aging.S_loss, y.bat_aging.R_inc = fc * P.fca.dV_EoL, s, 3.3 * s
-    e = ems.ChiaTai(P_pin=0.0 if cach == "A" else 220.0, tau=60.0 if cach == "E" else 0.0, sai_Q=sai)
+    e = ems.ChiaTai(P_pin=220.0, tau=60.0, sai_Q=sai, hoi=True, SOC_giu=0.35) if cach == "E" else ems.ChiaTai(P_pin=0.0 if cach == "A" else 220.0, sai_Q=sai)
     r = run_mission(y, build_profile(P, Scenario(t_cruise=H, h_cruise=100.0, gio=gio(ten))), e, record=False)[1]
     loi = [x for x, c in ((f"hết H2 phút {(r['t_h2_empty_s'] or 0) / 60:.0f}", r["t_h2_empty_s"] is not None), (f"SOC {r['SOC_min']:.2f}", r["SOC_min"] < 0.30),
                           (f"{r['V_bat_min'] / 6:.2f} V/cell", r["V_bat_min"] / 6 < 3.0)) if c]
@@ -73,10 +74,11 @@ def main():
         ds = ["êm", "RAAVEN mạnh", "BLUECAT5 mạnh", "Dryden vừa", "Dryden mạnh"]
         for t, k in zip([(g, c) for g in ds for c in "ABE"], ex.map(bay, [(g, c, 1.0, 15.0, 1.0) for g in ds for c in "ABE"])):
             ra(f"  {t[0]:14s} {t[1]}: " + dong(k))
-        ra("\n4. BIẾT SAI DUNG LƯỢNG PIN (cách B, RAAVEN mạnh, FC 50% ngưỡng, pin thật đã mất 15%)")
+        ra("\n4. BIẾT SAI DUNG LƯỢNG PIN (RAAVEN mạnh, FC 50% ngưỡng, pin thật đã mất 15%)")
         S = [(1 / 0.85, "tin là pin còn mới"), (1.10, "tin cao hơn thật 10%"), (1.05, "cao hơn 5%"), (1.0, "biết đúng"), (0.95, "thấp hơn 5%"), (0.90, "thấp hơn 10%")]
-        for (x, t), k in zip(S, ex.map(bay, [("RAAVEN mạnh", "B", 0.5, 15.0, x) for x, _ in S])):
-            ra(f"  {t:22s}: " + dong(k))
+        v = [(c, x, t) for c in "BE" for x, t in S]
+        for (c, x, t), k in zip(v, ex.map(bay, [("RAAVEN mạnh", c, 0.5, 15.0, x) for c, x, _ in v])):
+            ra(f"  {c} {t:22s}: " + dong(k))
     open(os.path.join(G, "bay_trong_gio.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
 
 
