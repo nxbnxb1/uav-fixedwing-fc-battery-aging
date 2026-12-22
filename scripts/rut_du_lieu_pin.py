@@ -27,8 +27,8 @@ def doc(a):
     try:
         wb = CalamineWorkbook.from_filelike(io.BytesIO(zipfile.ZipFile(f).read(ten)))
         info = [r for r in wb.get_sheet_by_name("Global_Info").to_python()]
-        i0 = next(i for i, r in enumerate(info) if "Sample No" in [str(x).strip() for x in r])
-        h = [str(x).strip() for x in info[i0]]
+        i0 = next(i for i, r in enumerate(info) if any(str(x).strip().startswith("Sample No") for x in r))
+        h = [str(x).strip().rstrip(".") for x in info[i0]]
         cs, cc = h.index("Sample No"), h.index("Channel")
         m = re.search(r"/(\d+) ?[Cc]apacity/", ten)
         n = int(m[1]) if m else 0
@@ -133,4 +133,108 @@ def polito():
         if r[1] in (1, 4, 7): print(*r)
 
 
-{"calce": calce, "polito": polito}[sys.argv[1]]()
+def doc_pln(a):
+    """Dung lượng cell PLN sau cất kho: [(cell, ngày, Q)]. Ánh xạ kênh → cell nằm trong ô Comments của sheet Info."""
+    f, ten = a
+    from python_calamine import CalamineWorkbook
+    kq = []
+    try:
+        wb = CalamineWorkbook.from_filelike(io.BytesIO(zipfile.ZipFile(f).read(ten)))
+        txt = " ".join(str(x) for r in wb.get_sheet_by_name("Info").to_python() for x in r if "PLN" in str(x) and "Ch" in str(x))
+        mp = {int(c): int(p) for c, p in re.findall(r"[Cc][Hh]\s*-?\s*(\d+)\s*[:,]?\s*PLN\s*[-_]?\s*(\d+)", txt)}
+        for s in wb.sheet_names:
+            m = re.match(r"Channel_1-0*(\d+)", s)
+            if not m:
+                continue
+            d = wb.get_sheet_by_name(s).to_python()
+            h = [str(x).strip() for x in d[0]]
+            iq, idt, ic = h.index("Discharge_Capacity(Ah)"), h.index("Date_Time"), h.index("Cycle_Index")
+            q = {}
+            for r in d[1:]:
+                if isinstance(r[iq], float):
+                    q[r[ic]] = max(q.get(r[ic], 0), r[iq])
+            kq.append((mp.get(int(m[1]), -1), str(d[1][idt])[:10], [round(v, 4) for v in q.values()], ten))
+    except Exception as e:
+        return [("LOI", ten, repr(e)[:150])]
+    return kq
+
+
+def pln():
+    subprocess.run([sys.executable, "-m", "pip", "-q", "install", "python-calamine"], check=True)
+    from python_calamine import CalamineWorkbook
+    from concurrent.futures import ThreadPoolExecutor
+    import urllib.parse
+    G = "https://web.calce.umd.edu/batteries/data/"
+    F = {"idx": "pln/PLN_Number_SOC_Temp_StoragePeriod.zip", "q0": "pln/Capacity Characterization_Initialization.zip",
+         "z0": "pln/Impedance Characterization_Initialization.zip"}
+    F.update({f"q{T}": f"pln/Capacity_{T}C.zip" for T in (-40, -5, 25, 50)})
+    F.update({f"z{T}": f"pln/Impedance_{T}C.zip" for T in (-40, -5, 25, 50)})
+    F["q25"] = "pl/Capacity_25C.zip"
+
+    def lay(k):
+        for u in (F[k], F[k].replace("pl/", "pln/")):
+            try:
+                tai(G + urllib.parse.quote(u), f"/tmp/{k}.zip")
+                return k
+            except Exception as e:
+                print(k, u, e)
+    ok = [k for k in ThreadPoolExecutor(6).map(lay, F) if k]
+    z = zipfile.ZipFile("/tmp/idx.zip")
+    d = CalamineWorkbook.from_filelike(io.BytesIO(z.read(z.namelist()[0]))).get_sheet_by_name("Sheet1").to_python()
+    idx = {int(r[0]): r[1:6] for r in d[1:] if isinstance(r[0], float)}
+    viec = [(k, f"/tmp/{k}.zip", x) for k in ok if k[0] == "q" for x in zipfile.ZipFile(f"/tmp/{k}.zip").namelist() if x.lower().endswith(("xls", "xlsx"))]
+    with ProcessPoolExecutor() as ex:
+        kq = list(ex.map(doc_pln, [v[1:] for v in viec]))
+    rows = []
+    for v, k in zip(viec, kq):
+        for r in k:
+            if r[0] == "LOI":
+                print(r)
+                continue
+            i = idx.get(r[0], ["?"] * 5)
+            rows.append(["Q", v[0][1:], r[0], i[0], i[1], i[2], r[1], max(r[2], default=0), i[3], v[2].split("/")[-1]])
+    for k in ok:
+        if k[0] != "z":
+            continue
+        zz = zipfile.ZipFile(f"/tmp/{k}.zip")
+        for x in zz.namelist():
+            m = re.search(r"PLN[_ -]?(\d+)", x.split("/")[-1])
+            if not x.lower().endswith("csv") or not m:
+                continue
+            try:
+                a = np.array([[float(y) for y in l.split(",")[:2]] for l in zz.read(x).decode("latin1").splitlines() if l.count(",") >= 2 and re.match(r"\s*[\d.]", l)])
+                R1 = np.interp(1.0, a[:, 0], a[:, 1])
+            except Exception as e:
+                print("loi", x, e)
+                continue
+            i = idx.get(int(m[1]), ["?"] * 5)
+            rows.append(["R", k[1:], int(m[1]), i[0], i[1], i[2], x.split("/")[-1][:10], round(R1 * 1e3, 3), "", "/".join(x.split("/")[1:])])
+    with open(os.path.join(OUT, "du_lieu_pin_calce_cat_kho.csv"), "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["loai", "lo_do", "cell", "SOC", "T_C", "chu_ky_do", "ngay", "gia_tri", "Q0_bang", "file"]); w.writerows(rows)
+    print(len(rows), "dòng; cell không rõ:", sum(r[2] == -1 for r in rows))
+    for r in rows[::25]:
+        print(r)
+
+
+def pl():
+    """PL: sạc xả nông. File .mat chứa bảng MATLAB nên cần thư viện mat-io."""
+    subprocess.run([sys.executable, "-m", "pip", "-q", "install", "mat-io", "pandas"], check=True)
+    tai("https://web.calce.umd.edu/batteries/data/pl/SOC_40-60_2C.zip", "/tmp/p.zip")
+    z = zipfile.ZipFile("/tmp/p.zip"); print(z.read([x for x in z.namelist() if x.endswith("txt")][0]).decode("latin1")[-900:])
+    n = [x for x in z.namelist() if x.endswith("mat")][0]
+    open("/tmp/p.mat", "wb").write(z.read(n))
+    import matio
+    d = matio.load_from_mat("/tmp/p.mat")
+    for k, v in d.items():
+        if k[0] == "_":
+            continue
+        v = np.asarray(v, object); print(k, v.shape)
+        for r in v[:60]:
+            t = r[-1]
+            print(str(r[0])[:80], "|", str(r[1])[:40], "|", type(t).__name__, getattr(t, "shape", None))
+        for r in v[:4]:
+            if hasattr(r[-1], "columns"):
+                print(r[-1].columns.tolist()); print(r[-1].head(2).to_string()); print(r[-1].tail(2).to_string())
+
+
+{"calce": calce, "polito": polito, "pln": pln, "pl": pl}[sys.argv[1]]()
