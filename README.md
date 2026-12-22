@@ -25,19 +25,19 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - Chỉ làm mô phỏng.
 - Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
 
-**Khác với các nghiên cứu trước** ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D): các EMS UAV đã có hoặc bỏ qua lão hoá, hoặc chỉ coi lão hoá là chi phí cần giảm trong một chuyến bay. Chưa bài nào hỏi hệ nguồn **đã** lão hoá thì vận hành ra sao, có xét cả fuel cell, pin và nhiệt độ pin.
+**Khác với các nghiên cứu trước** ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D): các EMS UAV đã có hoặc bỏ qua lão hoá, hoặc chỉ coi lão hoá là chi phí cần giảm trong một chuyến bay. Trong các bài UAV đã đọc, chỉ một bài (Pang 2026) có kịch bản nguồn già, và bài đó chưa xét chuyến còn bay được không, chừa bao nhiêu pin, hay khi nào thay linh kiện.
 
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.17
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.18
 - [dan_y_bai_bao.md](dan_y_bai_bao.md): dàn ý bài báo, điều nói được và chưa nói được
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.17. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.18. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
@@ -74,6 +74,7 @@ python scripts/tu_do_muc_gia.py 1       # tự đo mức già trước mỗi chu
 python scripts/do_chac.py 1             # kết luận có đứng vững không: 1 tham số | 2 độ dài chuyến | 3 nhiệt độ (mo_hinh §8.19)
 python scripts/ban_do_cat_canh.py       # pin già thì bay luôn, sấy, dùng siêu tụ hay thay (mo_hinh §8.21)
 python scripts/fc_gia_cham_dan.py 96     # FC già chậm dần thì có nên bám tải không (mo_hinh §8.22)
+python scripts/so_voi_toi_uu.py          # so với quy hoạch động biết trước tải (mo_hinh §8.23)
 python scripts/thu_sieu_tu.py           # siêu tụ ở nhiều cách dùng (mo_hinh §8.17)
 python scripts/rut_du_lieu_gio.py RAAVEN   # rút lại chuỗi gió đo thật: RAAVEN | BLUECAT5 (chạy trên Actions)
 python scripts/lich_thay_linh_kien.py   # lịch thay linh kiện rẻ nhất mà vẫn bay được (mo_hinh §8.15)

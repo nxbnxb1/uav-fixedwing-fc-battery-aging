@@ -6,10 +6,10 @@
 
 ## Đóng góp dự kiến
 
-*Chỉ chốt sau khi đọc bài 27, 28, 29 ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D).*
+*Đã đối chiếu với bài 27, 28, 29 ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D). Chia tần số để fuel cell chạy êm và đưa hao mòn vào hàm chi phí **không** phải đóng góp mới; đã có người làm.*
 
 1. **Mô hình lão hoá của đúng loại linh kiện, gồm cả lúc cất kho,** khớp với số đo công bố: pin LCO dạng túi (dữ liệu CALCE), fuel cell hở catốt (ba nguồn đo), siêu tụ cùng mã.
-2. **Quy tắc vận hành theo mức già:** fuel cell chạy êm, pin gánh dao động; mức pin chừa lại hoặc mức gánh tính bằng công thức từ hai phép đo trước chuyến bay.
+2. **Quy tắc vận hành theo mức già đo được:** mức pin chừa lại và mức gánh tính bằng công thức từ hai phép đo trước chuyến bay (công suất tối đa của fuel cell, dung lượng pin), có xét sai số cảm biến; chỉ đắt hơn mức tối ưu biết trước tải 4–8%.
 3. **Bản đồ quyết định** cho pin già: bay luôn, sấy, dùng siêu tụ, hay thay, theo nhiệt độ.
 4. **Lịch thay** theo tiêu chí còn hoàn thành nhiệm vụ, thay cho ngưỡng cố định 10%/20%.
 
@@ -21,7 +21,7 @@
 | 2. Mô hình | Mugin EV-350, fuel cell, pin có nhiệt độ, siêu tụ, gió, TECS | mo_hinh §1–7 |
 | 3. Lão hoá và đối chiếu số đo | Pin §6.3; fuel cell §6.1; siêu tụ §5.4 | §8.9, §8.12 |
 | 4. Cách vận hành | Bám tải, gánh cố định, FC êm; công thức mức chừa và mức gánh; đo trước bay | §8.16, §8.18–8.20 |
-| 5. Kết quả vận hành | Nguồn mới và già, trong gió đo thật và Dryden; độ nhạy | §8.16–8.20 |
+| 5. Kết quả vận hành | Nguồn mới và già, trong gió đo thật và Dryden; độ nhạy; so với quy hoạch động | §8.16–8.20, §8.23 |
 | 6. Cất cánh khi pin già | Bản đồ nhiệt độ × mức già; vai trò siêu tụ và sấy pin | §8.17, §8.21 |
 | 7. Khi nào thay | Lịch rẻ nhất, độ nhạy theo giá và tốc độ già khi cất | §8.13, §8.15 |
 | 8. Bàn luận | Vì sao khác [Wa19]; siêu tụ có đáng không; hạn chế | tong_quan mục D |
@@ -39,7 +39,7 @@
 
 | Nói được | Chưa nói được |
 |---|---|
-| FC êm rẻ hơn bám tải trong mọi trường hợp cả hai đạt nhiệm vụ mà đề tài đã thử | FC êm luôn tốt nhất (chưa so với EMS tối ưu như quy hoạch động) |
+| FC êm rẻ hơn bám tải trong mọi trường hợp cả hai đạt nhiệm vụ mà đề tài đã thử | FC êm là tối ưu (còn đắt hơn quy hoạch động 4–8%) |
 | Kết luận trên không đổi khi fuel cell già chậm dần | |
 | Fuel cell già đáng kể khi cất kho (hai stack độc lập khớp nhau) | Tốc độ già khi vừa bay vừa cất |
 | Siêu tụ mở rộng điều kiện cất cánh | Siêu tụ giảm chi phí (kết quả cho thấy không) |
@@ -47,8 +47,8 @@
 
 ## Việc phải xong trước khi viết
 
-1. Đọc bài 27, 28, 29 rồi chốt tính mới.
+1. ~~Đọc bài 27, 28, 29 rồi chốt tính mới~~: đã xong.
 2. ~~Thử FC già chậm dần, vì [Wa19] kết luận ngược~~: đã xong, FC êm vẫn rẻ nhất (mo_hinh §8.22).
-3. So với một mốc tối ưu (quy hoạch động biết trước tải, ý 27) để biết FC êm còn cách tốt nhất bao xa.
+3. ~~So với quy hoạch động biết trước tải~~: đã xong (mo_hinh §8.23).
 4. Vẽ các hình chính.
 5. Nếu có thiết bị: đo điện trở và dung lượng một pack LiPo đã dùng, hoặc đường phân cực của một stack hở catốt đã cất lâu.
