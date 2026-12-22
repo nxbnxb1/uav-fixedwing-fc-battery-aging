@@ -1,10 +1,10 @@
 kịch bản                                                   | tuổi thọ (năm):        FC        pin    siêu tụ | USD/năm:          FC       pin  siêu tụ     H2
-1 chuyến 2 h mỗi ngày, cất 25 °C                           |                  1.5– 4.7   4.2–10.7   5.8–22.3 |            1843–5998    60–154    10–37   1189
-4 chuyến 2 h mỗi ngày, cất 25 °C                           |                  1.0– 1.2   4.2–10.7   5.8–22.3 |            7373–8541    60–154    10–37   4758
-1 chuyến 2 h mỗi tuần, cất 25 °C                           |                  1.7–33.2   4.2–10.7   5.8–22.3 |             263–5271    59–153    10–37    170
-1 chuyến 2 h mỗi ngày, trời nóng, cất 40 °C, pin sạc đầy   |                  1.3– 2.7   0.8– 2.3   1.9– 5.8 |            3226–6634   273–808   37–111   1165
-1 chuyến 2 h mỗi ngày, tắt FC không kiểm soát              |                  0.7– 2.7   4.2–10.7   5.8–22.3 |           3249–12095    60–154    10–37   1189
-4 chuyến 2 h mỗi ngày, tắt FC không kiểm soát              |                  0.3– 0.7   4.2–10.7   5.8–22.3 |          12997–32930    60–154    10–37   4758
+1 chuyến 2 h mỗi ngày, cất 25 °C                           |                  1.5– 2.0   4.2–10.7   5.8–22.3 |            4452–5998    60–154    10–37   1189
+4 chuyến 2 h mỗi ngày, cất 25 °C                           |                  1.0– 1.1   4.2–10.7   5.8–22.3 |            7991–8541    60–154    10–37   4758
+1 chuyến 2 h mỗi tuần, cất 25 °C                           |                  1.7– 2.5   4.2–10.7   5.8–22.3 |            3441–5271    59–153    10–37    170
+1 chuyến 2 h mỗi ngày, trời nóng, cất 40 °C, pin sạc đầy   |                  1.3– 1.6   0.8– 2.3   1.9– 5.8 |            5337–6634   273–808   37–111   1165
+1 chuyến 2 h mỗi ngày, tắt FC không kiểm soát              |                  0.7– 1.4   4.2–10.7   5.8–22.3 |           6124–12095    60–154    10–37   1189
+4 chuyến 2 h mỗi ngày, tắt FC không kiểm soát              |                  0.3– 0.6   4.2–10.7   5.8–22.3 |          14680–32930    60–154    10–37   4758
 
 Khoảng của mỗi linh kiện là do các bộ hệ số khớp ngang nhau, chưa gồm sai số giữa các cell và ngoại suy.
-FC: đầu dài ứng với giả thiết phần cất giữ bằng 0, đầu ngắn ứng với số đo cất kho 2 năm của [Pa21] (một stack).
+FC: đầu ngắn ứng với cất giữ 96 µV/ngày ([Pa21], [Zh14] khi mới lấy ra), đầu dài 61 µV/ngày ([Zh14] sau phục hồi).

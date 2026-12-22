@@ -38,7 +38,7 @@
 
 2. LỊCH THAY (USD mỗi năm, gồm H2). Giá FC: 3 stack × 2.000 USD (stack rời) và 3 × 2.915 USD (trọn bộ)
 
-  mỗi ngày 1 chuyến; cả ba đều già khi cất; FC 6000 USD
+  mỗi ngày 1 chuyến; FC già khi cất 96 µV/ngày; FC 6000 USD
     bám tải, không siêu tụ           thay cùng lúc   6307 | ngưỡng chung 100%/20%   5920 | tốt nhất trong vùng có số đo   5162 (FC 120%, pin 20%; linh kiện  3951; 10 năm thay FC 6.0 lần, pin 1.5 lần) | nếu tin ngoại suy   3611 (FC 200%, pin 20%)
     bám tải, có siêu tụ              thay cùng lúc   6368 | ngưỡng chung 100%/20%   5964 | tốt nhất trong vùng có số đo   5188 (FC 120%, pin 20%; linh kiện  3941; 10 năm thay FC 6.0 lần, pin 1.5 lần) | nếu tin ngoại suy   4158 (FC 200%, pin 10%)
     pin gánh 220 W, không siêu tụ    thay cùng lúc   6008 | ngưỡng chung 100%/20%   5768 | tốt nhất trong vùng có số đo   5155 (FC 120%, pin 10%; linh kiện  4296; 10 năm thay FC 6.0 lần, pin 6.5 lần) | nếu tin ngoại suy   4647 (FC 150%, pin 10%)
@@ -46,7 +46,7 @@
     FC êm, không siêu tụ             thay cùng lúc   5281 | ngưỡng chung 100%/20%   5040 | tốt nhất trong vùng có số đo   4389 (FC 120%, pin 20%; linh kiện  3493; 10 năm thay FC 5.5 lần, pin 2.5 lần) | nếu tin ngoại suy   3096 (FC 200%, pin 20%)
     FC êm, có siêu tụ                thay cùng lúc   5392 | ngưỡng chung 100%/20%   5146 | tốt nhất trong vùng có số đo   4499 (FC 120%, pin 20%; linh kiện  3511; 10 năm thay FC 5.5 lần, pin 2.5 lần) | nếu tin ngoại suy   3853 (FC 150%, pin 25%)
 
-  mỗi ngày 1 chuyến; cả ba đều già khi cất; FC 8745 USD
+  mỗi ngày 1 chuyến; FC già khi cất 96 µV/ngày; FC 8745 USD
     bám tải, không siêu tụ           thay cùng lúc   8417 | ngưỡng chung 100%/20%   8030 | tốt nhất trong vùng có số đo   6920 (FC 120%, pin 20%; linh kiện  5709; 10 năm thay FC 6.0 lần, pin 1.5 lần) | nếu tin ngoại suy   4643 (FC 200%, pin 20%)
     bám tải, có siêu tụ              thay cùng lúc   8478 | ngưỡng chung 100%/20%   8067 | tốt nhất trong vùng có số đo   6932 (FC 120%, pin 20%; linh kiện  5684; 10 năm thay FC 6.0 lần, pin 1.5 lần) | nếu tin ngoại suy   5248 (FC 200%, pin 10%)
     pin gánh 220 W, không siêu tụ    thay cùng lúc   8140 | ngưỡng chung 100%/20%   7900 | tốt nhất trong vùng có số đo   6929 (FC 120%, pin 10%; linh kiện  6069; 10 năm thay FC 6.0 lần, pin 6.5 lần) | nếu tin ngoại suy   6068 (FC 150%, pin 10%)
@@ -54,7 +54,23 @@
     FC êm, không siêu tụ             thay cùng lúc   7103 | ngưỡng chung 100%/20%   6862 | tốt nhất trong vùng có số đo   5907 (FC 120%, pin 20%; linh kiện  5011; 10 năm thay FC 5.5 lần, pin 2.5 lần) | nếu tin ngoại suy   4003 (FC 200%, pin 20%)
     FC êm, có siêu tụ                thay cùng lúc   7213 | ngưỡng chung 100%/20%   6967 | tốt nhất trong vùng có số đo   6020 (FC 120%, pin 20%; linh kiện  5031; 10 năm thay FC 5.5 lần, pin 2.5 lần) | nếu tin ngoại suy   5067 (FC 150%, pin 25%)
 
-  mỗi ngày 4 chuyến; cả ba đều già khi cất; FC 6000 USD
+  mỗi ngày 1 chuyến; FC già khi cất 61 µV/ngày (đã phục hồi); FC 6000 USD
+    bám tải, không siêu tụ           thay cùng lúc   5383 | ngưỡng chung 100%/20%   5087 | tốt nhất trong vùng có số đo   4451 (FC 120%, pin 20%; linh kiện  3241; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   3162 (FC 200%, pin 20%)
+    bám tải, có siêu tụ              thay cùng lúc   5410 | ngưỡng chung 100%/20%   5104 | tốt nhất trong vùng có số đo   4465 (FC 120%, pin 20%; linh kiện  3217; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   3614 (FC 200%, pin 10%)
+    pin gánh 220 W, không siêu tụ    thay cùng lúc   5068 | ngưỡng chung 100%/20%   4911 | tốt nhất trong vùng có số đo   4382 (FC 120%, pin 10%; linh kiện  3521; 10 năm thay FC 5.0 lần, pin 5.0 lần) | nếu tin ngoại suy   3962 (FC 150%, pin 10%)
+    pin gánh 220 W, có siêu tụ       thay cùng lúc   6684 | ngưỡng chung 100%/20%   5158 | tốt nhất trong vùng có số đo   5092 (FC 120%, pin 10%; linh kiện  4186; 10 năm thay FC 5.0 lần, pin 15.0 lần) | nếu tin ngoại suy   5092 (FC 120%, pin 10%)
+    FC êm, không siêu tụ             thay cùng lúc   4045 | ngưỡng chung 100%/20%   3931 | tốt nhất trong vùng có số đo   3463 (FC 120%, pin 20%; linh kiện  2568; 10 năm thay FC 3.5 lần, pin 2.5 lần) | nếu tin ngoại suy   2545 (FC 200%, pin 20%)
+    FC êm, có siêu tụ                thay cùng lúc   4197 | ngưỡng chung 100%/20%   4065 | tốt nhất trong vùng có số đo   3595 (FC 120%, pin 20%; linh kiện  2606; 10 năm thay FC 4.0 lần, pin 2.5 lần) | nếu tin ngoại suy   3150 (FC 150%, pin 15%)
+
+  mỗi ngày 1 chuyến; FC già khi cất 61 µV/ngày (đã phục hồi); FC 8745 USD
+    bám tải, không siêu tụ           thay cùng lúc   7112 | ngưỡng chung 100%/20%   6815 | tốt nhất trong vùng có số đo   5883 (FC 120%, pin 20%; linh kiện  4673; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   3985 (FC 200%, pin 20%)
+    bám tải, có siêu tụ              thay cùng lúc   7124 | ngưỡng chung 100%/20%   6813 | tốt nhất trong vùng có số đo   5877 (FC 120%, pin 20%; linh kiện  4630; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   4485 (FC 200%, pin 10%)
+    pin gánh 220 W, không siêu tụ    thay cùng lúc   6811 | ngưỡng chung 100%/20%   6654 | tốt nhất trong vùng có số đo   5834 (FC 120%, pin 10%; linh kiện  4973; 10 năm thay FC 5.0 lần, pin 5.0 lần) | nếu tin ngoại suy   5127 (FC 150%, pin 10%)
+    pin gánh 220 W, có siêu tụ       thay cùng lúc   9070 | ngưỡng chung 100%/20%   6901 | tốt nhất trong vùng có số đo   6545 (FC 120%, pin 10%; linh kiện  5639; 10 năm thay FC 5.0 lần, pin 15.0 lần) | nếu tin ngoại suy   6545 (FC 120%, pin 10%)
+    FC êm, không siêu tụ             thay cùng lúc   5355 | ngưỡng chung 100%/20%   5246 | tốt nhất trong vùng có số đo   4558 (FC 120%, pin 20%; linh kiện  3663; 10 năm thay FC 3.5 lần, pin 2.5 lần) | nếu tin ngoại suy   3199 (FC 200%, pin 20%)
+    FC êm, có siêu tụ                thay cùng lúc   5524 | ngưỡng chung 100%/20%   5392 | tốt nhất trong vùng có số đo   4701 (FC 120%, pin 20%; linh kiện  3712; 10 năm thay FC 4.0 lần, pin 2.5 lần) | nếu tin ngoại suy   4029 (FC 150%, pin 15%)
+
+  mỗi ngày 4 chuyến; FC già khi cất 96 µV/ngày; FC 6000 USD
     bám tải, không siêu tụ           thay cùng lúc  13609 | ngưỡng chung 100%/20%  12864 | tốt nhất trong vùng có số đo  11497 (FC 120%, pin 20%; linh kiện  6652; 10 năm thay FC 10.5 lần, pin 1.5 lần) | nếu tin ngoại suy   8839 (FC 200%, pin 20%)
     bám tải, có siêu tụ              thay cùng lúc  13628 | ngưỡng chung 100%/20%  12896 | tốt nhất trong vùng có số đo  11563 (FC 120%, pin 20%; linh kiện  6571; 10 năm thay FC 10.5 lần, pin 1.5 lần) | nếu tin ngoại suy   9809 (FC 200%, pin 10%)
     pin gánh 220 W, không siêu tụ    thay cùng lúc  12363 | ngưỡng chung 100%/20%  11968 | tốt nhất trong vùng có số đo  10894 (FC 120%, pin 10%; linh kiện  7463; 10 năm thay FC 11.0 lần, pin 11.0 lần) | nếu tin ngoại suy   9674 (FC 150%, pin 10%)
@@ -62,7 +78,7 @@
     FC êm, không siêu tụ             thay cùng lúc   9393 | ngưỡng chung 100%/20%   9162 | tốt nhất trong vùng có số đo   8300 (FC 120%, pin 20%; linh kiện  4720; 10 năm thay FC 7.0 lần, pin 4.0 lần) | nếu tin ngoại suy   6703 (FC 200%, pin 20%)
     FC êm, có siêu tụ                thay cùng lúc   9841 | ngưỡng chung 100%/20%   9597 | tốt nhất trong vùng có số đo   8749 (FC 120%, pin 15%; linh kiện  4817; 10 năm thay FC 7.5 lần, pin 4.0 lần) | nếu tin ngoại suy   7940 (FC 150%, pin 10%)
 
-  mỗi ngày 4 chuyến; cả ba đều già khi cất; FC 8745 USD
+  mỗi ngày 4 chuyến; FC già khi cất 96 µV/ngày; FC 8745 USD
     bám tải, không siêu tụ           thay cùng lúc  17254 | ngưỡng chung 100%/20%  16501 | tốt nhất trong vùng có số đo  14489 (FC 120%, pin 20%; linh kiện  9644; 10 năm thay FC 10.5 lần, pin 1.5 lần) | nếu tin ngoại suy  10540 (FC 200%, pin 20%)
     bám tải, có siêu tụ              thay cùng lúc  17207 | ngưỡng chung 100%/20%  16467 | tốt nhất trong vùng có số đo  14508 (FC 120%, pin 20%; linh kiện  9515; 10 năm thay FC 10.5 lần, pin 1.5 lần) | nếu tin ngoại suy  11584 (FC 200%, pin 10%)
     pin gánh 220 W, không siêu tụ    thay cùng lúc  16074 | ngưỡng chung 100%/20%  15678 | tốt nhất trong vùng có số đo  13977 (FC 120%, pin 10%; linh kiện 10547; 10 năm thay FC 11.0 lần, pin 11.0 lần) | nếu tin ngoại suy  12118 (FC 150%, pin 10%)
@@ -70,7 +86,23 @@
     FC êm, không siêu tụ             thay cùng lúc  11837 | ngưỡng chung 100%/20%  11607 | tốt nhất trong vùng có số đo  10327 (FC 120%, pin 15%; linh kiện  6756; 10 năm thay FC 7.0 lần, pin 4.5 lần) | nếu tin ngoại suy   7913 (FC 200%, pin 20%)
     FC êm, có siêu tụ                thay cùng lúc  12315 | ngưỡng chung 100%/20%  12071 | tốt nhất trong vùng có số đo  10812 (FC 120%, pin 15%; linh kiện  6880; 10 năm thay FC 7.5 lần, pin 4.0 lần) | nếu tin ngoại suy   9570 (FC 150%, pin 10%)
 
-  mỗi tuần 1 chuyến; cả ba đều già khi cất; FC 6000 USD
+  mỗi ngày 4 chuyến; FC già khi cất 61 µV/ngày (đã phục hồi); FC 6000 USD
+    bám tải, không siêu tụ           thay cùng lúc  14118 | ngưỡng chung 100%/20%  13299 | tốt nhất trong vùng có số đo  11815 (FC 120%, pin 20%; linh kiện  6968; 10 năm thay FC 11.0 lần, pin 1.5 lần) | nếu tin ngoại suy   8952 (FC 200%, pin 20%)
+    bám tải, có siêu tụ              thay cùng lúc  14120 | ngưỡng chung 100%/20%  13239 | tốt nhất trong vùng có số đo  11858 (FC 120%, pin 20%; linh kiện  6864; 10 năm thay FC 11.0 lần, pin 1.5 lần) | nếu tin ngoại suy   9557 (FC 200%, pin 10%)
+    pin gánh 220 W, không siêu tụ    thay cùng lúc  12889 | ngưỡng chung 100%/20%  12468 | tốt nhất trong vùng có số đo  11255 (FC 120%, pin 10%; linh kiện  7823; 10 năm thay FC 11.5 lần, pin 11.5 lần) | nếu tin ngoại suy   9812 (FC 150%, pin 10%)
+    pin gánh 220 W, có siêu tụ       thay cùng lúc  14847 | ngưỡng chung 100%/20%  13126 | tốt nhất trong vùng có số đo  12212 (FC 120%, pin 10%; linh kiện  8588; 10 năm thay FC 11.5 lần, pin 23.0 lần) | nếu tin ngoại suy  12212 (FC 120%, pin 10%)
+    FC êm, không siêu tụ             thay cùng lúc   8758 | ngưỡng chung 100%/20%   8581 | tốt nhất trong vùng có số đo   7837 (FC 120%, pin 20%; linh kiện  4257; 10 năm thay FC 6.5 lần, pin 4.0 lần) | nếu tin ngoại suy   6409 (FC 200%, pin 20%)
+    FC êm, có siêu tụ                thay cùng lúc   9250 | ngưỡng chung 100%/20%   9075 | tốt nhất trong vùng có số đo   8291 (FC 120%, pin 20%; linh kiện  4341; 10 năm thay FC 6.5 lần, pin 4.0 lần) | nếu tin ngoại suy   7545 (FC 150%, pin 10%)
+
+  mỗi ngày 4 chuyến; FC già khi cất 61 µV/ngày (đã phục hồi); FC 8745 USD
+    bám tải, không siêu tụ           thay cùng lúc  17972 | ngưỡng chung 100%/20%  17134 | tốt nhất trong vùng có số đo  14952 (FC 120%, pin 20%; linh kiện 10104; 10 năm thay FC 11.0 lần, pin 1.5 lần) | nếu tin ngoại suy  10700 (FC 200%, pin 20%)
+    bám tải, có siêu tụ              thay cùng lúc  17903 | ngưỡng chung 100%/20%  16966 | tốt nhất trong vùng có số đo  14938 (FC 120%, pin 20%; linh kiện  9944; 10 năm thay FC 11.0 lần, pin 1.5 lần) | nếu tin ngoại suy  11384 (FC 200%, pin 10%)
+    pin gánh 220 W, không siêu tụ    thay cùng lúc  16819 | ngưỡng chung 100%/20%  16398 | tốt nhất trong vùng có số đo  14487 (FC 120%, pin 10%; linh kiện 11056; 10 năm thay FC 11.5 lần, pin 11.5 lần) | nếu tin ngoại suy  12415 (FC 150%, pin 10%)
+    pin gánh 220 W, có siêu tụ       thay cùng lúc  19507 | ngưỡng chung 100%/20%  17055 | tốt nhất trong vùng có số đo  15445 (FC 120%, pin 10%; linh kiện 11820; 10 năm thay FC 11.5 lần, pin 23.0 lần) | nếu tin ngoại suy  15445 (FC 120%, pin 10%)
+    FC êm, không siêu tụ             thay cùng lúc  10936 | ngưỡng chung 100%/20%  10760 | tốt nhất trong vùng có số đo   9655 (FC 120%, pin 20%; linh kiện  6076; 10 năm thay FC 6.5 lần, pin 4.0 lần) | nếu tin ngoại suy   7484 (FC 200%, pin 20%)
+    FC êm, có siêu tụ                thay cùng lúc  11476 | ngưỡng chung 100%/20%  11311 | tốt nhất trong vùng có số đo  10147 (FC 120%, pin 20%; linh kiện  6197; 10 năm thay FC 6.5 lần, pin 4.0 lần) | nếu tin ngoại suy   9009 (FC 150%, pin 10%)
+
+  mỗi tuần 1 chuyến; FC già khi cất 96 µV/ngày; FC 6000 USD
     bám tải, không siêu tụ           thay cùng lúc   4251 | ngưỡng chung 100%/20%   3958 | tốt nhất trong vùng có số đo   3346 (FC 120%, pin 20%; linh kiện  3173; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   2116 (FC 200%, pin 20%)
     bám tải, có siêu tụ              thay cùng lúc   4280 | ngưỡng chung 100%/20%   3986 | tốt nhất trong vùng có số đo   3373 (FC 120%, pin 20%; linh kiện  3195; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   2563 (FC 200%, pin 10%)
     pin gánh 220 W, không siêu tụ    thay cùng lúc   4201 | ngưỡng chung 100%/20%   4008 | tốt nhất trong vùng có số đo   3526 (FC 120%, pin 10%; linh kiện  3403; 10 năm thay FC 5.0 lần, pin 5.0 lần) | nếu tin ngoại suy   2999 (FC 150%, pin 10%)
@@ -78,7 +110,7 @@
     FC êm, không siêu tụ             thay cùng lúc   4102 | ngưỡng chung 100%/20%   3854 | tốt nhất trong vùng có số đo   3239 (FC 120%, pin 20%; linh kiện  3111; 10 năm thay FC 4.5 lần, pin 2.0 lần) | nếu tin ngoại suy   2066 (FC 200%, pin 20%)
     FC êm, có siêu tụ                thay cùng lúc   4138 | ngưỡng chung 100%/20%   3869 | tốt nhất trong vùng có số đo   3255 (FC 120%, pin 20%; linh kiện  3114; 10 năm thay FC 4.5 lần, pin 1.5 lần) | nếu tin ngoại suy   2687 (FC 150%, pin 20%)
 
-  mỗi tuần 1 chuyến; cả ba đều già khi cất; FC 8745 USD
+  mỗi tuần 1 chuyến; FC già khi cất 96 µV/ngày; FC 8745 USD
     bám tải, không siêu tụ           thay cùng lúc   5935 | ngưỡng chung 100%/20%   5642 | tốt nhất trong vùng có số đo   4749 (FC 120%, pin 20%; linh kiện  4577; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   2953 (FC 200%, pin 20%)
     bám tải, có siêu tụ              thay cùng lúc   5964 | ngưỡng chung 100%/20%   5670 | tốt nhất trong vùng có số đo   4777 (FC 120%, pin 20%; linh kiện  4599; 10 năm thay FC 5.0 lần, pin 1.5 lần) | nếu tin ngoại suy   3453 (FC 200%, pin 10%)
     pin gánh 220 W, không siêu tụ    thay cùng lúc   5885 | ngưỡng chung 100%/20%   5692 | tốt nhất trong vùng có số đo   4929 (FC 120%, pin 10%; linh kiện  4807; 10 năm thay FC 5.0 lần, pin 5.0 lần) | nếu tin ngoại suy   4126 (FC 150%, pin 10%)
@@ -86,10 +118,26 @@
     FC êm, không siêu tụ             thay cùng lúc   5748 | ngưỡng chung 100%/20%   5499 | tốt nhất trong vùng có số đo   4603 (FC 120%, pin 20%; linh kiện  4475; 10 năm thay FC 4.5 lần, pin 2.0 lần) | nếu tin ngoại suy   2888 (FC 200%, pin 20%)
     FC êm, có siêu tụ                thay cùng lúc   5783 | ngưỡng chung 100%/20%   5515 | tốt nhất trong vùng có số đo   4618 (FC 120%, pin 20%; linh kiện  4477; 10 năm thay FC 4.5 lần, pin 1.5 lần) | nếu tin ngoại suy   3780 (FC 150%, pin 20%)
 
+  mỗi tuần 1 chuyến; FC già khi cất 61 µV/ngày (đã phục hồi); FC 6000 USD
+    bám tải, không siêu tụ           thay cùng lúc   2905 | ngưỡng chung 100%/20%   2742 | tốt nhất trong vùng có số đo   2324 (FC 120%, pin 20%; linh kiện  2151; 10 năm thay FC 3.0 lần, pin 1.5 lần) | nếu tin ngoại suy   1504 (FC 200%, pin 20%)
+    bám tải, có siêu tụ              thay cùng lúc   2912 | ngưỡng chung 100%/20%   2749 | tốt nhất trong vùng có số đo   2351 (FC 120%, pin 20%; linh kiện  2173; 10 năm thay FC 3.0 lần, pin 1.5 lần) | nếu tin ngoại suy   1786 (FC 200%, pin 10%)
+    pin gánh 220 W, không siêu tụ    thay cùng lúc   2855 | ngưỡng chung 100%/20%   2761 | tốt nhất trong vùng có số đo   2413 (FC 120%, pin 10%; linh kiện  2290; 10 năm thay FC 3.0 lần, pin 3.5 lần) | nếu tin ngoại suy   2122 (FC 150%, pin 10%)
+    pin gánh 220 W, có siêu tụ       thay cùng lúc   4085 | ngưỡng chung 100%/20%   3023 | tốt nhất trong vùng có số đo   2856 (FC 120%, pin 10%; linh kiện  2726; 10 năm thay FC 3.0 lần, pin 10.0 lần) | nếu tin ngoại suy   2856 (FC 120%, pin 10%)
+    FC êm, không siêu tụ             thay cùng lúc   2711 | ngưỡng chung 100%/20%   2593 | tốt nhất trong vùng có số đo   2203 (FC 120%, pin 20%; linh kiện  2075; 10 năm thay FC 3.0 lần, pin 2.0 lần) | nếu tin ngoại suy   1431 (FC 200%, pin 20%)
+    FC êm, có siêu tụ                thay cùng lúc   2746 | ngưỡng chung 100%/20%   2608 | tốt nhất trong vùng có số đo   2218 (FC 120%, pin 20%; linh kiện  2077; 10 năm thay FC 3.0 lần, pin 1.5 lần) | nếu tin ngoại suy   1895 (FC 150%, pin 10%)
+
+  mỗi tuần 1 chuyến; FC già khi cất 61 µV/ngày (đã phục hồi); FC 8745 USD
+    bám tải, không siêu tụ           thay cùng lúc   4032 | ngưỡng chung 100%/20%   3869 | tốt nhất trong vùng có số đo   3260 (FC 120%, pin 20%; linh kiện  3087; 10 năm thay FC 3.0 lần, pin 1.5 lần) | nếu tin ngoại suy   2061 (FC 200%, pin 20%)
+    bám tải, có siêu tụ              thay cùng lúc   4030 | ngưỡng chung 100%/20%   3868 | tốt nhất trong vùng có số đo   3287 (FC 120%, pin 20%; linh kiện  3109; 10 năm thay FC 3.0 lần, pin 1.5 lần) | nếu tin ngoại suy   2378 (FC 200%, pin 10%)
+    pin gánh 220 W, không siêu tụ    thay cùng lúc   3982 | ngưỡng chung 100%/20%   3889 | tốt nhất trong vùng có số đo   3354 (FC 120%, pin 10%; linh kiện  3231; 10 năm thay FC 3.0 lần, pin 3.5 lần) | nếu tin ngoại suy   2876 (FC 150%, pin 10%)
+    pin gánh 220 W, có siêu tụ       thay cùng lúc   5711 | ngưỡng chung 100%/20%   4150 | tốt nhất trong vùng có số đo   3797 (FC 120%, pin 10%; linh kiện  3668; 10 năm thay FC 3.0 lần, pin 10.0 lần) | nếu tin ngoại suy   3797 (FC 120%, pin 10%)
+    FC êm, không siêu tụ             thay cùng lúc   3779 | ngưỡng chung 100%/20%   3661 | tốt nhất trong vùng có số đo   3092 (FC 120%, pin 20%; linh kiện  2964; 10 năm thay FC 3.0 lần, pin 2.0 lần) | nếu tin ngoại suy   1963 (FC 200%, pin 20%)
+    FC êm, có siêu tụ                thay cùng lúc   3814 | ngưỡng chung 100%/20%   3676 | tốt nhất trong vùng có số đo   3107 (FC 120%, pin 20%; linh kiện  2966; 10 năm thay FC 3.0 lần, pin 1.5 lần) | nếu tin ngoại suy   2607 (FC 150%, pin 10%)
+
 3. ĐỘ NHẠY (mỗi ngày 1 chuyến, FC có già khi cất, 6000 USD), lịch tốt nhất, USD mỗi năm
-  bám tải, không siêu tụ           ngưỡng 2.8 V/cell: 5161 | ngưỡng 3.0 V/cell: 5162 | ngưỡng 3.2 V/cell: 5186 | tắt FC sai cách (+80 µV mỗi chuyến): 7578 | đổi tải không hại FC: 4637 | đổi tải hại gấp đôi: 5693 | FC không già khi cất: 3295
-  bám tải, có siêu tụ              ngưỡng 2.8 V/cell: 5165 | ngưỡng 3.0 V/cell: 5165 | ngưỡng 3.2 V/cell: 5165 | tắt FC sai cách (+80 µV mỗi chuyến): 7612 | đổi tải không hại FC: 4673 | đổi tải hại gấp đôi: 5652 | FC không già khi cất: 3263
-  pin gánh 220 W, không siêu tụ    ngưỡng 2.8 V/cell: 5155 | ngưỡng 3.0 V/cell: 5155 | ngưỡng 3.2 V/cell: 5155 | tắt FC sai cách (+80 µV mỗi chuyến): 7554 | đổi tải không hại FC: 4456 | đổi tải hại gấp đôi: 5862 | FC không già khi cất: 3172
-  pin gánh 220 W, có siêu tụ       ngưỡng 2.8 V/cell: 5622 | ngưỡng 3.0 V/cell: 5622 | ngưỡng 3.2 V/cell: 5622 | tắt FC sai cách (+80 µV mỗi chuyến): 8263 | đổi tải không hại FC: 5157 | đổi tải hại gấp đôi: 6400 | FC không già khi cất: 3826
-  FC êm, không siêu tụ             ngưỡng 2.8 V/cell: 4384 | ngưỡng 3.0 V/cell: 4389 | ngưỡng 3.2 V/cell: 4419 | tắt FC sai cách (+80 µV mỗi chuyến): 6832 | đổi tải không hại FC: 4314 | đổi tải hại gấp đôi: 4439 | FC không già khi cất: 1893
-  FC êm, có siêu tụ                ngưỡng 2.8 V/cell: 4476 | ngưỡng 3.0 V/cell: 4476 | ngưỡng 3.2 V/cell: 4476 | tắt FC sai cách (+80 µV mỗi chuyến): 6916 | đổi tải không hại FC: 4422 | đổi tải hại gấp đôi: 4541 | FC không già khi cất: 2014
+  bám tải, không siêu tụ           ngưỡng 2.8 V/cell: 5161 | ngưỡng 3.0 V/cell: 5162 | ngưỡng 3.2 V/cell: 5186 | tắt FC sai cách (+80 µV mỗi chuyến): 7578 | đổi tải không hại FC: 4637 | đổi tải hại gấp đôi: 5693 | FC già khi cất 61 µV/ngày: 4451 | FC không già khi cất (trái số đo): 3295
+  bám tải, có siêu tụ              ngưỡng 2.8 V/cell: 5165 | ngưỡng 3.0 V/cell: 5165 | ngưỡng 3.2 V/cell: 5165 | tắt FC sai cách (+80 µV mỗi chuyến): 7612 | đổi tải không hại FC: 4673 | đổi tải hại gấp đôi: 5652 | FC già khi cất 61 µV/ngày: 4442 | FC không già khi cất (trái số đo): 3263
+  pin gánh 220 W, không siêu tụ    ngưỡng 2.8 V/cell: 5155 | ngưỡng 3.0 V/cell: 5155 | ngưỡng 3.2 V/cell: 5155 | tắt FC sai cách (+80 µV mỗi chuyến): 7554 | đổi tải không hại FC: 4456 | đổi tải hại gấp đôi: 5862 | FC già khi cất 61 µV/ngày: 4382 | FC không già khi cất (trái số đo): 3172
+  pin gánh 220 W, có siêu tụ       ngưỡng 2.8 V/cell: 5622 | ngưỡng 3.0 V/cell: 5622 | ngưỡng 3.2 V/cell: 5622 | tắt FC sai cách (+80 µV mỗi chuyến): 8263 | đổi tải không hại FC: 5157 | đổi tải hại gấp đôi: 6400 | FC già khi cất 61 µV/ngày: 5069 | FC không già khi cất (trái số đo): 3826
+  FC êm, không siêu tụ             ngưỡng 2.8 V/cell: 4384 | ngưỡng 3.0 V/cell: 4389 | ngưỡng 3.2 V/cell: 4419 | tắt FC sai cách (+80 µV mỗi chuyến): 6832 | đổi tải không hại FC: 4314 | đổi tải hại gấp đôi: 4439 | FC già khi cất 61 µV/ngày: 3463 | FC không già khi cất (trái số đo): 1893
+  FC êm, có siêu tụ                ngưỡng 2.8 V/cell: 4476 | ngưỡng 3.0 V/cell: 4476 | ngưỡng 3.2 V/cell: 4476 | tắt FC sai cách (+80 µV mỗi chuyến): 6916 | đổi tải không hại FC: 4422 | đổi tải hại gấp đôi: 4541 | FC già khi cất 61 µV/ngày: 3572 | FC không già khi cất (trái số đo): 2014

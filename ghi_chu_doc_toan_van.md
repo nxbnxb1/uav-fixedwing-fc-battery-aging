@@ -602,3 +602,19 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 ### [Cl22] Cleary et al. 2022, *ESSD* 14:2129 — đọc trọn
 - UAV cánh bằng RAAVEN (sải 2,3 m, PixHawk2, 60–70 km/h), 12 chuyến, 25,4 h, 21–26/5/2021, bờ hồ Michigan; giữ độ cao 50, 100, 150, 250, 400 m.
 - Có cờ chất lượng gió và cờ trạng thái bay (bay bằng, vòng, leo). Chọn ngày gió nhẹ có gió hồ, nên không đại diện cho gió mạnh.
+
+# Đợt đọc 22/12/2026 (bài 25, 26): fuel cell khi cất kho
+
+### 25 [Zh14] Zhan et al. 2014, *Int. J. Hydrogen Energy* 39:12849 — đọc trọn
+- Stack Horizon H-300, 63 cell, khoảng 18 cm², tự làm ẩm, hở catốt. Mua 2/2008, đo 3/3/2008, để trong phòng 24 ± 1 °C, độ ẩm 65 ± 2% tới 17/9/2012 (39.840 h), rồi đo lại.
+- Table 1, tốc độ sụt theo dòng 0–7 A: 98, 126, 198, 198, 228, 296, 459, 871 µV/h; sau phục hồi 68, 48, 110, 123, 168, 193, 228, 419.
+- **Lỗi đơn vị trong bài:** tóm tắt gọi 309 µV/h là tốc độ "mỗi cell", nhưng nó tính từ điện áp stack (Fig. 4). Mỗi cell chỉ khoảng 4,9 µV/h. Vì vậy so sánh của bài với mục tiêu DOE (2–10 µV/h mỗi cell) cũng không đúng. Kiểm chéo bằng Fig. 6: ở khoảng 3,1 A cell từ khoảng 0,80 còn 0,68 V, khớp 125 mV tính từ Table 1.
+- Điện trở stack 2,98 → 6,44 Ω, sau phục hồi 4,82 Ω. Tác giả cho rằng nguyên nhân chính là màng khô đi (suy luận, chưa có phép đo ex situ).
+- Phục hồi 17/9–31/10/2012 bằng xung 20 kHz chồng lên dòng 50 Hz: khoảng 45% phần sụt hồi lại. Không có đối chứng chạy lại mà không xung.
+- Hạn chế: một stack, chỉ đo đầu và cuối, nhiệt độ khi đo 24–55 °C không cố định.
+
+### 26 [Zh25] Zhao et al. 2025, *Int. J. Energy Res.* 2025:3246950 (CC BY) — đọc trọn
+- Stack 12 cell, 290 cm², 3 kW, làm mát nước, 70 °C; 1000 chu kỳ 1 h kiểu xe buýt, mỗi ngày 8–10 h rồi tắt và nghỉ.
+- Ở 0,8 A/cm²: 0,691 → 0,671 V sau 1000 chu kỳ (−2,9%), phần lớn mất trong 200–300 chu kỳ đầu, sau đó gần như ổn định. Điện áp hồi sau mỗi đêm nghỉ (Fig. 8).
+- Tác giả đoán do nước ứ thoát ra khi nghỉ; không có phép đo trực tiếp. Không tách phần già khi nghỉ.
+- Ý nghĩa: thử liên tục có thể đánh giá sai tuổi thọ của hệ chạy ngắt quãng như UAV. Khác loại stack nên chỉ dùng định tính.

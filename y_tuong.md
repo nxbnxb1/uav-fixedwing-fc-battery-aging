@@ -21,3 +21,5 @@ Ai có ý tưởng thì thêm một mục: ý tưởng là gì, vì sao đáng t
 | 15 | Ước lượng dung lượng pin sau mỗi chuyến từ số Ah đã xả và điện áp nghỉ | §8.16 mục 4: sai 15% là mất dự trữ, sai 5% còn đạt | Mô phỏng có nhiễu cảm biến, xem đạt được sai số bao nhiêu | Chưa thử |
 | 16 | Sấy ấm pin trước khi bay so với siêu tụ | §8.17: sấy lên 25 °C tốt hơn siêu tụ khi trời lạnh | So thêm khối lượng, năng lượng và nhiệt độ pin suốt chuyến dài khi lạnh | Mới thử lúc cất cánh |
 | 17 | Chọn hằng số thời gian của "FC êm" (60 s) và mức dự trữ | Hai số này đang đặt tay | Quét 10–600 s và 0,32–0,45 trong gió đo thật | Chưa thử |
+| 18 | Cho FC già làm giảm công suất cực đại, không chỉ trừ một ΔV đều | [Zh14]: để 4,5 năm mất 42% công suất cực đại, sau phục hồi còn mất 29%; mô hình hiện tại không thấy điều này (§6.1) | Thêm phần sụt tăng theo dòng, khớp Table 1 của [Zh14], xem lịch thay và "FC êm" đổi thế nào | Chưa thử |
+| 19 | Chạy FC định kỳ khi cất kho để giữ ẩm màng | [Zh14]: khoảng 45% phần già khi cất là hồi được, tác giả cho là do màng khô | Tìm thêm số đo; tính lợi ích so với H₂ và số lần bật/tắt tốn thêm | Chưa thử |
