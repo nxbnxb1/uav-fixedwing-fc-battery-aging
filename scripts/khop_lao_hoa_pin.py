@@ -77,7 +77,7 @@ for z in (0.5, 0.75, 1.0):
     q, _ = khop(lambda p: cal([p[0], p[1], p[2], z], B[:, 0], B[:, 1], B[:, 2]) + p[3] - B[:, 3], [2, 30, 0.5, 0])
     rr = cal([*q[:3], z], B[:, 0], B[:, 1], B[:, 2]) + q[3] - B[:, 3]
     n = lambda s: (max(20 - 0, 0) / cal([*q[:3], z], 25, s, 100)) ** (1 / z) * 100 / 365
-    P(f"   nếu ép z = {z}: RMSE {np.sqrt(np.mean(rr**2)):.2f}%; mất 20% ở 25 °C sau {n(0.5):.1f} năm (SOC 50%), {n(1.0):.1f} năm (SOC 100%) [NGOẠI SUY từ 8 tháng]")
+    P(f"   nếu ép z = {z}: kc = {q[0]:.3f}, E_a = {q[1]:.1f} kJ/mol, b = {q[2]:.2f}, bù gốc {q[3]:.2f}%; RMSE {np.sqrt(np.mean(rr**2)):.2f}%; mất 20% ở 25 °C sau {n(0.5):.1f} năm (SOC 50%), {n(1.0):.1f} năm (SOC 100%) [NGOẠI SUY từ 8 tháng]")
 
 # ---------- B. chu kỳ đầy ----------
 D = {}
