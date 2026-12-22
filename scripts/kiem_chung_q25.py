@@ -10,7 +10,7 @@ from uavsim import Params, Scenario, build_profile, System, run_mission, ems, ae
 from uavsim.fuelcell import FuelCellStack, G_PER_AS
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
-p = Params().with_(**{"batt.on": False})   # Q25 giả thiết pin đẳng nhiệt 25 °C
+p = Params().with_(**{"batt.on": False, "bata.model": "CA15"})   # Q25 giả thiết pin đẳng nhiệt 25 °C
 
 print("== 1. Tái tạo Q25 Fig. 5 (công suất đẩy, chưa cộng điện tử) ==")
 fig5 = {"khoi_dong": (0.75, 1850), "cat_canh": (1.25, 4240), "hover": (1.0, 2850), "ha_canh": (0.6, 1380)}

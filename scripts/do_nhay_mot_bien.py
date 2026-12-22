@@ -25,11 +25,12 @@ def metrics(p):
 
 print(f"Hành trình {t_cr} h, EMS bám tải. N_EoL: số nhiệm vụ đến khi FC hoặc pin chạm EoL (khối 50 nhiệm vụ)")
 print(f"{'tham số':18s} {'giá trị':>10s} {'SOC_min':>8s} {'H2 g':>6s} {'ΔV µV':>7s} {'N_EoL':>12s}")
-base = metrics(Params())
+GOC = {"bata.model": "CA15"}   # kết quả đã lưu tính với CA15
+base = metrics(Params().with_(**GOC))
 print(f"{'danh nghĩa':18s} {'':>10s} {base[0]:8.3f} {base[1]:6.1f} {base[2]:7.2f} "
       f"{('FC ' + str(base[3])) if base[3] else ('pin ' + str(base[4])):>12s}")
 for key, (lo, hi, _) in HYPER.items():
     for v in (lo, hi):
-        m = metrics(Params().with_(**{key: v}))
+        m = metrics(Params().with_(**{**GOC, key: v}))
         n = ("FC " + str(m[3])) if m[3] else ("pin " + str(m[4]))
         print(f"{key:18s} {str(v):>10s} {m[0]:8.3f} {m[1]:6.1f} {m[2]:7.2f} {n:>12s}")

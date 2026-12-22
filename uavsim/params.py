@@ -134,7 +134,25 @@ class FCAging:
 
 @dataclass(frozen=True)
 class BatAging:
-    """§6.2. Cordoba-Arenas 2015 [CA15]."""
+    """§6.2 (CA15) và §6.3 (LCO). model chọn mô hình dùng trong mô phỏng vòng đời."""
+    model: str = "LCO"          # "LCO": khớp dữ liệu cell LCO dạng túi (§6.3); "CA15": Cordoba-Arenas 2015, cell NMC-LMO (§6.2)
+    # --- LCO, khớp bằng scripts/khop_lao_hoa_pin.py (ket_qua/khop_lao_hoa_pin.txt) ---
+    kc: float = 2.386           # % sau 100 ngày cất ở 25 °C, SOC 50%; 🟡 khớp [PLN]
+    Ea_cal: float = 27600.0     # J/mol, 🟡 khớp [PLN] (25 và 50 °C)
+    b_soc: float = 0.45         # 🟡 khớp [PLN]
+    z_cal: float = 0.50         # 🔵 0,5–1,0: dữ liệu chỉ dài 8 tháng nên không phân biệt được chắc chắn
+    k_cyc: tuple = (1.75, 2.18, 3.56, 6.45)      # % sau 100 chu kỳ đầy ở T_cyc; 🟡 khớp [DOE], không ép Arrhenius ([Di18])
+    T_cyc: tuple = (10.0, 25.0, 45.0, 60.0)      # °C
+    z_cyc: float = 0.63         # 🟡 khớp [DOE]
+    n_dod: float = 2.0          # 🔵 1–3: phần chu kỳ ∝ DoD^n, 🟡 từ [PL] (§6.3)
+    q_knee: float = 10.0        # %, 🔵 8–20: mức mất dung lượng bắt đầu sụt nhanh; [DOE], [Tor]
+    m_knee: float = 8.0         # 🔵 4–17: sau điểm gãy nhanh gấp mấy lần; [DOE]
+    r_Q: tuple = (1.1, 3.3, 5.2, 7.0)            # % tăng điện trở cho mỗi 1% mất dung lượng ở T_cyc; 🟡 khớp [DOE]
+    # Kịch bản cất giữ giữa hai nhiệm vụ (chưa có số liệu thật của đội bay)
+    ngay_moi_chuyen: float = 1.0  # 🔵 0,3–7 ngày từ nhiệm vụ này tới nhiệm vụ sau
+    SOC_store: float = 0.5      # 🔵 0,5–1,0
+    T_store: float = 25.0       # °C, 🔵 15–45
+    # --- CA15 ---
     Ea_S: float = 22406.0       # J/mol, 🟢 [CA15] Eq. 10–12
     z_S: float = 0.48           # 🟢 [CA15]
     Ea_R: float = 51800.0       # J/mol, 🟢 [CA15] Eq. 20–23
@@ -166,9 +184,9 @@ class Supercap:
     # Lão hoá, 🟢 [Kv15] Table III
     T_ref_life: float = 1470.0  # h ở 2,7 V, 65 °C
     theta_ref: float = 65.0     # °C
-    theta0: float = 7.7         # K
+    theta0: float = 7.7         # K, 🔵 7,7–13,1; đo trên đúng BCAP0350: 7,9–13,1 ([Hahn])
     V_ref: float = 2.7          # V
-    V0: float = 0.089           # V, 🔵 0,089–0,2 ([Kv15]; [Kr14])
+    V0: float = 0.089           # V, 🔵 0,089–0,2 ([Kv15]; [Kr14]); đo trên đúng BCAP0350: 0,100–0,171 ([Hahn])
     K_low: float = 0.029
     k_rms: float = 68.0         # s/V, 🔵 0–68; chỉ fit trên cell 2600–3000 F
     tau_rms: float = 45.0       # s
@@ -218,6 +236,9 @@ HYPER = {
     "fca.chg_mode": ("kW", "tuong_doi", "cat"),
     "fca.k_env": (1.0, 1.72, "lin"),
     "bata.Ratio": (0.0, 1.0, "lin"),
+    "bata.z_cal": (0.5, 1.0, "lin"),
+    "bata.n_dod": (1.0, 3.0, "lin"),
+    "bata.q_knee": (8.0, 20.0, "lin"),
     "batt.cp": (912.0, 1168.0, "lin"),
     "batt.h": (8.0, 18.0, "lin"),
     "batt.dUdT": (-1.0e-3, 0.3e-3, "lin"),
