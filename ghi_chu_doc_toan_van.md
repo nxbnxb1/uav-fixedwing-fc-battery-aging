@@ -587,3 +587,18 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - BCAP0350 (đời định mức 2,5 V), giữ điện áp không đổi. Thời gian tới khi mất 20% điện dung (Fig. 9): 2,5 V/70 °C khoảng 2500 h (phần chữ ghi khoảng 1600 h); 2,5 V/85 °C khoảng 400 h; 3,0 V/70 °C khoảng 150 h; 3,3 V/30 °C khoảng 180 h. Điểm 2,5 V/30 °C là tác giả ngoại suy.
 - Quy tắc của bài: già nhanh gấp đôi mỗi 0,1 V hoặc mỗi 10 °C. Điện dung luôn chạm ngưỡng trước điện trở. Hỏng cuối cùng là bung van an toàn, không chập mạch.
 - Dòng rò **không** phải thước đo tin cậy của lão hoá, nên hệ số suy từ dòng rò của [Hahn] chỉ để tham khảo.
+
+# Đợt đọc 22/12/2026 (tối): gió
+
+### [CW19] Cole, Wickenheiser 2019, arXiv:1905.09954 (CC BY) — đọc trọn
+- Tổng quan mô hình gió cho mô phỏng UAV: nhiều bài UAV chỉ dùng gió hằng, sóng sin hoặc nhiễu trắng, không giống gió thật.
+- Trên đất liền: Dryden và von Kármán là chuẩn (MIL-F-8785C, MIL-HDBK-1797). Bài dẫn Patel et al. và Watkins & Vino: vẫn hợp lý cho UAV nhỏ bay thấp, chỉ thấp hơn đo một chút ở tần số thấp. (Hai bài gốc này chưa đọc.)
+- Gió giật rời rạc không có trong Dryden: số liệu trang trại gió Hà Lan cho khoảng 13,5 lần giật trên 2 m/s mỗi giờ. Mô phỏng của mình chưa thêm phần này riêng, nhưng gió đo thật đã chứa sẵn.
+
+### [Ba20] Bailey et al. 2020, *ESSD* 12:1759 — đọc trọn bản thảo mở (essd-2020-84)
+- Bốn UAV cánh bằng BLUECAT5 (khung Skywalker X8, Pixhawk, 20 m/s), đầu đo 5 lỗ 400 Hz, đáp ứng khoảng 100 Hz. Thung lũng San Luis, 14–19/7/2018, tới 900 m.
+- So với tháp: gió đo cao hơn 10–20%, đã hiệu chỉnh trong dữ liệu công bố. Gió không tin được khi cất, hạ cánh, vòng gấp.
+
+### [Cl22] Cleary et al. 2022, *ESSD* 14:2129 — đọc trọn
+- UAV cánh bằng RAAVEN (sải 2,3 m, PixHawk2, 60–70 km/h), 12 chuyến, 25,4 h, 21–26/5/2021, bờ hồ Michigan; giữ độ cao 50, 100, 150, 250, 400 m.
+- Có cờ chất lượng gió và cờ trạng thái bay (bay bằng, vòng, leo). Chọn ngày gió nhẹ có gió hồ, nên không đại diện cho gió mạnh.

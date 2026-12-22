@@ -1,0 +1,66 @@
+1. GIÓ VÀ CÔNG SUẤT ĐẨY KHI HÀNH TRÌNH (W; giữ độ cao 100 m, 21 m/s; ba độ chặt của bộ điều khiển TECS)
+  êm             σ_u 0.00 σ_w 0.00 m/s | ×1: tb  688, σ    0, đỉnh   688, lệch cao  0.0 m, V thấp nhất 21.0 | ×3: tb  688, σ    0, đỉnh   688, lệch cao  0.0 m, V thấp nhất 21.0 | ×10: tb  688, σ    0, đỉnh   688, lệch cao  0.0 m, V thấp nhất 21.0
+  RAAVEN vừa     σ_u 1.24 σ_w 0.81 m/s | ×1: tb  675, σ  196, đỉnh  1418, lệch cao  7.5 m, V thấp nhất 16.0 | ×3: tb  676, σ  225, đỉnh  1578, lệch cao  6.9 m, V thấp nhất 15.9 | ×10: tb  677, σ  291, đỉnh  1853, lệch cao  6.2 m, V thấp nhất 15.9
+  RAAVEN mạnh    σ_u 1.43 σ_w 0.89 m/s | ×1: tb  673, σ  230, đỉnh  1410, lệch cao  9.2 m, V thấp nhất 16.1 | ×3: tb  674, σ  262, đỉnh  1602, lệch cao  9.1 m, V thấp nhất 16.1 | ×10: tb  678, σ  326, đỉnh  2061, lệch cao  8.5 m, V thấp nhất 16.4
+  BLUECAT5 vừa   σ_u 0.80 σ_w 0.82 m/s | ×1: tb  677, σ  207, đỉnh  1552, lệch cao 10.7 m, V thấp nhất 18.1 | ×3: tb  677, σ  232, đỉnh  1708, lệch cao 10.5 m, V thấp nhất 18.4 | ×10: tb  679, σ  280, đỉnh  2125, lệch cao 10.0 m, V thấp nhất 18.9
+  BLUECAT5 mạnh  σ_u 0.77 σ_w 0.90 m/s | ×1: tb  680, σ  217, đỉnh  1333, lệch cao  9.9 m, V thấp nhất 17.7 | ×3: tb  680, σ  242, đỉnh  1428, lệch cao  9.9 m, V thấp nhất 17.8 | ×10: tb  681, σ  286, đỉnh  1646, lệch cao  9.7 m, V thấp nhất 17.9
+  Dryden nhẹ     σ_u 1.02 σ_w 0.79 m/s | ×1: tb  684, σ  204, đỉnh  1317, lệch cao  7.2 m, V thấp nhất 19.4 | ×3: tb  684, σ  229, đỉnh  1437, lệch cao  7.0 m, V thấp nhất 19.5 | ×10: tb  685, σ  277, đỉnh  1617, lệch cao  6.2 m, V thấp nhất 19.6
+  Dryden vừa     σ_u 2.03 σ_w 1.57 m/s | ×1: tb  681, σ  401, đỉnh  1937, lệch cao 15.3 m, V thấp nhất 18.1 | ×3: tb  683, σ  444, đỉnh  2177, lệch cao 15.2 m, V thấp nhất 18.1 | ×10: tb  689, σ  517, đỉnh  2396, lệch cao 14.6 m, V thấp nhất 18.2
+  Dryden mạnh    σ_u 3.05 σ_w 2.36 m/s | ×1: tb  694, σ  569, đỉnh  2481, lệch cao 23.9 m, V thấp nhất 16.7 | ×3: tb  704, σ  622, đỉnh  2486, lệch cao 23.5 m, V thấp nhất 16.7 | ×10: tb  716, σ  696, đỉnh  2486, lệch cao 22.7 m, V thấp nhất 16.3
+
+2. BA CÁCH CHIA TẢI, NGUỒN CÒN MỚI
+  êm             A: H2  93.7 g | SOC 0.93 | 3.51 V | pin quay vòng   2.4 Ah | FC già thêm  16.1 µV (do đổi tải  0.2) | ĐẠT
+  êm             B: H2  61.5 g | SOC 0.32 | 3.51 V | pin quay vòng  21.8 Ah | FC già thêm  10.2 µV (do đổi tải  0.3) | ĐẠT
+  êm             E: H2  62.8 g | SOC 0.35 | 3.47 V | pin quay vòng  21.1 Ah | FC già thêm   9.9 µV (do đổi tải  0.2) | ĐẠT
+  RAAVEN vừa     A: H2  88.4 g | SOC 0.84 | 3.51 V | pin quay vòng  10.7 Ah | FC già thêm  32.5 µV (do đổi tải 20.0) | ĐẠT
+  RAAVEN vừa     B: H2  60.7 g | SOC 0.32 | 3.51 V | pin quay vòng  23.1 Ah | FC già thêm  31.5 µV (do đổi tải 21.3) | ĐẠT
+  RAAVEN vừa     E: H2  61.7 g | SOC 0.35 | 3.47 V | pin quay vòng  24.1 Ah | FC già thêm  12.2 µV (do đổi tải  2.2) | ĐẠT
+  RAAVEN mạnh    A: H2  88.0 g | SOC 0.83 | 3.51 V | pin quay vòng  12.4 Ah | FC già thêm  32.2 µV (do đổi tải 19.7) | ĐẠT
+  RAAVEN mạnh    B: H2  61.9 g | SOC 0.34 | 3.51 V | pin quay vòng  23.8 Ah | FC già thêm  31.5 µV (do đổi tải 21.2) | ĐẠT
+  RAAVEN mạnh    E: H2  61.4 g | SOC 0.34 | 3.47 V | pin quay vòng  26.0 Ah | FC già thêm  12.3 µV (do đổi tải  2.4) | ĐẠT
+  BLUECAT5 vừa   A: H2  87.9 g | SOC 0.82 | 3.51 V | pin quay vòng   9.3 Ah | FC già thêm  29.6 µV (do đổi tải 17.2) | ĐẠT
+  BLUECAT5 vừa   B: H2  61.2 g | SOC 0.31 | 3.51 V | pin quay vòng  23.0 Ah | FC già thêm  28.8 µV (do đổi tải 18.4) | ĐẠT
+  BLUECAT5 vừa   E: H2  62.2 g | SOC 0.34 | 3.47 V | pin quay vòng  24.1 Ah | FC già thêm  11.8 µV (do đổi tải  1.7) | ĐẠT
+  BLUECAT5 mạnh  A: H2  88.9 g | SOC 0.82 | 3.51 V | pin quay vòng  10.7 Ah | FC già thêm  30.3 µV (do đổi tải 17.4) | ĐẠT
+  BLUECAT5 mạnh  B: H2  62.9 g | SOC 0.34 | 3.51 V | pin quay vòng  22.3 Ah | FC già thêm  31.3 µV (do đổi tải 20.7) | ĐẠT
+  BLUECAT5 mạnh  E: H2  62.6 g | SOC 0.35 | 3.47 V | pin quay vòng  25.4 Ah | FC già thêm  12.5 µV (do đổi tải  2.5) | ĐẠT
+  Dryden nhẹ     A: H2  88.4 g | SOC 0.81 | 3.51 V | pin quay vòng  10.4 Ah | FC già thêm  30.9 µV (do đổi tải 18.3) | ĐẠT
+  Dryden nhẹ     B: H2  62.2 g | SOC 0.31 | 3.51 V | pin quay vòng  22.7 Ah | FC già thêm  31.4 µV (do đổi tải 21.0) | ĐẠT
+  Dryden nhẹ     E: H2  63.2 g | SOC 0.35 | 3.47 V | pin quay vòng  24.3 Ah | FC già thêm  12.3 µV (do đổi tải  2.1) | ĐẠT
+  Dryden vừa     A: H2  79.9 g | SOC 0.63 | 3.51 V | pin quay vòng  24.3 Ah | FC già thêm  31.5 µV (do đổi tải 19.4) | ĐẠT
+  Dryden vừa     B: H2  62.1 g | SOC 0.27 | 3.51 V | pin quay vòng  30.5 Ah | FC già thêm  32.5 µV (do đổi tải 21.3) | KHÔNG: SOC 0.27
+  Dryden vừa     E: H2  64.8 g | SOC 0.34 | 3.47 V | pin quay vòng  34.8 Ah | FC già thêm  14.4 µV (do đổi tải  3.6) | ĐẠT
+  Dryden mạnh    A: H2  71.1 g | SOC 0.39 | 3.51 V | pin quay vòng  37.0 Ah | FC già thêm  32.0 µV (do đổi tải 20.3) | ĐẠT
+  Dryden mạnh    B: H2  60.1 g | SOC 0.16 | 3.51 V | pin quay vòng  40.4 Ah | FC già thêm  32.4 µV (do đổi tải 20.9) | KHÔNG: SOC 0.16
+  Dryden mạnh    E: H2  68.4 g | SOC 0.33 | 3.47 V | pin quay vòng  44.3 Ah | FC già thêm  16.0 µV (do đổi tải  5.0) | ĐẠT
+
+3. NGUỒN ĐÃ GIÀ (FC 100% ngưỡng, pin mất 15%)
+  êm             A: H2 104.0 g | SOC 0.77 | 3.10 V | pin quay vòng   6.3 Ah | FC già thêm  15.4 µV (do đổi tải  0.1) | KHÔNG: hết H2 phút 117
+  êm             B: H2  75.4 g | SOC 0.31 | 3.10 V | pin quay vòng  18.8 Ah | FC già thêm  11.2 µV (do đổi tải  0.3) | ĐẠT
+  êm             E: H2  77.0 g | SOC 0.35 | 3.07 V | pin quay vòng  18.1 Ah | FC già thêm  10.9 µV (do đổi tải  0.2) | ĐẠT
+  RAAVEN mạnh    A: H2  95.8 g | SOC 0.71 | 3.10 V | pin quay vòng  13.9 Ah | FC già thêm  27.3 µV (do đổi tải 15.2) | ĐẠT
+  RAAVEN mạnh    B: H2  72.8 g | SOC 0.28 | 3.10 V | pin quay vòng  22.7 Ah | FC già thêm  30.4 µV (do đổi tải 20.0) | KHÔNG: SOC 0.28
+  RAAVEN mạnh    E: H2  76.0 g | SOC 0.34 | 3.07 V | pin quay vòng  25.2 Ah | FC già thêm  12.8 µV (do đổi tải  2.1) | ĐẠT
+  BLUECAT5 mạnh  A: H2  95.8 g | SOC 0.68 | 3.10 V | pin quay vòng  12.8 Ah | FC già thêm  25.7 µV (do đổi tải 13.2) | ĐẠT
+  BLUECAT5 mạnh  B: H2  74.2 g | SOC 0.28 | 3.10 V | pin quay vòng  21.3 Ah | FC già thêm  29.4 µV (do đổi tải 18.7) | KHÔNG: SOC 0.28
+  BLUECAT5 mạnh  E: H2  77.5 g | SOC 0.34 | 3.07 V | pin quay vòng  24.4 Ah | FC già thêm  12.8 µV (do đổi tải  1.8) | ĐẠT
+  Dryden vừa     A: H2  85.0 g | SOC 0.45 | 3.10 V | pin quay vòng  25.8 Ah | FC già thêm  28.8 µV (do đổi tải 17.2) | ĐẠT
+  Dryden vừa     B: H2  71.3 g | SOC 0.17 | 3.10 V | pin quay vòng  30.3 Ah | FC già thêm  30.7 µV (do đổi tải 19.6) | KHÔNG: SOC 0.17
+  Dryden vừa     E: H2  80.2 g | SOC 0.32 | 3.07 V | pin quay vòng  34.7 Ah | FC già thêm  14.2 µV (do đổi tải  2.5) | ĐẠT
+  Dryden mạnh    A: H2  74.8 g | SOC 0.16 | 3.10 V | pin quay vòng  38.4 Ah | FC già thêm  30.1 µV (do đổi tải 18.8) | KHÔNG: SOC 0.16
+  Dryden mạnh    B: H2  65.9 g | SOC -0.07 | 2.22 V | pin quay vòng  42.3 Ah | FC già thêm  31.0 µV (do đổi tải 19.8) | KHÔNG: SOC -0.07, 2.22 V/cell
+  Dryden mạnh    E: H2  83.7 g | SOC 0.30 | 3.07 V | pin quay vòng  45.0 Ah | FC già thêm  15.6 µV (do đổi tải  3.6) | ĐẠT
+
+4. BIẾT SAI DUNG LƯỢNG PIN (RAAVEN mạnh, FC 50% ngưỡng, pin thật đã mất 15%)
+  B tin là pin còn mới    : H2  65.0 g | SOC 0.21 | 3.12 V | pin quay vòng  24.2 Ah | FC già thêm  31.3 µV (do đổi tải 21.0) | KHÔNG: SOC 0.21
+  B tin cao hơn thật 10%  : H2  66.2 g | SOC 0.24 | 3.12 V | pin quay vòng  23.7 Ah | FC già thêm  31.1 µV (do đổi tải 20.9) | KHÔNG: SOC 0.24
+  B cao hơn 5%            : H2  67.6 g | SOC 0.26 | 3.12 V | pin quay vòng  23.2 Ah | FC già thêm  31.0 µV (do đổi tải 20.6) | KHÔNG: SOC 0.26
+  B biết đúng             : H2  69.0 g | SOC 0.29 | 3.12 V | pin quay vòng  22.7 Ah | FC già thêm  31.0 µV (do đổi tải 20.5) | KHÔNG: SOC 0.29
+  B thấp hơn 5%           : H2  70.1 g | SOC 0.32 | 3.12 V | pin quay vòng  22.2 Ah | FC già thêm  30.9 µV (do đổi tải 20.3) | ĐẠT
+  B thấp hơn 10%          : H2  71.3 g | SOC 0.34 | 3.12 V | pin quay vòng  21.8 Ah | FC già thêm  30.7 µV (do đổi tải 20.1) | ĐẠT
+  E tin là pin còn mới    : H2  65.4 g | SOC 0.23 | 3.07 V | pin quay vòng  26.3 Ah | FC già thêm  12.3 µV (do đổi tải  2.3) | KHÔNG: SOC 0.23
+  E tin cao hơn thật 10%  : H2  67.9 g | SOC 0.28 | 3.07 V | pin quay vòng  25.8 Ah | FC già thêm  12.6 µV (do đổi tải  2.3) | KHÔNG: SOC 0.28
+  E cao hơn 5%            : H2  69.5 g | SOC 0.31 | 3.07 V | pin quay vòng  25.5 Ah | FC già thêm  12.8 µV (do đổi tải  2.3) | ĐẠT
+  E biết đúng             : H2  71.1 g | SOC 0.34 | 3.07 V | pin quay vòng  25.1 Ah | FC già thêm  12.9 µV (do đổi tải  2.4) | ĐẠT
+  E thấp hơn 5%           : H2  72.7 g | SOC 0.37 | 3.07 V | pin quay vòng  24.8 Ah | FC già thêm  13.0 µV (do đổi tải  2.3) | ĐẠT
+  E thấp hơn 10%          : H2  74.3 g | SOC 0.41 | 3.07 V | pin quay vòng  24.4 Ah | FC già thêm  13.2 µV (do đổi tải  2.4) | ĐẠT

@@ -30,13 +30,13 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.9
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.10
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.9. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.10. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
 
 | Tệp | Nội dung |
 |---|---|
@@ -46,8 +46,9 @@ Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.9. Siêu tụ mặc đ�
 | `mission.py` | Kịch bản nhiệm vụ Q25 → profile công suất |
 | `fuelcell.py` | Đường phân cực, độ cao, H₂, lão hoá FC (đếm điều kiện vận hành) |
 | `battery.py` | Pin R-int với R(T), mô hình nhiệt một khối; lão hoá LCO khớp từ số đo (mặc định), Cordoba-Arenas 2015 (tuỳ chọn), Wang 2011 để kiểm chứng |
+| `gio.py` | Bay ngang trong gió giật và gió đứng, bộ điều khiển TECS của PX4 (mo_hinh §7.1) |
 | `supercap.py` | Siêu tụ BCAP0350 qua DC/DC: điện, nhiệt, lão hoá Kovaltchouk 2015 |
-| `ems.py` | Bám tải, công suất hằng, và `ChiaTai`: pin gánh một phần tải suốt chuyến (§8.14) |
+| `ems.py` | Bám tải, công suất hằng, và `ChiaTai`: pin gánh một phần tải (§8.14) và "FC êm" (§8.16) |
 | `sim.py` | Mô phỏng một nhiệm vụ và vòng đời nhiều nhiệm vụ có phản hồi lão hoá |
 
 Chạy:
@@ -66,6 +67,9 @@ python scripts/tuoi_tho_pin.py          # tuổi thọ pin khi bay UAV (mo_hinh 
 python scripts/kiem_lao_hoa_fc_sieu_tu.py   # so lão hoá FC và siêu tụ với số đo (mo_hinh §8.9)
 python scripts/khi_nao_thay.py          # ước lượng khi nào thay linh kiện nào, chi phí mỗi năm (mo_hinh §8.13)
 python scripts/dieu_khien_theo_muc_gia.py # so ba cách chia tải khi nguồn đã già (mo_hinh §8.14; khoảng 3 phút)
+python scripts/bay_trong_gio.py         # bay trong gió đo thật và Dryden, ba cách chia tải (mo_hinh §8.16)
+python scripts/thu_sieu_tu.py           # siêu tụ ở nhiều cách dùng (mo_hinh §8.17)
+python scripts/rut_du_lieu_gio.py RAAVEN   # rút lại chuỗi gió đo thật: RAAVEN | BLUECAT5 (chạy trên Actions)
 python scripts/lich_thay_linh_kien.py   # lịch thay linh kiện rẻ nhất mà vẫn bay được (mo_hinh §8.15)
 python scripts/rut_du_lieu_pin.py calce # rút lại số liệu từ dữ liệu gốc: calce | polito | pln | pl (tải tới 1 GB, chạy trên Actions)
 ```

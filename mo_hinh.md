@@ -1,6 +1,6 @@
-# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin + siêu tụ (phiên bản 0.9)
+# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin + siêu tụ (phiên bản 0.10)
 
-*22/12/2026. v0.9: cho pin gánh một phần tải suốt chuyến (§8.14), lịch thay linh kiện theo tiêu chí còn bay được (§8.15), giá stack rời (§8.10). v0.8: lão hoá FC kiểm bằng số đo trên stack hở catốt, thêm phần cất giữ, nhiệt độ môi trường, tắt máy không kiểm soát (§6.1); siêu tụ kiểm bằng số đo trên đúng BCAP0350 (§8.9); ước lượng khi nào thay linh kiện (§8.13). v0.7: mô hình lão hoá pin mới khớp từ số đo trên cell LCO dạng túi (§6.3), tuổi thọ pin khi bay UAV (§8.12); **đính chính** kết luận "[CA15] lạc quan 4–5 lần" (§8.9). v0.6: cài siêu tụ vào `uavsim`, bay thử có/không siêu tụ (§8.11), cấu hình danh nghĩa 10S2P giữ pin dưới 4C. v0.5 (21/12): chọn siêu tụ Maxwell BCAP0350, chuỗi 10S qua DC/DC, mô hình lão hoá [Kv15] (§5.4). v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [14] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [11] Götten 2021 (C_D0), [12] Mus 2025 và [13] Pratt 2007 (môi trường → FC); [10] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [7] Chen 2015, [8] Pei 2008, [9] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*22/12/2026. v0.10: bay trong gió đo thật bằng UAV cánh bằng và Dryden, thêm gió đứng và bộ điều khiển TECS (§7.1, §8.16); siêu tụ ở nhiều cách dùng (§8.17); lịch thay tính lại, cả ba linh kiện đều già khi cất kho (§8.15). v0.9: cho pin gánh một phần tải suốt chuyến (§8.14), lịch thay linh kiện theo tiêu chí còn bay được (§8.15), giá stack rời (§8.10). v0.8: lão hoá FC kiểm bằng số đo trên stack hở catốt, thêm phần cất giữ, nhiệt độ môi trường, tắt máy không kiểm soát (§6.1); siêu tụ kiểm bằng số đo trên đúng BCAP0350 (§8.9); ước lượng khi nào thay linh kiện (§8.13). v0.7: mô hình lão hoá pin mới khớp từ số đo trên cell LCO dạng túi (§6.3), tuổi thọ pin khi bay UAV (§8.12); **đính chính** kết luận "[CA15] lạc quan 4–5 lần" (§8.9). v0.6: cài siêu tụ vào `uavsim`, bay thử có/không siêu tụ (§8.11), cấu hình danh nghĩa 10S2P giữ pin dưới 4C. v0.5 (21/12): chọn siêu tụ Maxwell BCAP0350, chuỗi 10S qua DC/DC, mô hình lão hoá [Kv15] (§5.4). v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [14] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [11] Götten 2021 (C_D0), [12] Mus 2025 và [13] Pratt 2007 (môi trường → FC); [10] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [7] Chen 2015, [8] Pei 2008, [9] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -410,6 +410,7 @@ f_T = 1 + 0,075 · max(T_môi trường − 20 °C, 0)
 | f_T | 1,75 lần ở 30 °C so với 20 °C | 🟡 [Vi20] Table 2, giai đoạn 1 và 2. Dưới khoảng 15 °C điện áp còn **hồi lại**; mô hình không tính phần hồi này (thiên về an toàn) |
 | v_ss khi tắt không kiểm soát | 40–120 µV mỗi lần, danh nghĩa 80 | 🔵 [Yo24] Fig. 1: stack Horizon 12 W hở catốt, tắt máy không purge N₂, đầu ra để hở. Không nhân k_dung |
 
+- **Cả ba linh kiện đều già khi cất kho** (pin §6.3, siêu tụ §5.4, FC ở đây); từ v0.10 đó là giả thiết mặc định, bộ không có phần cất giữ của FC chỉ dùng để thử độ nhạy.
 - k_dung và v_ngày đi thành **bộ** (`FC_SETS`): [Vi20] kéo dài khoảng một năm nên đã chứa sẵn phần cất giữ. Hai bộ (1; 0) và (0,46; 96) đều khớp [Vi20], chỉ bộ sau khớp [Pa21]. Mặc định dùng bộ sau. Bài không nói số cell của [Vi20]; suy ra khoảng 28 từ các số trong bài.
 - Điện áp trung bình không cho thấy cell đầu và cuối stack hỏng trước: [Yo24], [SG14] và [Lu20] đều gặp.
 - [Lu20] (40 cell, làm mát khí, 74,6 h, bị quá tải và thiếu khí) mất 118 mV/cell, gấp khoảng 50 lần mô hình. Vận hành sai thì không mô hình đếm giờ nào đúng.
@@ -509,6 +510,26 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 
 - Khí quyển dùng độ cao so với mực nước biển (MSL); gió rối dùng độ cao so với mặt đất (AGL). Cần phân biệt trong code.
 - Ví dụ (🟡) cho bảng tham chiếu [BM] Table 4.1 (từ Langelaan 2010) ở 50 m: rối nhẹ L_u = 200 m, σ_u = 1,06 m/s, σ_w = 0,7 m/s. Giá trị này khớp với công thức MIL-F-8785C.
+
+### 7.1 Gió giật, gió đứng và bộ điều khiển bay (v0.10)
+
+**Vì sao thêm:** bản trước chỉ cho gió giật dọc đổi vận tốc không khí và bỏ qua gió đứng. Nhưng giữ độ cao trong luồng khí đi xuống w thì phải leo so với không khí, tốn thêm W·|w|/η ≈ 360 W cho mỗi 1 m/s, hơn một nửa công suất hành trình.
+
+**Mô hình** (`uavsim/gio.py`): chất điểm dọc, lực nâng theo góc tấn (C_Lα = 2πAR/(AR + 2) = 5,4 /rad, 🟡 lý thuyết cánh hữu hạn), bước 0,05 s. Bộ điều khiển là TECS của [PX4] v1.15.4 với tham số mặc định (🟢); cả hai UAV đo gió dưới đây đều dùng Pixhawk. Kiểm tra: gió đứng đều ±0,5 m/s cho công suất lệch dưới 6% so với cân bằng năng lượng (test tự động).
+
+**Ba nguồn gió:**
+
+| Nguồn | Đo thế nào | σ_u / σ_w (m/s) | Tương đương Dryden, u₂₀ |
+|---|---|---|---|
+| **RAAVEN** ([Cl22]): UAV cánh bằng 2,3 m, bờ hồ Michigan, 5/2021 | đầu đo 5 lỗ, 50–500 m, 12 chuyến, 14,6 h dùng được | 0,66–1,89 / 0,21–1,11 | 4–22 kt |
+| **BLUECAT5** ([Ba20]): UAV cánh bằng, thung lũng San Luis (Colorado), 7/2018 | đầu đo 5 lỗ, tới 900 m; lấy 10 chuyến của 2 ngày, 8 chuyến dùng được | 0,55–1,15 / 0,49–1,39 | 10–27 kt |
+| **Dryden** (MIL-F-8785C) ở 100 m, u₂₀ = 15 / 30 / 45 kt | mô hình | 1,0 / 2,0 / 3,1 và 0,8 / 1,6 / 2,4 | nhẹ / vừa / mạnh |
+
+- **Vì sao Dryden:** cùng von Kármán, đây là chuẩn cho mô phỏng gió trên đất liền; [CW19] §3 dẫn hai nghiên cứu cho thấy cả hai vẫn hợp lý với UAV nhỏ bay thấp. [CW19] chọn von Kármán vì khớp phổ tốt hơn; ở đây dùng Dryden vì có dạng bộ lọc chính xác.
+- **Hai bộ đo độc lập đều rơi vào mức "nhẹ" của Dryden**, thỉnh thoảng gần "vừa". Vậy Dryden nhẹ là điều kiện thường gặp trong hai bộ này; vừa và mạnh là thử thách.
+- Khác biệt: thang dài gió đứng đo được khoảng 35–80 m ở hầu hết các chuyến, ngắn hơn 100 m của Dryden ở độ cao 100 m.
+- Xử lý (`scripts/rut_du_lieu_gio.py`): bỏ trung bình trượt 300 s, giả thiết rối đông cứng của Taylor, lấy mẫu lại ở 21 m/s. Đoạn đo ngắn hơn chuyến bay thì lặp lại.
+- Hạn chế: cả hai đợt đo chọn ngày bay được, nên **không có gió mạnh hay giông**. [Ba20] cảnh báo sai số gió khi vòng gấp. Một phần dao động đo được là nhiễu đầu đo.
 
 ## 8. Kiểm chứng mô hình
 
@@ -741,7 +762,9 @@ Nhận xét:
 
 Chưa làm: linh kiện già khiến linh kiện khác già nhanh hơn; tiêu chí "còn hoàn thành nhiệm vụ không" thay cho ngưỡng 10% và 20%; giá stack rời (đang dùng giá trọn bộ, nên chi phí FC là cận trên).
 
-### 8.14 Khi nguồn đã già thì chia tải thế nào (v0.9)
+### 8.14 Khi nguồn đã già thì chia tải thế nào (v0.9, bay êm)
+
+> **Đọc cùng §8.16.** Mục này giả thiết hành trình êm. Khi có gió thật, cách pin gánh cố định (B) không giữ được dự trữ và không giảm lão hoá FC; nên dùng cách "FC êm".
 
 `scripts/dieu_khien_theo_muc_gia.py`, kết quả đầy đủ ở [ket_qua/dieu_khien_theo_muc_gia.txt](ket_qua/dieu_khien_theo_muc_gia.txt). Ba cách bay:
 - **A. Bám tải:** FC gánh hết khi hành trình, pin chỉ đỡ lúc cất và hạ cánh (cách dùng từ đầu tới nay).
@@ -766,27 +789,57 @@ Thời gian bay dài nhất chưa xét điện áp lúc cất cánh.
 
 Hạn chế: coi như biết đúng mức già; hành trình không gió rối; ngưỡng 3,0 V/cell chưa có số của hãng; pin phải được sạc lại ở mặt đất sau mỗi chuyến; tuổi thọ FC khi giảm tải có một phần do mô hình đếm nhảy bậc ở 240 W mỗi stack (bám tải là 246 W, ngay trên ngưỡng).
 
-### 8.15 Lịch thay linh kiện rẻ nhất mà vẫn bay được (v0.9)
+### 8.15 Lịch thay linh kiện rẻ nhất mà vẫn bay được (v0.10, tính lại trong gió đo thật)
 
-`scripts/lich_thay_linh_kien.py`, kết quả đầy đủ ở [ket_qua/lich_thay_linh_kien.txt](ket_qua/lich_thay_linh_kien.txt). Mô phỏng 20 năm; linh kiện được thay khi chạm ngưỡng đặt trước hoặc khi chuyến 2 h không còn bay được. Linh kiện này già thì linh kiện kia phải làm việc khác đi, tính qua bảng mô phỏng.
+`scripts/lich_thay_linh_kien.py`, kết quả đầy đủ ở [ket_qua/lich_thay_linh_kien.txt](ket_qua/lich_thay_linh_kien.txt). Mô phỏng 20 năm; mọi chuyến 2 h bay trong gió RAAVEN vừa; **cả ba linh kiện đều già khi cất kho**. Linh kiện được thay khi chạm ngưỡng đặt trước hoặc khi chuyến không còn bay được. Bản v0.9 (bay êm) đã được thay bằng bản này.
 
-Chi phí mỗi năm (USD, gồm H₂), FC tính theo stack rời 6.000 USD, không siêu tụ:
+Chi phí mỗi năm (USD, gồm H₂), FC tính theo stack rời 6.000 USD, lịch tốt nhất trong vùng có số đo:
 
-| Kịch bản | Bám tải, lịch tốt nhất | Pin gánh, thay cùng lúc | Pin gánh, ngưỡng chung (100%, 20%) | **Pin gánh, lịch tốt nhất** |
+| Tần suất | Bám tải (A) | Pin gánh cố định (B) | **FC êm (E)** | FC êm + siêu tụ | FC êm, thay cả hai cùng lúc |
+|---|---|---|---|---|---|
+| 1 chuyến/ngày | 5.160 | 5.160 | **4.390** | 4.500 | 5.280 |
+| 4 chuyến/ngày | 11.500 | 10.890 | **8.300** | 8.750 | 9.390 |
+| 1 chuyến/tuần | 3.350 | 3.530 | **3.240** | 3.260 | 4.100 |
+
+1. **FC êm rẻ nhất ở mọi tần suất**, càng bay nhiều càng lợi: giảm 28% khi 4 chuyến/ngày, 15% khi 1 chuyến/ngày, chỉ 3% khi 1 chuyến/tuần (lúc đó chi phí do già khi cất kho quyết định).
+2. **Pin gánh cố định (B) không còn lợi khi có gió:** FC vẫn phải đuổi theo gió, và pin già khoảng 10% là không giữ được dự trữ, phải thay sớm gấp đôi trở lên. Kết luận v0.9 về B chỉ đúng khi bay êm.
+3. **Ngưỡng thay với FC êm:** FC ở khoảng 120% ngưỡng 10% điện áp (giới hạn của vùng có số đo), pin gần 20% dung lượng. Thay cùng lúc đắt hơn 13–27%.
+4. **Tắt FC sai cách** làm chi phí tăng 56%.
+5. **Độ bất định lớn nhất vẫn là FC già khi cất kho:** nếu bỏ phần này thì FC êm chỉ còn 1.890 USD mỗi năm thay vì 4.390. Hệ số hiện dựa trên một stack ([Pa21]).
+
+### 8.16 Bay trong gió (v0.10)
+
+`scripts/bay_trong_gio.py`, kết quả đầy đủ ở [ket_qua/bay_trong_gio.txt](ket_qua/bay_trong_gio.txt). Mô hình gió và động lực học ở §7.1. Ba cách bay: A bám tải; B pin gánh 220 W; **E "FC êm"**: pin gánh 220 W và mọi dao động nhanh hơn 60 s, khi pin xuống tới 0,35 thì FC phát dư để nạp lại.
+
+| Gió (hệ còn mới, chuyến 2 h) | σ công suất đẩy (W) | FC già thêm mỗi chuyến (µV/cell): A / B / E | H₂ (g): A / B / E | SOC thấp nhất: A / B / E |
 |---|---|---|---|---|
-| 1 chuyến/ngày, FC có già khi cất | 6.460 | 5.130 | 4.920 | **4.270** |
-| 1 chuyến/ngày, FC không già khi cất | 2.940 | 2.570 | 1.840 | **1.710** |
-| 4 chuyến/ngày, FC có già khi cất | 12.450 | 8.870 | 8.680 | **7.880** |
-| 1 chuyến/tuần, FC có già khi cất | 4.760 | 4.060 | 3.790 | **3.220** |
-| 1 chuyến/tuần, FC không già khi cất | 430 | 1.360 | 350 | **330** |
+| Êm | 0 | 16 / 10 / 10 | 94 / 62 / 63 | 0,93 / 0,32 / 0,35 |
+| RAAVEN mạnh (đo thật) | 230 | 32 / 32 / **12** | 88 / 62 / 61 | 0,83 / 0,34 / 0,34 |
+| BLUECAT5 mạnh (đo thật) | 217 | 30 / 31 / **13** | 89 / 63 / 63 | 0,82 / 0,34 / 0,35 |
+| Dryden vừa | 401 | 32 / 33 / **14** | 80 / 62 / 65 | 0,63 / **0,27** / 0,34 |
+| Dryden mạnh | 569 | 32 / 32 / **16** | 71 / 60 / 68 | 0,39 / **0,16** / 0,33 |
 
-1. **Cách bay ảnh hưởng nhiều hơn lịch thay:** đổi từ bám tải sang pin gánh (cùng ngưỡng thay chung) giảm khoảng 19–37% chi phí; tối ưu lịch thay giảm thêm khoảng 5–15%. Cả hai cộng lại giảm 24–42%.
-2. **Lịch nên theo:** FC dùng tới khoảng 120% ngưỡng 10% điện áp (sụt khoảng 71 mV/cell), pin thay khi mất gần 20% dung lượng hoặc khi cất cánh xuống dưới 3,0 V/cell, siêu tụ thay theo số năm. Mỗi ngày một chuyến: khoảng 5 lần thay FC (hoặc 1 lần, nếu FC không già khi cất) và 2–3 lần thay pin trong 10 năm.
-3. **Không nên thay cùng lúc:** đắt hơn lịch tốt nhất 8–50% khi bay đều, gấp khoảng 4 lần khi bay thưa và FC không già khi cất.
-4. **Siêu tụ không giúp giảm chi phí** ở nhiệm vụ này: tốn thêm khoảng 30–235 USD mỗi năm với cách pin gánh (dù chưa tính DC/DC), và làm bám tải tệ hơn hẳn vì 1,2 kg thêm làm hết H₂ sớm. Lợi ích của nó là **an toàn**: tăng điện áp pin lúc cất cánh. Pin gánh mà không có siêu tụ thì pin phải thay ở khoảng 19–20%; có siêu tụ thì về mặt điện áp dùng được tới 30%.
-5. **Tắt FC sai cách** làm chi phí tăng khoảng 57%, lớn hơn lợi ích của việc tối ưu lịch thay.
+1. **Gió làm đổi tải trở thành nguyên nhân già chính của FC:** từ 0,2 µV mỗi chuyến khi êm lên 17–21 µV, khoảng 2/3 tổng phần khi chạy. Các kết quả bay êm trước đây (§8.14) đánh giá thiếu phần này.
+2. **FC êm giảm khoảng 60% phần già khi chạy**, vẫn giữ được mức tiết kiệm khoảng 30% H₂ của cách pin gánh.
+3. **FC êm là cách duy nhất đạt ở mọi mức gió, cả khi nguồn đã già** (FC 100% ngưỡng, pin mất 15%). Bám tải hết H₂ khi êm và cạn pin khi rối mạnh; pin gánh cố định không giữ được dự trữ khi có gió.
+4. **Phải biết đúng dung lượng pin:** pin đã mất 15% mà hệ thống vẫn tin là mới thì SOC thật xuống 0,23; tin cao hơn 5% thì còn đạt (0,31). Vậy mức già không cần cho việc **chọn mức gánh** (§8.14), nhưng cần cho việc **giữ dự trữ**. Đặt dự trữ theo ước lượng thấp hơn 5% là an toàn.
 
-Độ tin cậy: số đo lão hoá FC chỉ tới khoảng 120% ngưỡng ([Vi20], [Pa21]); nếu tin ngoại suy tới 200% thì rẻ hơn nữa, nhưng stack hở catốt thật thường hỏng ở cell đầu trước đó ([Yo24], [SG14]), nên **không** khuyến nghị. Khoảng chênh lớn nhất vẫn là FC có già khi cất hay không (4.270 so với 1.710 USD).
+Hạn chế: tác hại của đổi tải dùng quy đổi tương đối của [7] (§6.1, 🔵). Nếu đổi tải không hại FC thì FC êm vẫn rẻ nhất (4.310 so với 4.640 USD mỗi năm của A). Bay thẳng, không có rối khi cất và hạ cánh.
+
+### 8.17 Siêu tụ: thử nhiều cách dùng (v0.10)
+
+`scripts/thu_sieu_tu.py`, kết quả đầy đủ ở [ket_qua/thu_sieu_tu.txt](ket_qua/thu_sieu_tu.txt). Đều tính khối lượng siêu tụ; chỉ mục 4 tính khối lượng DC/DC.
+
+| Cách dùng | Kết quả | Đánh giá |
+|---|---|---|
+| Lọc dao động do gió (2P, 20 s) | Pin quay vòng ít hơn 10–14% trong gió đo thật, 30% khi rối mạnh; tốn thêm 7–9 g H₂; khi rối mạnh không giữ được dự trữ vì máy bay nặng hơn | Không đáng |
+| **Cất cánh khi lạnh hoặc pin già** | 5 °C, pin mới: 2,77 → 3,32 V/cell. 15 °C, pin mất 25%: 2,81 → 3,24 V/cell | **Có ích rõ nhất** |
+| Thay một phần pin | Pin 24 Ah + 3P (nặng hơn gốc 0,95 kg): đạt cả khi nguồn đã già (3,29 V/cell). Cùng cỡ pin đó mà không có siêu tụ thì không đạt (2,63). Pin 16 Ah trở xuống không đạt | Dùng được, không lợi về khối lượng |
+| Khối lượng DC/DC | Tới 0,7 kg vẫn giữ được 3,31 V/cell; 1,4 kg thì siêu tụ cạn sớm, còn 2,92–3,20 V/cell | Ngưỡng khoảng 0,7–1 kg |
+
+1. Giá trị của siêu tụ là **mở rộng điều kiện cất cánh được** (lạnh hơn khoảng 10 K, hoặc pin già hơn), không phải giảm chi phí: tốn thêm khoảng 20–450 USD mỗi năm (§8.15).
+2. **Đối thủ thật của siêu tụ là sấy ấm pin trước khi bay:** đưa pin lên 25 °C ở mặt đất cho 3,74 V/cell với pin mới và 3,40 V/cell với pin mất 25% khi trời 5 °C, tốt hơn siêu tụ mà gần như không thêm khối lượng. Ở −5 °C chỉ có cách này dùng được. Siêu tụ còn lợi thế khi không sấy được.
+3. Kết quả khi lạnh dựa vào R(T) của [Tr14]; dưới khoảng 0 °C cần số đo trên đúng pack.
 
 ## 9. Những điểm còn mở
 

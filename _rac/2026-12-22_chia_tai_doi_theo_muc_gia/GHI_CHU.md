@@ -6,3 +6,4 @@
 - **Vì sao cho là sai:** ngưỡng dừng SOC 0,32 của cách B đã tự thích nghi. Pin già thì cạn phần được phép dùng sớm hơn, FC tự gánh lại. Thêm bước chọn lại mức gánh không mang lại gì đáng kể.
 - **Còn dùng lại được gì:** cách C cần khi H₂ rất sát (bay cao, bay dài) và cần dự trữ chắc hơn. Phần **khác nhau lớn** là giữa bám tải (A) và cho pin gánh (B), không phải giữa B và C.
 - **Hạn chế của phép thử:** tải hành trình không đổi, không gió rối; coi như biết đúng mức già.
+- **Bổ sung sau khi thử trong gió (mo_hinh §8.16):** kết luận trên chỉ đúng cho việc *chọn mức gánh* khi bay êm. Khi có gió, mức già của pin vẫn cần biết để *giữ dự trữ*: tin sai dung lượng 15% làm SOC thật xuống 0,21–0,23.
