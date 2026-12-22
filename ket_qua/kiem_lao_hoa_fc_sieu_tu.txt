@@ -1,0 +1,31 @@
+A. FUEL CELL: sụt điện áp mỗi cell (mV) tại dòng định mức
+phép thử                                                               đo     co_cat_giu  khong_cat_giu             cu
+[Vi20] 1291 lần × 4 h ở định mức, khoảng 365 ngày                 67 (55)           67.2           70.0           70.0
+[Pa21] cất ở 20 °C hai năm (khoảng 760 ngày), không chạy               73           73.0            0.0            0.0
+[HNEI10] chạy đều 317 h, stack UAV làm mát nước                không thấy            1.9            1.1            1.1
+[Lu20] 74,6 h, 107 lần bật/tắt, quá tải, thiếu khí                    118            1.0            2.3            2.3
+[Yo24] CC: từ lần 200 tới 1600, 0,18 A/cm², không purge               115           10.8           21.1           21.1
+[Yo24] CC: từ lần 200 tới 1800                                        197           12.4           24.1           24.1
+[Yo24] LC (kiểu bay drone): từ lần 200 tới 1000                        77            8.2           17.1           17.1
+  [Vi20]: 67 = 13 µV/h × 5165 h; 55 = 11 µV/h × 4950 h, trước khi hệ bị ngắt khẩn cấp.
+  [Lu20]: (25,071 − 20,355) V / 40 cell. [Yo24]: đọc trên Fig. 1, sai số đọc khoảng ±10 mV.
+  Mô hình khớp hệ được điều khiển đúng; thấp hơn nhiều khi bật/tắt không kiểm soát:
+    [Yo24] CC tới lần 1600: 82 µV mỗi lần bật/tắt
+    [Yo24] CC tới lần 1800: 123 µV mỗi lần bật/tắt
+    [Yo24] LC tới lần 1000: 96 µV mỗi lần bật/tắt
+
+B. SIÊU TỤ BCAP0350 ([Ko10] Fig. 9, giờ tới khi mất 20% điện dung)
+  2.5 V, 30 °C: đo  100000 h (tác giả ngoại suy) | [Kv15]   143248 h | tỉ số 1.43
+  3.3 V, 30 °C: đo     180 h | [Kv15]      321 h | tỉ số 1.78
+  3.5 V, 30 °C: đo     100 h | [Kv15]       68 h | tỉ số 0.68
+  2.8 V, 50 °C: đo    2000 h | [Kv15]     2569 h | tỉ số 1.28
+  3.0 V, 50 °C: đo     500 h | [Kv15]      547 h | tỉ số 1.09
+  3.2 V, 50 °C: đo     100 h | [Kv15]      115 h | tỉ số 1.15
+  2.5 V, 70 °C: đo    2500 h | [Kv15]     3911 h | tỉ số 1.56
+  3.0 V, 70 °C: đo     150 h | [Kv15]       90 h | tỉ số 0.60
+  2.5 V, 85 °C: đo     400 h | [Kv15]     1014 h | tỉ số 2.53
+  Trung bình nhân của tỉ số (không tính điểm ngoại suy): 1.21
+  Khớp riêng cho 8 điểm đo: T_ref = 883 h (2,7 V, 65 °C), θ0 = 9.4 K, V0 = 113 mV, lệch trung bình 1.41 lần
+  Tuổi thọ khi giữ 2.52 V, 25 °C: [Kv15]  22.3 năm | khớp [Ko10]   5.8 năm
+  Tuổi thọ khi giữ 2.52 V, 40 °C: [Kv15]   5.8 năm | khớp [Ko10]   1.9 năm
+  Tuổi thọ khi giữ 2.30 V, 25 °C: [Kv15]  83.7 năm | khớp [Ko10]  22.1 năm
