@@ -75,6 +75,7 @@ python scripts/do_chac.py 1             # kết luận có đứng vững không
 python scripts/ban_do_cat_canh.py       # pin già thì bay luôn, sấy, dùng siêu tụ hay thay (mo_hinh §8.21)
 python scripts/fc_gia_cham_dan.py 96     # FC già chậm dần thì có nên bám tải không (mo_hinh §8.22)
 python scripts/so_voi_toi_uu.py          # so với quy hoạch động biết trước tải (mo_hinh §8.23)
+python scripts/ve_hinh.py                # vẽ các hình chính của bài báo (dan_y_bai_bao.md)
 python scripts/thu_sieu_tu.py           # siêu tụ ở nhiều cách dùng (mo_hinh §8.17)
 python scripts/rut_du_lieu_gio.py RAAVEN   # rút lại chuỗi gió đo thật: RAAVEN | BLUECAT5 (chạy trên Actions)
 python scripts/lich_thay_linh_kien.py   # lịch thay linh kiện rẻ nhất mà vẫn bay được (mo_hinh §8.15)

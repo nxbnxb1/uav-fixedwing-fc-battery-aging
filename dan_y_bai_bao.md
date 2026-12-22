@@ -28,12 +28,25 @@
 
 ## Hình và bảng chính
 
-1. Sơ đồ hệ nguồn và quy trình đo trước bay → đặt mức chừa → bay → quyết định thay.
-2. Mô hình lão hoá so với số đo (pin, fuel cell).
-3. Công suất và SOC theo thời gian của ba cách bay trong gió đo thật, nguồn già.
-4. Bảng: tỉ lệ chuyến đạt theo cách bay và loại gió.
-5. Bản đồ cất cánh: nhiệt độ × phần trăm dung lượng đã mất.
-6. Chi phí mỗi năm theo cách bay và tần suất bay.
+Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
+
+**Hình 1. Ba cách bay khi nguồn đã già** (fuel cell tới 100% ngưỡng, phần lớn do cất kho; pin mất 15%; gió RAAVEN mạnh). Fuel cell chỉ còn phát tối đa 607 W, dưới tải hành trình. Chừa pin cố định 35% thì cuối chuyến còn 27%, dưới mức cho phép.
+
+![Công suất fuel cell và mức pin theo thời gian của ba cách bay](ket_qua/hinh_1_chuyen_bay_nguon_gia.png)
+
+**Hình 2. Chi phí mỗi chuyến so với mức tối ưu biết trước tải** (gió RAAVEN mạnh).
+
+![Chi phí mỗi chuyến của ba cách bay so với quy hoạch động](ket_qua/hinh_2_so_voi_toi_uu.png)
+
+**Hình 3. Pin mất bao nhiêu dung lượng thì còn cất cánh được** (trên 3,0 V/cell).
+
+![Mức mất dung lượng tối đa theo nhiệt độ ngoài trời](ket_qua/hinh_3_cat_canh_khi_pin_gia.png)
+
+**Hình 4. Chi phí mỗi năm theo tần suất bay** (3 stack giá 6.000 USD, lịch thay tốt nhất trong vùng có số đo).
+
+![Chi phí mỗi năm theo tần suất bay và cách bay](ket_qua/hinh_4_chi_phi_moi_nam.png)
+
+**Còn cần:** sơ đồ hệ nguồn và quy trình đo trước bay; mô hình lão hoá so với số đo (đã có `ket_qua/khop_lao_hoa_pin.png` cho pin); bảng tỉ lệ chuyến đạt theo loại gió (số ở mo_hinh §8.18, §8.20).
 
 ## Điều nói được và chưa nói được
 
@@ -50,5 +63,5 @@
 1. ~~Đọc bài 27, 28, 29 rồi chốt tính mới~~: đã xong.
 2. ~~Thử FC già chậm dần, vì [Wa19] kết luận ngược~~: đã xong, FC êm vẫn rẻ nhất (mo_hinh §8.22).
 3. ~~So với quy hoạch động biết trước tải~~: đã xong (mo_hinh §8.23).
-4. Vẽ các hình chính.
+4. ~~Vẽ các hình chính~~: đã có bốn hình; còn sơ đồ và hình đối chiếu lão hoá.
 5. Nếu có thiết bị: đo điện trở và dung lượng một pack LiPo đã dùng, hoặc đường phân cực của một stack hở catốt đã cất lâu.
