@@ -87,7 +87,7 @@ def hinh1():
         ax[3].plot(t, 100 * o["soc"], color=mau, ls=net, label=ten[0].upper() + ten[1:])
     ax[1].set_ylabel("Công suất fuel cell (W)")
     ax[3].axhline(30, color="black", lw=0.7, ls=":")
-    ax[3].text(2, 25.5, "SOC tối thiểu cho phép")
+    ax[3].text(14, 24.5, "SOC tối thiểu cho phép", fontsize=8)
     ax[3].text(0.015, 0.05, "(d)", transform=ax[3].transAxes)
     ax[3].set(xlim=(0, 126), ylim=(15, 102), yticks=range(20, 101, 20), xlabel="Thời gian bay (phút)", ylabel="SOC của pin (%)")
     ax[3].legend(loc="upper right")
@@ -133,14 +133,14 @@ def hinh3():
     fig, ax = plt.subplots(1, 2, figsize=(5.8, 2.7), sharey=True, gridspec_kw={"wspace": 0.08})
     for k, ten in enumerate(("(a) không siêu tụ", "(b) có siêu tụ 10S2P")):
         c = ax[k].contourf(T, M, np.clip(V[k], 2.0, 3.8), levels=muc, cmap="GnBu", alpha=0.9)
-        d = ax[k].contour(T, M, V[k], levels=[2.6, 3.4], colors="black", linewidths=0.5)
+        d = ax[k].contour(T, M, V[k], levels=[2.6, 3.4], colors="black", linewidths=0.5, linestyles="--")
         def vi_tri(muc_V, m):                       # điểm trên đường mức ở mức mất dung lượng m
             v = V[k][int(m / 3)]
             i = int(np.argmax(v >= muc_V))
             return None if v[0] >= muc_V or i == 0 else (float(np.interp(muc_V, v[i - 1:i + 1], T[i - 1:i + 1])), m)
         cho = [q for q in (vi_tri(v, m) for v, m in ((2.6, 27), (3.4, 6))) if q and 1.5 < q[0] < 28.5]
         ax[k].clabel(d, fmt=lambda v: so(v), fontsize=7, inline_spacing=3, manual=cho)
-        e = ax[k].contour(T, M, V[k], levels=[3.0], colors=[DO], linewidths=1.6)
+        e = ax[k].contour(T, M, V[k], levels=[3.0], colors="black", linewidths=1.8)
         ax[k].clabel(e, fmt=lambda v: so(v) + " V", fontsize=8, inline_spacing=3, manual=[vi_tri(3.0, 15)])
         ax[k].set_title(ten, fontsize=9, pad=4)
         ax[k].set(xlabel="Nhiệt độ ngoài trời (°C)", xticks=range(0, 31, 5), yticks=range(0, 31, 5))
