@@ -41,6 +41,12 @@ jobs:
       - name: So sánh có và không có siêu tụ (mo_hinh §8.11)
         if: always()
         run: python scripts/so_sanh_sieu_tu.py
+      - name: Khớp mô hình lão hoá pin LCO (mo_hinh §6.3)
+        if: always()
+        run: python scripts/khop_lao_hoa_pin.py
+      - name: Tuổi thọ pin khi bay UAV (mo_hinh §8.12)
+        if: always()
+        run: python scripts/tuoi_tho_pin.py
       - name: So kết quả với bản đã lưu trong repo
         if: always()
         run: git diff --stat -- ket_qua/ && git diff -- ket_qua/*.txt

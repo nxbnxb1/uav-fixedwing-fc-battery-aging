@@ -1,6 +1,6 @@
-# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin (phiên bản 0.3)
+# Mô hình hệ thống: UAV cánh bằng VTOL lai PEMFC + pin + siêu tụ (phiên bản 0.7)
 
-*22/12/2026. v0.6: cài siêu tụ vào `uavsim`, bay thử có/không siêu tụ (§8.11), cấu hình danh nghĩa 10S2P giữ pin dưới 4C. v0.5 (21/12): chọn siêu tụ Maxwell BCAP0350, chuỗi 10S qua DC/DC, mô hình lão hoá [Kv15] (§5.4). v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
+*22/12/2026. v0.7: mô hình lão hoá pin mới khớp từ số đo trên cell LCO dạng túi (§6.3), tuổi thọ pin khi bay UAV (§8.12); **đính chính** kết luận "[CA15] lạc quan 4–5 lần" (§8.9). v0.6: cài siêu tụ vào `uavsim`, bay thử có/không siêu tụ (§8.11), cấu hình danh nghĩa 10S2P giữ pin dưới 4C. v0.5 (21/12): chọn siêu tụ Maxwell BCAP0350, chuỗi 10S qua DC/DC, mô hình lão hoá [Kv15] (§5.4). v0.4.3: so mô hình lão hoá với số đo (§8.9): pin [CA15] lạc quan khoảng 4–5 lần so với cell LCO, FC quá lạc quan cho stack hở catốt nhỏ; thêm giá linh kiện (§8.10). v0.4.2: bay thử ở các mức lão hoá cho sẵn (§8.8); kẹp v_oc(SOC) về [0, 1], báo thời gian pin cạn. v0.4.1: kẹp SOC_min vào miền 25–45% của [CA15] ở cả hai phía (lỗi do bạn Quốc Anh phát hiện); lão hoá pin tuyệt đối ở nhiệm vụ 2 h giảm mạnh, §8.7 cập nhật. 13/12/2026. v0.4: cài mô hình nhiệt pin và R(T) vào code (§5.3, §8.7); sửa dấu số hạng nhiệt thuận nghịch; pin mặc định lấy nhiệt độ môi trường ISA thay cho 25 °C cố định. v0.3.2: đọc bài 16–20; thêm R(T) của pin theo Arrhenius từ [Tr14], kiểm tra điều kiện một khối nhiệt bằng số Biot với k của [Ma99]; các bài EMS UAV 16–18 không có mô hình lão hoá dùng được. v0.3.1: xác định pack pin (Tattu 6S HV 32 Ah), thêm §5.3 mô hình nhiệt pin (đề xuất, chưa cài code). v0.3: cài đặt code mô phỏng (`uavsim/`), thêm §8.5 lựa chọn khi cài đặt và §8.6 kết quả chạy đầu tiên. v0.2.3: đọc bài [15] Zhou 2021; viết lại đầu dưới của hệ số chuyển tải; hệ số 4,881 µV/h của Q25 không có nguồn. v0.2.2: thêm bài [12] Götten 2021 (C_D0), [13] Mus 2025 và [14] Pratt 2007 (môi trường → FC); [11] de Hoog 2017 đã đọc nhưng không dùng. v0.2.1: chốt hệ số lão hoá FC và pin sau khi đọc bài gốc [8] Chen 2015, [9] Pei 2008, [10] Wang 2011. v0.2 thay các mục 🔴 của v0.1 bằng giá trị có nguồn hoặc siêu tham số, theo [HUONG_DAN.md](HUONG_DAN.md).*
 
 **Phạm vi:** động học bay 3-DOF chất điểm, hệ nguồn, lão hoá và môi trường.
 **Nền tảng:** Mugin EV-350 theo Quintana 2025 (Q25).
@@ -431,6 +431,49 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀(1 + R_inc/100),   SOH_bat = 1 − S_
   - Chỉ dùng làm dẫn chứng cho hai điểm: (a) tách lão hoá thành phần lưu kho cộng phần chu kỳ; (b) C-rate không đáng kể trong khoảng C/3–2C với NMC (Table 4).
 - **Phương án thay thế để phân tích độ nhạy:** mô hình LCO-pouch của [Sx20] Ch. 3 Eq. 3.2. Mô hình NREL ([Sm17]) đầy đủ hơn (lịch + chu kỳ), nhưng cần hàm thế anode U₋(SOC) mà bài không cho. Để dành cho bản sau.
 
+### 6.3 Lão hoá pin LCO/graphite dạng túi, khớp từ dữ liệu đo (v0.7, mô hình mặc định)
+
+Thay cho [CA15] (§6.2, cell NMC-LMO của xe lai). [CA15] vẫn chọn được bằng `bata.model = "CA15"`.
+
+**Dữ liệu** (dữ liệu gốc tải từ nguồn khi chạy, repo chỉ lưu bảng rút gọn `ket_qua/du_lieu_pin_*.csv`):
+
+| Nhãn | Cell | Phép thử | Dùng để |
+|---|---|---|---|
+| [PLN] CALCE | LCO/graphite dạng túi 1,5 Ah, 4,2 V, 144 cell | cất kho ở −40, −5, 25, 50 °C; SOC 0, 50, 100%; khoảng 8 tháng | phần cất giữ |
+| [DOE] CALCE | LCO/graphite dạng túi 3,36 Ah, **4,4 V**, 192 cell | chu kỳ đầy ở 10, 25, 45, 60 °C; xả 0,7C, 1C, 2C; tới 700 chu kỳ | phần chu kỳ, điện trở, điểm gãy |
+| [PL] CALCE | như [PLN], 16 cell | sạc xả trong một phần dải SOC, 25 °C | độ sâu xả |
+| [Tor] Politecnico di Torino | LiPo LCO/graphite dạng túi **22 Ah**, 4,2 V | chu kỳ đầy 1C, khoảng 24 °C, 1125 chu kỳ | **kiểm tra độc lập, không dùng để khớp** |
+
+Pin LiHV của mình sạc tới khoảng 4,35 V, nằm giữa hai mức 4,2 và 4,4 V ở trên.
+
+**Mô hình** (q: % dung lượng mất; khớp bằng `scripts/khop_lao_hoa_pin.py`):
+```
+q_cal = k_c · exp[−E_a/R·(1/T − 1/298,15)] · exp[b·(SOC − 0,5)] · (ngày/100)^z_cal
+q_cyc = k(T) · DoD^n · (EFC/100)^z_cyc
+q     = q_cal + q_cyc                    khi q ≤ q_k
+q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
+ΔR    = r(T) · Δq
+```
+
+| Hệ số | Giá trị | Nhãn |
+|---|---|---|
+| k_c; E_a; b; z_cal | 2,358%; 27,8 kJ/mol; 0,45; 0,5 | 🟡 [PLN], RMSE 0,57%. z_cal 🔵: bộ hệ số ứng với 0,75 và 1,0 khớp gần tốt như nhau (0,61 và 0,68%), xem `CAL_SETS`. Bốn số đi thành bộ |
+| k(T) ở 10 / 25 / 45 / 60 °C | 1,75 / 2,18 / 3,56 / 6,45% sau 100 chu kỳ | 🟡 [DOE], RMSE 0,47%. Nội suy theo T, **không** ép Arrhenius: [Di18] cho thấy nó không khớp trên 10–60 °C |
+| z_cyc | 0,63 | 🟡 [DOE] |
+| n (độ sâu xả) | 2, khoảng 1–3 | 🔵 suy từ [PL]: sau khi trừ phần cất giữ, xả trong dải 40–60% gần như không gây thêm mất dung lượng |
+| q_k; m | 10% (8–20); 8 lần (4–17) | 🔵 [Tor] gãy ở khoảng 10%; [DOE] gãy sau khi mất 4,5–20% (trung vị 14%) ở 45–60 °C |
+| r(T) ở 10 / 25 / 45 / 60 °C | 1,1 / 3,3 / 5,2 / 7,0% điện trở cho mỗi 1% dung lượng | 🟡 [DOE], điện trở đo sau khoảng 120 s xả nên là cận dưới |
+
+**Kiểm tra độc lập với [Tor]:** ở chu kỳ 500 / 700 / 900 / 1000, đo được mất 3,7 / 5,1 / 7,5 / 10,4%, mô hình (chưa có điểm gãy) cho 6,0 / 7,4 / 8,7 / 9,3%. Lệch tối đa khoảng 2,5 điểm %. Sau chu kỳ 1000 pack sụt nhanh (28% ở chu kỳ 1125), đó là lý do phải có điểm gãy.
+
+**Hạn chế:**
+- Phần cất giữ chỉ có 8 tháng số đo. Tuổi thọ vài năm là **ngoại suy**.
+- Ở 50 °C và SOC 100% cell hỏng hẳn sau khoảng 5 tháng (còn 43–63% dung lượng); mô hình không tả được trường hợp này, nó cho kết quả quá tốt.
+- Dòng xả thử cao nhất là 2C; pack của mình lên tới 4–6C trong khoảng 10 s lúc cất cánh. Chưa có số đo cho vùng này.
+- Phần chu kỳ đã gồm sẵn thời gian của phép thử, nên cộng thêm phần cất giữ là hơi tính trùng (thiên về an toàn).
+- Dung lượng ban đầu của [PLN] lệch khoảng 1,2% so với các lần đo sau (cell để ở SOC 0% còn "tăng" 1,2%); phép khớp có số hạng bù cho độ lệch này.
+- Tỉ lệ điện trở lấy từ phép thử chu kỳ, áp cho cả phần cất giữ là giả thiết: trở kháng của [PLN] nhiễu quá, không dùng được.
+
 ## 7. Môi trường
 
 | Thành phần | Mô hình | Nguồn |
@@ -558,7 +601,7 @@ Nhận xét:
 - Mức lão hoá đặt thẳng giả định FC và pin già độc lập; thực tế chúng già cùng lúc và ảnh hưởng nhau (FC già → pin gánh nhiều hơn → pin già nhanh hơn).
 - Mọi kết luận về "bao lâu thì tới mức này" còn phụ thuộc mô hình lão hoá chưa đúng linh kiện (issue #1, mục mở #10).
 
-### 8.9 So mô hình lão hoá hiện tại với số đo (v0.4.3)
+### 8.9 So mô hình lão hoá CA15 và Chen/Pei với số đo (v0.4.3, đính chính ở v0.7)
 
 So bằng các bài đã đọc toàn văn trong đợt 21/12/2026 ([ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md), mục "Đợt đọc 21/12/2026"). Không có bài nào đo đúng linh kiện của mình, nên đây là so **cùng loại gần nhất**, chỉ để biết mô hình lệch về phía nào và cỡ bao nhiêu.
 
@@ -571,7 +614,12 @@ So bằng các bài đã đọc toàn văn trong đợt 21/12/2026 ([ghi_chu_doc
 | Số chu kỳ đến khi mất 20% | khoảng 91.000 / 7.000 / 4.900 | khoảng 290 ([JR20], cell 4,2 V); knee ở chu kỳ 974 khi 25 °C ([Di19], cell 4,4 V, 0,7C); hãng Tattu ghi "ít nhất 150" đến ">500" chu kỳ (không ghi điều kiện) |
 
 - Cách tính: Ah_n = 2 × 15 Ah mỗi chu kỳ đầy (sạc + xả), SOC_min kẹp ở 0,25, T = 25 °C, CR_eq = 0.
-- **Kết luận: [CA15] đánh giá lão hoá pin LCO thấp hơn thực tế khoảng 4–5 lần ở 290 chu kỳ, và tuổi thọ dài hơn hàng chục lần.** Lý do có thể: [CA15] là NMC-LMO cho xe lai, xả 5C xung ngắn, được fit ở 30–45 °C; LCO kém bền hơn khi chu kỳ đầy. Vì vậy mọi kết quả "pin chưa chạm EoL" ở §8.6–8.7 không đáng tin cho pack Tattu.
+- **Đính chính 22/12/2026.** Bản trước kết luận [CA15] thấp hơn thực tế 4–5 lần. Kết luận đó chỉ dựa trên một bài ([JR20]) và **không đúng nói chung**. Hai bộ dữ liệu lớn hơn (§6.3) cho thấy cell LCO dạng túi ở 25 °C chỉ mất khoảng 4–5% sau 300 chu kỳ ([DOE], 48 cell) hoặc 1,9% ([Tor]), nằm trong khoảng của [CA15].
+- Chỗ [CA15] thật sự sai cho pin của mình:
+  1. Điện trở tăng chậm hơn thực tế khoảng 3 lần: [DOE] ở 25 °C, 1C tăng khoảng 25% sau 600 chu kỳ, [CA15] cho khoảng 9% sau 500 chu kỳ.
+  2. Không có phần lão hoá khi cất giữ, trong khi đó lại là phần lớn nhất với UAV (§8.12).
+  3. Không có điểm gãy cuối đời.
+- Từ v0.7 mô hình mặc định là §6.3. Kết quả ở §8.6–8.7 vẫn là của [CA15], giữ để đối chiếu.
 
 **Fuel cell (Chen/Pei, stack 10 kW làm mát nước, so với stack nhỏ):**
 
@@ -580,10 +628,12 @@ So bằng các bài đã đọc toàn văn trong đợt 21/12/2026 ([ghi_chu_doc
 | Chạy không tải ở OCV | v_low = 8,662 µV/h mỗi cell | 17 µV/h (cell đơn cathode kín 35 °C, không ngắn mạch); **93 µV/h** khi có xung ngắn mạch kiểu Horizon ([Tg20]) |
 | Horizon H-100 hở catốt, khoảng 280 h và 60 lần bật/tắt không purge N₂ | 1,1–3,6 mV/cell (6% ngưỡng EoL 59,5 mV) | stack **không còn đạt 60 W** sau thêm khoảng 20 h; cell 1–2 về 0 V khi trên 2,5 A ([SG14]) |
 
-- **Kết luận: mô hình FC quá lạc quan cho stack hở catốt nhỏ**, và tiêu chí hết tuổi thọ theo sụt áp trung bình không thấy được hỏng cục bộ ở cell đầu stack ([SG14], [Ab15]). Số đo của [SG14] gồm cả điều kiện phòng thí nghiệm thay đổi và khoảng 20 tháng lắp ở trạm trình diễn (chỉ chạy khoảng 20 h), nên chỉ so được về chiều hướng.
+- **Số đo trên stack của UAV thật** ([HNEI10], đọc toàn văn phần liên quan): hai stack 36 cell, 500 W của UAV Ion Tiger, anode kín có purge, **làm mát bằng nước, khí có làm ẩm**. Một stack bám tải theo dữ liệu bay thật 24 h (0,05–593 W) trong 307 h, một stack chạy đều (pin gánh dao động) trong 300 h. Đường phân cực của cả hai không đổi trong sai số đo; phổ trở kháng cho thấy xúc tác catốt của stack bám tải bắt đầu suy giảm, stack chạy đều ít hơn hẳn. Mô hình của mình cho vài mV/cell sau 300 h, phù hợp với "không thấy được".
+- Vậy hai stack nhỏ cho hai kết cục trái ngược sau khoảng 300 h: được vận hành đúng cách thì gần như không đổi, còn bật/tắt không kiểm soát ở stack hở catốt ([SG14]) thì hỏng. **Cách bật/tắt và làm ẩm quan trọng hơn số giờ chạy.**
+- **Kết luận: mô hình FC quá lạc quan cho stack hở catốt nhỏ bật/tắt không kiểm soát**, và tiêu chí hết tuổi thọ theo sụt áp trung bình không thấy được hỏng cục bộ ở cell đầu stack ([SG14], [Ab15]). Số đo của [SG14] gồm cả điều kiện phòng thí nghiệm thay đổi và khoảng 20 tháng lắp ở trạm trình diễn (chỉ chạy khoảng 20 h), nên chỉ so được về chiều hướng.
 - Chưa có số đo tốc độ suy giảm của stack hở catốt nhỏ trong điều kiện vận hành thật; bài cần đọc trước tiên là Vichard 2020 (thử bền hệ hở catốt; bài 21 cần tải).
 
-**Siêu tụ:** chưa có trong `main`. Mô hình đề xuất ở PR #2 dùng luật Eyring; bộ số fit trên 23 thử nghiệm là θ₀ = 7,7 K, V₀ = 89 mV, 1470 h ở 2,7 V / 65 °C ([Kv15] Table II), cùng cỡ với datasheet Maxwell (1500 h ở 2,7 V / 65 °C).
+**Siêu tụ:** luật Eyring (§5.4); bộ số fit trên 23 thử nghiệm là θ₀ = 7,7 K, V₀ = 89 mV, 1470 h ở 2,7 V / 65 °C ([Kv15] Table II), cùng cỡ với datasheet Maxwell (1500 h ở 2,7 V / 65 °C). Có thêm số đo trên **đúng cell BCAP0350** ([Hahn], đọc toàn văn): dòng rò tăng 1,7–2,4 lần mỗi 10 °C và 1,5–2 lần mỗi 0,1 V, tức θ₀ = 7,9–13,1 K và V₀ = 0,100–0,171 V. Các hệ số của [Kv15] nằm ở (hoặc sát ngoài) đầu già nhanh của khoảng này, nên dùng [Kv15] khi nóng là thiên về an toàn.
 
 ### 8.10 Giá linh kiện (tra ngày 21/12/2026, phục vụ bài toán khi nào thay linh kiện nào)
 
@@ -625,6 +675,27 @@ Hạn chế:
 - Cộng thêm khối lượng là vượt MTOW 22 kg của [Q25]; chưa kiểm tra khung và motor có chịu được không.
 - Các mức già là đặt thẳng, chưa phải kết quả mô phỏng vòng đời.
 
+### 8.12 Tuổi thọ pin khi bay UAV, theo mô hình khớp từ số đo (v0.7)
+
+`scripts/tuoi_tho_pin.py`, kết quả đầy đủ ở [ket_qua/tuoi_tho_pin.txt](ket_qua/tuoi_tho_pin.txt). Hết tuổi thọ khi mất 20% dung lượng.
+
+| Cách dùng | Tuổi thọ (ba bộ hệ số cất giữ) |
+|---|---|
+| Mỗi ngày một chuyến 2 h, cất ở 25 °C, SOC 50% | 4,9–6,2 năm |
+| như trên nhưng cất **đầy** (SOC 100%) | 2,6–4,0 năm |
+| như trên, cất đầy ở **40 °C** | 0,9–1,4 năm |
+| cất ở 15 °C, SOC 50% | 10–14 năm |
+| Mỗi ngày một chuyến 3 h (pin gánh cuối chuyến, xả 79%) | 3,1–3,4 năm |
+| Mỗi ngày bốn chuyến 3 h | khoảng 1,7 năm (khoảng 2500 chuyến; chỉ tính với z_cal = 0,5) |
+
+Nhận xét:
+1. **Với chuyến 2 h, pin già vì nằm chờ chứ không vì bay.** Mỗi chuyến chỉ quay vòng 0,03 chu kỳ đầy và xả 6%; gần như toàn bộ hao mòn là do cất giữ. Đếm số chuyến để quyết định thay pin là sai; phải đếm thời gian, nhiệt độ và mức sạc khi cất.
+2. **Cách giữ pin quan trọng hơn cách bay:** cất ở nửa dung lượng thay vì đầy kéo dài tuổi thọ khoảng 1,6–1,9 lần; tránh để nơi nóng còn lợi hơn.
+3. Chuyến dài (pin gánh cuối chuyến) thì số chuyến mới có ý nghĩa: 30–50% hao mòn là do sạc xả.
+4. Khi mất 20% dung lượng ở 25 °C, điện trở đã tăng khoảng 60–70%. Theo §8.8 và §8.11, điện trở mới là thứ làm sụt áp lúc cất cánh, nên pin có thể **không còn cất cánh an toàn trước khi mất đủ 20% dung lượng**. Tiêu chí thay pin nên theo điện áp lúc cất cánh.
+
+Độ bất định lớn nhất là điểm gãy: với chuyến 2 h, q_k từ 8 đến 20% cho tuổi thọ từ 4,5 đến 20 năm. Mọi tuổi thọ trên 1 năm là ngoại suy.
+
 ## 9. Những điểm còn mở
 
 | # | Mục | Trạng thái | Cách giải quyết |
@@ -638,7 +709,7 @@ Hạn chế:
 | 7 | ~~Hệ số 4,881 µV/h của Q25~~ | **đã xét** | Không có trong [15] và F16; giữ v_mid là siêu tham số 1–6 µV/h |
 | 8 | R(T) của pin | 🟡 đã có dạng | E_ct = 65,47 kJ/mol từ [Tr14]; f_ct và E_s là siêu tham số (§5.3). Còn mở: R(SOC) và E_a riêng cho LiHV |
 | 9 | Vị trí đặt pin trên Mugin (quyết định h) | ⚪ | Tham số kịch bản; h quét 8–48 W/(m²·K) (§5.3) |
-| 10 | Lão hoá pin khi chỉ xả nông ở SOC cao, và lão hoá khi để không | ⚪ (§8.9: [CA15] lạc quan khoảng 4–5 lần so với LCO) | [CA15] chỉ thử SOC_min 25–45% và không có phần lưu kho; v0.4.1 tạm kẹp về biên (§6.2). Cần mô hình đo trên cell LCO/LiHV dạng túi (issue #1) |
+| 10 | Lão hoá pin LiHV: điểm gãy cuối đời, dòng 4–6C lúc cất cánh, cất giữ trên 8 tháng | ⚪ | Phần xả nông và cất giữ đã có mô hình từ số đo (§6.3) |
 | 11 | Tốc độ suy giảm của stack hở catốt nhỏ trong vận hành thật | ⚪ | Mô hình Chen/Pei quá lạc quan (§8.9). Cần Vichard 2020 (bài 21) và Yoo 2022 (bài 23) |
 | 12 | Giá stack/MEA thay riêng, giá H₂ đóng bình | ⚪ | Chỉ có giá trọn bộ và giá trạm xe (§8.10); cần báo giá |
 | 13 | Hiệu suất và khối lượng DC/DC hai chiều 1–2 kW, mạch cân bằng cell; giới hạn dòng pin theo mức lão hoá | ⚪ | §5.4, §8.11. Khối lượng DC/DC có thể quyết định siêu tụ có đáng dùng không |

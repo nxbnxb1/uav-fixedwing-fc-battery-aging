@@ -8,7 +8,7 @@ import pytest
 from uavsim import Params, Scenario, build_profile, System, run_mission, ems, aero
 from uavsim.atmosphere import isa, DrydenGust, dryden_low_alt
 from uavsim.fuelcell import FuelCellStack, FCDegradation, G_PER_AS
-from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
+from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, LCODegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
 from uavsim.sim import apply_aging
 from uavsim import with_supercap
 from uavsim.supercap import SupercapBank, rate_SoA
@@ -230,3 +230,29 @@ def test_supercap_limits_battery_current():
     sys_ = System(p)
     apply_aging(sys_, s, 100)
     assert 0 < sys_.sc_SoA < 0.1
+
+
+# ---- Lão hoá pin LCO (§6.3) ----
+def test_lco_matches_measured_data():
+    """Tái tạo số đo: cất kho [PLN] và chu kỳ đầy [DOE]; dự đoán pack Torino (không dùng để khớp) lệch dưới 3 điểm %."""
+    d = LCODegradation(P); d.cat_kho(250, 25, 1.0)
+    assert d.S_loss == pytest.approx(3.6 + 1.2, abs=0.5)                   # đo 3,6%, cộng phần bù gốc 1,2% của phép khớp
+    d = LCODegradation(P); d.chu_ky(500, 1.0, 25)
+    assert d.S_loss == pytest.approx(100 * (1 - 3.107 / 3.296), abs=0.6)   # [DOE] điều kiện 9
+    for n, do in ((500, 3.7), (900, 7.5), (1000, 10.4)):
+        d = LCODegradation(P); d.chu_ky(n, 1.0, 24)
+        assert abs(d.S_loss - do) < 3.0
+
+
+def test_lco_state_accumulates_consistently():
+    a, b = LCODegradation(P), LCODegradation(P)
+    a.chu_ky(300, 1.0, 25)
+    for _ in range(30):
+        b.chu_ky(10, 1.0, 25)
+    assert a.S_loss == pytest.approx(b.S_loss, rel=1e-9) and a.R_inc == pytest.approx(b.R_inc, rel=1e-9)
+    c = LCODegradation(P); c.chu_ky(3000, 1.0, 25)                         # qua điểm gãy: sụt nhanh
+    base = P.bata.k_cyc[1] * 30 ** P.bata.z_cyc
+    assert base > P.bata.q_knee and c.S_loss > base
+    s, f = LCODegradation(P), LCODegradation(P)
+    s.chu_ky(100, 0.2, 25); f.chu_ky(100, 1.0, 25)
+    assert s.S_loss < 0.1 * f.S_loss                                       # xả nông hại ít hơn nhiều ([PL])

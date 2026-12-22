@@ -88,7 +88,7 @@ class BatDegradation:
         self.S_loss = 0.0      # %
         self.R_inc = 0.0       # %
 
-    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None):
+    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None, n=1):
         """T: nhiệt độ tương đương cho mất dung lượng; T_R: cho tăng điện trở (mặc định = T)."""
         a = self.a
         T = self.b.T_cell if T is None else T
@@ -114,6 +114,55 @@ class BatDegradation:
 
     def R(self):
         return self.b.R0 * (1 + self.R_inc / 100)
+
+
+class LCODegradation:
+    """§6.3. Lão hoá pin LCO/graphite dạng túi, khớp với dữ liệu đo mở (CALCE PLN, DOE, PL).
+
+    q_cal: do cất giữ (thời gian, nhiệt độ, SOC); q_cyc: do sạc xả (EFC, nhiệt độ, độ sâu xả).
+    Hai phần cộng nhau; khi tổng vượt q_knee thì phần tiếp theo nhanh gấp m_knee lần. Điện trở tăng tỉ lệ với mất dung lượng.
+    Điều kiện đổi giữa các nhiệm vụ: dùng thời gian / EFC tương đương (🟡, như BatDegradation).
+    """
+
+    def __init__(self, p):
+        self.a, self.b = p.bata, p.bat
+        self.q_cal = self.q_cyc = 0.0      # %
+        self.S_loss = self.R_inc = 0.0     # %
+
+    @staticmethod
+    def _cong(q, k, x, z):
+        return k * ((q / k) ** (1 / z) + x) ** z if k > 0 else q
+
+    def cat_kho(self, ngay, T_C, soc):
+        a = self.a
+        k = a.kc * math.exp(-a.Ea_cal / R_GAS * (1 / (T_C + 273.15) - 1 / 298.15)) * math.exp(a.b_soc * (soc - 0.5))
+        self.q_cal = self._cong(self.q_cal, k, ngay / 100, a.z_cal)
+        self._tong(T_C)
+
+    def chu_ky(self, efc, dod, T_C):
+        a = self.a
+        k = float(np.interp(T_C, a.T_cyc, a.k_cyc)) * min(max(dod, 0.0), 1.0) ** a.n_dod
+        self.q_cyc = self._cong(self.q_cyc, k, efc / 100, a.z_cyc)
+        self._tong(T_C)
+
+    def _tong(self, T_C):
+        a = self.a
+        q = self.q_cal + self.q_cyc
+        moi = q if q <= a.q_knee else a.q_knee + a.m_knee * (q - a.q_knee)
+        moi = min(moi, 100.0)
+        self.R_inc += float(np.interp(T_C, a.T_cyc, a.r_Q)) * max(moi - self.S_loss, 0.0)
+        self.S_loss = max(moi, self.S_loss)
+
+    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None, n=1):
+        """Ah_pack: tổng sạc + xả của n nhiệm vụ. Mỗi nhiệm vụ kèm ngay_moi_chuyen ngày cất giữ."""
+        a = self.a
+        T_C = (self.b.T_cell if T is None else T) - 273.15
+        self.cat_kho(n * a.ngay_moi_chuyen, a.T_store, a.SOC_store)
+        self.chu_ky(Ah_pack / (2 * self.b.Q0), self.b.SOC0 - soc_min, T_C)
+
+    SOH = BatDegradation.SOH
+    Q = BatDegradation.Q
+    R = BatDegradation.R
 
 
 def arrhenius_T_eq(w, T, Ea):

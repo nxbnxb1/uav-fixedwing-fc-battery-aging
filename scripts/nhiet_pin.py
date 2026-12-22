@@ -32,7 +32,7 @@ lines += [hdr, f"{'':44s} {'°C':>6s} {'°C':>6s} {'°C':>6s} {'°C':>6s} {'°C'
           f"{'nhiệt / đẳng nhiệt':>17s} {'nhiệt / đẳng nhiệt':>17s}"]
 fig, ax = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
 for name, kw, sc in CASES:
-    p = Params().with_(**kw) if kw else Params()
+    p = Params().with_(**{"bata.model": "CA15", **kw})   # giữ mô hình CA15 của §8.7; mô hình LCO xem tuoi_tho_pin.py
     prof = build_profile(p, sc)
     T_amb = isa(prof["z_msl"][0], sc.dT)[0]
     out, s = run_mission(System(p), prof, E)

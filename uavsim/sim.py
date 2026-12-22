@@ -2,7 +2,7 @@
 import numpy as np
 from .atmosphere import isa
 from .fuelcell import FuelCellStack, FCDegradation
-from .battery import BatteryPack, BatDegradation, arrhenius_T_eq
+from .battery import BatteryPack, BatDegradation, LCODegradation, arrhenius_T_eq
 from .supercap import SupercapBank, rate_SoA
 
 
@@ -12,7 +12,7 @@ class System:
     def __init__(self, p):
         self.p = p
         self.fc_dV = 0.0                 # µV/cell, tích luỹ
-        self.bat_aging = BatDegradation(p)
+        self.bat_aging = {"LCO": LCODegradation, "CA15": BatDegradation}[p.bata.model](p)
         self.sc_SoA = 0.0                # mức lão hoá siêu tụ [Kv15], 1 = hết tuổi thọ
         self.n_missions = 0
 
@@ -160,7 +160,7 @@ def apply_aging(sys_, summary, n_repeat=1):
     sys_.fc_dV += n_repeat * summary["fc_dV_uV"]
     sys_.bat_aging.apply_mission(n_repeat * summary["Ah_throughput"], summary["SOC_min"],
                                  summary["Ratio"], summary["CR_eq"],
-                                 T=summary["T_eq_S_K"], T_R=summary["T_eq_R_K"])
+                                 T=summary["T_eq_S_K"], T_R=summary["T_eq_R_K"], n=n_repeat)
     if sys_.p.sc.on:
         s = sys_.p.sc
         sys_.sc_SoA += n_repeat * (summary["sc_dSoA"] + s.t_ground_h * rate_SoA(s, s.V_store, s.T_store))
