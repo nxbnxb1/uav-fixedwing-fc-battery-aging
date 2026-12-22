@@ -47,6 +47,8 @@ class ChiaTai(LoadFollowing):
     lech_I: float = 0.0         # 1/h: lệch điểm 0 của cảm biến dòng / dung lượng tin là có; SOC đọc được trôi dần theo giờ bay
     hoi: bool = False           # True: pin xuống dưới SOC_giu thì FC phát dư để nạp lại (tối đa P_hoi), thay vì chỉ thôi gánh
     P_hoi: float = 220.0        # W
+    het_suc: bool = False       # True: lúc cất cánh (tải > 2 lần định mức) FC phát hết sức, không trừ phần pin gánh (§8.20)
+    ke_hoach: tuple = None      # (giờ kết thúc hành trình tính từ lúc khởi động, E pin Wh, trần W): tính lại mức gánh liên tục khi bay
     name: str = "chia_tai"
 
     def __post_init__(self):
@@ -54,13 +56,19 @@ class ChiaTai(LoadFollowing):
 
     def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc):
         self._t += dt / 3600
+        tai = P_load
         soc = 1 - (1 - soc) / self.sai_Q - self.lech_I * self._t
         if self.tau > 0:
             # chỉ lọc dao động quanh hành trình; tải lớn (cất, hạ cánh) đặt lại bộ lọc
             x = min(P_load, P_rated_total * eta_dc)
             self._lp = x if self._lp is None or P_load > 2 * P_rated_total else self._lp + (x - self._lp) * dt / (self.tau + dt)
             P_load = self._lp
-        if self.hoi:
+        if self.het_suc and tai > 2 * P_rated_total:
+            P_b = 0.0
+        elif self.ke_hoach is not None:
+            T_het, E, tran = self.ke_hoach
+            P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 0.1), -self.P_hoi), tran)
+        elif self.hoi:
             x = (soc - self.SOC_giu) / 0.02
             P_b = self.P_pin * min(x, 1.0) if x > 0 else self.P_hoi * max(x, -1.0)
         else:
