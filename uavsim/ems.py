@@ -31,3 +31,30 @@ class ConstantPower:
     def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc):
         dmax = RATE_FRAC * P_rated_total * dt
         return min(max(self.P_fc, P_prev - dmax), P_prev + dmax)
+
+
+@dataclass
+class ChiaTai(LoadFollowing):
+    """FC bám phần tải còn lại sau khi pin gánh đều P_pin (W trên bus) suốt chuyến.
+
+    Hết phần pin được phép dùng (SOC ≤ SOC_giu) thì trở về bám tải thuần, để dành pin cho hạ cánh.
+    P_pin chọn trước chuyến bay theo mức lão hoá, xem tim_P_pin.
+    """
+    P_pin: float = 0.0
+    SOC_giu: float = 0.32       # 🟡 ngưỡng hạ cánh 0,30 ([Ku18]) cộng 0,02 cho pha hạ cánh
+    name: str = "chia_tai"
+
+    def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc):
+        P = P_load - (self.P_pin if soc > self.SOC_giu else 0.0)
+        return super().__call__(max(P, 0.0), soc, P_prev, dt, P_rated_total, eta_dc)
+
+
+def tim_P_pin(chay, P_max=400.0, SOC_dich=0.33, n=9):
+    """Tìm P_pin lớn nhất mà SOC thấp nhất của chuyến vẫn ≥ SOC_dich. chay(P_pin) trả về tóm tắt của run_mission."""
+    lo, hi = 0.0, P_max
+    if chay(hi)["SOC_min"] >= SOC_dich:
+        return hi
+    for _ in range(n):
+        m = 0.5 * (lo + hi)
+        lo, hi = (m, hi) if chay(m)["SOC_min"] >= SOC_dich else (lo, m)
+    return lo
