@@ -4,6 +4,7 @@ Cách làm:
  1. Lập bảng: với mỗi mức già (FC, pin), mô phỏng nhiệm vụ để biết H2 cần, SOC thấp nhất, điện áp pin thấp nhất, mức già thêm.
  2. Chạy 20 năm theo bước 5 ngày. Linh kiện được thay khi chạm ngưỡng đặt trước, hoặc khi nhiệm vụ không còn bay được
     (thay cái rẻ nhất đủ làm bay lại được). Mỗi linh kiện già làm linh kiện kia đổi cách làm việc, qua bảng ở bước 1.
+ Vùng có số đo: FC tới khoảng 120% ngưỡng ([Vi20] 67 mV, [Pa21] 73 mV); pin tới 20%. Xa hơn là ngoại suy.
  3. Quét ngưỡng thay, lấy chi phí mỗi năm thấp nhất (linh kiện + H2).
 Cách bay: A = bám tải; B = pin gánh 220 W suốt chuyến (§8.14). Có hoặc không có siêu tụ 10S2P giữ pin dưới 4C.
 Siêu tụ thay theo thời gian cất (V giữ 2,52 V, 25 °C), không tính ảnh hưởng của siêu tụ già lên chuyến bay (§8.14 mục 3: 4C vẫn đủ).
@@ -50,6 +51,7 @@ def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=
     n = dt / ngay
     fc, pin = 0.0, LCODegradation(p)
     nf, nb, h2, lk = 1, 1, 0.0, 0.0
+    df, db = min(tf, 2.0), tb                                     # mức già lúc thay gần nhất, để tính giá trị còn lại
     t = 0.0
     be = lambda r: r[0] <= H2_MAX and r[1] >= SOC_MIN and r[2] >= V0
     while t < nam * 365:
@@ -68,6 +70,7 @@ def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=
             r = tra(B, 0.0, 0.0)
         if t > 0:
             nf, nb = nf + thay_f, nb + thay_b
+            df, db = (fc if thay_f else df), (pin.S_loss if thay_b else db)
         if thay_f:
             fc = 0.0
         if thay_b:
@@ -78,7 +81,7 @@ def vong_doi(B, bo, ngay, tf, tb, gia_fc, V0=3.0, cung_luc=False, nam=20.0, xau=
         t += dt
     y = t / 365
     # trừ phần giá trị còn lại của linh kiện đang dùng để các lịch so được với nhau
-    lk = (nf - max(0, 1 - fc / max(min(tf, 2.0), 1e-9))) * gia_fc + (nb - max(0, 1 - pin.S_loss / tb)) * GIA_PIN
+    lk = (nf - max(0, 1 - fc / max(df, 1e-9))) * gia_fc + (nb - max(0, 1 - pin.S_loss / max(db, 1e-9))) * GIA_PIN
     return (lk + h2) / y, lk / y, 10 * (nf - 1) / y, 10 * (nb - 1) / y
 
 
@@ -103,7 +106,7 @@ def main():
                 loi = ("H2 " if h > H2_MAX else "") + ("SOC " if s < SOC_MIN else "") + ("V" if v < 3.0 else "")
                 o_.append(f"{h:5.0f} g {v:.2f} V {('x ' + loi) if loi else 'ok':8s}")
             ra(f"    FC {x * 100:3.0f}%: " + " | ".join(o_))
-    TF, TB = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0), (10.0, 15.0, 20.0, 25.0, 30.0)
+    TF, TB = (0.5, 0.75, 1.0, 1.2, 1.5, 2.0), (10.0, 15.0, 20.0, 25.0, 30.0)
     ra("\n2. LỊCH THAY (USD mỗi năm, gồm H2). Giá FC: 3 stack × 2.000 USD (stack rời) và 3 × 2.915 USD (trọn bộ)")
     for ngay, tn in ((1.0, "mỗi ngày 1 chuyến"), (0.25, "mỗi ngày 4 chuyến"), (7.0, "mỗi tuần 1 chuyến")):
         for bo, tb_ in (("co_cat_giu", "FC có già khi cất"), ("khong_cat_giu", "FC không già khi cất")):
@@ -115,17 +118,19 @@ def main():
                     quet = [(vong_doi(B, bo, ngay, f, b, gia), f, b) for f, b in itertools.product(TF, TB)]
                     quet = [q for q in quet if q[0]]
                     chuan, cung = vong_doi(B, bo, ngay, 1.0, 20.0, gia), vong_doi(B, bo, ngay, 1.0, 20.0, gia, cung_luc=True)
-                    q = min(quet, key=lambda z: z[0][0])
-                    ra(f"    {ten[k]:32s} thay cùng lúc {cung[0] + sc:6.0f} | ngưỡng chung 100%/20% {chuan[0] + sc:6.0f} | tốt nhất {q[0][0] + sc:6.0f} "
-                       f"(FC {q[1] * 100:.0f}%, pin {q[2]:.0f}%; linh kiện {q[0][1] + sc:5.0f}; 10 năm thay FC {q[0][2]:.1f} lần, pin {q[0][3]:.1f} lần)")
+                    q = min([z for z in quet if z[1] <= 1.2 and z[2] <= 20.0], key=lambda z: z[0][0])     # vùng có số đo
+                    qx = min(quet, key=lambda z: z[0][0])                                                  # ngoại suy
+                    ra(f"    {ten[k]:32s} thay cùng lúc {cung[0] + sc:6.0f} | ngưỡng chung 100%/20% {chuan[0] + sc:6.0f} | tốt nhất trong vùng có số đo {q[0][0] + sc:6.0f} "
+                       f"(FC {q[1] * 100:.0f}%, pin {q[2]:.0f}%; linh kiện {q[0][1] + sc:5.0f}; 10 năm thay FC {q[0][2]:.1f} lần, pin {q[0][3]:.1f} lần) "
+                       f"| nếu tin ngoại suy {qx[0][0] + sc:6.0f} (FC {qx[1] * 100:.0f}%, pin {qx[2]:.0f}%)")
     ra("\n3. ĐỘ NHẠY (mỗi ngày 1 chuyến, FC có già khi cất, 6000 USD), lịch tốt nhất, USD mỗi năm")
     for k in K:
         dong = []
         for V0 in (2.8, 3.0, 3.2):
-            q = [vong_doi(T[k], "co_cat_giu", 1.0, f, b, 6000.0, V0=V0) for f, b in itertools.product(TF, TB)]
+            q = [vong_doi(T[k], "co_cat_giu", 1.0, f, b, 6000.0, V0=V0) for f, b in itertools.product(TF[:4], TB[:3])]
             q = [z for z in q if z]
             dong.append(f"ngưỡng {V0} V/cell: " + (f"{min(z[0] for z in q):.0f}" if q else "không bay được"))
-        q = [vong_doi(T[k], "co_cat_giu", 1.0, f, b, 6000.0, xau=80.0) for f, b in itertools.product(TF, TB)]
+        q = [vong_doi(T[k], "co_cat_giu", 1.0, f, b, 6000.0, xau=80.0) for f, b in itertools.product(TF[:4], TB[:3])]
         dong.append(f"tắt FC sai cách (+80 µV mỗi chuyến): {min(z[0] for z in q if z):.0f}")
         ra(f"  {ten[k]:32s} " + " | ".join(dong))
     open(OUT, "w", encoding="utf-8").write("\n".join(L) + "\n")
