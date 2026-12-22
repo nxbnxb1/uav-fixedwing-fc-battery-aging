@@ -66,3 +66,19 @@ def du_tru(p, profile, Q, P_max, P_pin=220.0, bien=0.05, V_tb=3.6):
     R = (L + d * T / E - d / P_pin * S1) / (1 - d / P_pin)
     R = max(R, L)
     return min(R, 1.0), R <= S1
+
+
+def P_pin_theo_chuyen(p, profile, Q, P_max, bien=0.05, V_tb=3.6, tran=0.6):
+    """Mức gánh đều của pin để vừa chạm mức chừa đúng lúc hết hành trình (🟡 cân bằng năng lượng như du_tru).
+
+    Trả (P_pin W, mức chừa, có nên bay). tran: pin gánh không quá phần này của tải hành trình, để FC không chạy gần không tải.
+    """
+    E = Q * p.bat.n_series * V_tb
+    P, ph, dt = profile["P_load"], profile["phase"], profile["dt"]
+    ht = ph == "hanh_trinh"
+    i = np.argmax(ht)
+    can = lambda m: np.maximum(P[m] - P_max, 0).sum() * dt / 3600 / E
+    truoc, sau = np.arange(len(P)) < i, (np.arange(len(P)) > i) & ~ht
+    L, S1, T = p.bat.SOC_min + bien + can(sau), 1 - can(truoc), ht.sum() * dt / 3600
+    P_co, tb = (S1 - L) * E / T, P[ht].mean()
+    return min(P_co, tran * tb), L, tb - P_max <= P_co

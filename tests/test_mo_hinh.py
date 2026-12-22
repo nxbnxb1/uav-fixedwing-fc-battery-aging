@@ -354,3 +354,12 @@ def test_do_muc_gia():
     R = [du_tru(P, h, 28.0, x)[0] for x in (850, 650, 600)]
     assert 0.35 <= R[0] < R[1] < R[2] < 1
     assert du_tru(P, h, 28.0, 850)[1] and not du_tru(P, h, 28.0, 300)[1]
+
+
+def test_P_pin_theo_chuyen():
+    """Chuyến êm, nguồn mới: mức gánh tính ra làm SOC cuối chuyến rơi gần mức chừa."""
+    from uavsim.do_muc_gia import P_pin_theo_chuyen, P_max_fc
+    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
+    Pp, R, bay = P_pin_theo_chuyen(P, h, P.bat.Q0, P_max_fc(P, 0.0, 0.0))
+    r = run_mission(System(P), h, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R), record=False)[1]
+    assert bay and r["SOC_min"] == pytest.approx(R, abs=0.05)
