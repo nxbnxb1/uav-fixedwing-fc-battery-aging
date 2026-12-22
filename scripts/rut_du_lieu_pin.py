@@ -5,7 +5,7 @@ calce : CALCE Battery Accelerated Cycle Life Testing Data, 192 cell 3,36 Ah, 3,0
 polito: Politecnico di Torino, pack LiPo LCO/graphite 22 Ah, 1C xả, C/2 sạc, 1125 chu kỳ, doi:10.5281/zenodo.14914172 (CC BY 4.0)
 Chạy: python scripts/rut_du_lieu_pin.py calce|polito  → ket_qua/du_lieu_pin_*.csv
 """
-import csv, io, os, re, subprocess, sys, urllib.request, zipfile
+import csv, io, os, re, subprocess, sys, time, urllib.request, zipfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 OUT = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
@@ -14,9 +14,16 @@ GOC = "https://web.calce.umd.edu/batteries/data/accelerated/"
 
 
 def tai(u, f):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=300) as r, open(f, "wb") as o:
-        while (b := r.read(1 << 22)):
-            o.write(b)
+    for lan in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=25) as r, open(f, "wb") as o:
+                while (b := r.read(1 << 22)):
+                    o.write(b)
+            return
+        except OSError as e:
+            if getattr(e, "code", 0) == 404 or lan == 3:
+                raise
+            time.sleep(5)
 
 
 def doc(a):
@@ -169,16 +176,16 @@ def pln():
          "z0": "pln/Impedance Characterization_Initialization.zip"}
     F.update({f"q{T}": f"pln/Capacity_{T}C.zip" for T in (-40, -5, 25, 50)})
     F.update({f"z{T}": f"pln/Impedance_{T}C.zip" for T in (-40, -5, 25, 50)})
-    F["q25"] = "pl/Capacity_25C.zip"
+    F["q25"] = "pln/Capacity_25C.zip"
 
     def lay(k):
-        for u in (F[k], F[k].replace("pl/", "pln/")):
+        for u in (F[k],):
             try:
                 tai(G + urllib.parse.quote(u), f"/tmp/{k}.zip")
                 return k
             except Exception as e:
                 print(k, u, e)
-    ok = [k for k in ThreadPoolExecutor(6).map(lay, F) if k]
+    ok = [k for k in ThreadPoolExecutor(2).map(lay, F) if k]
     z = zipfile.ZipFile("/tmp/idx.zip")
     d = CalamineWorkbook.from_filelike(io.BytesIO(z.read(z.namelist()[0]))).get_sheet_by_name("Sheet1").to_python()
     idx = {int(r[0]): r[1:6] for r in d[1:] if isinstance(r[0], float)}
