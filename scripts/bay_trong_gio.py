@@ -27,7 +27,7 @@ def gio(ten):
         return None
     if ten.startswith("Dryden"):
         return chuoi_dryden(100.0, {"nhẹ": 15, "vừa": 30, "mạnh": 45}[ten.split()[1]] * KT, P.plat.V_cruise, H * 10 + 10, seed=1)
-    d = np.load(os.path.join(G, "gio_do_that.npz"))
+    d = np.load(os.path.join(G, f"gio_{ten.split()[0]}.npz"))
     k = ten.split()[0] + "_" + {"vừa": "vua", "mạnh": "manh"}[ten.split()[1]]
     return d[k + "_u"][:H * 10 + 10] / 100.0, d[k + "_w"][:H * 10 + 10] / 100.0
 

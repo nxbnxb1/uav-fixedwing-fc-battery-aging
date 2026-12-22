@@ -1,11 +1,12 @@
 """Rút chuỗi gió đo thật bằng UAV cánh bằng từ hai bộ dữ liệu mở (dữ liệu gốc không lưu vào repo).
 
 RAAVEN : de Boer et al. (2021), doi:10.5281/zenodo.5142491 (CC BY 4.0); mô tả ở Cleary et al. (2022), ESSD 14:2129. 12 chuyến, 50–500 m, 10 Hz.
-BLUECAT5: Bailey et al. (2020), doi:10.5281/zenodo.3701845 (CC BY 4.0); mô tả ở ESSD 12:1759. 45 chuyến, tới 900 m, 200 Hz (đáp ứng thật 100 Hz).
+BLUECAT5: Bailey et al. (2020), doi:10.5281/zenodo.3701845 (CC BY 4.0); mô tả ở ESSD 12:1759. 45 chuyến nặng 5,3 GB nên chỉ
+          lấy 10 chuyến: máy BCT5D ngày 15/7/2018 (leo xoắn tới 900 m) và BCT5B ngày 16/7/2018 (bay ngang dưới 120 m); 200 Hz (đáp ứng thật 100 Hz).
 Cách xử lý: chỉ lấy đoạn bay (cao trên 45 m so với mặt đất, cờ chất lượng gió tốt); chiếu gió ngang lên hướng gió trung bình của đoạn;
 bỏ trung bình trượt 300 s (tách gió nền, đổi độ cao và sai lệch hệ thống của đầu đo ra khỏi phần rối); đổi thời gian thành quãng đường qua không khí
 (giả thiết rối đông cứng của Taylor) rồi lấy mẫu lại ở 21 m/s, 10 Hz.
-Kết quả: ket_qua/gio_do_that.npz (u, w theo cm/s, int16) và ket_qua/gio_do_that.txt
+Chạy: python scripts/rut_du_lieu_gio.py RAAVEN|BLUECAT5 → ket_qua/gio_<tên>.npz (u, w theo cm/s, int16) và .txt
 """
 import json, os, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +28,7 @@ def mo(u):
 
 
 def tep(rec, loc):
-    return {f["key"]: f["links"]["self"] for f in json.loads(mo(f"https://zenodo.org/api/records/{rec}"))["files"] if loc in f["key"]}
+    return {f["key"]: f["links"]["self"] for f in json.loads(mo(f"https://zenodo.org/api/records/{rec}"))["files"] if any(x in f["key"] for x in loc)}
 
 
 def truot(x, n):
@@ -79,9 +80,11 @@ def dai(x):
 
 L, luu = [], {}
 def ra(s): print(s, flush=True); L.append(s)
-for ten, rec, loc, ham in (("RAAVEN", 5142491, "RAAVEN", raaven), ("BLUECAT5", 3923056, "BCT5", bct5)):
+for ten, rec, loc, ham in (("RAAVEN", 5142491, ("RAAVEN",), raaven), ("BLUECAT5", 3923056, ("BCT5D.b1.20180715", "BCT5B.b1.20180716"), bct5)):
+    if ten != sys.argv[1]:
+        continue
     F = tep(rec, loc); K = sorted(F); kq = {}
-    with ThreadPoolExecutor(4) as ex:
+    with ThreadPoolExecutor(6) as ex:
         for k, b in zip(K, ex.map(lambda k: mo(F[k]), K)):
             try: u, w = ham(b)
             except Exception as x: ra(f"  {k}: lỗi {x!r}"[:120]); continue
@@ -99,5 +102,5 @@ for ten, rec, loc, ham in (("RAAVEN", 5142491, "RAAVEN", raaven), ("BLUECAT5", 3
         s, u, w = st[ng]; m = int(3.2 * 3600 / DT); u, w = np.resize(u, m), np.resize(w, m)     # lặp lại nếu ngắn hơn 3,2 h
         luu[f"{ten}_{nhan}_u"], luu[f"{ten}_{nhan}_w"] = (np.clip(np.round(100 * x), -32000, 32000).astype(np.int16) for x in (u, w))
         ra(f"  → chuỗi '{nhan}': ngày {ng}, {len(st[ng][1]) * DT / 3600:.1f} h đo, σ_u {st[ng][1].std():.2f}, σ_w {s:.2f} m/s")
-np.savez_compressed(os.path.join(OUT, "gio_do_that.npz"), **luu)
-open(os.path.join(OUT, "gio_do_that.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
+np.savez_compressed(os.path.join(OUT, f"gio_{sys.argv[1]}.npz"), **luu)
+open(os.path.join(OUT, f"gio_{sys.argv[1]}.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
