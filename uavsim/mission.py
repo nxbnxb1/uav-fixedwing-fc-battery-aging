@@ -59,7 +59,7 @@ def build_profile(p, sc: Scenario):
     rho_c = isa(zc, sc.dT)[2]
     n_c = int(sc.t_cruise / dt)
     if sc.u20 > 0:
-        V_min = p.plat.V_stall * math.sqrt(1.225 / rho_c) + 0.01
+        V_min = p.plat.V_stall * math.sqrt(1.225 / rho_c * p.plat.m_tot / p.plat.m) + 0.01
         gust = DrydenGust(max(sc.h_cruise, 10 * 0.3048 * 1.01), sc.u20, V, dt, sc.seed)
         # Gió nền (mean_wind) chỉ đổi vận tốc so với đất, không đổi P trong chế độ chuẩn tĩnh (§2)
 

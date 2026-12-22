@@ -3,6 +3,7 @@ import numpy as np
 from .atmosphere import isa
 from .fuelcell import FuelCellStack, FCDegradation
 from .battery import BatteryPack, BatDegradation, arrhenius_T_eq
+from .supercap import SupercapBank, rate_SoA
 
 
 class System:
@@ -12,6 +13,7 @@ class System:
         self.p = p
         self.fc_dV = 0.0                 # µV/cell, tích luỹ
         self.bat_aging = BatDegradation(p)
+        self.sc_SoA = 0.0                # mức lão hoá siêu tụ [Kv15], 1 = hết tuổi thọ
         self.n_missions = 0
 
     @property
@@ -21,6 +23,10 @@ class System:
     @property
     def SOH_bat(self):
         return self.bat_aging.SOH
+
+    @property
+    def SOH_sc(self):
+        return 1 - self.sc_SoA
 
 
 def run_mission(sys_, profile, ems, record=True):
@@ -33,6 +39,9 @@ def run_mission(sys_, profile, ems, record=True):
     dT_day = profile.get("dT", 0.0)
     bat = BatteryPack(p, T_amb=isa(profile["z_msl"][0], dT_day)[0])
     bat.Q, bat.R25 = sys_.bat_aging.Q(), sys_.bat_aging.R()
+    sc = SupercapBank(p, sys_.sc_SoA, isa(profile["z_msl"][0], dT_day)[0]) if p.sc.on else None
+    I_lim = p.sc.C_lim * b.Q0
+    sc_E, t_sc_short = 0.0, 0.0
     deg = FCDegradation(p)
     deg.start()                          # một lần khởi động FC mỗi nhiệm vụ ([15] §4.3.3)
 
@@ -49,7 +58,8 @@ def run_mission(sys_, profile, ems, record=True):
     n = len(profile["P_load"])
     P_rated_tot = f.n_stack * f.P_rated
     h2_left = f.H2_mass
-    out = {k: np.zeros(n) for k in ("P_fc", "P_bat", "I_fc", "V_fc", "I_bat", "V_bat", "soc", "h2", "T_bat")}
+    out = {k: np.zeros(n) for k in ("P_fc", "P_bat", "I_fc", "V_fc", "I_bat", "V_bat", "soc", "h2", "T_bat",
+                                "P_sc", "V_sc")}
     w_Ah, T_hist = np.zeros(n), np.zeros(n)
     P_prev, fc_on = 0.0, True
     soc_min = bat.soc
@@ -60,12 +70,17 @@ def run_mission(sys_, profile, ems, record=True):
     for k in range(n):
         P_load = profile["P_load"][k]
         Pmax_stack = table_for(profile["z_msl"][k])
+        P_chg = 0.0
+        if sc and fc_on and sc.V < 0.999 * p.sc.V_hold * p.sc.n_s \
+                and P_load + p.sc.P_chg <= f.eta_dc * f.n_stack * Pmax_stack:
+            P_chg = p.sc.P_chg               # FC còn dư công suất: nạp lại siêu tụ
+        P_dem = P_load + P_chg
         if fc_on:
-            P_fc = ems(P_load, bat.soc, P_prev, dt, P_rated_tot, f.eta_dc)
+            P_fc = ems(P_dem, bat.soc, P_prev, dt, P_rated_tot, f.eta_dc)
             P_fc = min(max(P_fc, 0.0), f.n_stack * Pmax_stack)
             # Pin đầy: FC lùi lại để không sạc quá SOC_max
-            if bat.soc >= b.SOC_max and f.eta_dc * P_fc > P_load:
-                P_fc = P_load / f.eta_dc
+            if bat.soc >= b.SOC_max and f.eta_dc * P_fc > P_dem:
+                P_fc = P_dem / f.eta_dc
             I_fc = stack.current_for(P_fc / f.n_stack)
             V_fc = float(stack.V(I_fc, isa(profile["z_msl"][k])[1]))
             h2_left -= f.n_stack * stack.h2_rate(I_fc) * dt
@@ -77,6 +92,15 @@ def run_mission(sys_, profile, ems, record=True):
         P_prev = P_fc
 
         P_bat = P_load - f.eta_dc * P_fc
+        P_sc = 0.0
+        if sc:
+            I_l = min(I_lim, bat.V_oc() / (2 * bat.R))
+            P_over = P_bat - bat.V_term(I_l) * I_l       # phần vượt giới hạn dòng pin
+            P_sc = sc.step(P_over if P_over > 0 else -P_chg, dt, isa(profile["z_msl"][k], dT_day)[0])
+            P_bat -= P_sc
+            sc_E += max(P_sc, 0.0) * dt / 3600
+            if P_over > 0 and P_sc < 0.99 * P_over:
+                t_sc_short += dt                         # siêu tụ không đỡ hết, pin phải vượt giới hạn
         I_bat, ok = bat.current_for(P_bat)
         if not ok:
             t_infeasible += dt
@@ -95,7 +119,8 @@ def run_mission(sys_, profile, ems, record=True):
             chg_Ah += -I_bat * dt / 3600
         if record:
             for key, v in (("P_fc", P_fc), ("P_bat", P_bat), ("I_fc", I_fc), ("V_fc", V_fc), ("I_bat", I_bat),
-                           ("V_bat", bat.V_term(I_bat)), ("soc", bat.soc), ("h2", f.H2_mass - h2_left), ("T_bat", T_hist[k])):
+                           ("V_bat", bat.V_term(I_bat)), ("soc", bat.soc), ("h2", f.H2_mass - h2_left), ("T_bat", T_hist[k]),
+                           ("P_sc", P_sc), ("V_sc", sc.V if sc else 0.0)):
                 out[key][k] = v
 
     cr_eq = (chg_Ah / (t_chg / 3600)) / bat.Q if t_chg > 0 else 0.0
@@ -121,6 +146,10 @@ def run_mission(sys_, profile, ems, record=True):
         "T_eq_R_K": arrhenius_T_eq(w_Ah, T_hist, p.bata.Ea_R) if p.batt.on else b.T_cell,
         "I_bat_peak_C": float(np.max(out["I_bat"]) / bat.Q) if record else None,
     }
+    if sc:
+        summary.update({"sc_E_Wh": sc_E, "t_sc_short_s": t_sc_short, "sc_dSoA": sc.dSoA,
+                        "V_sc_min": sc.V_seen_min, "V_sc_end": sc.V, "I_sc_cell_max": sc.I_cell_max,
+                        "T_sc_max_K": sc.T_max})
     if record:
         out.update({k: profile[k] for k in ("t", "P_load", "phase", "z_msl")})
     return out, summary
@@ -132,18 +161,22 @@ def apply_aging(sys_, summary, n_repeat=1):
     sys_.bat_aging.apply_mission(n_repeat * summary["Ah_throughput"], summary["SOC_min"],
                                  summary["Ratio"], summary["CR_eq"],
                                  T=summary["T_eq_S_K"], T_R=summary["T_eq_R_K"])
+    if sys_.p.sc.on:
+        s = sys_.p.sc
+        sys_.sc_SoA += n_repeat * (summary["sc_dSoA"] + s.t_ground_h * rate_SoA(s, s.V_store, s.T_store))
     sys_.n_missions += n_repeat
 
 
 def run_lifetime(p, profile, ems, missions_per_block=50, max_missions=20000):
-    """Lặp nhiệm vụ đến khi FC hoặc pin chạm EoL. Mỗi khối mô phỏng lại một nhiệm vụ với trạng thái lão hoá mới."""
+    """Lặp nhiệm vụ đến khi FC, pin hoặc siêu tụ (nếu bật) chạm EoL. Mỗi khối mô phỏng lại một nhiệm vụ với trạng thái lão hoá mới."""
     sys_ = System(p)
     hist = []
-    while sys_.n_missions < max_missions and sys_.SOH_fc > 0 and sys_.SOH_bat > 0:
+    while sys_.n_missions < max_missions and sys_.SOH_fc > 0 and sys_.SOH_bat > 0 and sys_.SOH_sc > 0:
         _, s = run_mission(sys_, profile, ems, record=False)
         hist.append({"mission": sys_.n_missions, "SOH_fc": sys_.SOH_fc, "SOH_bat": sys_.SOH_bat,
-                     "H2_g": s["H2_g"], "SOC_min": s["SOC_min"], "SOC_violation": s["SOC_violation"],
+                     "SOH_sc": sys_.SOH_sc, "H2_g": s["H2_g"], "SOC_min": s["SOC_min"], "SOC_violation": s["SOC_violation"],
                      "fc_dV_uV": s["fc_dV_uV"], "T_bat_max_K": s["T_bat_max_K"]})
         apply_aging(sys_, s, missions_per_block)
-    hist.append({"mission": sys_.n_missions, "SOH_fc": sys_.SOH_fc, "SOH_bat": sys_.SOH_bat})
+    hist.append({"mission": sys_.n_missions, "SOH_fc": sys_.SOH_fc, "SOH_bat": sys_.SOH_bat,
+                 "SOH_sc": sys_.SOH_sc})
     return sys_, hist

@@ -10,6 +10,8 @@ from uavsim.atmosphere import isa, DrydenGust, dryden_low_alt
 from uavsim.fuelcell import FuelCellStack, FCDegradation, G_PER_AS
 from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
 from uavsim.sim import apply_aging
+from uavsim import with_supercap
+from uavsim.supercap import SupercapBank, rate_SoA
 
 P = Params()
 
@@ -176,3 +178,55 @@ def test_aged_fc_uses_more_h2_and_empty_battery_flag():
     assert s_new["t_bat_empty_s"] == 0.0
     assert 0 < s_new["V_bat_min"] < 6 * 4.35
     assert v_oc_cell(-0.5) == pytest.approx(v_oc_cell(0.0))
+
+
+# ---- Siêu tụ (§5.4) ----
+def test_supercap_life_matches_kv15():
+    """Tái tạo [Kv15] Table II: 5,9 năm ở 2,7 V/25 °C và 3,7 năm ở 0 V/70 °C."""
+    nam = 8766.0
+    assert 1 / rate_SoA(P.sc, 2.7, 25) / nam == pytest.approx(5.9, abs=0.1)
+    assert 1 / rate_SoA(P.sc, 0.0, 70) / nam == pytest.approx(3.7, abs=0.05)
+    assert rate_SoA(P.sc, 2.52, 25) < rate_SoA(P.sc, 2.7, 25) < rate_SoA(P.sc, 2.7, 25, 20.0)
+
+
+def test_supercap_energy_balance_and_aging():
+    p = with_supercap(P, 1, add_mass=False)
+    b0 = SupercapBank(p)
+    E0 = 0.5 * b0.C * b0.V ** 2
+    P_bus = b0.step(300.0, 5.0, 288.15)
+    assert P_bus == pytest.approx(300.0, rel=1e-6)
+    dE = E0 - 0.5 * b0.C * b0.V ** 2
+    assert dE > 300.0 * 5 / p.sc.eta_dcdc                                  # có thêm tổn hao ESR
+    assert dE < 1.1 * 300.0 * 5 / p.sc.eta_dcdc
+    for _ in range(600):
+        b0.step(-50.0, 1.0, 288.15)
+    assert b0.V == pytest.approx(25.2, rel=1e-6)                           # nạp lại đầy, không quá V_hold
+    old = SupercapBank(p, SoA=1.0)
+    assert old.C == pytest.approx(0.8 * 35.0) and old.R == pytest.approx(0.032 / 0.7)
+    # xả tới cạn: điện áp cực không xuống dưới V_min, công suất giao được giảm
+    assert old.step(1200.0, 30.0, 288.15) < 1200.0
+    assert old.V >= old.V_min - 1e-9
+
+
+def test_supercap_off_is_baseline_and_mass_costs_power():
+    assert not P.sc.on and P.plat.m_extra == 0.0
+    p1 = with_supercap(P, 2)
+    assert p1.plat.m_extra == pytest.approx(1.2)
+    assert aero.CD0_from_cruise(p1) == aero.CD0_from_cruise(P)             # thêm khối lượng không đổi C_D0
+    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.2 / 22) ** 1.5)
+    assert aero.P_cruise(p1)[0] > aero.P_cruise(P)[0]
+
+
+def test_supercap_limits_battery_current():
+    prof = build_profile(P, Scenario(t_cruise=1800))
+    _, s0 = run_mission(System(P), prof, ems.LoadFollowing())
+    p = with_supercap(P, 1, add_mass=False, C_lim=4.0)
+    out, s = run_mission(System(p), prof, ems.LoadFollowing())
+    assert s0["I_bat_peak_C"] > 4.5 and s["I_bat_peak_C"] == pytest.approx(4.0, abs=0.02)
+    assert s["V_bat_min"] > s0["V_bat_min"] and s["t_sc_short_s"] == 0
+    assert s["V_sc_end"] == pytest.approx(25.2, rel=2e-3)                  # được nạp lại trong hành trình
+    bal = out["P_bat"] + out["P_sc"] + P.fc.eta_dc * out["P_fc"] - out["P_load"]
+    assert np.max(np.abs(bal)) < 1e-6                                      # cân bằng công suất trên bus
+    sys_ = System(p)
+    apply_aging(sys_, s, 100)
+    assert 0 < sys_.sc_SoA < 0.1
