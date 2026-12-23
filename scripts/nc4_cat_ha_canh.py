@@ -1,6 +1,7 @@
 """NC4. Pin đã già thì cất cánh và hạ cánh thẳng đứng còn an toàn không; khi nào phải thay pin; sấy pin và siêu tụ giúp tới đâu.
 
-Tiêu chí: điện áp pin ≥ 3,0 V/cell ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Bay êm, cách bay HS chừa 35%, FC đã già (x = 1,2) và phát hết sức lúc cất, hạ cánh.
+Tiêu chí: điện áp pin ≥ 3,0 V/cell (ngưỡng của đề tài, thử cả 3,1 và 3,2) ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Lặng gió, một lần hạ cánh trừ khi ghi khác,
+cách bay HS chừa 35%, FC đã già (x = 1,2) và phát hết sức lúc cất, hạ cánh. Công suất treo 2850 W; thêm trường hợp cao hơn 5 và 10%, và trường hợp phải bỏ lần hạ đầu, vọt lên rồi hạ lần hai.
 Giới hạn được phát biểu theo ĐIỆN TRỞ của pack (ở 25 °C, dòng nhỏ, SOC 50%, xung dài cỡ lúc hạ cánh, khoảng 30 s), không theo dung lượng: cùng mất 1% dung lượng, điện trở cell tăng 3,3% ([DOE]),
 khoảng 9% ([Tor]), 13% hoặc 23% ([Wg13]), nên mức mất dung lượng cho phép chỉ là số quy đổi theo từng luật.
 Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), giới hạn dòng TỐT NHẤT cho đúng điều kiện đó (dò trong LUOI_C), nạp đầy lại trong hành trình.
@@ -13,10 +14,11 @@ Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
 import sys
 import numpy as np
-from chung import KHOANG_R, KHOANG_V, V_CHO_BAY, Ghi, Params, chay_song_song, dat_R, dieu_khien, he, ho_so, r_Q, run_mission, tang_tu_R
+from chung import KHOANG_R, KHOANG_TREO, KHOANG_V, V_CHO_BAY, Ghi, Params, chay_song_song, dat_R, dieu_khien, he, ho_so, r_Q, run_mission, tang_tu_R
 from uavsim import with_supercap
 
 BP = ("bay luôn", "sấy tới 25 °C", "sấy + bọc cách nhiệt", "siêu tụ")
+KHO = ("bay luôn, treo nặng +5%", "bay luôn, treo nặng +10%", "bay luôn, phải hạ lần hai", "bay luôn, h = 18")          # các điều kiện khó hơn, chỉ cho bảng điện trở
 R_CAO = 0.10                                          # Ω, trần dò
 LUOI = {n: (3.5, 3.75, 4.0, 4.25, 4.5, 5.0) if n <= 2 else (2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.5) for n in (1, 2, 3, 4)}      # giới hạn dòng pin dò cho siêu tụ n nhánh, C
 LUOI_C = LUOI[2]
@@ -30,11 +32,15 @@ def V(v):
     p = Params().with_(**dict(kw))
     if bp.startswith("sấy"):
         p = p.with_(**{"batt.dT0": max(25.0 - T, 0.0), **({"batt.h": 2.0} if "bọc" in bp else {})})
+    if "treo nặng" in bp:
+        p = p.with_(**{"aero.P_hover": p.aero.P_hover * (1.10 if "10%" in bp else 1.05)})
+    if "h = 18" in bp:
+        p = p.with_(**{"batt.h": 18.0})
     if bp == "siêu tụ":
         C, m, soa, n = sc
         p = with_supercap(p.with_(**{"sc.m_dcdc": m}), n, C_lim=C)
     y = he(p, (1.2, 0.8, s), soa=sc[2] if sc else 0.0, R=R)
-    h = ho_so(p, None, 2.0, T - 15.0)
+    h = ho_so(p, None, 2.0, T - 15.0, ha="lai" if "lần hai" in bp else "thuc")
     r = run_mission(y, h, dieu_khien("HS", p, h, y, deu_ca_vtol=False)[0], record=False)[1]
     return (0.0, 0.0, 0.0) if r["t_bat_infeasible_s"] > 0 else (r["V_cat_min"] / 6, r["V_ha_min"] / 6, r["SOC_ha"])
 
@@ -93,12 +99,16 @@ def main():
             for s in S:
                 q = [kq[((), T, s, None, b, None)] if b != BP[3] else max((kq[((), T, s, None, b, (C, *SC))] for C in LUOI_C), key=lambda x: min(x[:2])) for T in TT]
                 ra(f"   pin mất {s:2.0f}% (pack {1e3 * he(p0, (0.0, 0.0, s)).bat_aging.R():.0f} mΩ): " + "  ".join(f"{x[0]:.2f}/{x[1]:.2f}" for x in q))
-        viec = [((), T, b, V0, SC if b == BP[3] else None, 15.0) for V0 in (3.0, V_CHO_BAY, 3.2) for b in BP for T in TT] + [((), T, BP[0], 3.0, None, s) for s in (0.0, 25.0) for T in TT]
+        viec = [((), T, b, V0, SC if b == BP[3] else None, 15.0) for V0 in (3.0, V_CHO_BAY, 3.2) for b in BP for T in TT] + [((), T, BP[0], 3.0, None, s) for s in (0.0, 25.0) for T in TT] + [((), T, b, V0, None, 15.0) for V0 in (3.0, V_CHO_BAY) for b in KHO for T in TT]
         kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
         for V0 in (3.0, V_CHO_BAY, 3.2):
             ra(f"\nĐiện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ {V0} V/cell; pack mới danh nghĩa {1e3 * p0.bat.R0:.0f} mΩ. " + cot)
             for b in BP:
                 ra(f"   {b:22s} " + "  ".join(f"{mO(kq[((), T, b, V0, SC if b == BP[3] else None, 15.0)]):>6s}" for T in TT))
+        ra("\nĐiều kiện khó hơn, bay luôn: điện trở pack lớn nhất, mΩ. " + cot)
+        for V0 in (3.0, V_CHO_BAY):
+            for b in KHO:
+                ra(f"   ≥ {V0} V/cell, {b.replace('bay luôn, ', ''):24s} " + "  ".join(f"{mO(kq[((), T, b, V0, None, 15.0)]):>6s}" for T in TT))
         for s in (0.0, 25.0):
             ra(f"   bay luôn, 3.0 V/cell, nếu pin mất {s:.0f}% thay vì 15%: " + "  ".join(f"{mO(kq[((), T, BP[0], 3.0, None, s)]):>6s}" for T in TT))
         phi = {T: (lambda s, y=[kq[((), T, BP[0], 3.0, None, x)] for x in (0.0, 15.0, 25.0)]: float(np.interp(s, (0.0, 15.0, 25.0), np.array(y) / y[1])) if y[1] > 0 else 1.0) for T in TT}
@@ -109,7 +119,7 @@ def main():
                     ra(f"   {b:22s} {g:4.1f}% mỗi 1% {ten:18s} " + "  ".join(f"{pt(mat(p0, kq[((), T, b, V0, SC if b == BP[3] else None, 15.0)], g, phi[T])):>6s}" for T in TT))
     elif phan == "2":
         from scipy.stats import qmc, spearmanr
-        K = {**KHOANG_R, **KHOANG_V, "bata.he_so_r": (1.0, 7.0), "batt.h": (8.0, 18.0)}
+        K = {**KHOANG_R, **KHOANG_V, "bata.he_so_r": (1.0, 7.0), "batt.h": (8.0, 18.0), **KHOANG_TREO}
         N, T = int(sys.argv[2]) if len(sys.argv) > 2 else 100, float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
         X = qmc.scale(qmc.LatinHypercube(len(K), seed=1).random(N), *zip(*K.values()))
         ra.ten += f"_{T:.0f}C"

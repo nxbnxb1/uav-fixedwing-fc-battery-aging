@@ -24,7 +24,7 @@ class Scenario:
     u20: float = 0.0               # m/s, gió ở 20 ft; 0 = không rối; h_cruise < 100 m thì tính rối ở 100 m. Nhẹ/vừa/mạnh = 15/30/45 kt (MIL-F-8785C)
     seed: int = 0
     gio: tuple = None              # (u, w) m/s lấy mẫu mỗi 2,1 m đường bay (10 Hz ở 21 m/s), đã trừ gió nền; ưu tiên hơn u20 (§7.1)
-    ha_canh: str = "thuc"          # "thuc" hoặc "Q25"
+    ha_canh: str = "thuc"          # "thuc", "lai" (bỏ lần hạ đầu khi sát đất, vọt lên như lúc cất cánh rồi hạ lần hai) hoặc "Q25"
     h_ha: float = 30.0             # m, độ cao bắt đầu hạ thẳng đứng (tham số kịch bản)
     T_W_ha: float = 1.0            # lực đẩy / trọng lượng khi hạ đều
     dt: float = 1.0                # s
@@ -101,6 +101,11 @@ def build_profile(p, sc: Scenario):
         t_ha = max(sc.h_ha - 10.0, 0.0) / 1.5 + 5.0 / (1.5 - 0.7) * math.log(1.5 / 0.7) + 5.0 / 0.7
         Pl = aero.P_vtol(p, sc.T_W_ha, rho_g)
         add(int(round(t_ha / dt)), lambda k: Pl, lambda k: zg, "ha_canh")
+        if sc.ha_canh == "lai":
+            for TW, dur in ((1.25, 10), (1.0, 10)):
+                Pv = aero.P_vtol(p, TW, rho_g)
+                add(int(dur / dt), lambda k, Pv=Pv: Pv, lambda k: zg, "ha_canh")
+            add(int(round(t_ha / dt)), lambda k: Pl, lambda k: zg, "ha_canh")
 
     n = len(P)
     return {"t": np.arange(n) * dt, "P_load": np.array(P), "z_msl": np.array(Z), "phase": np.array(PH),

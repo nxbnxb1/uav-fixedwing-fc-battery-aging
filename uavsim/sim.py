@@ -110,7 +110,7 @@ def run_mission(sys_, profile, ems, record=True):
             I_fc = stack.current_for(P_fc / n_st)
             V_fc = float(stack.V(I_fc, p_kk[k])) if record else 0.0
             h2_left -= n_st * stack.h2_rate(I_fc) * dt
-            if h2_left <= 0:
+            if h2_left <= f.H2_giu * f.H2_mass:          # gần cạn bình: tắt FC có kiểm soát, pin gánh hết phần còn lại
                 fc_on, t_h2_empty = False, profile["t"][k]
         else:
             P_fc = I_fc = V_fc = 0.0
@@ -213,9 +213,17 @@ def apply_aging(sys_, summary, n_repeat=1):
 
 
 def dat_nhiem_vu(p, s, V_cell=3.0):
-    """Danh sách lý do KHÔNG đạt của một chuyến (rỗng = đạt): hết H2, SOC lúc bắt đầu hạ cánh dưới ngưỡng, điện áp pin dưới V_cell, pin không đủ công suất."""
-    return [n for n, c in (("H2", s["t_h2_empty_s"] is not None), ("SOC", s["SOC_ha"] < p.bat.SOC_min - 1e-9),
+    """Danh sách lý do KHÔNG đạt của một chuyến (rỗng = đạt): SOC lúc bắt đầu hạ cánh dưới ngưỡng, điện áp pin dưới V_cell hoặc pin không đủ công suất.
+
+    Phải tắt fuel cell giữa chuyến vì gần hết H2 (can_H2) không tự nó là hỏng: pin bay nốt được thì vẫn đạt. Trước v1.1 tính là hỏng, làm bám tải trông tệ hơn thật (mo_hinh §8.11).
+    """
+    return [n for n, c in (("SOC", s["SOC_ha"] < p.bat.SOC_min - 1e-9),
                            ("V", s["V_bat_min"] / p.bat.n_series < V_cell or s["t_bat_infeasible_s"] > 0)) if c]
+
+
+def can_H2(s):
+    """Fuel cell có phải tắt giữa chuyến vì gần hết H2 không."""
+    return s["t_h2_empty_s"] is not None
 
 
 def run_lifetime(p, profile, ems, missions_per_block=50, max_missions=20000):

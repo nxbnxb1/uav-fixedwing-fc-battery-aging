@@ -5,7 +5,7 @@ Hình 1: sơ đồ hệ nguồn và quy trình mỗi chuyến bay.
 Hình 2: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, gió đo thật.
 Hình 3: chi phí mỗi chuyến vượt mốc tối ưu bao nhiêu % theo cách bay và mức già (nc1_chia_tai_1.txt).
 Hình 4: chi phí và thời gian bay dài nhất theo tốc độ bay (nc2_toc_do_bay_1.txt, _2.txt).
-Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt, _3.txt), và có cần đo điện trở pin không (_5.txt).
+Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt, _3.txt), và phải biết điện trở pin bằng cách nào (_6_*C.txt).
 Hình 6: điện trở pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt), và mức mất dung lượng tương ứng.
 Hình 7: chi phí mỗi năm theo cách thay linh kiện, và độ nhạy (nc5_thay_linh_kien_3.txt, _2.txt).
 Hình 8: mô hình so với số đo: fuel cell cất kho, điện trở pin theo dòng và nhiệt độ (dien_tro_pin_wg13.csv), dung lượng pin, siêu tụ.
@@ -162,7 +162,7 @@ def hinh3():
         if m := re.match(r"nguồn (MỚI|GIÀ VỪA|GIÀ)$", l.strip()):
             ca = m[1].lower(); kq[ca] = {}
         elif m := re.match(r"\s+(\S+)\s+.*?([\d.]+) USD \(\s*([+-]\d+)%\).*đạt (\d+)/(\d+)", l):
-            kq[ca][m[1]] = (float(m[3]), m[4] == m[5])
+            kq[ca][m[1]] = (float(m[3]), m[4] == m[5] and "tắt FC sớm" not in l)
     CB = [("A", "A: bám tải"), ("A60", "A60: bám tải, lọc 60 s"), ("B", "B: pin gánh 220 W"), ("E", "E: pin gánh 220 W, lọc 60 s"),
           ("E*v", "E*v: như E, tính lại khi bay"), ("ECMS", "ECMS thích nghi"), ("HS", "HS: công suất không đổi")]
     fig, ax = plt.subplots(figsize=(5.6, 2.9))
@@ -171,7 +171,8 @@ def hinh3():
             v, dat = kq[ten][c]
             ax.plot(v, len(CB) - 1 - i + (1 - j) * 0.24, d, color=mau, mfc=mau if dat else "white", ms=4.6, mew=1.0, ls="")
         ax.plot([], [], d, color=mau, ms=4.6, label=f"Nguồn {ten}")
-    ax.plot([], [], "o", color="black", mfc="white", ms=4.6, label="Có chuyến không đạt")
+    if not all(d for q in kq.values() for c, (_, d) in q.items() if c in dict(CB)):
+        ax.plot([], [], "o", color="black", mfc="white", ms=4.6, label="Có chuyến gần hết H₂, phải tắt fuel cell sớm")
     ax.set_yticks(range(len(CB)), [t for _, t in CB][::-1])
     ax.tick_params(axis="y", length=0)
     for i in range(len(CB) - 1):
@@ -206,7 +207,8 @@ def hinh4():
             ax[1].plot((18, 19, 20, 21), dai[(ten, c)], d, color=mau, mfc=mau if day else "white", ms=4, mew=0.8)
         ax[0].plot([], [], d, color=mau, ms=4, label=f"Nguồn {ten}")
     ax[0].plot([], [], color="black", lw=1.0, label="HS (đặc)"); ax[0].plot([], [], color="black", lw=1.0, ls=(0, (4, 2)), label="Bám tải (rỗng)")
-    ax[0].plot([], [], "x", color=DO, ms=6, mew=1.2, ls="", label="Có chuyến hết H₂")
+    if not all(q[2] for v in kq.values() for q in v if q[0] <= 22):
+        ax[0].plot([], [], "x", color=DO, ms=6, mew=1.2, ls="", label="Có chuyến không đạt")
     ax[0].set(xlabel="Tốc độ bay (m/s)", ylabel="Chi phí chuyến 2 giờ (USD)", xlim=(16.6, 22.4), ylim=(2, 7), xticks=range(17, 23), yticks=range(2, 8))
     ax[1].set(xlabel="Tốc độ bay (m/s)", ylabel="Hành trình dài nhất (giờ)", xlim=(17.7, 21.3), ylim=(1.8, 3.8), xticks=(18, 19, 20, 21), yticks=(2.0, 2.5, 3.0, 3.5))
     ax[1].set_yticklabels(["2,0", "2,5", "3,0", "3,5"])
@@ -239,13 +241,13 @@ def hinh5():
         ax[k].set_title(f"({'ab'[k]}) hành trình {so(gio)} giờ, 15 °C", fontsize=9, pad=4)
         ax[k].tick_params(axis="y", length=0)
     ax[0].set_yticks(range(len(CB)), [t for _, t in CB])
-    CD = [((0, 3.10), "Không đo điện trở pin"), ((1, 3.03), "Đo ở 25 °C, ngưỡng 3,03 V"), ((1, 3.10), "Đo ở 25 °C, ngưỡng 3,10 V"),
-          ((1, 3.20), "Đo ở 25 °C, ngưỡng 3,20 V"), ((2, 3.10), "Kiểm lại lúc cất cánh, 3,10 V")]
+    CD = [("không đo, coi pin như mới", "Không đo điện trở pin"), ("suy từ dung lượng, 9.2% mỗi 1%", "Suy từ dung lượng"), ("đo trước chuyến", "Đo trước chuyến"),
+          ("đo trước chuyến, kiểm lại lúc cất", "Đo, kiểm lại lúc cất cánh"), ("trước chuyến chỉ xét lúc cất, rồi kiểm lại", "Chỉ theo lần cất cánh")]
     for k, T in enumerate((5, -5)):
         a, O = tat[1][k], {}
         for l in doc(f"nc3_chua_pin_6_{T}C.txt").split("\n"):
-            if m := re.match(r"\s+cách (\d), ([\d.]+)\s+\|\s+(\d+)/300 \|\s+(\d+)/300\s+\| (\d+)/(\d+) =", l):
-                O[(int(m[1]), float(m[2]))] = (int(m[4]), int(m[5]))
+            if m := re.match(r"\s+(.+?)\s+3\.10 \|\s+(\d+)/300 \|\s+(\d+)/300 \| (\d+)/(\d+) =", l):
+                O[m[1]] = (int(m[3]), int(m[4]))
         for i, (c, _) in enumerate(CD):
             thanh(a, i, *O[c])
         a.set(xlim=(0, 100), ylim=(-0.6, len(CD) - 0.4), xticks=range(0, 101, 25), xlabel="Phần trong 300 chuyến (%)")

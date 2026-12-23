@@ -37,7 +37,7 @@ class BatteryPack:
         self.T = T0 + p.batt.dT0 if p.batt.on else p.bat.T_cell
         x = np.linspace(0, 1, 1001)
         self._voc = (self.b.n_series * v_oc_cell(x, self.b.ocv)).tolist()
-        self._I = 0.0
+        self.I_cham = 0.0          # A, dòng đã lọc bậc một, cho phần sụt áp hình thành chậm (batt.f_cham)
 
     def _tach(self):
         """(R_s, R_ct, n_s·v_T) ở nhiệt độ hiện tại."""
@@ -56,10 +56,19 @@ class BatteryPack:
         rs, rc, _ = self._tach()
         return rs + rc
 
+    def _nhanh(self):
+        """(sụt áp chậm đã có sẵn V, R_s, R_ct, n_s·v_T của phần đáp ứng ngay). f_cham = 0 thì phần chậm bằng 0 và mọi thứ như công thức gốc."""
+        rs, rc, v = self._tach()
+        f = self.th.f_cham
+        if f == 0.0:
+            return 0.0, rs, rc, v
+        s, J = rs - self.R_day, self.I_cham
+        return f * (J * s + (v * math.asinh(J * rc / v) if self.th.bv else J * rc)), self.R_day + (1 - f) * s, (1 - f) * rc, (1 - f) * v
+
     def sut_ap(self, I):
         """Sụt áp của pack (V) ở dòng I (A, dương khi xả)."""
-        rs, rc, v = self._tach()
-        return I * rs + (v * math.asinh(I * rc / v) if self.th.bv else I * rc)
+        d, rs, rc, v = self._nhanh()
+        return d + I * rs + (v * math.asinh(I * rc / v) if self.th.bv else I * rc)
 
     def heat(self, I):
         """Nhiệt sinh (W), I > 0 khi xả: I·(V_oc − V) − I·T·n_s·dU/dT (dạng Bernardi, dấu theo [Sp23])."""
@@ -85,8 +94,8 @@ class BatteryPack:
 
         I·V(I) lõm, nên Newton từ I = P/V_oc (bên trái nghiệm) tiến đơn điệu tới nghiệm, không vọt lố.
         """
-        V0 = self.V_oc()
-        rs, rc, v = self._tach()
+        d0, rs, rc, v = self._nhanh()
+        V0 = self.V_oc() - d0
         if not self.th.bv or rc == 0.0:
             R = rs + rc
             disc = V0 * V0 - 4 * R * P
@@ -113,6 +122,8 @@ class BatteryPack:
     def step(self, I, dt):
         eta = 1.0 if I >= 0 else self.b.eta_charge
         self.soc -= eta * I * dt / (3600 * self.Q)
+        if self.th.f_cham > 0.0:
+            self.I_cham += (I - self.I_cham) * (1.0 - math.exp(-dt / self.th.tau_cham))
 
 
 def ca15_aC(ratio, soc_min):

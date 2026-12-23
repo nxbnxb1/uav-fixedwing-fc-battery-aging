@@ -73,6 +73,7 @@ class FuelCell:
     n_cell: int = 40            # 🟢 Q25 Eq. 3
     eta_dc: float = 0.97        # 🟡 Q25 §2.7 (873/900)
     H2_mass: float = 104.0      # g, 🟢 Q25 Table 5
+    H2_giu: float = 0.03        # phần bình còn lại thì tắt FC có kiểm soát rồi bay nốt bằng pin, ⚪ giả thiết, cùng mức 97% của điều kiện cho bay; để stack không bị thiếu khí (thiếu khí làm hỏng stack nhanh, [Lu20]). 0 khi tái tạo Q25
     # Đường phân cực fit trên Q25 Fig. 6 (🟡, scripts/fit_phan_cuc.py), dạng [Do24] Eq. 25 sửa ln(1+I/i0)
     E0: float = 34.345
     A: float = 2.479
@@ -119,9 +120,11 @@ class BatThermal:
     f_ct: float = 0.50          # 🔵 0,37–0,79: tỉ phần chuyển điện tích trong điện trở của CELL ở 25 °C: [Wg13] 0,42 (mới), 0,55 (già); [Di18] 0,37; [Me25] 0,59; [Tr14] 0,79
     T_ref: float = 298.15       # K, nhiệt độ tham chiếu của R0 và [Tr14]
     bv: bool = True             # phần chuyển điện tích theo Butler–Volmer (v1.0); False = tỉ lệ thuận với dòng như trước, chỉ đúng khi dòng nhỏ
-    n_bv: float = 4.0           # 🔵 3–5,5: số bậc 2RT/F, khớp số đo (ket_qua/khop_dien_ap_pin.txt): [Wg13] 4,6 (cell mới), 5,2 (cell già), 0–25 °C, tới 4,25C; [Di18] khoảng 3
+    n_bv: float = 4.0           # 🔵 3–5,5: số bậc 2RT/F, khớp số đo (ket_qua/khop_dien_ap_pin.txt): [Wg13] 4,5 (cell mới), 5,2 (cell già), 0–25 °C, tới 4,25C; [Di18] khoảng 3
     k_soc: float = 0.18         # 🔵 0,10–0,27: R_ct tăng thêm bao nhiêu khi SOC đi từ 50% xuống 30%, 🟡 tính từ [Wg13] Fig. 8, 9, 11. Dưới 30% tăng theo bình phương: ở 20% và 10% cho +40% và +72%, số đo trung bình +41% và +75%. Từ 50 tới 70% không đổi
     k_cao: float = 0.38         # 🔵 0–0,86: R_ct tăng thêm bao nhiêu khi SOC đi từ 70% lên 100% (theo bình phương), 🟡 cùng nguồn: trung bình ba cell +16% ở 90%, +38% ở 100%; cell mới gần 0, cell già lúc lạnh tới 0,86
+    f_cham: float = 0.0         # phần sụt áp của cell hình thành chậm (phân cực nồng độ), 🔵 0–0,5; 0 = có ngay toàn bộ, thiên về an toàn cho đỉnh ngắn. Chỉ bật cho pin "thật" ở nc3 phần 6–7
+    tau_cham: float = 20.0      # s, 🔵 10–40, hằng số thời gian của phần chậm. Với hai khoảng này xung 10 s cho 0,61–1 lần mức ổn định; đo trên cell LiHV [Me25]: 0,59–0,70 (khop_dien_ap_pin.txt mục C)
     dT0: float = 0.0            # K, 🔵 tham số kịch bản: pack lúc cất cánh nóng hơn môi trường bao nhiêu
     dT_quanh: float = 0.0       # K, 🔵 tham số kịch bản 0–30: không khí quanh pin ấm hơn ngoài trời khi fuel cell chạy (dẫn khí thải của stack qua khoang pin, §8.6)
 
@@ -269,7 +272,7 @@ FC_SETS = {
     "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0, "fca.vung": "P_dm"},
 }
 # Cấu hình để tái tạo Q25 (dùng cùng Scenario(ha_canh="Q25")): pin đẳng nhiệt 25 °C, OCV LiPo, điện trở hằng, lão hoá như v0.3
-Q25_SET = {"batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
+Q25_SET = {"fc.H2_giu": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
 # Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 µV mỗi lần bật/tắt,
 # tính từ [Yo24] Fig. 1: 82 và 123 (tải không đổi), 96 (tải đổi kiểu drone); xem ket_qua/kiem_lao_hoa_fc_sieu_tu.txt
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)

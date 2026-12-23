@@ -4,7 +4,7 @@ Pin: dung lượng = điện lượng đã xả của chuyến trước / độ 
 Fuel cell: chạy tải cao dưới đất rồi đọc công suất net lớn nhất. Phải giữ tải ít nhất 1–2 phút: sau một bậc tải lớn, stack hở catốt 40 cell của [Gu24] cần 30–62 s
 để điện áp ổn định, lúc đầu thấp hơn mức ổn định tới 22%; đọc sớm sẽ tưởng stack già hơn thực tế.
 Sai số cảm biến dòng: Hall [ACS758] (−200…200 A), hoặc điện trở shunt 75 mV/200 A với [INA226].
-Ngưỡng SOC 0,30 là mức lúc BẮT ĐẦU hạ cánh, còn đủ cho hạ cánh và hai lần bay lại (🟢 [Ku18]).
+Ngưỡng SOC 0,30 là mức lúc BẮT ĐẦU hạ cánh. [Ku18] đặt mức này để đủ hai lần bay lại cho máy bay hạ cánh đường băng; với hạ cánh thẳng đứng, điện áp mới là thứ quyết định (nc4 có thêm trường hợp phải hạ lần hai).
 """
 from dataclasses import dataclass
 import numpy as np
@@ -121,11 +121,11 @@ SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ
 V_CHO_BAY = 3.10   # V/cell: chỉ cho bay khi điện áp dự kiến lúc cất và hạ cánh từ mức này trở lên. 3,0 cộng biên cho sai số đo điện trở (±10% cần 0,06) và cho dạng sụt áp chưa biết đúng (mo_hinh §8.8)
 
 
-def V_du_kien(p, ke, Q, R25, P_max, bien=0.05, deu_ca_vtol=False):
+def V_du_kien(p, ke, Q, R25, P_max, bien=0.05, deu_ca_vtol=False, toc_do=RATE_FRAC):
     """(V/cell thấp nhất lúc cất cánh, lúc hạ cánh) dự kiến khi bay êm; pin có dung lượng Q (Ah), điện trở R25 (Ω, 25 °C, dòng nhỏ), FC phát tối đa P_max (W trên bus).
 
     Tính lại dòng và nhiệt độ pin theo hồ sơ dự kiến với cách bay HS: hành trình từng phút, các pha khác từng giây; bắt đầu hạ cánh ở SOC_min + bien.
-    deu_ca_vtol: FC giữ nguyên mức hành trình trong các pha thẳng đứng; mặc định FC phát hết sức ở các pha đó.
+    deu_ca_vtol: FC giữ nguyên mức hành trình trong các pha thẳng đứng; mặc định FC phát hết sức ở các pha đó. toc_do: phần công suất định mức FC đổi được mỗi giây.
     Lúc hạ cánh thì thiên về an toàn vì gió giật khi hành trình làm pin nóng thêm. Trả 0 cho pha mà pin không đủ công suất.
     """
     ph, dt, n = ke["phase"], ke["dt"], len(ke["phase"])
@@ -134,7 +134,7 @@ def V_du_kien(p, ke, Q, R25, P_max, bien=0.05, deu_ca_vtol=False):
     khi = {z: isa(z, ke.get("dT", 0.0))[0] for z in np.unique(ke["z_msl"])}
     b = BatteryPack(p, T_amb=khi[ke["z_msl"][0]])
     b.Q, b.R25 = Q, R25
-    doc, P_fc, V, ve = RATE_FRAC * p.fc.n_stack * p.fc.P_rated * p.fc.eta_dc, 0.0, {"cat": np.inf, "ha": np.inf}, False
+    doc, P_fc, V, ve = toc_do * p.fc.n_stack * p.fc.P_rated * p.fc.eta_dc, 0.0, {"cat": np.inf, "ha": np.inf}, False
     i = 0
     while i < n:
         P, T_kk = float(ke["P_load"][i]), khi[ke["z_msl"][i]] + p.batt.dT_quanh
@@ -167,3 +167,18 @@ def R_cho_phep(p, ke, Q, P_max, V0=3.0, bien=0.05):
         m = 0.5 * (a + b)
         a, b = (m, b) if min(V_du_kien(p, ke, Q, m, P_max, bien)) >= V0 else (a, m)
     return a
+
+
+def R_tu_cat_canh(p, ke, Q, P_max, V, deu_ca_vtol=False, ti_so=1.0):
+    """Điện trở pack (Ω ở 25 °C) suy từ điện áp thấp nhất V (V/cell) đo được trong chính lần cất cánh, để tính lại điện áp lúc hạ cánh (§5.5).
+
+    Tìm R25 mà với dạng sụt áp danh nghĩa thì điện áp cất cánh dự kiến đúng bằng V. Đỉnh tải lúc cất chỉ dài 10 s, còn hạ cánh dài khoảng 35 s nên điện trở lúc hạ lớn hơn:
+    phần cell được chia cho ti_so = điện trở ở giây 10 / ở giây 30, đọc từ chính xung 30 s thử dưới đất.
+    Công suất treo cao hơn dự kiến cũng làm V thấp đi, nên được tính luôn vào R suy ra.
+    """
+    a, b = 0.004, 0.200
+    for _ in range(12):
+        m = 0.5 * (a + b)
+        a, b = (m, b) if V_du_kien(p, ke, Q, m, P_max, deu_ca_vtol=deu_ca_vtol)[0] > V else (a, m)
+    d = p.batt.f_day * p.bat.R0
+    return d + max(0.5 * (a + b) - d, 0.0) / ti_so

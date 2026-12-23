@@ -1,7 +1,7 @@
 """Phần dùng chung cho các nghiên cứu nc*.py: trạng thái già, gió, các cách chia tải, mốc tối ưu, chạy song song.
 
 Mỗi chuyến: cất cánh thẳng đứng, leo, hành trình ở 100 m, hạ độ cao, hạ cánh thẳng đứng thật (uavsim/mission.py).
-Đạt nhiệm vụ: còn H2, SOC lúc bắt đầu hạ cánh ≥ 0,30 ([Ku18]), điện áp pin ≥ 3,0 V/cell ở mọi pha.
+Đạt nhiệm vụ: SOC lúc bắt đầu hạ cánh ≥ 0,30 ([Ku18]), điện áp pin ≥ 3,0 V/cell ở mọi pha. Mọi cách bay cùng một luật khi gần hết H2 (bình còn 3%): tắt fuel cell, pin bay nốt; vẫn tính là đạt nếu đủ hai điều trên.
 """
 import functools
 import os
@@ -13,10 +13,10 @@ from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # 
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
-from uavsim.do_muc_gia import V_CHO_BAY, P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien, du_tru  # noqa: E402
+from uavsim.do_muc_gia import V_CHO_BAY, P_max_fc, P_pin_theo_chuyen, R_cho_phep, R_tu_cat_canh, V_du_kien, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
-from uavsim.sim import dat_nhiem_vu  # noqa: E402
+from uavsim.sim import can_H2, dat_nhiem_vu  # noqa: E402
 
 KQ = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
 KT = 0.5144
@@ -46,6 +46,10 @@ def tang_tu_R(p, R):
 # Khoảng của các hệ số pin (mo_hinh §5.2, §5.3), dùng chung cho nc3 phần 6–7, nc4 phần 2 và nc7. R_cell, R_day: Ω của sáu cell và của dây nối khi pack còn mới
 KHOANG_R = {"R_cell": (0.009, 0.026), "R_day": (0.0005, 0.003)}
 KHOANG_V = {"batt.f_ct": (0.37, 0.79), "batt.n_bv": (3.0, 5.5), "batt.E_ct": (50000.0, 70000.0), "batt.E_s": (5000.0, 15000.0), "batt.k_soc": (0.10, 0.27), "batt.k_cao": (0.0, 0.86)}
+# Công suất treo thật so với 2850 W: −3 tới +7% theo khoảng hiệu suất cánh quạt và động cơ (mo_hinh §4), nới đầu trên tới +10% cho sai khối lượng và việc giữ thăng bằng khi có gió (⚪)
+KHOANG_TREO = {"aero.P_hover": (0.97 * 2850.0, 1.10 * 2850.0)}
+# Phần sụt áp hình thành chậm của pin (§5.3): làm điện trở đo được trong đỉnh 10 s lúc cất cánh thấp hơn lúc hạ cánh
+KHOANG_CHAM = {"batt.f_cham": (0.0, 0.5), "batt.tau_cham": (10.0, 40.0)}
 
 
 def dat_R(kw):
@@ -103,7 +107,7 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
     if ten == "HS":
         if deu_ca_vtol is None:
-            deu_ca_vtol = min(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True)) >= V_can
+            deu_ca_vtol = min(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True, toc_do=toc_do)) >= V_can
         return ems.HangSo(P_tb=tb, chu_ky=chu_ky, cuoi=cuoi, deu_ca_vtol=deu_ca_vtol, chinh_tiep=chinh_tiep, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay

@@ -12,7 +12,7 @@ defaults:
 jobs:
   chay:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -29,7 +29,6 @@ jobs:
           - nc3_chua_pin 2 300
           - nc3_chua_pin 3 300
           - nc3_chua_pin 4 300
-          - nc3_chua_pin 5 300
           - nc3_chua_pin 6 300 15
           - nc3_chua_pin 6 300 5
           - nc3_chua_pin 6 300 -5

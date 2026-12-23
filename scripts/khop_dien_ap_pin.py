@@ -1,11 +1,12 @@
 """Khớp đường OCV và dạng sụt áp của pin từ số đo trên bốn loại cell dạng túi, mo_hinh §5.2–5.3.
 
-Đầu vào: ket_qua/dien_ap_pin_calce.csv và dien_ap_pin_lihv.csv (scripts/rut_dien_ap_pin.py), dien_tro_pin_wg13.csv (scripts/rut_dien_tro_wg13.py). Trả lời năm câu hỏi:
+Đầu vào: ket_qua/dien_ap_pin_calce.csv và dien_ap_pin_lihv.csv (scripts/rut_dien_ap_pin.py), dien_tro_pin_wg13.csv (scripts/rut_dien_tro_wg13.py). Trả lời sáu câu hỏi:
  1. Phần chuyển điện tích có tỉ lệ thuận với dòng như code trước v1.0 không, hay theo Butler–Volmer, và với n bằng bao nhiêu?
  2. OCV của cell LCO sạc tới 4,35 V, suy từ cell 4,4 V.
  3. OCV và điện trở của cell LiHV cùng loại với pin máy bay, đo trực tiếp.
  4. Công thức đó có đúng ở 0–10 °C, tới 4,25C, trên cell mới và cell đã già không ([Wg13]; dạng công thức có từ trước, n thì chọn một phần theo bài này)?
  5. Pin già thì điện trở tăng bao nhiêu cho mỗi 1% dung lượng mất, và tăng thế nào khi pin gần cạn?
+ 6. Đo điện trở bằng xung ngắn, hoặc ở nhiệt độ khác 25 °C rồi quy đổi, thì sai bao nhiêu?
 Kết quả: ket_qua/khop_dien_ap_pin.txt
 """
 import csv
@@ -111,6 +112,7 @@ for am in (False, True):
         m = least_squares(lambda p: 1e3 * (p[0] + vt / Ix * np.arcsinh(Ix * p[1] * k_ / vt) - R10), [3e-3, 3e-3], bounds=(0, 0.02), x_scale=1e-3)
         ra(f"   Butler–Volmer n = {n:<3g}{', trừ phần cell tự ấm lên' if am else ''}: R_s {1e3 * m.x[0]:.2f} mΩ, R_ct {1e3 * m.x[1]:.2f} mΩ, tỉ phần chuyển điện tích {m.x[1] / m.x.sum():.2f}, lệch lớn nhất {np.max(np.abs(m.fun)):.2f} mΩ")
 Vq, qAh = np.array([[float(x) if x else np.nan for x in y[11:]] for y in r[1:]]), np.arange(0, 1.0001, 0.02) * 7.2
+RL = []
 for i in (1, 2):                                                  # xả liên tục, SOC 30–40%: gần mức ổn định, dài hơn một lần hạ cánh
     s_ = 1 - qAh / 7.28
     g = (s_ > 0.29) & (s_ < 0.41) & np.isfinite(Vq[i])
@@ -119,6 +121,17 @@ for i in (1, 2):                                                  # xả liên t
     a_ = 1 / t_ - 1 / 298.15
     qd = (1 - b_.f_ct) * np.exp(b_.E_s / R_GAS * a_) + b_.f_ct * np.exp(b_.E_ct / R_GAS * a_) * (1 + b_.k_soc * (0.15 / 0.2) ** 2)
     ra(f"   xả liên tục {M[i, 0] / 6.5:.0f}C, SOC 30–40%, cell khoảng {0.5 * (M[i, 3] + M[i, 4]):.0f}–{M[i, 4]:.0f} °C: {1e3 * Rl:.2f} mΩ, tức {6e3 * Rl * 6.5 / 32:.1f} mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: {6e3 * Rl / qd * 6.5 / 32:.1f} mΩ")
+    RL.append(6e3 * Rl / qd * 6.5 / 32)
+
+
+def quy_doi(T_K, soc_, k_cao, b=P_.batt):
+    """Điện trở dòng nhỏ của cell ở (T_K, soc_) chia cho ở 25 °C, SOC 50%, theo công thức §5.3."""
+    a = 1 / T_K - 1 / 298.15
+    return (1 - b.f_ct) * np.exp(b.E_s / R_GAS * a) + b.f_ct * np.exp(b.E_ct / R_GAS * a) * (1 + b.k_soc * (max(0.5 - soc_, 0) / 0.2) ** 2 + k_cao * (max(soc_ - 0.7, 0) / 0.3) ** 2)
+
+
+X10 = [6e3 * R10[0] * 6.5 / 32 / quy_doi(299.5, 1.0, k) for k in (P_.batt.k_cao, 0.0)]
+ra(f"   xung 10 s so với mức gần ổn định, cùng quy về 25 °C, SOC 50%, 1C: {X10[0]:.1f} mΩ (k_cao = {P_.batt.k_cao:g}) hoặc {X10[1]:.1f} mΩ (k_cao = 0) so với {RL[0]:.1f}, tức {X10[0] / RL[0]:.2f} hoặc {X10[1] / RL[0]:.2f} lần")
 ra("\nD. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)")
 ra("   DCR của bài kéo điện áp về đầu xung nên không gồm khuếch tán. R_ct và E_ct khớp lại cho từng cell; n danh nghĩa của mô hình chọn một phần theo chính bài này.")
 W = [z for z in csv.DictReader(open(os.path.join(KQ, "dien_tro_pin_wg13.csv"), encoding="utf-8"))]
@@ -197,4 +210,24 @@ for soc in (100, 90, 20, 10):                                     # công thức
             q.append(f"{c} {t:.0f} °C {100 * ((rd50 * z[float(soc)] - r0) / (rd50 - r0) - 1):+.0f}%")
     ra(f"   R_ct ở {soc}% SOC so với 50%: " + ", ".join(q) + f"; mô hình: {100 * (P_.batt.k_soc * (max(0.5 - soc / 100, 0) / 0.2) ** 2 + P_.batt.k_cao * (max(soc / 100 - 0.7, 0) / 0.3) ** 2):+.0f}%")
 ra("   R_ct ở 30% SOC so với 50%: " + ", ".join(f"{c} {t} °C {100 * x:+.0f}%" for (c, t), x in zip([(c, t) for c in "ABC" for t in (25, -10)], o)) + f"; trung bình {100 * np.mean(o):+.0f}%")
+ra("\nE. ĐO ĐIỆN TRỞ Ở NHIỆT ĐỘ KHÁC RỒI QUY VỀ 25 °C BẰNG CÔNG THỨC DANH NGHĨA: điện trở thật ở 25 °C lệch bao nhiêu so với số quy đổi (dương là thật cao hơn, tức phía nguy hiểm)")
+ra("   1000 bộ hệ số dạng sụt áp chạy trong khoảng ở §5.3 (KHOANG_V của scripts/chung.py), xung 1,5C, SOC 60%, pack 30 mΩ")
+sys.path.insert(0, os.path.dirname(__file__))
+from chung import KHOANG_V  # noqa: E402
+from uavsim.battery import BatteryPack  # noqa: E402
+
+
+def dien_tro(p, R, T_C, I_=48.0):
+    b = BatteryPack(p, T_amb=T_C + 273.15)
+    b.soc, b.R25 = 0.60, R
+    return b.sut_ap(I_) / I_
+
+
+rng = np.random.default_rng(0)
+BO = [P_.with_(**{k: float(rng.uniform(a, b)) for k, (a, b) in KHOANG_V.items()}) for _ in range(1000)]
+for t in (25.0, 20.0, 10.0, 0.0):
+    luoi = np.linspace(0.010, 0.080, 281)
+    dn = np.array([dien_tro(P_, x, t) for x in luoi])               # công thức danh nghĩa: điện trở đọc được theo điện trở ở 25 °C
+    e = np.array([0.030 / np.interp(dien_tro(q, 0.030, t), dn, luoi) - 1 for q in BO])
+    ra(f"   đo ở {t:.0f} °C: phân vị 5 / 95% {100 * np.quantile(e, .05):+.0f} / {100 * np.quantile(e, .95):+.0f}%, lớn nhất {100 * e.min():+.0f} / {100 * e.max():+.0f}%")
 open(os.path.join(KQ, "khop_dien_ap_pin.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")

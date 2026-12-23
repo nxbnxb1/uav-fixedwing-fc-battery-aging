@@ -1,7 +1,7 @@
 """NC6. Hỏng một trong ba stack giữa chuyến thì còn về được không? Khả năng này mất dần khi nguồn già.
 
 Chuyến khảo sát đi rồi về: hỏng ở phút t của hành trình thì quay về ngay, mất min(t, T − t). Từ lúc hỏng, hai stack còn lại chạy hết sức, pin gánh phần thiếu.
-"Về được" = tới lúc hạ cánh pin còn đủ để hạ: SOC ≥ 0,10 và điện áp ≥ 3,0 V/cell khi hạ (ngưỡng khẩn cấp, 🔵 tự đặt), còn H2. Gió đo thật (3 chuyến).
+"Về được" = tới lúc hạ cánh pin còn đủ để hạ: SOC ≥ 0,10 và điện áp ≥ 3,0 V/cell khi hạ (ngưỡng khẩn cấp, 🔵 tự đặt). Gió đo thật (3 chuyến), 15 °C.
 Kết quả: ket_qua/nc6_su_co.txt
 """
 import numpy as np
@@ -35,7 +35,7 @@ def mot(v):
     h["su_co"] = (t0, 2)
     e, _ = dieu_khien(cach, p, ke, y)
     r = run_mission(y, h, KhanCap(e, t0), record=False)[1]
-    return r["SOC_ha"], r["V_ha_min"] / 6, r["SOC_ha"] >= 0.10 and r["V_ha_min"] / 6 >= 3.0 and r["t_h2_empty_s"] is None
+    return r["SOC_ha"], r["V_ha_min"] / 6, r["SOC_ha"] >= 0.10 and r["V_ha_min"] / 6 >= 3.0
 
 
 def main():

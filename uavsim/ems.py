@@ -126,8 +126,8 @@ class HangSo(ChiaTai):
         con = 3600 * (T_het - self._t)                                         # s còn lại theo kế hoạch
         # còn dưới 1 phút thì thôi chỉnh (chỉ thêm một lần đổi tải ngay trước khi hạ cánh); quá giờ mà vẫn đang hành trình thì phải chỉnh tiếp, nếu không pin cạn quá mức chừa
         if self._dat is None or self._t >= self._ke and (con > 60 or self.chinh_tiep and con < -60 and pha in (None, "hanh_trinh")):
-            tb = self.P_tb if self._n * dt < 0.5 * min(self.chu_ky, 1800.0) else self._tong / self._n
-            P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 0.1), -self.P_hoi), tran)
+            tb = self.P_tb if self._n * dt < 300.0 else self._tong / self._n             # chưa đủ 5 phút số đo thì dùng tải dự kiến
+            P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 1 / 6), -self.P_hoi), tran)
             self._dat, self._tong, self._n = max(tb - P_b, 0.0) / eta_dc, 0.0, 0
             if con > self.cuoi + 60 and self.cuoi > 0:
                 self._ke = min(self._t + self.chu_ky / 3600, T_het - self.cuoi / 3600)

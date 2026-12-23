@@ -2,7 +2,7 @@
 
 Phần (tham số dòng lệnh):
  1 = bảng chính: 3 mức già × 6 chuyến gió đo thật, quy luật hại do đổi tải danh nghĩa;
- 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại 3 µV mỗi chu kỳ đầy đủ (đầu trên của [Yo24], stack hở catốt, tải kiểu drone), 46 µV ([Ph19], chu kỳ chậm, cận trên thô),
+ 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại 3 µV mỗi chu kỳ đầy đủ (đầu trên của [Yo24], stack hở catốt, tải kiểu drone), 46 và 164 µV (tính từ ba cell tốt và từ cả năm cell của [Ph19], chu kỳ chậm),
      hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
  3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
  4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ;
@@ -11,12 +11,12 @@ Kết quả: ket_qua/nc1_chia_tai_<n>.txt
 """
 import sys
 import numpy as np
-from chung import (X_THAY, GIA_FC, TT, Ghi, Params, bay_dp, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
+from chung import (X_THAY, GIA_FC, TT, Ghi, Params, bay_dp, can_H2, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
 from uavsim.params import FC_SETS
 
 K_DUNG = Params().fca.k_dung                                       # mô hình nhân k_dung cho mọi mục; số đo trực tiếp trên stack thì phải chia lại
 V0_CHG = Params().fca.v_chg * K_DUNG                               # µV mỗi chu kỳ đầy đủ mà mô hình danh nghĩa thật sự tính: 0,22
-V_CAO = (("[Yo24]", 3.0), ("[Ph19]", 46.0))                        # µV mỗi chu kỳ đầy đủ, đo trên stack
+V_CAO = (("[Yo24]", 3.0), ("[Ph19], ba cell tốt", 46.0), ("[Ph19], cả năm cell", 164.0))      # µV mỗi chu kỳ đầy đủ, tự tính từ số đo trên stack (§6.1)
 GIO = (3, 4, 8, 11, 17, 23)                                        # hạt giống: 6 chuyến gió đo khác nhau
 CACH = ("A", "A60", "B", "E", "E*", "E*v", "HS", "NT", "ECMS", "DP")
 MO = {"A": "bám tải", "A60": "bám tải có lọc 60 s", "B": "pin gánh đều 220 W", "E": "gánh 220 W + lọc", "E*": "gánh theo chuyến + lọc", "E*v": "như E*, tính lại khi bay",
@@ -34,7 +34,7 @@ def mot(v):
         r = run_mission(y, h, e, record=False)[1]
     c = chi_phi_chuyen(p, r)
     return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["H2_g"], r["fc_dV_uV"], r["fc_breakdown_uV"]["chuyen_tai"], r["SOC_ha"], r["V_bat_min"] / 6,
-            c["pin"] + c["dien"], dat_nhiem_vu(p, r), bay)
+            c["pin"] + c["dien"], dat_nhiem_vu(p, r), bay, can_H2(r))
 
 
 def bang(ra, kq, khoa, cach=CACH, goc="DP"):
@@ -46,7 +46,8 @@ def bang(ra, kq, khoa, cach=CACH, goc="DP"):
         hong = [n for x in q for n in x[7]]
         ra(f"   {c:4s} {MO[c]:26s} {m(0):5.2f} USD" + (f" ({100 * (m(0) / d - 1):+4.0f}%)" if d else "") + f" | H2 {m(1):5.1f} g | FC già {m(2):4.1f} µV (đổi tải {m(3):4.1f}) | pin, điện {m(6):4.2f} USD"
            f" | SOC hạ cánh thấp nhất {min(x[4] for x in q):.2f} | {min(x[5] for x in q):.2f} V/cell | đạt {sum(not x[7] for x in q)}/{len(q)}"
-           + (f" ({', '.join(f'{n} {hong.count(n)}' for n in sorted(set(hong)))})" if hong else "") + ("" if all(x[8] for x in q) else " [công thức không cho bay]"))
+           + (f" ({', '.join(f'{n} {hong.count(n)}' for n in sorted(set(hong)))})" if hong else "") + (f" | gần hết H2, tắt FC sớm {sum(x[9] for x in q)}/{len(q)}" if any(x[9] for x in q) else "")
+           + ("" if all(x[8] for x in q) else " [công thức không cho bay]"))
 
 
 def dem(P, nguong):
@@ -76,7 +77,7 @@ def mot5(v):
 
 def phan5(ra):
     usd = GIA_FC / (X_THAY * Params().fca.dV_EoL)                               # USD cho mỗi µV/cell già thêm
-    ra(f"Danh nghĩa: đổi tải hại {V0_CHG:.2f} µV mỗi chu kỳ đầy đủ. Hai cột sau: tính lại phần này với " + " và ".join(f"{v:g} µV ({b}, gấp {v / V0_CHG:.0f} lần)" for b, v in V_CAO) + ", cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
+    ra(f"Danh nghĩa: đổi tải hại {V0_CHG:.2f} µV mỗi chu kỳ đầy đủ. Các cột sau: tính lại phần này với " + ", ".join(f"{v:g} µV ({b}, gấp {v / V0_CHG:.0f} lần)" for b, v in V_CAO) + ", cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
     ra("Mọi bản HS đều có thêm một lần chỉnh cuối khi còn 10 phút, trừ bản đặt một lần và bản ghi rõ là bỏ.")
     ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử trong các bài đo: 15% ([Ph19]).")
     CAU = [("HS", ck, False, 600.0 if ck < 1e6 else 0.0, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả hành trình") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + \
@@ -88,14 +89,14 @@ def phan5(ra):
         ra(f"\nnguồn {tt.upper()}")
         for *k, ten in CAU:
             q = np.array([kq[(tt, g, *k)] for g in GIO]); m = q.mean(0)
-            ra(f"   {ten:33s} {m[0]:5.2f} USD | {V_CAO[0][1]:g} µV: {m[0] + (V_CAO[0][1] / V0_CHG - 1) * m[5] * usd:6.2f} | {V_CAO[1][1]:g} µV: {m[0] + (V_CAO[1][1] / V0_CHG - 1) * m[5] * usd:7.2f} | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | {q[:, 4].min():.2f} V/cell lúc hạ | H2 {m[2]:5.1f} g"
+            ra(f"   {ten:33s} {m[0]:5.2f} USD | " + " | ".join(f"{v:g} µV: {m[0] + (v / V0_CHG - 1) * m[5] * usd:6.2f}" for _, v in V_CAO) + f" | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | {q[:, 4].min():.2f} V/cell lúc hạ | H2 {m[2]:5.1f} g"
                f" | đạt {q[:, 3].sum():.0f}/{len(GIO)} | số lần đổi {m[6]:5.0f} / {m[7]:5.0f} / {m[8]:5.0f}")
 
 
 def main():
     phan = sys.argv[1] if len(sys.argv) > 1 else "1"
     ra = Ghi(f"nc1_chia_tai_{phan}")
-    ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
+    ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; 15 °C, trung bình " + ("3" if phan == "4" else "6") + " chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
     ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay khi x = {X_THAY:g}.")
     if phan == "5":
         phan5(ra); ra.luu(); return
