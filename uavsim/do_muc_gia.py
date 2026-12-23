@@ -1,6 +1,6 @@
 """§5.5, §8.8: tự đo mức già của pin và fuel cell trước mỗi chuyến, rồi đặt mức gánh của pin và mức pin chừa lại, và đoán điện áp pin lúc hạ cánh.
 
-Pin: dung lượng = điện lượng đã xả của chuyến trước / độ giảm SOC đọc từ điện áp nghỉ; điện trở = sụt áp / dòng của một xung khoảng 10 s (V_ha_canh, R_cho_phep).
+Pin: dung lượng = điện lượng đã xả của chuyến trước / độ giảm SOC đọc từ điện áp nghỉ; điện trở = sụt áp / dòng của một xung khoảng 10 s (dùng trong V_du_kien, R_cho_phep).
 Fuel cell: chạy tải cao dưới đất rồi đọc công suất net lớn nhất. Phải giữ tải ít nhất 1–2 phút: sau một bậc tải lớn, stack hở catốt 40 cell của [Gu24] cần 30–62 s
 để điện áp ổn định, lúc đầu thấp hơn mức ổn định tới 22%; đọc sớm sẽ tưởng stack già hơn thực tế.
 Sai số cảm biến dòng: Hall [ACS758] (−200…200 A), hoặc điện trở shunt 75 mV/200 A với [INA226].
@@ -10,6 +10,7 @@ from dataclasses import dataclass
 import numpy as np
 from .atmosphere import isa
 from .battery import BatteryPack, v_oc_cell
+from .ems import RATE_FRAC, VTOL
 from .fuelcell import FuelCellStack
 
 
@@ -117,39 +118,46 @@ def P_pin_theo_chuyen(p, profile, Q, P_max, bien=0.05, tran=0.6, R=None):
 SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ riêng thời gian nghỉ khác nhau đã làm điện trở lệch 5% (cell mới) tới 10% (cell già), 🟢 [Wg13] §3.2
 
 
-def V_ha_canh(p, ke, Q, R25, P_max, bien=0.05):
-    """V/cell thấp nhất dự kiến lúc hạ cánh khi bay êm: pin có dung lượng Q (Ah) và điện trở R25 (Ω, 25 °C, dòng nhỏ), FC phát hết P_max (W trên bus).
+def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
+    """(V/cell thấp nhất lúc cất cánh, lúc hạ cánh) dự kiến khi bay êm; pin có dung lượng Q (Ah), điện trở R25 (Ω, 25 °C, dòng nhỏ), FC phát tối đa P_max (W trên bus).
 
-    Pin tới lúc hạ cánh ở SOC_min + bien; nhiệt độ pin suy từ cân bằng nhiệt một khối (§5.3) với dòng hành trình trung bình. Trả 0 nếu pin không đủ công suất.
+    Tính lại dòng và nhiệt độ pin theo hồ sơ dự kiến: các pha thẳng đứng từng giây, hành trình từng phút với pin gánh đều; bắt đầu hạ cánh ở SOC_min + bien.
+    Bay êm nên thiên về an toàn: gió giật làm pin nóng thêm và bớt sụt áp. Trả 0 cho pha mà pin không đủ công suất.
     """
-    ph, dt, dT = ke["phase"], ke["dt"], ke.get("dT", 0.0)
-    ha = np.isin(ph, ("chuyen_ve", "ha_canh"))
+    ph, dt, n = ke["phase"], ke["dt"], len(ke["phase"])
     P_pin = P_pin_theo_chuyen(p, ke, Q, P_max, bien=bien, R=R25)[0]
-    b = BatteryPack(p, T_amb=isa(float(ke["z_msl"][0]), dT)[0])
-    b.Q, b.R25, b.soc = Q, R25, 0.65
-    T_kk = isa(float(np.median(ke["z_msl"])), dT)[0]
-    if b.th.on:
-        t, tau = (ph == "hanh_trinh").sum() * dt, b.th.m * b.th.cp / (b.th.h * b.th.A)
-        T0, b.T = b.T, T_kk + 2.0
-        nong = b.heat(P_pin / b.V_oc()) / (b.th.h * b.th.A)
-        b.T = T_kk + nong + (T0 - T_kk - nong) * np.exp(-t / tau)
-    b.soc, V = p.bat.SOC_min + bien, []
-    for P in ke["P_load"][ha]:
-        I, ok = b.current_for(max(float(P) - P_max, 0.0))
-        if not ok:
-            return 0.0
-        V.append(b.V_term(I))
-        b.step(I, dt)
-        b.step_thermal(I, T_kk, dt)
-    return min(V) / p.bat.n_series
+    khi = {z: isa(z, ke.get("dT", 0.0))[0] for z in np.unique(ke["z_msl"])}
+    b = BatteryPack(p, T_amb=khi[ke["z_msl"][0]])
+    b.Q, b.R25 = Q, R25
+    doc, P_fc, V, ve = RATE_FRAC * p.fc.n_stack * p.fc.P_rated * p.fc.eta_dc, 0.0, {"cat": np.inf, "ha": np.inf}, False
+    i = 0
+    while i < n:
+        P, T_kk = float(ke["P_load"][i]), khi[ke["z_msl"][i]]
+        if ph[i] == "hanh_trinh":
+            k = min(int(round(60 / dt)), n - i)
+            k = k if ph[i + k - 1] == "hanh_trinh" else int(np.argmax(ph[i:i + k] != "hanh_trinh"))
+            I = b.current_for(P_pin)[0]
+            b.step(I, k * dt); b.step_thermal(I, T_kk, k * dt)
+            P_fc, i = min(max(P - P_pin, 0.0), P_max), i + k
+            continue
+        if ph[i] == "chuyen_ve" and not ve:
+            b.soc, ve = p.bat.SOC_min + bien, True
+        dich = P if ph[i] in VTOL else max(P - P_pin, 0.0)
+        P_fc = min(max(dich, P_fc - doc * dt), P_fc + doc * dt, P_max)
+        I, ok = b.current_for(P - P_fc)
+        pha = "ha" if ve else "cat"
+        V[pha] = min(V[pha], b.V_term(I) if ok else 0.0)
+        b.step(I, dt); b.step_thermal(I, T_kk, dt)
+        i += 1
+    return V["cat"] / p.bat.n_series, V["ha"] / p.bat.n_series
 
 
 def R_cho_phep(p, ke, Q, P_max, V0=3.0, bien=0.05):
-    """Điện trở pack lớn nhất (Ω, đo ở 25 °C, dòng nhỏ) mà điện áp lúc hạ cánh còn ≥ V0 V/cell; 0 nếu không mức nào đạt."""
+    """Điện trở pack lớn nhất (Ω, đo ở 25 °C, dòng nhỏ) mà điện áp dự kiến lúc cất và hạ cánh còn ≥ V0 V/cell; 0 nếu không mức nào đạt."""
     a, b = 0.0, 0.15
-    if V_ha_canh(p, ke, Q, 1e-4, P_max, bien) < V0:
+    if min(V_du_kien(p, ke, Q, 1e-4, P_max, bien)) < V0:
         return 0.0
     for _ in range(12):
         m = 0.5 * (a + b)
-        a, b = (m, b) if V_ha_canh(p, ke, Q, m, P_max, bien) >= V0 else (a, m)
+        a, b = (m, b) if min(V_du_kien(p, ke, Q, m, P_max, bien)) >= V0 else (a, m)
     return a

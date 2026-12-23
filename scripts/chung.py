@@ -13,7 +13,7 @@ from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # 
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
-from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_ha_canh, du_tru  # noqa: E402
+from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
 from uavsim.sim import dat_nhiem_vu  # noqa: E402

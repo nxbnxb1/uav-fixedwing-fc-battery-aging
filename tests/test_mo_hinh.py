@@ -534,13 +534,13 @@ def test_lich_thay_som_hon_khi_gia_lam_ton_h2():
     assert max(z[2] for z in lan if z[1] in ("FC", "cả hai")) < 0.95
 
 
-def test_do_muc_mat_dung_luong_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
+def test_do_dien_tro_cho_phep_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
     """Lỗi đã sửa: tên biến trùng làm khối lượng DC/DC bị ghi đè trong lúc dò."""
     import nc4_cat_ha_canh as nc4
     goi = []
-    monkeypatch.setattr(nc4, "V", lambda v: goi.append(v[5]) or ((3.5, 3.5) if v[2] <= 17.0 else (2.0, 2.0)))
-    assert abs(nc4.cho_phep(((), 5.0, "siêu tụ", 3.0, None)) - 17.0) < 1.5
-    assert {g[1:] for g in goi} == {(0.52, 1.0, 2)}
+    monkeypatch.setattr(nc4, "V", lambda v: goi.append(v[5]) or ((3.5,) * 3 if v[3] <= 0.030 else (2.0,) * 3))
+    assert nc4.R_max(((), 5.0, "siêu tụ", 3.0, nc4.SC, 15.0)) == pytest.approx(0.030, abs=5e-4)
+    assert {g[1:] for g in goi} == {nc4.SC}
 
 
 def test_moc_toi_uu_khong_dat_hon_cach_khac():
@@ -612,9 +612,9 @@ def test_day_noi_khong_gia():
     assert y.bat_aging.R() == pytest.approx(P.bat.R0 * (1 + (1 - P.batt.f_day)))
 
 
-def test_dien_ap_ha_canh_du_kien():
-    """Công thức đoán điện áp hạ cánh khớp mô phỏng đầy đủ; giới hạn điện trở chặt dần khi trời lạnh."""
-    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_ha_canh
+def test_dien_ap_du_kien():
+    """Công thức đoán điện áp cất và hạ cánh khớp mô phỏng đầy đủ khi bay êm; giới hạn điện trở chặt dần khi trời lạnh."""
+    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien
     gh = []
     for T, x, s, tang in ((15.0, 0.0, 0.0, 0.0), (15.0, 1.2, 15.0, 120.0), (-5.0, 1.2, 10.0, 40.0)):
         h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0))
@@ -625,8 +625,8 @@ def test_dien_ap_ha_canh_du_kien():
         Pp, L, _, E = P_pin_theo_chuyen(P, h, Q, Pm, R=Rb)
         ht = h["phase"] == "hanh_trinh"
         r = run_mission(y, h, ems.HangSo(P_tb=float(h["P_load"][ht].mean()), SOC_giu=L, ke_hoach=(h["t"][ht][-1] / 3600, E, 430.0)), record=False)[1]
-        assert V_ha_canh(P, h, Q, Rb, Pm) == pytest.approx(r["V_ha_min"] / 6, abs=0.03)
+        assert V_du_kien(P, h, Q, Rb, Pm) == pytest.approx((r["V_cat_min"] / 6, r["V_ha_min"] / 6), abs=0.03)
         gh.append(R_cho_phep(P, h, Q, Pm))
-        assert V_ha_canh(P, h, Q, gh[-1], Pm) == pytest.approx(3.0, abs=0.01)
+        assert min(V_du_kien(P, h, Q, gh[-1], Pm)) == pytest.approx(3.0, abs=0.01)
     assert gh[2] < 0.8 * gh[1]
 
