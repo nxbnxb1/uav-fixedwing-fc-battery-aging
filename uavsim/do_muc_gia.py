@@ -121,11 +121,12 @@ SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ
 def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
     """(V/cell thấp nhất lúc cất cánh, lúc hạ cánh) dự kiến khi bay êm; pin có dung lượng Q (Ah), điện trở R25 (Ω, 25 °C, dòng nhỏ), FC phát tối đa P_max (W trên bus).
 
-    Tính lại dòng và nhiệt độ pin theo hồ sơ dự kiến: các pha thẳng đứng từng giây, hành trình từng phút với pin gánh đều; bắt đầu hạ cánh ở SOC_min + bien.
+    Tính lại dòng và nhiệt độ pin theo hồ sơ dự kiến với cách bay HS: hành trình từng phút, các pha khác từng giây; bắt đầu hạ cánh ở SOC_min + bien.
     Bay êm nên thiên về an toàn: gió giật làm pin nóng thêm và bớt sụt áp. Trả 0 cho pha mà pin không đủ công suất.
     """
     ph, dt, n = ke["phase"], ke["dt"], len(ke["phase"])
     P_pin = P_pin_theo_chuyen(p, ke, Q, P_max, bien=bien, R=R25)[0]
+    P_deu = min(max(float(ke["P_load"][ph == "hanh_trinh"].mean()) - P_pin, 0.0), P_max)       # cách bay HS: FC giữ mức này từ lúc leo tới hết lúc hạ độ cao
     khi = {z: isa(z, ke.get("dT", 0.0))[0] for z in np.unique(ke["z_msl"])}
     b = BatteryPack(p, T_amb=khi[ke["z_msl"][0]])
     b.Q, b.R25 = Q, R25
@@ -138,11 +139,11 @@ def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
             k = k if ph[i + k - 1] == "hanh_trinh" else int(np.argmax(ph[i:i + k] != "hanh_trinh"))
             I = b.current_for(P_pin)[0]
             b.step(I, k * dt); b.step_thermal(I, T_kk, k * dt)
-            P_fc, i = min(max(P - P_pin, 0.0), P_max), i + k
+            P_fc, i = P_deu, i + k
             continue
         if ph[i] == "chuyen_ve" and not ve:
             b.soc, ve = p.bat.SOC_min + bien, True
-        dich = P if ph[i] in VTOL else max(P - P_pin, 0.0)
+        dich = P if ph[i] in VTOL else P_deu
         P_fc = min(max(dich, P_fc - doc * dt), P_fc + doc * dt, P_max)
         I, ok = b.current_for(P - P_fc)
         pha = "ha" if ve else "cat"
