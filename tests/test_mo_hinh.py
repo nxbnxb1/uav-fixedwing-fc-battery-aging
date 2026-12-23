@@ -740,7 +740,7 @@ def test_chua_pin_theo_dien_tro():
     lanh, mat = c.ho_so(p, None, 2.0, -20.0), c.ho_so(p, None, 2.0, 0.0)
     b = [c.muc_chua(p, lanh, Q, Pm, R)[0] for R in (0.010, 0.015, 0.017)]
     assert b[0] == 0.05 < b[1] < b[2] and c.muc_chua(p, mat, Q, Pm, 0.017)[0] == 0.05
-    assert min(c.V_du_kien(p, lanh, Q, 0.017, Pm, b[2])) >= c.V_CHO_BAY > min(c.V_du_kien(p, lanh, Q, 0.017, Pm))
+    assert c.du_ap(c.V_du_kien(p, lanh, Q, 0.017, Pm, b[2])) >= 0 > c.du_ap(c.V_du_kien(p, lanh, Q, 0.017, Pm))
     assert c.muc_chua(p, lanh, Q, Pm, 0.045)[2] is False
     y = c.he(p, "già vừa", R=0.017)
     e, cho = c.dieu_khien("HS", p, lanh, y)

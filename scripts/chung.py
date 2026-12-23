@@ -13,7 +13,7 @@ from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # 
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
-from uavsim.do_muc_gia import V_CHO_BAY, P_max_fc, P_pin_theo_chuyen, R_cho_phep, R_tu_cat_canh, V_du_kien, du_tru  # noqa: E402
+from uavsim.do_muc_gia import V_CHO_BAY, V_CHO_CAT, du_ap, P_max_fc, P_pin_theo_chuyen, R_cho_phep, R_tu_cat_canh, V_du_kien, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
 from uavsim.sim import can_H2, dat_nhiem_vu  # noqa: E402
@@ -81,11 +81,11 @@ def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
 
 
-def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=1800.0, cuoi=600.0, deu_ca_vtol=None, V_can=V_CHO_BAY, chinh_tiep=True, tu_chua=True):
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=1800.0, cuoi=600.0, deu_ca_vtol=None, nguong=(V_CHO_BAY, V_CHO_CAT), chinh_tiep=True, tu_chua=True):
     """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
 
     A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
-    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (30 phút) và lần cuối khi còn `cuoi` giây (10 phút); deu_ca_vtol = None: giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến khi làm vậy vẫn từ V_can trở lên,
+    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (30 phút) và lần cuối khi còn `cuoi` giây (10 phút); deu_ca_vtol = None: giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến khi làm vậy vẫn đạt nguong = (lúc hạ, lúc cất),
     không thì FC phát hết sức ở các pha đó; tu_chua: chừa thêm pin khi điện áp hạ cánh dự kiến quá thấp (muc_chua), biên không nhỏ hơn `bien`. NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
     """
     Q, Pm, R = biet or (y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())
@@ -100,7 +100,7 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
         S, bay = du_tru(p, ke, Q, Pm, P_pin=P_co_dinh, bien=bien, R=R)
         return ems.ChiaTai(P_pin=P_co_dinh, tau=tau if ten == "E" else 0.0, hoi=True, SOC_giu=S, **k), bay
     if ten == "HS" and tu_chua:
-        bien = muc_chua(p, ke, Q, Pm, R, bien, V_can)[0]
+        bien = muc_chua(p, ke, Q, Pm, R, bien, nguong)[0]
     Pp, L, bay, E = P_pin_theo_chuyen(p, ke, Q, Pm, bien=bien, R=R)
     if ten == "E*":
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, SOC_giu=L, **k), bay
@@ -109,7 +109,7 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
     if ten == "HS":
         if deu_ca_vtol is None:
-            deu_ca_vtol = min(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True, toc_do=toc_do)) >= V_can
+            deu_ca_vtol = du_ap(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True, toc_do=toc_do), nguong) >= 0
         return ems.HangSo(P_tb=tb, chu_ky=chu_ky, cuoi=cuoi, deu_ca_vtol=deu_ca_vtol, chinh_tiep=chinh_tiep, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
@@ -164,29 +164,29 @@ def du_nguon(p, ke, Q, Pm, R, bien):
     return bool(du and H2_du_kien(p, ke, Pp, (round(x_tu_P_max(p, Pm), 4), 0.8)) <= (1 - p.fc.H2_giu) * p.fc.H2_mass)
 
 
-def muc_chua(p, ke, Q, Pm, R, bien=0.05, V_can=V_CHO_BAY):
-    """Biên chừa pin nhỏ nhất, từ `bien` trở lên, để điện áp dự kiến lúc hạ cánh đạt V_can (cộng 0,01 V cho sai số của công thức). Pin già hoặc trời lạnh thì phải chừa nhiều hơn: SOC cao thì điện áp hở mạch cao hơn
-    và điện trở chuyển điện tích thấp hơn. Bị chặn bởi công suất FC và lượng H2. Trả (biên, V/cell thấp nhất dự kiến tốt nhất có thể đạt, có bay được không)."""
-    V = lambda b: min(V_du_kien(p, ke, Q, R, Pm, b))
-    v0 = V(bien)
+def muc_chua(p, ke, Q, Pm, R, bien=0.05, nguong=(V_CHO_BAY, V_CHO_CAT)):
+    """Biên chừa pin nhỏ nhất, từ `bien` trở lên, để điện áp dự kiến lúc hạ cánh đạt ngưỡng (cộng 0,01 V cho sai số của công thức). Pin già hoặc trời lạnh thì phải chừa nhiều hơn: SOC cao thì điện áp hở mạch
+    cao hơn và điện trở chuyển điện tích thấp hơn. Bị chặn bởi công suất FC và lượng H2; không giúp được lúc cất cánh. Trả (biên, phần dư V/cell lớn nhất có thể đạt, có bay được không)."""
+    D = lambda b: du_ap(V_du_kien(p, ke, Q, R, Pm, b), nguong)
+    d0 = D(bien)
     if not du_nguon(p, ke, Q, Pm, R, bien):
-        return bien, v0, False
-    if v0 >= V_can + 0.15:                                 # dư nhiều: khỏi dò
-        return bien, v0, True
+        return bien, d0, False
+    if d0 >= 0.15:                                         # dư nhiều: khỏi dò
+        return bien, d0, True
     a, b = bien, BIEN_MAX
     if not du_nguon(p, ke, Q, Pm, R, b):
         for _ in range(7):
             m = 0.5 * (a + b)
             a, b = (m, b) if du_nguon(p, ke, Q, Pm, R, m) else (a, m)
         b = a
-    vb = max(V(b), v0)
-    if v0 >= V_can or vb < V_can:
-        return bien, vb, v0 >= V_can
-    a, can = bien, min(V_can + 0.01, vb - 1e-4)
+    db = max(D(b), d0)
+    if d0 >= 0 or db < 0:
+        return bien, db, d0 >= 0
+    a, can = bien, min(0.01, db - 1e-4)
     for _ in range(6):
         m = 0.5 * (a + b)
-        a, b = (a, m) if V(m) >= can else (m, b)
-    return b, vb, True
+        a, b = (a, m) if D(m) >= can else (m, b)
+    return b, db, True
 
 
 def usd_moi_W(p, T_C=15.0):

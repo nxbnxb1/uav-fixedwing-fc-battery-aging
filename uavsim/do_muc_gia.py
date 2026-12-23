@@ -118,7 +118,13 @@ def P_pin_theo_chuyen(p, profile, Q, P_max, bien=0.05, tran=0.6, R=None):
 SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ riêng thời gian nghỉ khác nhau (8 so với 40 giờ, 25 °C, SOC 50%) đã làm điện trở lệch 5% (cell mới) tới 10% (cell già), 🟢 [Wg13] §3.2; nghỉ dưới 8 giờ thì bài không đo
 
 
-V_CHO_BAY = 3.10   # V/cell: chỉ cho bay khi điện áp dự kiến lúc cất và hạ cánh từ mức này trở lên. 3,0 cộng biên cho sai số đo điện trở (±10% cần 0,06) và cho dạng sụt áp chưa biết đúng (mo_hinh §8.8)
+V_CHO_BAY = 3.10   # V/cell: chỉ cho bay khi điện áp dự kiến lúc HẠ cánh từ mức này trở lên. 3,0 cộng biên cho sai số đo điện trở (±10% cần 0,06) và cho dạng sụt áp chưa biết đúng (mo_hinh §8.8)
+V_CHO_CAT = 3.20   # V/cell: ngưỡng riêng cho lúc CẤT cánh. Pin lúc đó lạnh bằng ngoài trời nên dạng sụt áp chưa biết đúng gây sai nhiều nhất, và chừa thêm pin không giúp được; chọn ở nc3 phần 8
+
+
+def du_ap(V, nguong=(V_CHO_BAY, V_CHO_CAT)):
+    """Phần dư (V/cell) của cặp điện áp dự kiến (lúc cất, lúc hạ) so với ngưỡng (lúc hạ, lúc cất); âm là không được bay."""
+    return min(V[0] - nguong[1], V[1] - nguong[0])
 
 
 def V_du_kien(p, ke, Q, R25, P_max, bien=0.05, deu_ca_vtol=False, toc_do=RATE_FRAC):

@@ -2,7 +2,7 @@
 
 Trước v1.0 dùng ngưỡng cố định và luật "thay pin trước", nên ngưỡng tìm được chỉ là mép của lưới quét. Ở đây giải bằng quy hoạch động:
  - trạng thái: mức già FC x (theo 59,5 mV ở tải trung bình) và tuổi pin (ngày đã lắp); mỗi kỳ 10 ngày;
- - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; chỉ được bay ở trạng thái mà chuyến dự kiến (bay êm) giữ được mức chừa và điện áp pin ≥ V_CHO_BAY = 3,10 V/cell, đúng như quy tắc cho bay (§5.5),
+ - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; chỉ được bay ở trạng thái mà chuyến dự kiến (bay êm) giữ được mức chừa và điện áp pin ≥ 3,10 V/cell lúc hạ, 3,20 lúc cất, đúng như quy tắc cho bay (§5.5),
    và cả ba chuyến gió đo thật đều đạt (SOC ≥ 0,30 lúc bắt đầu hạ, ≥ 3,0 V/cell). Cùng một điều kiện cho mọi cách bay; gần hết H2 thì tắt FC, bay nốt bằng pin. Phần dư của từng điều kiện được nội suy trên lưới rồi mới xét dấu;
  - chi phí: H2, điện, tiền linh kiện, tiền công mỗi lần thay; chiết khấu 5% mỗi năm; giải lặp giá trị rồi chạy lại từ lúc mới. Báo cáo chi phí quy đều hằng năm
    (tổng đã chiết khấu của 150 năm, gồm cả bộ đầu tiên, nhân hệ số quy đều), cùng thước đo với hàm mục tiêu; tuổi thọ là khoảng cách trung bình giữa hai lần thay.
@@ -18,7 +18,7 @@ Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 import sys
 from dataclasses import dataclass
 import numpy as np
-from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, muc_chua, he, ho_so, r_Q, run_mission
+from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, V_CHO_CAT, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, du_ap, muc_chua, he, ho_so, r_Q, run_mission
 from uavsim.battery import LCODegradation
 from uavsim.chi_phi import GIA_DIEN, GIA_SC
 from uavsim.fuelcell import FuelCellStack
@@ -70,9 +70,9 @@ def nut(v):
     V = lambda r: 2.0 if r["t_bat_infeasible_s"] > 0 else r["V_bat_min"] / p.bat.n_series
     r, du = bay(h), [1.0] * len(DK)
     if g is None:
-        du[0], du[1] = r["SOC_ha"] - ((e.SOC_giu if cb.cach == "HS" else p.bat.SOC_min + cb.bien) - 0.01), V(r) - V_CHO_BAY          # bớt 1 điểm %: sai số của lần chỉnh công suất cuối
+        du[0], du[1] = r["SOC_ha"] - ((e.SOC_giu if cb.cach == "HS" else p.bat.SOC_min + cb.bien) - 0.01), -1.0 if r["t_bat_infeasible_s"] > 0 else du_ap((r["V_cat_min"] / 6, r["V_ha_min"] / 6))          # bớt 1 điểm %: sai số của lần chỉnh công suất cuối
         if cb.cach == "HS" and cb.tu_chua:                       # điện áp tốt nhất đạt được khi chừa nhiều pin hơn
-            du[1] = muc_chua(p, ke, y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R(), cb.bien)[1] - V_CHO_BAY
+            du[1] = muc_chua(p, ke, y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R(), cb.bien)[1]
     else:
         du[2], du[3] = r["SOC_ha"] - p.bat.SOC_min, V(r) - 3.0
         if cb.hong_stack:
@@ -203,7 +203,7 @@ def main():
     phan = sys.argv[1] if len(sys.argv) > 1 else "1"
     ra = Ghi(f"nc5_thay_linh_kien_{phan}")
     g0 = Gia()
-    ra(f"FC {g0.FC:.0f} USD (3 stack), pin {g0.PIN:.0f} USD, H2 {1e3 * g0.H2:.1f} USD/kg, {g0.cong:.0f} USD mỗi lần dừng thay, chiết khấu {100 * g0.lai:.0f}%/năm; nhiệm vụ 2 giờ, chỉ bay khi điện áp pin dự kiến từ {V_CHO_BAY:.2f} V/cell và SOC lúc hạ đủ mức chừa; bay ở 15 °C, cất ở 25 °C trừ khi ghi khác. Tính cả bộ đầu tiên.")
+    ra(f"FC {g0.FC:.0f} USD (3 stack), pin {g0.PIN:.0f} USD, H2 {1e3 * g0.H2:.1f} USD/kg, {g0.cong:.0f} USD mỗi lần dừng thay, chiết khấu {100 * g0.lai:.0f}%/năm; nhiệm vụ 2 giờ, chỉ bay khi điện áp pin dự kiến từ {V_CHO_BAY:.2f} V/cell lúc hạ, {V_CHO_CAT:.2f} lúc cất và SOC lúc hạ đủ mức chừa; bay ở 15 °C, cất ở 25 °C trừ khi ghi khác. Tính cả bộ đầu tiên.")
     TS = ((1.0, "1 chuyến/ngày"), (0.25, "4 chuyến/ngày"), (7.0, "1 chuyến/tuần"))
     if phan == "1":
         for ngay, tn in TS:

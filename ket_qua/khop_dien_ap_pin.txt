@@ -23,6 +23,7 @@ B. OCV THEO SOC: ngoại suy đường xả 0,7C, 1C, 2C về dòng 0 ở 45 và
 C. CELL LiHV CÙNG LOẠI VỚI PIN MÁY BAY: Melasta SLPBA842124HV, LCO/graphite dạng túi 6,5 Ah, 4,35 V, xả 0,1C–9C, buồng khoảng 26 °C, cell mới ([Me25])
    OCV theo SOC 0; 0,05; …; 1 (đường xả 0,1C): 3.000 3.637 3.689 3.715 3.739 3.757 3.770 3.780 3.793 3.809 3.829 3.856 3.894 3.933 3.964 4.000 4.071 4.110 4.162 4.221 4.332
    điện trở sau 10 s xả từ đầy, đã trừ phần OCV giảm: 1.0C 5.75 mΩ, 2.0C 5.69 mΩ, 5.0C 5.43 mΩ, 9.1C 5.07 mΩ
+   sau 30 s, cùng cách tính: 1.0C 7.92 mΩ, 2.0C 7.58 mΩ, 5.0C 6.33 mΩ, 9.1C 5.42 mΩ; tỉ số giây 10 / giây 30: 0.73, 0.75, 0.86, 0.93 (ở 5C và 9C cell đã tự ấm lên)
    quy về cell 32 Ah theo tỉ lệ dung lượng rồi nhân 6: 7.0 mΩ ở 1C, 6.2 mΩ ở 9C, chưa kể dây, mối hàn, đầu nối
    Butler–Volmer n = 1  : R_s 3.68 mΩ, R_ct 2.11 mΩ, tỉ phần chuyển điện tích 0.36, lệch lớn nhất 0.02 mΩ
    Butler–Volmer n = 2  : R_s 2.80 mΩ, R_ct 2.96 mΩ, tỉ phần chuyển điện tích 0.51, lệch lớn nhất 0.01 mΩ

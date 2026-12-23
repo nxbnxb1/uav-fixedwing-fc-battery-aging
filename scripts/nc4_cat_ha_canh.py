@@ -16,7 +16,7 @@ Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 import re
 import sys
 import numpy as np
-from chung import KHOANG_R, KHOANG_TREO, KHOANG_V, V_CHO_BAY, Ghi, Params, chay_song_song, dat_R, dieu_khien, he, ho_so, r_Q, run_mission, tang_tu_R
+from chung import KHOANG_R, KHOANG_TREO, KHOANG_V, V_CHO_BAY, V_CHO_CAT, Ghi, Params, chay_song_song, dat_R, dieu_khien, he, ho_so, r_Q, run_mission, tang_tu_R
 from uavsim import with_supercap
 
 BP = ("bay luôn", "sấy tới 25 °C", "sấy + bọc cách nhiệt", "siêu tụ")
@@ -48,11 +48,16 @@ def V(v):
     return (0.0, 0.0, r["SOC_ha"], r["H2_g"]) if r["t_bat_infeasible_s"] > 0 else (r["V_cat_min"] / 6, r["V_ha_min"] / 6, r["SOC_ha"], r["H2_g"])
 
 
+def dat_ap(x, V0):
+    """x = (V cất, V hạ, ...) có đạt V0 không. V0 = V_CHO_BAY nghĩa là ngưỡng cho bay: lúc hạ ≥ 3,10, lúc cất ≥ 3,20."""
+    return x[0] >= (V_CHO_CAT if V0 == V_CHO_BAY else V0) and x[1] >= V0
+
+
 def R_max(v):
     """Ω lớn nhất của cả pack (25 °C, dòng nhỏ) mà mọi pha vẫn ≥ V0; 0 nếu không mức nào đạt. Pin mất s = 15% dung lượng (đổi s từ 0 tới 25% thì lệch khoảng ±10% ở −10 °C, vài % từ 0 °C trở lên, xem phần 1)."""
     kw, T, bp, V0, sc, s = v
     p = Params().with_(**dict(kw))
-    ok = (lambda R: any(min(V((kw, T, s, R, bp, (C, *sc)))[:2]) >= V0 for C in LUOI[sc[2]])) if bp == "siêu tụ" else (lambda R: min(V((kw, T, s, R, bp, None))[:2]) >= V0)
+    ok = (lambda R: any(dat_ap(V((kw, T, s, R, bp, (C, *sc))), V0) for C in LUOI[sc[2]])) if bp == "siêu tụ" else (lambda R: dat_ap(V((kw, T, s, R, bp, None)), V0))
     a, b = p.batt.f_day * p.bat.R0 + 1e-4, R_CAO
     if not ok(a):
         return 0.0
@@ -104,6 +109,7 @@ def main():
                 ra(f"   pin mất {s:2.0f}% (pack {1e3 * he(p0, (0.0, 0.0, s)).bat_aging.R():.0f} mΩ): " + "  ".join(f"{x[0]:.2f}/{x[1]:.2f}" for x in q))
         viec = [((), T, b, V0, SC if b == BP[3] else None, 15.0) for V0 in (3.0, V_CHO_BAY, 3.2) for b in BP for T in TT] + [((), T, BP[0], 3.0, None, s) for s in (0.0, 25.0) for T in TT] + [((), T, b, V0, None, 15.0) for V0 in (3.0, V_CHO_BAY) for b in KHO for T in TT]
         kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
+        ra(f"\nNgưỡng 3.1 V/cell ở các bảng dưới là ngưỡng cho bay: lúc hạ cánh ≥ {V_CHO_BAY:.2f}, lúc cất cánh ≥ {V_CHO_CAT:.2f} V/cell. Các ngưỡng khác áp cho cả hai lúc.")
         for V0 in (3.0, V_CHO_BAY, 3.2):
             ra(f"\nĐiện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ {V0} V/cell; pack mới danh nghĩa {1e3 * p0.bat.R0:.0f} mΩ. " + cot)
             for b in BP:
@@ -143,16 +149,16 @@ def main():
         ra(f"   siêu tụ so với bay luôn, cùng bộ hệ số: điện trở cho phép thêm {np.quantile(d, .1):+.1f} / {np.median(d):+.1f} / {np.quantile(d, .9):+.1f} mΩ (phân vị 10 / 50 / 90%); cao hơn từ 1 mΩ ở {100 * (d > 1).mean():.0f}% số bộ, thấp hơn từ 1 mΩ ở {100 * (d < -1).mean():.0f}%")
     elif phan == "5":
         TT, CH = TT[:6], (35, 45, 55, 65, 75)
-        ten = [f"bay luôn, FC {f}, chừa {c}%" for f in ("mới", "già") for c in CH]
+        ten = [f"bay luôn, FC {f}, chừa {c}%" for f in ("mới", "già") for c in CH] + [f"sấy tới 25 °C, FC già, chừa {c}%" for c in (35, 65)]
         viec = [((), T, b, V0, None, 15.0) for V0 in (3.0, V_CHO_BAY) for b in ten for T in TT]
         kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
-        ra("Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) khi chừa nhiều pin hơn lúc bắt đầu hạ cánh, bay luôn, h = 8. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C. FC già (mất 24% công suất) không giữ nổi mức chừa quá cao: xem SOC thật ở dưới")
+        ra("Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) khi chừa nhiều pin hơn lúc bắt đầu hạ cánh, h = 8, bay luôn trừ hai dòng cuối của mỗi khối có sấy pin trước. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C. FC già (mất 24% công suất) không giữ nổi mức chừa quá cao: xem SOC thật ở dưới")
         for V0 in (3.0, V_CHO_BAY):
-            ra(f" ≥ {V0} V/cell")
+            ra(f" ≥ {V0} V/cell" + (f" lúc hạ, {V_CHO_CAT} lúc cất (ngưỡng cho bay)" if V0 == V_CHO_BAY else ""))
             for b in ten:
-                ra(f"   {b[10:]:22s} " + "  ".join(f"{mO(kq[((), T, b, V0, None, 15.0)]):>5s}" for T in TT))
+                ra(f"   {b.replace('bay luôn, ', ''):33s} " + "  ".join(f"{mO(kq[((), T, b, V0, None, 15.0)]):>5s}" for T in TT))
         viec = [((), 5.0, 15.0, 0.020, b, None) for b in ten]
-        ra(" SOC thật lúc bắt đầu hạ cánh và H2 của chuyến 2 giờ, 5 °C, pack 20 mΩ, pin mất 15% dung lượng: " + "; ".join(f"{b[10:]} {x[2]:.2f}, {x[3]:.1f} g" for (_, _, _, _, b, _), x in zip(viec, chay_song_song(V, viec, 1))))
+        ra(" SOC thật lúc bắt đầu hạ cánh và H2 của chuyến 2 giờ, 5 °C, pack 20 mΩ, pin mất 15% dung lượng: " + "; ".join(f"{b.replace('bay luôn, ', '')} {x[2]:.2f}, {x[3]:.1f} g" for (_, _, _, _, b, _), x in zip(viec, chay_song_song(V, viec, 1))))
     elif phan == "4":
         TT = TT[:6]
         ra("Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) để giữ ≥ 3,0 V/cell khi không khí quanh pin ấm hơn ngoài trời ΔT suốt lúc fuel cell chạy; lúc cất cánh pin vẫn lạnh bằng ngoài trời, trừ dòng có sấy. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")

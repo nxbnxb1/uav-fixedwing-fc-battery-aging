@@ -3,10 +3,10 @@
 Mỗi chuyến i bốc riêng: mức già FC x ~ U(0,2; 1,4), phần do cất ~ U(0,6; 0,9), pin mất s ~ U(0; 18) %, một chuyến gió đo thật (19 chuyến, đoạn và hướng bay ngẫu nhiên),
 sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 30 phút, giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến cho phép),
 chừa 35% pin, hoặc nhiều hơn nếu điện áp hạ cánh dự kiến còn dưới ngưỡng (muc_chua). Cho bay khi: đủ công suất, đủ pin, lượng H2 dự kiến
-không quá 97% bình, và điện áp dự kiến lúc cất và hạ cánh, tính từ điện trở pin (V_du_kien), từ V_CHO_BAY = 3,10 V/cell trở lên.
+không quá 97% bình, và điện áp dự kiến tính từ điện trở pin (V_du_kien) từ 3,10 V/cell trở lên lúc hạ cánh (V_CHO_BAY), 3,20 lúc cất cánh (V_CHO_CAT).
 Tỉ lệ đạt phụ thuộc cách bốc mức già ở trên, nên in thêm mức mất dung lượng pin lớn nhất mà cách đó còn đạt. Chuyến ĐẠT: SOC lúc bắt đầu hạ cánh ≥ 0,30, ≥ 3,0 V/cell ở mọi pha;
 phải tắt FC sớm vì gần hết H2 mà pin bay nốt được thì vẫn đạt. Gió chỉ tác động lúc hành trình; cất và hạ cánh tính lặng gió.
-Ngưỡng 3,10 V/cell được chọn trên một bộ chuyến khác (hạt giống 0–299, bản trước); mọi số ở đây dùng bộ hạt giống mới (HAT).
+Hai ngưỡng này được chọn ở phần 8 trên một bộ chuyến riêng (hạt giống 0–299); mọi phần khác dùng bộ hạt giống mới (HAT).
 Phần:
  1 = biên chừa pin theo gió: hụt SOC so với mức chừa khi biết đúng mức già, gió đo thật và Dryden mỗi chuyến một hạt giống;
  2 = biết hay không biết mức già (2 giờ, biên 5%);
@@ -15,6 +15,7 @@ Phần:
  6 = phải biết điện trở pin bằng cách nào. Máy bay và pin thật khác với công thức: mỗi pin một luật tăng điện trở (bốc đều theo thang log trong 3,3–23% cho mỗi 1% dung lượng mất, [DOE], [Tor], [Wg13]),
      một dạng sụt áp (mo_hinh §5.3), một phần sụt áp hình thành chậm, một hệ số toả nhiệt; công suất treo thật lệch −3 tới +10%. Quy tắc cho bay chỉ biết giá trị danh nghĩa. Tham số: 6 <số chuyến> <nhiệt độ>;
  7 = bỏ lần lượt từng phép đo trong cùng một điều kiện khó: 5 °C, chuyến 2,5 giờ, máy bay và pin thật như phần 6. Mỗi phép đo chặn kiểu hỏng nào?
+ 8 = chọn hai ngưỡng điện áp trên bộ chuyến riêng (hạt giống 0–299), cùng cách tính như phần 6. Tham số: 8 <số chuyến> <nhiệt độ>. Không dùng để báo cáo tỉ lệ đạt.
 (Phần 5 của bản trước đã gộp vào phần 6.)
 Tham số: <phần> [số chuyến]. Kết quả: ket_qua/nc3_chua_pin_<phần>.txt
 """
@@ -22,13 +23,13 @@ import sys
 import numpy as np
 from chung import (KHOANG_CHAM, KHOANG_R, KHOANG_TREO, KHOANG_V, H2_du_kien, P_max_fc, P_pin_theo_chuyen, R_pack, R_tu_cat_canh, V_du_kien, Ghi, Params, can_H2, chay_song_song, chi_phi_chuyen,
                    dat_nhiem_vu, dieu_khien, he, ho_so, khoang, r_Q, run_mission, x_tu_P_max)
-from uavsim.do_muc_gia import CAM_BIEN, SAI_R, V_CHO_BAY, do_pin
+from uavsim.do_muc_gia import CAM_BIEN, SAI_R, V_CHO_BAY, V_CHO_CAT, do_pin, du_ap
 from uavsim.gio import gio_ngau_nhien
 
 P = Params()
 H2_MAX = (1 - P.fc.H2_giu) * P.fc.H2_mass
-V_DU = V_CHO_BAY                # V/cell: ngưỡng cho bay của điện áp dự kiến
-HAT = 100000                    # hạt giống đầu của bộ chuyến dùng để báo cáo
+V_DU = (V_CHO_BAY, V_CHO_CAT)   # V/cell: ngưỡng của điện áp dự kiến (lúc hạ, lúc cất)
+HAT = 200000                    # hạt giống đầu của bộ chuyến dùng để báo cáo
 
 
 def chuyen(N):
@@ -73,7 +74,7 @@ def mot(v):
     bc = e.SOC_giu - P.bat.SOC_min                               # biên thật sự chừa
     Pp = P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bc, R=b[2])[0]
     H2 = H2_du_kien(P, ke, Pp, (x_tu_P_max(P, b[1]), 0.8))
-    cho = cho and H2 <= H2_MAX and min(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= V_DU
+    cho = cho and H2 <= H2_MAX and du_ap(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= 0
     r = run_mission(y, h, e, record=False)[1]
     return r["SOC_ha"], r["V_bat_min"] / 6, r["H2_g"], chi_phi_chuyen(P, r)["tong"], tuple(dat_nhiem_vu(P, r)), bool(cho), P_max_fc(P, y.fc_dV, y.fc_kho), H2, can_H2(r)
 
@@ -110,9 +111,9 @@ def kiem_lai(i, y, ke, h, b, lech, ti_so, e, r, ng):
     V = r["V_cat_min"] / 6 + np.random.default_rng(13000 + i).uniform(-1, 1) * SAI_V
     Rc = R_tu_cat_canh(P, ke, b[0], b[1], V, deu_ca_vtol=e.deu_ca_vtol, ti_so=ti_so * (1 + np.random.default_rng(15000 + i).uniform(-1, 1) * SAI_TI_SO))
     q = (b[0], b[1], Rc)
-    m, cho = dieu_khien("HS", P, ke, y, biet=q, lech=lech, V_can=ng)
+    m, cho = dieu_khien("HS", P, ke, y, biet=q, lech=lech, nguong=ng)
     bc = m.SOC_giu - P.bat.SOC_min
-    tiep = bool(cho and du_H2(ke, q, bc) and V_du_kien(P, ke, q[0], q[2], q[1], bc)[1] >= ng)
+    tiep = bool(cho and du_H2(ke, q, bc) and V_du_kien(P, ke, q[0], q[2], q[1], bc)[1] >= ng[0])
     if e.deu_ca_vtol and not m.deu_ca_vtol:                      # lúc cất đã giữ đều rồi: chỉ đổi cách phát lúc hạ
         m.deu_ca_vtol = m.het_suc_ha = True
     elif not e.deu_ca_vtol:
@@ -134,9 +135,9 @@ def mot6(v):
     if cach < 3:
         mat = max(100 * (1 - b[0] / P.bat.Q0), 0.0)
         b = (b[0], b[1], (P.bat.R0, R_pack(P, r_Q(P) * mat), R_pack(P, 23.0 * mat))[cach])
-    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech, V_can=ng, tu_chua=cach != 3)
+    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech, nguong=ng, tu_chua=cach != 3)
     bc = e.SOC_giu - P.bat.SOC_min
-    cat = bool(cho and du_H2(ke, b, bc) and min(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= ng)
+    cat = bool(cho and du_H2(ke, b, bc) and du_ap(V_du_kien(P, ke, b[0], b[2], b[1], bc), ng) >= 0)
     r = run_mission(y, h, e, record=False)[1]
     tiep, V_ngay, R, V_cat = cat, np.nan, b[2], r["V_cat_min"] / 6
     if cach == 5:
@@ -155,26 +156,30 @@ def dem_loi(q):
     return " ".join(f"{z} {L.count(z)}" for z in sorted(set(L)))
 
 
-def phan6(ra, N):
+def phan6(ra, N, chon=False):
     T = float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
     ra.ten += f"_{T:.0f}C"
-    CA = [(0, 3.10), (1, 3.10), (2, 3.10), (3, 3.10), (4, 3.03), (4, 3.10), (4, 3.20), (5, 3.03), (5, 3.10), (5, 3.20)]
+    CA = [(4, (a, b)) for a in (3.05, 3.10, 3.15) for b in (3.10, 3.20, 3.30)] if chon else [(c, V_DU) for c in CACH6]
+    chuyen = (lambda N: range(N)) if chon else globals()["chuyen"]
+    if chon:
+        ra("CHỌN NGƯỠNG trên bộ chuyến riêng (hạt giống 0–299), chừa pin theo điện trở.")
     viec = [(i, T, c, n) for i in chuyen(N) for c, n in CA]
     kq = dict(zip(viec, chay_song_song(mot6, viec, len(CA))))
     ra(f"{T:.0f} °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin.")
     ra("Máy bay và pin thật khác công thức ở: " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in {**KHOANG_V, "batt.h": (8.0, 18.0), **KHOANG_TREO, **KHOANG_CHAM, **KHOANG_R}.items() if k != "R_cell") + "; điện trở cell tăng 3,3–23% cho mỗi 1% dung lượng mất (đều theo thang log)")
     ra(f"Đo trước chuyến: xung 30 s ở 25 °C, sai số ±{100 * SAI_R:.0f}%. Cho cất cánh khi điện áp dự kiến lúc cất và lúc hạ đều từ ngưỡng trở lên. Chừa theo điện trở: SOC lúc hạ nâng từ 35% lên tới mức điện áp hạ dự kiến đạt ngưỡng, trong giới hạn công suất FC và lượng H2.")
     ra(f"Tính lại: suy điện trở từ điện áp thấp nhất lúc cất (±{1e3 * SAI_V:.0f} mV/cell), chia phần cell cho tỉ số điện trở 10 s / 30 s đo dưới đất (±{100 * SAI_TI_SO:.0f}%); lập lại kế hoạch với điện trở đó, không mức chừa nào đủ thì quay xuống ngay.")
-    a = [kq[(i, T, 0, 3.10)] for i in chuyen(N)]                  # chuyến bay giống nhau dù có được phép hay không
-    ra(f"Nếu cứ bay hết {N} chuyến theo kế hoạch của cách không đo: đạt {sum(not x[0] for x in a)}; điện áp dưới 3,0 V/cell lúc cất {sum(x[3] < 3.0 for x in a)}, lúc hạ {sum(x[4] < 3.0 for x in a)}; lúc cất thấp hơn lúc hạ {sum(x[3] < x[4] for x in a)}")
-    ra("  cách biết điện trở pin                      ngưỡng | cất cánh | bay hết | trong đó ĐẠT               hỏng vì        | lúc cất dưới 3,0 V/cell, trên mọi lần cất | quay xuống ngay, trong đó hạ dưới 3,0 | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95% (bỏ các chuyến pin không đủ công suất) | mức chừa trung bình, lớn nhất; H2 trung bình của các chuyến bay hết")
+    a = [kq[(i, T, *CA[0])] for i in chuyen(N)]                   # chuyến bay giống nhau dù có được phép hay không
+    if not chon:
+        ra(f"Nếu cứ bay hết {N} chuyến theo kế hoạch của cách không đo: đạt {sum(not x[0] for x in a)}; điện áp dưới 3,0 V/cell lúc cất {sum(x[3] < 3.0 for x in a)}, lúc hạ {sum(x[4] < 3.0 for x in a)}; lúc cất thấp hơn lúc hạ {sum(x[3] < x[4] for x in a)}")
+    ra("  cách biết điện trở pin                      ngưỡng hạ / cất | cất cánh | bay hết | trong đó ĐẠT               hỏng vì        | lúc cất dưới 3,0 V/cell, trên mọi lần cất | quay xuống ngay, trong đó hạ dưới 3,0 | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95% (bỏ các chuyến pin không đủ công suất) | mức chừa trung bình, lớn nhất; H2 trung bình của các chuyến bay hết")
     for c, n in CA:
         q = [kq[(i, T, c, n)] for i in chuyen(N)]
         t, cat = [x for x in q if x[2]], [x for x in q if x[1]]
         dat = sum(not x[0] for x in t); lo, hi = khoang(dat, max(len(t), 1))
         d = np.array([x[4] - x[5] for x in q if x[4] > 0 and x[5] > 0])
         xuong = [x for x in cat if not x[2]]
-        ra(f"  {CACH6[c]:44s} {n:.2f} | {len(cat):4d}/{N} | {len(t):4d}/{N} | {dat}/{len(t)} = {100 * dat / max(len(t), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {dem_loi(t):14s} | {sum(x[3] < 3.0 for x in cat)}/{len(cat)} | {len(xuong)}, {sum(x[6] < 3.0 for x in xuong)}"
+        ra(f"  {CACH6[c]:44s} {n[0]:.2f} / {n[1]:.2f} | {len(cat):4d}/{N} | {len(t):4d}/{N} | {dat}/{len(t)} = {100 * dat / max(len(t), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {dem_loi(t):14s} | {sum(x[3] < 3.0 for x in cat)}/{len(cat)} | {len(xuong)}, {sum(x[6] < 3.0 for x in xuong)}"
            f" | {N - len(t)}, {sum(not x[0] for x in q if not x[2])} | " + " / ".join(f"{np.quantile(d, z):+.3f}" for z in (.01, .05, .5, .95)) + f" ({N - len(d)})"
            + (f" | {100 * np.mean([x[8] for x in t]):.0f}%, {100 * max(x[8] for x in t):.0f}%; {np.mean([x[9] for x in t]):.1f} g" if t else " | –"))
 
@@ -194,7 +199,7 @@ def mot7(v):
     b = (Q, Pm if dP else P_max_fc(P, 0.0, 0.0), Rd if dR else P.bat.R0)
     e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=(sQ, lI), tu_chua="luôn chừa" not in k)
     bc = e.SOC_giu - P.bat.SOC_min
-    cat = bool(cho and du_H2(ke, b, bc) and min(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= V_DU)
+    cat = bool(cho and du_H2(ke, b, bc) and du_ap(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= 0)
     r, tiep = run_mission(y, h, e, record=False)[1], cat
     V_cat = r["V_cat_min"] / 6
     if "tính lại" in k:
@@ -207,7 +212,7 @@ def phan7(ra, N):
     T, gio = 5.0, 2.5
     viec = [(i, T, gio, k) for i in chuyen(N) for k in DO7]
     kq = dict(zip(viec, chay_song_song(mot7, viec, len(DO7))))
-    ra(f"{T:.0f} °C, chuyến {gio:g} giờ, gió đo thật khi hành trình, ngưỡng {V_DU:.2f} V/cell; máy bay và pin thật khác công thức như phần 6. Phép đo nào bị bỏ thì coi linh kiện đó còn mới.")
+    ra(f"{T:.0f} °C, chuyến {gio:g} giờ, gió đo thật khi hành trình, ngưỡng {V_DU[0]:.2f} V/cell lúc hạ, {V_DU[1]:.2f} lúc cất; máy bay và pin thật khác công thức như phần 6. Phép đo nào bị bỏ thì coi linh kiện đó còn mới.")
     ra("  phép đo                         | bay hết | trong đó ĐẠT               hỏng vì (một chuyến có thể hỏng nhiều kiểu) | gần hết H2 phải tắt FC sớm | lúc cất dưới 3,0 V/cell, trên mọi lần cất | không bay hoặc quay xuống ngay, trong đó thật ra bay được")
     for k in DO7:
         q = [kq[(i, T, gio, k)] for i in chuyen(N)]
@@ -220,8 +225,8 @@ def main():
     phan, N = sys.argv[1] if len(sys.argv) > 1 else "1", int(sys.argv[2]) if len(sys.argv) > 2 else 300
     ra = Ghi(f"nc3_chua_pin_{phan}")
     ra(f"{N} chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.")
-    if phan in ("6", "7"):
-        {"6": phan6, "7": phan7}[phan](ra, N)
+    if phan in ("6", "7", "8"):
+        {"6": phan6, "7": phan7, "8": lambda ra, N: phan6(ra, N, True)}[phan](ra, N)
     elif phan == "1":
         nguon = {"gió đo thật": lambda i: i, **{f"Dryden u20 {k} kt": (lambda k: lambda i: ("Dryden", float(k), i))(k) for k in (10, 15, 20, 30)}}
         viec = [(i, f(i), 2.0, 0.05, "biết đúng", 1.0) for f in nguon.values() for i in chuyen(N)]
