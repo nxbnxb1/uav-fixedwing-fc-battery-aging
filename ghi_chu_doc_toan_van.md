@@ -741,3 +741,9 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Tác giả nhận xét việc dùng lại nhiệt thải fuel cell trong hàng không còn ít.
 - **Dùng:** cho thấy ý dùng nhiệt thải fuel cell trên UAV đã có, nhưng cho fuel cell, **không phải cho pin**. Không lấy số.
 
+### [JR20] Juarez-Robles, Vyas, Fear, Jeevarajan, Mukherjee 2020, *J. Electrochem. Soc.* 167:090547, doi:10.1149/1945-7111/ab9569 (CC BY-NC-ND) — đọc trọn trên trang IOP
+- Cell túi thương mại graphite/LCO 5 Ah, thiết kế cho 4,2 V; sạc xả 1C ở nhiệt độ phòng với điện áp sạc 4,2 tới 4,8 V, tới khi còn 4 Ah.
+- Sạc 4,2 V: 290 chu kỳ mất 21,7% dung lượng; điện trở (trung bình 10 xung 100 ms ở 1C) tăng từ 28,7 lên 35,8 mΩ, tức **+24,7%, khoảng 1,1% cho mỗi 1% dung lượng mất**. Sạc 4,8 V: từ 17,8 lên 44,4 mΩ sau 13 chu kỳ.
+- Tuổi thọ giảm khi điện áp sạc tăng: 290 / 209 / 198 / 134 chu kỳ ở 4,2 / 4,3 / 4,4 / 4,5 V (Table I).
+- **Dùng:** thêm một số đo trên đúng hoá học LCO cho thấy quan hệ điện trở – dung lượng rất khác nhau giữa các cell và cách đo. Không mở rộng khoảng trong mô hình: xung 100 ms chỉ thấy phần thuần trở và một phần chuyển điện tích, và 28,7 mΩ cho cell 5 Ah là lớn bất thường (có thể gồm cả điện trở tiếp xúc), nên 1,1% là cận dưới.
+- **Hạn chế:** mỗi mức điện áp một cell; các mức trên 4,2 V là sạc quá so với thiết kế của cell, khác cell LiHV thiết kế cho 4,35 V.

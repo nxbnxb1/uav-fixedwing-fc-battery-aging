@@ -570,7 +570,7 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 | n (độ sâu xả) | 2, khoảng 1–3 | 🔵 suy từ [PL]: sau khi trừ phần cất giữ, xả trong dải 40–60% gần như không gây thêm mất dung lượng |
 | q_k; m | 10% (8–20); 8 lần (4–17) | 🔵 [Tor] gãy ở khoảng 10%; [DOE] gãy sau khi mất 4,5–20% (trung vị 14%) ở 45–60 °C. Số đo chỉ có điểm gãy khi sạc xả liên tục; mặc định áp cho tổng (cất + sạc xả), thử cả trường hợp chỉ áp cho phần sạc xả (`gay_o`) |
 | r(T) ở 10 / 25 / 45 / 60 °C | 1,1 / 3,3 / 5,2 / 7,0% điện trở **cell** cho mỗi 1% dung lượng | 🟡 [DOE], điện trở đo sau khoảng 120 s xả nên là cận dưới |
-| c_r | **2,4** (1–7); v1.0 dùng 1,5 (1–2,4) | 🔵 Bốn số đo ở khoảng 25 °C, % điện trở tăng cho mỗi 1% dung lượng mất: **3,3** ([DOE], LCO, 120 s); **khoảng 8** ([Tor], cell LiPo LCO 22 Ah, xung 9 s); **13** và **23** ([Wg13], hai cell NMC 40 Ah đã già cả do cất ở 25–50 °C). Danh nghĩa theo [Tor]: đúng loại pin, đúng cỡ và cùng cỡ thời gian với lúc hạ cánh |
+| c_r | **2,4** (1–7); v1.0 dùng 1,5 (1–2,4) | 🔵 Bốn số đo ở khoảng 25 °C, % điện trở tăng cho mỗi 1% dung lượng mất: **3,3** ([DOE], LCO, 120 s); **khoảng 8** ([Tor], cell LiPo LCO 22 Ah, xung 9 s); **13** và **23** ([Wg13], hai cell NMC 40 Ah đã già cả do cất ở 25–50 °C). Danh nghĩa theo [Tor]: đúng loại pin, đúng cỡ và cùng cỡ thời gian với lúc hạ cánh. [JR20] đo trên cell LCO 5 Ah bằng xung 100 ms chỉ được khoảng 1,1%; không đưa vào khoảng vì xung quá ngắn, chưa thấy hết phần chuyển điện tích |
 
 **Cách đếm khi bay (v1.0):**
 - Số chu kỳ tương đương = (điện lượng sạc và xả trong lúc bay **+ lần sạc lại dưới đất**) / (2 × 32 Ah). Trước v1.0 bỏ sót lần sạc dưới đất.

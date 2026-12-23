@@ -179,6 +179,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | HNEI09 | HNEI, HEET-09 Final Technical Report, chương 1.1.2 | Hệ lai một phần FC + pin cho UAV: stack đã suy giảm vẫn hoàn thành nhiệm vụ |
 | Be24 | Becker et al. (2024). *Appl. Energy* 363:123048. doi:10.1016/j.apenergy.2024.123048 | Stack hở catốt 2 kW: suy giảm hồi phục được, dòng tối thiểu, tắt bớt stack khi tải thấp |
 | TAR24 | Shcherban V., Eremenko S. (2024). *Trans. Aerospace Res.* doi:10.2478/tar-2024-0024 | Chỉ để đối chiếu thô: nhiệt độ bề mặt pack LiPo 3S trong buồng nhiệt |
+| JR20 | Juarez-Robles D. et al. (2020). Overcharge and aging analytics of Li-ion cells. *J. Electrochem. Soc.* 167:090547. doi:10.1149/1945-7111/ab9569 | Cell túi LCO 5 Ah: điện trở (xung 100 ms) tăng 24,7% khi mất 21,7% dung lượng; đối chiếu luật tăng điện trở §6.3 |
 | Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Dữ liệu: DoD là yếu tố chính quyết định tuổi thọ |
 
 Đã đọc nhưng **chưa dùng**: He et al. 2023 (*Sensors* 23:6429), vì đường "fast-OCV" lệch OCV thật; Sharma & Atkins 2021 (đã có trong A3 là S21); Bills arXiv:2008.01527 (mới đọc phần chính), vì không có giá trị tham số.

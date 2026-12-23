@@ -98,7 +98,7 @@ def hinh1():
     hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nmức fuel cell giữ,\nSOC và điện áp pin\nlúc hạ cánh", co=7.5)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
     hop(76, 20.5, 23, 9, "Bay: fuel cell giữ công\nsuất đều, chỉnh lại\nmỗi 30 phút", co=7.5)
-    hop(76, 6, 23, 11, "Bay chậm hơn, giữ ấm pin,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
+    hop(76, 6, 23, 11, "Giữ ấm pin, bay chậm,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
     mt(22, 20, 28, 20); mt(49, 20, 55, 20)
     ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)
     ax.plot([69, 72, 72], [18, 18, 11.5], color="black", lw=0.7); mt(72, 11.5, 76, 11.5)
