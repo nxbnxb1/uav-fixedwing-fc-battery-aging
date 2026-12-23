@@ -41,8 +41,8 @@ def cho_phep(v):
     """% dung lượng mất lớn nhất mà điện áp vẫn ≥ V0 ở mọi pha; −1 nếu pin mới cũng không đạt; 40 nghĩa là ≥ 40."""
     kw, T, bp, V0, sc = v
     if bp == "siêu tụ":
-        m, soa, n = sc or (0.52, 1.0, 2)
-        ok = lambda s: any(min(V((kw, T, s, bp, 2.0, (C, m, soa, n)))[:2]) >= V0 for C in LUOI_C)
+        cau = sc or (0.52, 1.0, 2)                            # (kg DC/DC, SoA, số nhánh)
+        ok = lambda s: any(min(V((kw, T, s, bp, 2.0, (C, *cau)))[:2]) >= V0 for C in LUOI_C)
     else:
         ok = lambda s: min(V((kw, T, s, bp, 2.0, None))[:2]) >= V0
     if not ok(0.0):
@@ -51,8 +51,8 @@ def cho_phep(v):
     if ok(b):
         return b
     for _ in range(5):
-        m = 0.5 * (a + b)
-        a, b = (m, b) if ok(m) else (a, m)
+        giua = 0.5 * (a + b)
+        a, b = (giua, b) if ok(giua) else (a, giua)
     return a
 
 
