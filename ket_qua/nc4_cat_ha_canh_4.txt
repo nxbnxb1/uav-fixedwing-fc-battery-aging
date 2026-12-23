@@ -1,18 +1,18 @@
 Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) để giữ ≥ 3,0 V/cell khi không khí quanh pin ấm hơn ngoài trời ΔT suốt lúc fuel cell chạy; lúc cất cánh pin vẫn lạnh bằng ngoài trời, trừ dòng có sấy. Cột: -10, -5, 0, 5, 10, 15 °C
-   bay luôn       h =  8 W/m²K, ΔT =  0 °C (cần   0 W nhiệt):    15     18     22     26     30     35
-   bay luôn       h =  8 W/m²K, ΔT = 10 °C (cần   8 W nhiệt):    21     25     30     34     39     44
-   bay luôn       h =  8 W/m²K, ΔT = 20 °C (cần  15 W nhiệt):    23     26     30     34     39     44
-   bay luôn       h =  8 W/m²K, ΔT = 30 °C (cần  23 W nhiệt):    23     26     30     34     39     44
-   sấy tới 25 °C  h =  8 W/m²K, ΔT =  0 °C (cần   0 W nhiệt):    19     22     25     29     33     37
-   sấy tới 25 °C  h =  8 W/m²K, ΔT = 10 °C (cần   8 W nhiệt):    26     29     33     38     42     47
-   sấy tới 25 °C  h =  8 W/m²K, ΔT = 20 °C (cần  15 W nhiệt):    34     39     43     48     53     55
-   sấy tới 25 °C  h =  8 W/m²K, ΔT = 30 °C (cần  23 W nhiệt):    45     49     55     56     55     55
-   bay luôn       h = 18 W/m²K, ΔT =  0 °C (cần   0 W nhiệt):    13     15     19     23     27     32
-   bay luôn       h = 18 W/m²K, ΔT = 10 °C (cần  17 W nhiệt):    19     23     27     32     38     43
-   bay luôn       h = 18 W/m²K, ΔT = 20 °C (cần  34 W nhiệt):    23     26     30     35     39     44
-   bay luôn       h = 18 W/m²K, ΔT = 30 °C (cần  52 W nhiệt):    23     27     31     35     39     44
-   sấy tới 25 °C  h = 18 W/m²K, ΔT =  0 °C (cần   0 W nhiệt):    13     16     19     23     27     32
-   sấy tới 25 °C  h = 18 W/m²K, ΔT = 10 °C (cần  17 W nhiệt):    20     24     28     33     38     44
-   sấy tới 25 °C  h = 18 W/m²K, ΔT = 20 °C (cần  34 W nhiệt):    29     34     39     45     51     55
-   sấy tới 25 °C  h = 18 W/m²K, ΔT = 30 °C (cần  52 W nhiệt):    40     46     52     56     55     55
-   nhiệt thải của cả ba stack khi hành trình: H2 0.63 g/phút × 120 kJ/g (nhiệt trị thấp) − 554 W điện = khoảng 701 W
+   bay luôn       h =  8 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    14     17     21     25     30     35
+   bay luôn       h =  8 W/m²K, ΔT = 10 °C (pin nhận tối đa   8 W):    19     22     26     30     35     40
+   bay luôn       h =  8 W/m²K, ΔT = 20 °C (pin nhận tối đa  15 W):    19     22     26     30     35     41
+   bay luôn       h =  8 W/m²K, ΔT = 30 °C (pin nhận tối đa  23 W):    19     22     26     31     35     41
+   sấy tới 25 °C  h =  8 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    17     20     24     28     32     37
+   sấy tới 25 °C  h =  8 W/m²K, ΔT = 10 °C (pin nhận tối đa   8 W):    25     29     33     38     43     49
+   sấy tới 25 °C  h =  8 W/m²K, ΔT = 20 °C (pin nhận tối đa  15 W):    34     39     44     50     54     53
+   sấy tới 25 °C  h =  8 W/m²K, ΔT = 30 °C (pin nhận tối đa  23 W):    46     51     55     54     54     53
+   bay luôn       h = 18 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    11     14     18     22     26     31
+   bay luôn       h = 18 W/m²K, ΔT = 10 °C (pin nhận tối đa  17 W):    18     22     26     30     35     41
+   bay luôn       h = 18 W/m²K, ΔT = 20 °C (pin nhận tối đa  34 W):    19     22     26     31     35     41
+   bay luôn       h = 18 W/m²K, ΔT = 30 °C (pin nhận tối đa  52 W):    19     23     26     31     35     41
+   sấy tới 25 °C  h = 18 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    12     15     18     22     27     32
+   sấy tới 25 °C  h = 18 W/m²K, ΔT = 10 °C (pin nhận tối đa  17 W):    19     23     27     33     38     45
+   sấy tới 25 °C  h = 18 W/m²K, ΔT = 20 °C (pin nhận tối đa  34 W):    28     33     39     46     53     53
+   sấy tới 25 °C  h = 18 W/m²K, ΔT = 30 °C (pin nhận tối đa  52 W):    40     47     54     54     54     53
+   nhiệt thải của cả ba stack khi hành trình: H2 0.63 g/phút × 120 kJ/g (nhiệt trị thấp) − 556 W điện = khoảng 702 W

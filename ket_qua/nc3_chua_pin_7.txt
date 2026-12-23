@@ -1,0 +1,9 @@
+300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
+5 °C, chuyến 2.5 giờ, gió đo thật, ngưỡng 3.10 V/cell; mỗi pin một luật tăng điện trở và một dạng sụt áp riêng. Phép đo nào bị bỏ thì coi linh kiện đó còn mới.
+  phép đo                         | bay hết | trong đó ĐẠT               hỏng vì (một chuyến có thể hỏng nhiều kiểu) | không bay hoặc quay xuống ngay, trong đó thật ra bay được
+  đo cả ba, kiểm lại lúc cất cánh |  130/300 | 129/130 =  99.2% (95.8–100.0) H2 1                     | 170, 63
+  đo cả ba                        |  116/300 | 113/116 =  97.4% (92.6–99.5) H2 1 V 2                 | 184, 80
+  bỏ dung lượng pin               |  142/300 | 90/142 =  63.4% (54.9–71.3) SOC 50 V 5               | 158, 26
+  bỏ điện trở pin                 |  186/300 | 151/186 =  81.2% (74.8–86.5) H2 1 V 34                | 114, 39
+  bỏ công suất fuel cell          |  176/300 | 153/176 =  86.9% (81.0–91.5) H2 19 SOC 6 V 11         | 124, 40
+  không đo gì                     |  300/300 | 113/300 =  37.7% (32.2–43.4) H2 8 SOC 172 V 99        | 0, 0

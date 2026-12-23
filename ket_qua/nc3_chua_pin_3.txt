@@ -1,12 +1,12 @@
 300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
 Hành trình dự kiến 2.5 giờ, gió đo thật.
   cách biết mức già            biên  kéo dài | cho bay | trong đó ĐẠT              hỏng vì      | SOC hạ cánh p1 / p5 | H2 g  USD (trên các chuyến mọi cách đều cho bay) | không cho bay, trong đó thật ra bay được
-  biết đúng                      5%     0%   |  214/300 | 214/214 = 100.0% (98.3–100.0)                | 0.36 / 0.36 |  92.0  4.42 | 86, 53
-  đo cả hai (shunt)              5%     0%   |  206/300 | 206/206 = 100.0% (98.2–100.0)                | 0.32 / 0.32 |  91.9  4.42 | 94, 58
-  chỉ đo pin                     5%     0%   |  300/300 | 264/300 =  88.0% (83.8–91.5) H2 36 SOC 8    | 0.27 / 0.31 |  91.9  4.42 | 0, 0 | hỏng vì SOC từ khi pin mất 13%
-  chỉ đo FC                      5%     0%   |  271/300 | 133/271 =  49.1% (43.0–55.2) SOC 138        | 0.22 / 0.23 |  89.3  4.33 | 29, 11 | hỏng vì SOC từ khi pin mất 8%
-  không đo, coi như mới          5%     0%   |  300/300 | 143/300 =  47.7% (41.9–53.5) H2 1 SOC 156   | 0.22 / 0.23 |  89.3  4.33 | 0, 0 | hỏng vì SOC từ khi pin mất 8%
-  không đo, coi như già nhất     5%     0%   |    0/300 | 0/0 =   0.0% (0.0–97.5)                | nan / nan |  96.7  4.61 | 300, 215
-  Hall, chỉnh 0 trước bay        5%     0%   |  202/300 | 197/202 =  97.5% (94.3–99.2) H2 5 SOC 1     | 0.31 / 0.32 |  92.0  4.42 | 98, 65 | hỏng vì SOC từ khi pin mất 14%
-  Hall, không chỉnh 0            5%     0%   |  195/300 | 184/195 =  94.4% (90.1–97.2) H2 11 SOC 1    | 0.30 / 0.31 |  92.3  4.44 | 105, 78 | hỏng vì SOC từ khi pin mất 14%
-  H2 thật trừ H2 dự kiến khi biết (hoặc đo) đúng, các chuyến chưa hết H2: trung bình -1.6 g, phân vị 5 / 95%: -5.3 / +0.5 g
+  biết đúng                      5%     0%   |  209/300 | 209/209 = 100.0% (98.3–100.0)                | 0.35 / 0.35 |  91.1  4.39 | 91, 61
+  đo cả hai (shunt)              5%     0%   |  197/300 | 197/197 = 100.0% (98.1–100.0)                | 0.31 / 0.31 |  91.0  4.39 | 103, 68
+  chỉ đo pin                     5%     0%   |  294/300 | 261/294 =  88.8% (84.6–92.1) H2 33 SOC 9 V 6 | 0.27 / 0.31 |  91.0  4.39 | 6, 4 | hỏng vì SOC từ khi pin mất 13%
+  chỉ đo FC                      5%     0%   |  263/300 | 120/263 =  45.6% (39.5–51.9) SOC 143 V 4    | 0.21 / 0.22 |  88.6  4.29 | 37, 11 | hỏng vì SOC từ khi pin mất 7%
+  không đo, coi như mới          5%     0%   |  300/300 | 132/300 =  44.0% (38.3–49.8) SOC 168 V 4    | 0.21 / 0.23 |  88.5  4.30 | 0, 0 | hỏng vì SOC từ khi pin mất 8%
+  không đo, coi như già nhất     5%     0%   |    0/300 | 0/0 =   0.0% (0.0–97.5)                | nan / nan |  96.2  4.61 | 300, 217
+  Hall, chỉnh 0 trước bay        5%     0%   |  193/300 | 191/193 =  99.0% (96.3–99.9) H2 2 SOC 1     | 0.31 / 0.31 |  91.1  4.39 | 107, 75 | hỏng vì SOC từ khi pin mất 14%
+  Hall, không chỉnh 0            5%     0%   |  189/300 | 172/189 =  91.0% (86.0–94.7) H2 9 SOC 9     | 0.29 / 0.30 |  91.5  4.41 | 111, 76 | hỏng vì SOC từ khi pin mất 3%
+  H2 thật trừ H2 dự kiến khi biết (hoặc đo) đúng, các chuyến chưa hết H2: trung bình -2.2 g, phân vị 5 / 95%: -5.9 / -0.1 g

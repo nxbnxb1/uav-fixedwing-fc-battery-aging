@@ -3,11 +3,11 @@
 **Đã kết luận (v1.0, §8.6):** với hệ số danh nghĩa, pin mất tới 20% dung lượng vẫn cất và hạ cánh được từ −10 °C trở lên; mức mất cho phép ở −10 / −5 / 0 / 5 / 10 °C là 22 / 25 / 30 / 34 / 39%.
 
 **Vì sao sai** (phát hiện khi đọc bài 33, Waag 2013, [Wg13]):
-1. Hệ số n trong công thức Butler–Volmer đặt bằng 2 theo suy luận "hai điện cực, hệ số chuyển 0,5", trong khi các số đo dùng lúc đó không phân biệt được n từ 1 tới 4. Số đo ở 0 và 10 °C tới 4,25C trên cell 40 Ah cho n khoảng 4,6–5,2; n = 2 đoán sụt áp thiếu 21–35% khi lạnh.
-2. Điện trở lấy tăng 5% cho mỗi 1% dung lượng mất. Số đo trên cell LiPo 22 Ah là khoảng 8%, trên cell NMC 40 Ah là 13–23%.
+1. Hệ số n trong công thức Butler–Volmer đặt bằng 2 theo suy luận "hai điện cực, hệ số chuyển 0,5", trong khi các số đo dùng lúc đó không phân biệt được n từ 1 tới 4. Số đo ở 0 và 10 °C tới 4,25C trên cell 40 Ah cho n khoảng 4,6–5,2; n = 2 đoán sụt áp thiếu 21–35% khi lạnh. Bản v1.1 dùng n = 4.
+2. Điện trở lấy tăng 5% cho mỗi 1% dung lượng mất. Số đo trên cell LiPo 22 Ah là khoảng 9%, trên cell NMC 40 Ah là 13–23%.
 3. Bỏ qua việc điện trở tăng khi pin xuống dưới 50% SOC.
 
-**Kết quả thay thế (v1.1):** giới hạn tính theo điện trở đo được của pack: 15 / 18 / 22 / 26 / 30 mΩ ở −10 / −5 / 0 / 5 / 10 °C, ứng với khoảng 4 / 9 / 13 / 19 / 24% dung lượng mất nếu điện trở tăng 7,9% cho mỗi 1%.
+**Kết quả thay thế (v1.1):** giới hạn tính theo điện trở đo được của pack: 14 / 17 / 21 / 25 / 30 mΩ ở −10 / −5 / 0 / 5 / 10 °C (từ 3,0 V/cell), ứng với khoảng 3 / 6 / 10 / 13 / 18% dung lượng mất nếu điện trở cell tăng 9,2% cho mỗi 1%. Ngưỡng nên cho bay (3,10 V/cell) thấp hơn khoảng 4–5 mΩ.
 
 **Bài học:** khi số đo không phân biệt được một hệ số thì phải ghi rõ hệ số đó chưa biết và thử cả khoảng trong *kết luận*, không chỉ trong bảng độ nhạy; và tìm số đo ở đúng vùng làm việc (lạnh, dòng lớn, đã già) trước khi kết luận.
 

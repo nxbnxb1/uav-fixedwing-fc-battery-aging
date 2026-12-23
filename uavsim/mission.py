@@ -17,7 +17,7 @@ class Scenario:
     """Tham số kịch bản (không phải tham số mô hình): đổi theo nhiệm vụ cần nghiên cứu."""
     t_cruise: float = 3 * 3600.0   # s, 🟢 Q25 §2.4
     z_ground: float = 0.0          # m MSL của bãi cất cánh
-    h_cruise: float = 0.0          # m AGL; Q25 không nêu. Mọi kết quả v1.0 dùng 100 m (§1); 0 để tái tạo Q25
+    h_cruise: float = 0.0          # m AGL; Q25 không nêu. Mọi kết quả từ v1.0 dùng 100 m (§1); 0 để tái tạo Q25
     gamma_climb_deg: float = 3.0   # góc leo/hạ khi h_cruise > 0 (tham số kịch bản; Q25 không có pha leo)
     V_a: float = None              # m/s, mặc định V_cruise
     dT: float = 0.0                # K, ngày nóng/lạnh (🔵 tham số kịch bản, §7)

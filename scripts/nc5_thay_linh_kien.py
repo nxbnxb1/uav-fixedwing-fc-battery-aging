@@ -231,7 +231,13 @@ def main():
                 x10 = np.interp(10.0, [bt.P_mat(x)[1] for x in np.linspace(0, 2.1, 43)], np.linspace(0, 2.1, 43))
                 fc, pin = bt.X[:, None] >= x10, bt.S[None, :] >= 20.0
                 D = np.where(fc & pin, 3, np.where(fc, 2, np.where(pin, 1, 0)))
-                D = np.where(~bt.ok & (D == 0), np.where(bt.ok[:, :1].repeat(len(bt.S), 1), 1, 2), D)
+                # tới ngưỡng thì thay đúng linh kiện đó; nếu làm vậy mà vẫn chưa bay được nhiệm vụ thì thay thêm linh kiện kia
+                sau = {0: bt.ok, 1: bt.ok[:, :1].repeat(len(bt.S), 1), 2: bt.ok[:1, :].repeat(len(bt.X), 0), 3: np.ones_like(bt.ok)}
+                for d0, thu in ((0, (0, 1, 2, 3)), (1, (1, 3)), (2, (2, 3))):
+                    chon = np.full(D.shape, 3)
+                    for a in thu[::-1]:
+                        chon = np.where(sau[a], a, chon)
+                    D = np.where((np.where(fc & pin, 3, np.where(fc, 2, np.where(pin, 1, 0)))) == d0, chon, D)
                 ra(f"  ngưỡng thông dụng: FC sụt 10% điện áp ở dòng định mức (x = {x10:.2f}), pin mất 20%, hoặc khi hết bay được"); ta(bt, D, g0, ra)
                 if phan == "3":
                     for k in (1500.0, 3000.0, 8745.0):
