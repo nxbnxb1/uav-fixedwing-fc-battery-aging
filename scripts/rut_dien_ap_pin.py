@@ -75,11 +75,13 @@ def calce():
 def ls(u, d=0):
     kq = []
     while u:
-        for lan in range(4):
+        for lan in range(6):
             try:
-                j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60)); break
+                j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=90)); break
             except OSError as e:
                 print("thử lại", e)
+        else:
+            raise OSError("máy chủ OSF không trả lời")
         for x in j["data"]:
             a = x["attributes"]
             kq.append((a["materialized_path"], a.get("size"), x["links"].get("download")))
@@ -157,5 +159,37 @@ def xung():
     print(len(kq), "xung")
 
 
+def lihv():
+    """Melasta SLPBA842124HV 6,5 Ah, LCO/graphite dạng túi, điện áp cao 4,35 V, xả ở năm mức dòng tới khoảng 10C; doi:10.5281/zenodo.15553919 (CC BY 4.0)."""
+    subprocess.run([sys.executable, "-m", "pip", "-q", "install", "pyarrow", "pandas"], check=True)
+    import pandas as pd
+    f = "/tmp/lihv.parquet"
+    tai("https://zenodo.org/api/records/15553919/files/sintef__melasta-slpba842124hv-2024-10-23-15077312__rate-testing.bdf.parquet/content", f)
+    d = pd.read_parquet(f)
+    print(d.shape, list(d.columns)); print(d.head(3).to_string())
+    tim = lambda *n: next(c for c in d.columns if all(x in c.lower() for x in n))
+    t, V, I = (d[tim(k)].to_numpy(float) for k in ("test time", "voltage", "current"))
+    nhiet = [c for c in d.columns if "temperature" in c.lower()]
+    T = d[nhiet].mean(axis=1).to_numpy(float) if nhiet else np.full(len(t), np.nan)
+    if np.median(I[np.abs(I) > 0.05]) > 0 and V[np.argmax(np.abs(I))] < 4.0:
+        I = -I if I[np.argmax(np.abs(I))] > 0 else I                 # quy ước: xả âm
+    xa = I < -0.05
+    i = np.flatnonzero(np.diff(np.concatenate([[0], xa.astype(int), [0]])))
+    rows = []
+    for a, b in zip(i[::2], i[1::2]):
+        if t[b - 1] - t[a] < 60:
+            continue
+        x, v, c = t[a:b] - t[a], V[a:b], -I[a:b]
+        Ah = np.concatenate([[0], np.cumsum(0.5 * (c[1:] + c[:-1]) * np.diff(x) / 3600)])
+        q = lambda s: float(np.interp(s, x, v)) if s < x[-1] else np.nan
+        print(f"xả {np.median(c):.2f} A, {x[-1]:.0f} s, {Ah[-1]:.3f} Ah, V trước {V[max(a - 1, 0)]:.4f}, sau 1/5/10/30/60/120 s " + " ".join(f"{q(s):.4f}" for s in (1, 5, 10, 30, 60, 120)) + f", T {T[a]:.1f} → {T[b - 1]:.1f}")
+        g = np.arange(0, 1.0001, 0.02) * 6.5
+        rows.append([f"{np.median(c):.3f}", f"{Ah[-1]:.4f}", f"{V[max(a - 1, 0)]:.4f}", f"{T[a]:.1f}", f"{T[b - 1]:.1f}"] + [f"{q(s):.4f}" for s in (1, 5, 10, 30, 60, 120)] + [f"{np.interp(y, Ah, v):.4f}" if y <= Ah[-1] else "" for y in g])
+    with open(os.path.join(OUT, "dien_ap_pin_lihv.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["I_A", "Q_Ah", "V_truoc", "T_dau", "T_cuoi", "V_1s", "V_5s", "V_10s", "V_30s", "V_60s", "V_120s"] + [f"V_Ah_{y:.2f}" for y in np.arange(0, 1.0001, 0.02) * 6.5])
+        w.writerows(rows)
+
+
 if __name__ == "__main__":
-    {"calce": calce, "xung": xung}[sys.argv[1]]()
+    {"calce": calce, "xung": xung, "lihv": lihv}[sys.argv[1]]()
