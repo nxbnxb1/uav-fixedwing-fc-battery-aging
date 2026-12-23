@@ -102,6 +102,9 @@ def main():
                 rk = sorted(((abs(spearmanr(X[:, j], z)[0]), spearmanr(X[:, j], z)[0], k) for j, k in enumerate(K)), reverse=True)
                 q = np.quantile(z, (0.1, 0.5, 0.9))
                 ra(f"   {b:16s} {T:4.0f} °C: {so(q[0]):>6s} / {so(q[1]):>6s} / {so(q[2]):>6s} | pin mới không đạt {100 * (z < 0).mean():3.0f}% | quyết định nhất: " + ", ".join(f"{k} ({r:+.2f})" for _, r, k in rk[:3]))
+        for T in Ts:                                          # so từng cặp cùng bộ hệ số, không chỉ so phân vị
+            zl, zs = (np.array([kq[(tuple(zip(K, map(float, x))), T, b, 3.0, None)] for x in X]) for b in ("bay luôn", "siêu tụ"))
+            ra(f"   {T:.0f} °C: siêu tụ cho phép pin già hơn bay luôn (từ 1 điểm % trở lên) ở {100 * (zs > zl + 1).mean():.0f}% số bộ, kém hơn ở {100 * (zs < zl - 1).mean():.0f}%, còn lại ngang nhau")
     else:
         ra("Siêu tụ 10S, giới hạn dòng tốt nhất cho từng ô (dò " + ", ".join(f"{c:g}" for c in LUOI_C) + "C): % dung lượng pin mất lớn nhất còn giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT[:6]) + " °C")
         ra("   bay luôn, không siêu tụ                         " + "  ".join(f"{so(x):>6s}" for x in chay_song_song(cho_phep, [((), T, "bay luôn", 3.0, None) for T in TT[:6]])))
