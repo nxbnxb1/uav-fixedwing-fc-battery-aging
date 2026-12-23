@@ -6,7 +6,7 @@ from .params import R_GAS
 
 # 🟡 Điện áp hở mạch mỗi cell LiHV theo SOC 0; 0,05; …; 1. Rút từ đường xả 0,7C–2C ở 45 và 60 °C của cell LCO/graphite dạng túi 4,4 V
 # ([Di18], CALCE), ngoại suy về dòng 0, cắt ở mức sạc 4,35 V: scripts/khop_dien_ap_pin.py → ket_qua/khop_dien_ap_pin.txt
-OCV_LIHV = (3.300, 3.640, 3.690, 3.708, 3.722, 3.738, 3.754, 3.773, 3.797, 3.822, 3.851, 3.883, 3.918, 3.958, 4.001, 4.048, 4.100, 4.157, 4.217, 4.278, 4.340)
+OCV_LIHV = (3.300, 3.561, 3.710, 3.726, 3.736, 3.745, 3.757, 3.773, 3.792, 3.817, 3.846, 3.879, 3.916, 3.957, 4.001, 4.051, 4.105, 4.163, 4.223, 4.282, 4.344)
 
 
 def v_oc_cell(soc, loai="LiHV"):

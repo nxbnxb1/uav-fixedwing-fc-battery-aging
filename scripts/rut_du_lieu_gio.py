@@ -5,7 +5,8 @@ BLUECAT5: Bailey et al. (2020), doi:10.5281/zenodo.3701845 (CC BY 4.0); mô tả
           không lấy máy leo xoắn tới 900 m (gió đổi theo độ cao và sai số theo hướng bay lẫn vào phần rối), 200 Hz.
 Cách xử lý (v1.0):
  - lấy đoạn bay ổn định cao trên 45 m; RAAVEN có cờ chất lượng gió, BLUECAT5 không có cờ nên lọc theo giới hạn giá trị;
- - bỏ trung bình trượt 300 s trên cả đoạn bay liên tục, rồi mới cắt lấy các đoạn BAY THẲNG dài từ 40 s (bỏ lúc vòng, khi đó đầu đo sai theo hướng bay);
+ - bỏ trung bình trượt 300 s trên cả đoạn bay liên tục; với BLUECAT5 chỉ giữ các đoạn BAY THẲNG từ 40 s; RAAVEN phần lớn bay vòng rộng nên
+   giữ cả lúc vòng, dựa vào cờ chất lượng gió của tác giả (hạn chế: sai số theo hướng bay có thể còn sót);
  - chiếu phần rối lên hướng gió trung bình tại chỗ: u dọc gió, v ngang gió, w đứng (dương = đi lên);
  - đổi thời gian thành quãng đường qua không khí (rối đông cứng của Taylor), mẫu mỗi 2,1 m (10 Hz ở 21 m/s).
 Mỗi chuyến đo giữ riêng, không nối các chuyến với nhau. Ghép thành chuỗi dài cho mô phỏng: uavsim/gio.py ghep_gio.
@@ -73,7 +74,8 @@ def raaven(b):
     e, n, w, tas = g("eastward_wind"), g("northward_wind"), g("vertical_wind"), g("TAS")
     fs = g("Flight_State")                                       # trăm: 1 = đang bay; chục: 1 = bay bằng; đơn vị: 0 = thẳng, 1 = vòng
     ok = (g("wind_flag") == 0) & (fs // 100 == 1) & ((fs % 100) // 10 == 1) & (g("alt") - 180 > 45) & np.isfinite(e + n + w + tas)   # mặt hồ Michigan khoảng 177 m
-    return xu_ly(*(np.nan_to_num(y) for y in (e, n, w, tas)), ok, ok & (fs % 10 == 0), 0.1), f"bay bằng {ok.sum() / 600:.0f} phút, trong đó thẳng {(ok & (fs % 10 == 0)).sum() / 600:.0f}"
+    # máy này phần lớn bay vòng rộng (chỉ 0–28 phút thẳng mỗi chuyến, đoạn thẳng rất ngắn), nên giữ cả lúc vòng; cờ wind_flag của tác giả đã loại mẫu gió xấu
+    return xu_ly(*(np.nan_to_num(y) for y in (e, n, w, tas)), ok, ok, 0.1), f"bay bằng {ok.sum() / 600:.0f} phút, trong đó thẳng {(ok & (fs % 10 == 0)).sum() / 600:.0f}"
 
 
 def bct5(b):
@@ -114,7 +116,7 @@ def main():
     ten = sys.argv[1]
     rec, loc, ham = {"RAAVEN": (5142491, ("RAAVEN",), raaven), "BLUECAT5": (3923056, ("BCT5B",), bct5)}[ten]
     F = tep(rec, loc); K = sorted(F)
-    ra(f"{ten}: {len(K)} file; đoạn bay thẳng dài từ {DAI_MIN:.0f} s")
+    ra(f"{ten}: {len(K)} file; đoạn dài từ {DAI_MIN:.0f} s")
     ra(f"  {'chuyến':22s} phút đoạn  σ_u   σ_v   σ_w  max|w| bước lớn nhất  L_u(m) L_w(m) corr(u,w)  u20 tương đương (kt, từ σ_w/0,1)")
     luu = {}
     with ThreadPoolExecutor(5) as ex:
@@ -126,7 +128,7 @@ def main():
                 ra(f"  {k}: lỗi {x!r}"[:300]); continue
             phut = sum(d.shape[1] for d in D) * DT / 60
             if phut < 5:
-                ra(f"  {nhan:22s} bỏ: chỉ {phut:.1f} phút bay thẳng ({ghi})"); continue
+                ra(f"  {nhan:22s} bỏ: chỉ {phut:.1f} phút dùng được ({ghi})"); continue
             A = np.concatenate(D, axis=1)
             for i, d in enumerate(D):
                 luu[f"{nhan}|{i}"] = np.clip(np.round(100 * d), -32000, 32000).astype(np.int16)

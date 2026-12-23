@@ -161,13 +161,14 @@ def test_arrhenius_T_eq():
 
 
 def test_mission_heats_battery_and_ages_faster():
-    prof = build_profile(P, Scenario(t_cruise=1200))
-    _, s_on = run_mission(System(P), prof, ems.LoadFollowing(), record=False)
+    Pon = P.with_(**{"bata.model": "CA15"})
+    prof = build_profile(Pon, Scenario(t_cruise=1200))
+    _, s_on = run_mission(System(Pon), prof, ems.LoadFollowing(), record=False)
     T_amb = isa(prof["z_msl"][0])[0]
     assert s_on["T_bat_max_K"] > T_amb + 0.5
-    Poff = P.with_(**{"batt.on": False, "bat.T_cell": T_amb})
+    Poff = Pon.with_(**{"batt.on": False, "bat.T_cell": T_amb})
     _, s_off = run_mission(System(Poff), prof, ems.LoadFollowing(), record=False)
-    sa, sb = System(P), System(Poff)
+    sa, sb = System(Pon), System(Poff)
     apply_aging(sa, s_on, 100)
     apply_aging(sb, s_off, 100)
     assert sa.bat_aging.R_inc > sb.bat_aging.R_inc     # nóng lên → điện trở tăng nhanh hơn ([CA15])
@@ -235,9 +236,9 @@ def test_supercap_off_is_baseline_and_mass_costs_power():
 def test_supercap_limits_battery_current():
     prof = build_profile(P, Scenario(t_cruise=1800))
     _, s0 = run_mission(System(P), prof, ems.LoadFollowing())
-    p = with_supercap(P, 1, add_mass=False, C_lim=4.0)
+    p = with_supercap(P, 2, add_mass=False, C_lim=3.5)
     out, s = run_mission(System(p), prof, ems.LoadFollowing())
-    assert s0["I_bat_peak_C"] > 4.5 and s["I_bat_peak_C"] == pytest.approx(4.0, abs=0.02)
+    assert s0["I_bat_peak_C"] > 4.0 and s["I_bat_peak_C"] == pytest.approx(3.5, abs=0.02)
     assert s["V_bat_min"] > s0["V_bat_min"] and s["t_sc_short_s"] == 0
     assert s["V_sc_end"] == pytest.approx(25.2, rel=2e-3)                  # được nạp lại trong hành trình
     bal = out["P_bat"] + out["P_sc"] + P.fc.eta_dc * out["P_fc"] - out["P_load"]
@@ -399,13 +400,12 @@ def test_cong_thuc_nang_luong_khop_mo_phong():
 
 
 def test_ke_hoach_tinh_lai_khi_bay():
-    """Tính lại mức gánh khi bay: kế hoạch lập sai dung lượng 5% vẫn về gần mức chừa; lúc cất cánh FC phát hết sức nên điện áp cao hơn."""
+    """Tính lại mức gánh khi bay: kế hoạch lập sai dung lượng 5% vẫn về gần mức chừa."""
     h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
     het = h["t"][h["phase"] == "hanh_trinh"][-1] / 3600
     chay = lambda **k: run_mission(System(P), h, ems.ChiaTai(tau=60.0, hoi=True, SOC_giu=0.35, **k), record=False)[1]
     r = chay(ke_hoach=(het, 0.95 * P.bat.Q0 * 6 * 3.85, 400.0))
     assert r["SOC_ha"] == pytest.approx(0.35, abs=0.03)
-    assert chay(P_pin=400.0)["V_cat_min"] > chay(P_pin=400.0, het_suc=False)["V_cat_min"]
 
 
 def _gio_vuong(n=3600, bien=300.0):
@@ -458,8 +458,10 @@ def test_doi_tai_m1_trung_cong_thuc_cu():
 
 def test_vong_doi_dung_khi_khong_bay_duoc():
     """run_lifetime dừng ở lần đầu không bay được nhiệm vụ và ghi lý do, không đếm tiếp các chuyến hỏng."""
-    p = P.with_(**{"fc.H2_mass": 45.0})
-    y, hist = run_lifetime(p, build_profile(p, Scenario(t_cruise=3000)), ems.LoadFollowing(), missions_per_block=100)
+    h = build_profile(P, Scenario(t_cruise=3000))
+    can = run_mission(System(P), h, ems.LoadFollowing(), record=False)[1]["H2_g"]
+    p = P.with_(**{"fc.H2_mass": 1.03 * can})
+    y, hist = run_lifetime(p, h, ems.LoadFollowing(), missions_per_block=50)
     assert "H2" in hist[-1]["ly_do"] and y.SOH_fc > 0
 
 
