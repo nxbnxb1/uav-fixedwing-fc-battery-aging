@@ -4,7 +4,7 @@
 - **Sụt áp pin kiểm bằng số đo độc lập** trên cell 40 Ah mới và già ([Wg13]): n = 4 thay cho 2; tách phần dây nối không già; điện trở tăng khi pin gần cạn (§5.3).
 - **Điện trở pin tăng theo tuổi nhanh hơn** (7,9% cho mỗi 1% dung lượng mất, khoảng 3,3–23%), và giới hạn hạ cánh tính theo **điện trở đo được** thay cho dung lượng (§6.3, §8.6).
 - Trước mỗi chuyến đoán điện áp cất và hạ cánh từ điện trở pin (§5.5, §8.8).
-- Hại do đổi tải: thêm hai mức đo khác, tới 150 lần số danh nghĩa (§6.1, §8.4).
+- Hại do đổi tải: thêm hai phép đo khác, gấp 3–7 lần và tới khoảng 110 lần số danh nghĩa (§6.1, §8.4).
 
 ***v1.0** (cùng ngày): rà soát toàn bộ mô hình, sửa lõi mô phỏng và chạy lại mọi kết quả.* Thay đổi chính:
 - Pin: đường điện áp hở mạch đo trên cell LiHV cùng loại; sụt áp theo Butler–Volmer thay cho tỉ lệ thuận với dòng (§5.2, §5.3); lần sạc lại dưới đất được tính vào số chu kỳ (§6.3).
@@ -111,7 +111,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 
 - **Kiểm chứng độc lập:** C_D0 ≈ 0,045–0,055. Đây là dải nhóm chọn quanh [We24] và UAV 1 của [11], không phải khoảng do [11] đưa ra.
   - [We24] Table 2: C_D0 = 0,050 đo trong hầm gió cho UAV cánh bằng 5,5 kg.
-  - [Ti24] Table 1: UAV cánh bằng lai fuel cell + pin 25 kg, AR 13,67, dùng C_D0 = 0,05 và hiệu suất hệ đẩy 0,6 (bài không nêu nguồn). Hai số này trùng với cặp danh nghĩa ở đây.
+  - [Ti24] Table 1: UAV cánh bằng lai fuel cell + pin 25 kg, AR 13,67, dùng C_D0 = 0,05 và hiệu suất hệ đẩy 0,6, gần với cặp danh nghĩa ở đây. Chỉ là đối chiếu, không phải kiểm chứng, vì bài không nêu cách xác định hai số này.
   - [Re22] Table 4.3: khung VTOL (boom + rotor dừng) cộng thêm ΔC_D ≈ 0,005–0,01 so với máy bay sạch.
   - [11] Table 3 (CFD toàn cấu hình, 10 UAV cánh bằng 25–630 kg, có càng và turret): C_D0 = 0,030–0,062, trung bình khoảng 0,043. UAV 1 có cỡ gần nhất (25 kg, S = 1 m², AR 10,9, Re 0,5·10⁶): **C_D0 = 0,052–0,053**. Càng và turret chiếm 36–60% lực cản ký sinh trong [11] (trung bình 47%); chưa rõ EV-350 có mang hai bộ phận này không, nên đây chỉ là đối chiếu về bậc độ lớn. Bài không có cấu hình VTOL và không cho e hay η, nên hai siêu tham số giữ nguyên.
   - Các ô có η_tot = 0,70 và ô η_tot = 0,65, e = 0,77 vượt dải đã chọn. Do đó η_tot gần 0,60–0,65 nhất quán hơn với [We24] và UAV 1. Riêng [11] không loại được η_tot = 0,70, vì 0,058 và 0,062 vẫn nằm trong khoảng 0,030–0,062 của bài.
@@ -461,12 +461,14 @@ Trong đó ΔV_cell là mức sụt ở **tải trung bình** (3/7–5/7 dòng l
   - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (667 lần nếu dùng 0,04185 của [Hu20]; code dùng giá trị này vì truy được về [7]) (🟡 tính từ hai công thức trên).
   - Nhận xét (🟡): stack của [7] có công suất 100 W/cell, nên một chu kỳ của [7] ứng với 0,2 kW mỗi cell, tức khoảng 2,1 µV cho mỗi kW/cell. Hệ số của [Hu20] nhỏ hơn mức này khoảng 50 lần, nên cách quy đổi theo kW **không nhất quán** với chính [7]. Con số 50 chỉ là cỡ độ lớn (khoảng 36–71 lần), vì định mức in trong [7] §2 không khớp nhau: 10 kW ở 100 A với 100 cell cần 1,0 V/cell, trong khi Fig. 3 cho khoảng 0,7 V/cell và Fig. 1 cho dòng tải cao khoảng 200 A, tức khoảng 70–140 W/cell.
   - Vì hai đầu khoảng chênh nhau gần 3 bậc độ lớn, phải quét **theo thang logarit**.
-- **Đầu trên, đo trên stack hở catốt với tải kiểu drone** (🟡 tự tính từ [Yo24] Fig. 1): **khoảng 5–8 µV cho mỗi chu kỳ đầy đủ**, gấp 12–20 lần [7].
-  - Hai stack Horizon 12 W cùng bật/tắt; một stack chạy tải không đổi, một stack đổi tải 36 lần (18 chu kỳ 0,71 ↔ 0,56 V/cell, giữ mỗi mức 2 s) trong mỗi lần bật. Từ lần 200 tới lần 1000, ở 0,18 A/cm², stack đầu mất khoảng 30 µV/cell mỗi lần bật/tắt, stack sau khoảng 93.
-  - Phần chênh 63 µV chia cho 18 chu kỳ là 3,5 µV; mỗi chu kỳ đổi khoảng 10 W khi mới và 6 W khi già, trên 12 W định mức, nên quy ra 5 µV cho một chu kỳ đầy đủ. Tính theo số lần tới khi mất 40% hiệu năng (1800 so với 1000) thì được 5–8 µV.
-  - Giả thiết: phần già do bật/tắt ở hai stack bằng nhau. Mỗi kiểu chỉ một stack.
-- **Đầu bi quan, chu kỳ chậm** (🟡 tự tính từ [Ph19]): **khoảng 64 µV cho mỗi chu kỳ đầy đủ**, gấp 150 lần [7]. Stack 5 cell làm mát bằng nước, chu kỳ 2,4 giờ; tăng từ 1 lên 10 chu kỳ mỗi ngày làm tốc độ già gấp đôi ở ba cell tốt. Cùng bài: tăng biên độ gấp đôi **không** làm hại thêm, tức hại có thể tính theo số lần đổi chứ không theo biên độ. Mỗi kiểu tải một stack, và hai cell gần cửa vào khí già nhanh gấp 4–5 lần ba cell còn lại, nên số này rất thô.
-- **Vì sao danh nghĩa vẫn là 0,4185:** đây là số duy nhất được bài gốc đo và in thẳng ra cho phép đổi tải, và là số nhỏ, tức **bất lợi cho kết luận của đề tài** (đổi tải càng hại thì cách giữ công suất không đổi càng hơn bám tải). Ba mức 0 / ×20 / ×150 được thử riêng ở §8.4.
+- **Đo trên stack hở catốt với tải kiểu drone** (🟡 tự tính từ [Yo24] Fig. 1): **khoảng 1,4–3 µV cho mỗi chu kỳ đầy đủ**, gấp 3–7 lần [7].
+  - Hai stack Horizon 12 W cùng bật/tắt; một stack chạy tải không đổi, một stack đổi tải 36 chu kỳ 0,71 ↔ 0,56 V/cell (giữ mỗi mức 2 s) trong mỗi lần bật. Bài chỉ viết "36 load change"; 36 chu kỳ là suy từ thời gian thử in trong bài (83 h cho 1000 lần, tức 299 s mỗi lần), còn 18 chu kỳ thì chỉ hết 222 s.
+  - Từ lần 200 tới lần 1000, ở 0,18 A/cm², stack đầu mất 29 µV/cell mỗi lần bật/tắt, stack sau 95. Phần chênh 66 µV chia cho 36 chu kỳ là 1,8 µV; mỗi chu kỳ đổi khoảng 10 W khi mới và 6 W khi già, trên 12 W định mức, nên quy ra 2,7 µV cho một chu kỳ đầy đủ. Đổi khoảng tính từ lần 200–400 tới 200–1000 thì được 1,4–3 µV.
+  - Giả thiết: phần già do bật/tắt ở hai stack bằng nhau. Mỗi kiểu chỉ một stack, và số đo của stack tải không đổi dao động mạnh (lần 800 thấp hơn lần 1000).
+- **Cận trên thô, chu kỳ chậm** (🟡 tự tính từ [Ph19]): **khoảng 46 µV cho mỗi chu kỳ đầy đủ**, gấp 110 lần [7]. Stack 5 cell làm mát bằng chất lỏng, chu kỳ 2,4 giờ, mỗi chu kỳ có một lần về không tải (điện áp hở mạch, tự nó cũng làm hại); tăng từ 1 lên 10 chu kỳ mỗi ngày làm tốc độ già gấp đôi ở ba cell tốt.
+  - Số này rất yếu: mỗi kiểu tải một stack; hai cell gần cửa vào khí già nhanh gấp 4–5 lần ba cell còn lại; độ ẩm khí đo được cũng khác nhau (khoảng 80% so với 96%); và áp đúng phép trừ đó cho kiểu tải thứ ba (cũng 10 chu kỳ mỗi ngày, biên độ gấp đôi) thì phần hại do chu kỳ ra bằng 0 hoặc âm.
+  - Tác giả kết luận tăng biên độ không làm hại thêm, nhưng chỉ so ở dòng thấp; ở 0,5–0,7 A/cm² tốc độ già của kiểu biên độ lớn cao hơn. Chưa đủ để nói hại tính theo số lần hay theo biên độ.
+- **Vì sao danh nghĩa vẫn là 0,4185:** đây là số duy nhất được bài gốc đo và in thẳng ra cho phép đổi tải, và là số nhỏ, tức **bất lợi cho kết luận của đề tài** (đổi tải càng hại thì cách giữ công suất không đổi càng hơn bám tải). Các mức gần 0, ×7 và ×110 được thử riêng ở §8.4.
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
 
 **Bổ sung cho stack hở catốt (hiệu chỉnh lại ở v1.0), từ các bài 20, 21, 22, 23, 25 đã đọc toàn văn:**
@@ -765,6 +767,7 @@ Muốn giữ từ 3,2 V/cell thì khi bay luôn chỉ còn 8 / 10 / 13 / 16 / 20
 | Chạm giới hạn trước khi mất 20% dung lượng | 100% số bộ | 95% số bộ | 78% số bộ |
 
   "Không" nghĩa là pack mới đã quá giới hạn: ở −5 °C điều này xảy ra ở 56% số bộ, nên **dưới 0 °C không nên bay nếu không giữ ấm hoặc bọc cách nhiệt cho pin, kể cả pin mới**. Hệ số quyết định là n và tỉ phần chuyển điện tích, tức dạng của sụt áp; hai hệ số này đã kiểm được trên cell mới và già khác loại (§5.3) nhưng chưa trên đúng pack.
+- **Khi chưa đo được dạng sụt áp của đúng pack thì nên dùng phân vị 10%** làm ngưỡng cho bay: 29 mΩ ở 15 °C, 20 mΩ ở 5 °C, 13 mΩ ở −5 °C.
 - **Giữ ấm pin bằng khí thải của fuel cell là cách rẻ nhất về khối lượng** (kịch bản, chưa thử thật). Ba stack bỏ đi khoảng 700 W nhiệt khi hành trình; nếu dẫn một phần khí thải qua khoang pin để không khí quanh pin ấm hơn ngoài trời 10 °C thì pin chỉ nhận vào khoảng 8–17 W (h = 8–18 W/(m²·K)). Khi đó điện trở cho phép tăng 6–11 mΩ; ấm hơn nữa thì không thêm được vì lúc cất cánh pin vẫn lạnh, trừ khi sấy trước. Nếu pin nằm chỗ thoáng gió hơn (h = 18) thì con số trong bảng chỉ giảm 1–3 mΩ. Chưa tính: ngày nóng phải chuyển hướng luồng khí này để pin không già nhanh, độ ẩm của khí thải, khối lượng ống dẫn. Dùng nhiệt thải fuel cell trên UAV đã được tính cho việc sấy khí nạp của chính fuel cell ([Ja25]); chưa thấy bài nào dùng cho pin, nhưng chưa tìm kỹ.
 - **Chỉ sấy trước khi bay** thì giúp thêm 2–4 mΩ, vì pin nguội lại trong 2 giờ; pin nằm chỗ thoáng gió (h = 18) thì gần như không được gì. Muốn giữ được tới lúc hạ cánh thì phải bọc cách nhiệt hoặc giữ ấm.
 - **Siêu tụ chỉ giúp một ít, và phải trả giá bằng H₂.** Giới hạn dòng được dò tốt nhất cho từng ô, siêu tụ được nạp đầy lại trong hành trình:
@@ -901,7 +904,7 @@ Trong ngoặc: phân vị 5 và 95%.
 | # | Mục | Vì sao quan trọng | Cách giải quyết |
 |---|---|---|---|
 | 1 | Điện trở của pack Tattu 6S 32 Ah lúc mới và khi già | Quyết định pin còn hạ cánh được không và bao lâu phải thay (§8.6, §8.7). Dạng phụ thuộc dòng và nhiệt độ đã kiểm được bằng [Wg13]; còn thiếu trị số của chính pack này và tốc độ tăng theo tuổi | Đo xung 10 s dưới đất khi mới và vài tháng một lần; hoặc đọc điện áp và dòng lúc hạ cánh trong log bay |
-| 2 | Hại do đổi tải của stack hở catốt | Quyết định HS hơn bám tải bao nhiêu tiền (§8.4, §8.10). Ba phép đo cho 0,42 / 5–8 / 64 µV mỗi chu kỳ đầy đủ ([7], [Yo24], [Ph19]), chênh 150 lần | Thử nhiều stack hở catốt với biên độ và tốc độ như gió giật thật |
+| 2 | Hại do đổi tải của stack hở catốt | Quyết định HS hơn bám tải bao nhiêu tiền (§8.4, §8.10). Ba phép đo cho 0,42 / 1,4–3 / khoảng 46 µV mỗi chu kỳ đầy đủ ([7], [Yo24], [Ph19]), chênh khoảng 110 lần | Thử nhiều stack hở catốt với biên độ và tốc độ như gió giật thật |
 | 3 | Fuel cell già hơn mức mất 30% công suất | Lịch thay dừng ở đây vì hết số đo, không phải vì máy bay (§8.7) | Số đo dài hơn 4,5 năm hoặc 5000 h |
 | 4 | Fuel cell vừa bay vừa cất: hai phần già có cộng được không, có hồi lại không | Bộ hệ số `chuan` và `chay_gia_nhanh` cho chi phí khác nhau 5%, `vua_ra_kho` khác 24% | Số đo giữa kỳ trên stack dùng đều |
 | 5 | Hỏng đột ngột của stack già (thủng màng, đảo cực) | Dùng fuel cell lâu hơn thì nguy cơ này tăng, chi phí chưa tính (§8.7) | Số liệu độ tin cậy theo tuổi |

@@ -131,7 +131,7 @@ class FCAging:
     v_low: float = 8.662        # µV/h, 🟢 [7] Table 1
     v_mid: float = 3.5          # µV/h, 🔵 1–6, [De24] Table 3.1
     v_high: float = 10.00       # µV/h, 🟢 [7] Table 1
-    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1. 🔵 stack hở catốt, tải kiểu drone: khoảng 5–8 ([Yo24]); chu kỳ chậm 2,4 h: khoảng 64 ([Ph19]); mo_hinh §6.1
+    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1. 🔵 stack hở catốt, tải kiểu drone: khoảng 1,4–3 ([Yo24]); chu kỳ chậm 2,4 h: khoảng 46, cận trên thô ([Ph19]); mo_hinh §6.1
     chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [14] Eq. 21)
     v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
     low_frac: float = 0.2       # 🟢 [Hu20] Table II

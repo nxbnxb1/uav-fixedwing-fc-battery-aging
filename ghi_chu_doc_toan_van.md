@@ -599,7 +599,8 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Stack Horizon FCS-C12, 13 cell, 12 W, 7 cm², hở catốt. Mỗi chu kỳ: cấp H₂ 30 s, chạy, tắt 2 phút không purge N₂, đầu ra để hở.
 - Chạy dòng không đổi 5 phút (CC): tăng 32% sau 200 lần (hoạt hoá), giảm hơn 40% sau 1800 lần. Đổi tải kiểu drone (LC, 36 lần mỗi chu kỳ): giảm hơn 40% sau 1000 lần.
 - Cell đầu và cuối, và nửa MEA phía ra của H₂, hỏng nặng nhất; nguyên nhân là ăn mòn carbon do mặt tiếp xúc H₂/không khí khi bật/tắt, cộng với hạt Pt lớn lên do đổi tải.
-- Số µV mỗi lần bật/tắt (82–123 với CC, 96 với LC) là **tự tính** từ Fig. 1 ở khoảng 0,18 A/cm², không phải số trong bài.
+- Số µV mỗi lần bật/tắt (82–123 với CC, 95 với LC) là **tự tính** từ Fig. 1 ở khoảng 0,18 A/cm², không phải số trong bài.
+- Tính lại 23/12/2026: "36 load change" khớp với 36 chu kỳ đủ hai mức (83 h cho 1000 lần), nên hại do đổi tải khoảng 1,8 µV mỗi chu kỳ, 1,4–3 µV cho một chu kỳ đầy đủ (mo_hinh §6.1). Fig. S1, S2 nằm trong phụ lục chưa đọc nên chưa chốt tuyệt đối.
 
 ### 24 [Ko10] Kötz, Ruch, Cericola 2010, *J. Power Sources* 195:923
 - BCAP0350 (đời định mức 2,5 V), giữ điện áp không đổi. Thời gian tới khi mất 20% điện dung (Fig. 9): 2,5 V/70 °C khoảng 2500 h (phần chữ ghi khoảng 1600 h); 2,5 V/85 °C khoảng 400 h; 3,0 V/70 °C khoảng 150 h; 3,3 V/30 °C khoảng 180 h. Điểm 2,5 V/30 °C là tác giả ngoại suy.
@@ -704,18 +705,22 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - UAV cánh bằng lai fuel cell + pin 25 kg, sải 6,15 m, cánh 2,76 m². Table 1: **C_D0 = 0,05, hiệu suất hệ đẩy 0,6** (không nêu nguồn). Pin 22,2 V 6 Ah, 0,04 Ω; SOC đầu 95%; bộ DC/DC 0,9 (Table 2).
 - Chiến lược phân tầng: tầng ngoài tối ưu lồi trước cho cả nhiệm vụ, cho ra **đường SOC tham chiếu** và công suất cần; tầng trong là MPC bám theo, tầm dự báo do mạng nơ-ron mờ chỉnh. Mục tiêu: H₂ cộng H₂ quy đổi từ pin.
 - **Đường SOC tham chiếu giảm gần như đều** từ 95% xuống 61,4% (Fig. 4a). Nhiệm vụ khoảng 8 km, 11 phút.
-- Mô phỏng: H₂ 5,2 g so với 6,5 (MPC phi tuyến) và 8,4 g (luật mờ). Nhưng SOC cuối khác nhau (62,5 / 68,6 / 72,6%), nên một phần mức tiết kiệm là do dùng pin nhiều hơn; bài không quy đổi. Thử phần cứng trong vòng lặp dùng nguồn điện giả lập, không có stack hay pin thật.
-- **Không có:** lão hoá (chữ "quản lý sức khoẻ pin" chỉ là giới hạn SOC), gió, mức pin chừa cho hạ cánh, đo mức già, thay linh kiện; OCV và điện trở pin không đổi.
-- **Dùng:** (1) trải đều phần pin trên UAV cánh bằng fuel cell + pin đã có người làm, không phải đóng góp của đề tài; (2) C_D0 và hiệu suất đẩy trùng với giá trị suy ra độc lập ở mo_hinh §3 (0,049 và 0,60).
+- Mô phỏng: H₂ 5,2 g so với 6,5 (MPC phi tuyến) và 7,4 g (luật mờ; chữ trong bài in 8,4 g, không khớp Table 3, Fig. 8 và mức tiết kiệm 29,7% của chính bài). Nhưng SOC cuối khác nhau (62,5 / 68,6 / 72,6%), nên một phần mức tiết kiệm là do dùng pin nhiều hơn; bài không quy đổi. Thử phần cứng trong vòng lặp dùng nguồn điện giả lập, không có stack hay pin thật.
+- **Không có:** lão hoá (chữ "quản lý sức khoẻ pin" chỉ là giới hạn SOC), gió, mức pin chừa cho hạ cánh, đo mức già, thay linh kiện. OCV và điện trở pin coi là không đổi trong lớp tối ưu (mô phỏng dùng mô hình pin của Simscape).
+- **Dùng:** (1) trải đều phần pin trên UAV cánh bằng fuel cell + pin đã có người làm, không phải đóng góp của đề tài; (2) cặp C_D0 = 0,05 và hiệu suất 0,6 gần với cặp danh nghĩa ở mo_hinh §3 (0,049 và 0,60); chỉ là đối chiếu, vì bài không nêu cách xác định.
 
 ### 31 [Ph19] Pahon, Jemei, Yousfi Steiner, Hissel 2019, *IEEE VPPC*, doi:10.1109/VPPC46532.2019.8952418 — đọc trọn (4 trang)
-- Ba stack 5 cell, 100 cm², làm mát bằng nước, khí ẩm 100%, 60–65 °C. Mỗi kiểu tải chỉ một stack.
-  - Kiểu 1: 0,15 / 0,25 / 0,35 A/cm², **1 chu kỳ mỗi ngày**, 2155 h: 14,3 µV/cell/h (đo ở 0,25 A/cm²).
-  - Kiểu 2: cùng mức tải, **10 chu kỳ mỗi ngày**, 1630 h: cell 1–3 trung bình 28,8 µV/h; cell 4 và 5 (gần cửa vào khí và nước) 109 và 132 µV/h.
+- Ba stack 5 cell, 100 cm², làm mát bằng chất lỏng (bài chỉ ghi "coolant"), 60–65 °C. Mỗi kiểu tải chỉ một stack. Mỗi chu kỳ gồm các mức thấp / vừa / cao và **một lần về không tải** (Fig. 1, 5).
+  - Kiểu 1: 0,15 / 0,25 / 0,35 A/cm², **1 chu kỳ mỗi ngày**, 2155 h; 14,3 µV/cell/h ở 0,25 A/cm², tính trên 1537 h chạy ở 65 °C.
+  - Kiểu 2: cùng mức tải, **10 chu kỳ mỗi ngày**, 1630 h: cell 1–3 trung bình 28,8 µV/h; cell 4 và 5 (gần cửa vào khí và chất làm mát) 109 và 132 µV/h; cả năm cell 65,5.
   - Kiểu 3: biên độ gấp đôi (0,3 / 0,5 / 0,7), 10 chu kỳ mỗi ngày, 570 h: ở 0,3 A/cm² cell 1–3 chỉ 0–21 µV/h, cell 4–5 là 75–116; ở 0,7 A/cm² cell 4–5 tới 459 µV/h.
-- Kết luận của tác giả: số chu kỳ nhiều gấp 10 làm tốc độ già **tăng gấp đôi** (chỉ tính cell 1–3); tăng biên độ không làm hại thêm.
-- **Tự tính (🟡):** một chu kỳ của họ đi qua tổng 0,8 A/cm², bằng 0,6 chu kỳ đầy đủ (0 ↔ 0,66 A/cm² danh định). Phần già thêm 14,5 µV/h của cell 1–3 do 9 chu kỳ thêm mỗi ngày, tức **khoảng 39 µV mỗi chu kỳ, 64 µV mỗi chu kỳ đầy đủ**, gấp 150 lần hệ số của [7]. Tính cả năm cell thì gấp hơn 500 lần.
-- **Hạn chế:** mỗi kiểu một stack, chênh lệch giữa các cell trong cùng stack (6 lần) lớn hơn chênh lệch giữa các kiểu tải; chu kỳ rất chậm (2,4 h), khác xa dao động do gió giật; khác loại stack. Vì vậy chỉ dùng làm **đầu bi quan** khi thử độ chắc của kết luận.
+- Kết luận của tác giả: số chu kỳ nhiều gấp 10 làm tốc độ già **tăng gấp đôi** (chỉ tính cell 1–3); tăng biên độ không làm hại thêm (chỉ so ở dòng thấp; ở 0,5–0,7 A/cm² thì kiểu 3 già nhanh hơn).
+- **Tự tính (🟡):** một chu kỳ đi qua tổng 1,1 A/cm², bằng 0,83 chu kỳ đầy đủ (0 ↔ 0,66 A/cm² danh định). Phần già thêm 14,5 µV/h của cell 1–3 do 9 chu kỳ thêm mỗi ngày, tức **khoảng 39 µV mỗi chu kỳ, 46 µV mỗi chu kỳ đầy đủ**, gấp 110 lần hệ số của [7]. Tính cả năm cell thì gấp 280–390 lần.
+- **Hạn chế, nên chỉ là cận trên thô:**
+  - Mỗi kiểu một stack; chênh lệch giữa các cell trong cùng stack (5 lần ở kiểu 2, 40–80 lần ở kiểu 3) lớn hơn chênh lệch giữa các kiểu tải.
+  - Áp cùng phép trừ cho kiểu 3 thì phần hại do chu kỳ bằng 0 hoặc âm.
+  - Phần già thêm gồm cả hại do 9 lần về không tải; độ ẩm khí đo được cũng khác nhau (khoảng 80% ở kiểu 1, 96% ở kiểu 2).
+  - Chu kỳ rất chậm (2,4 h), khác xa dao động do gió giật; khác loại stack.
 
 ### 32 [Gu24] Guo, Tian, Gong và cs. 2024, *Int. J. Hydrogen Energy* 57:601–615 — đọc trọn (15 trang)
 - Stack hở catốt làm mát bằng quạt, **40 cell** (cùng số cell với stack của ta), 51 cm², 860 W ở 40 A, anode kín có xả định kỳ, 75 cặp nhiệt điện, phòng 16–25 °C.

@@ -2,7 +2,7 @@
 
 Phần (tham số dòng lệnh):
  1 = bảng chính: 3 mức già × 6 chuyến gió đo thật, quy luật hại do đổi tải danh nghĩa;
- 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại gấp 20 lần ([Yo24], stack hở catốt, tải kiểu drone), gấp 150 lần ([Ph19], chu kỳ chậm),
+ 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại gấp 7 lần (đầu trên của [Yo24], stack hở catốt, tải kiểu drone), gấp 110 lần ([Ph19], chu kỳ chậm, cận trên thô),
      hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
  3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
  4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ;
@@ -73,7 +73,7 @@ def mot5(v):
 
 def phan5(ra):
     usd = GIA_FC / (X_THAY * Params().fca.dV_EoL)                               # USD cho mỗi µV/cell già thêm
-    ra("Cột ×20 và ×150: tính lại phần hại do đổi tải lớn gấp 20 ([Yo24]) và 150 lần ([Ph19]), cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
+    ra("Cột ×7 và ×110: tính lại phần hại do đổi tải lớn gấp 7 ([Yo24]) và 110 lần ([Ph19]), cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
     ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử trong các bài đo: 15% ([Ph19]).")
     CAU = [("HS", ck, False, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả hành trình") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + \
           [("HS", 1800.0, True, "HS 30 phút, đều cả khi cất, hạ"), ("HS", 1e9, True, "HS một lần, đều cả khi cất, hạ")] + [(c, 600.0, False, c) for c in ("ECMS", "E", "A60", "B", "A")]
@@ -83,7 +83,7 @@ def phan5(ra):
         ra(f"\nnguồn {tt.upper()}")
         for c, ck, d, ten in CAU:
             q = np.array([kq[(tt, g, c, ck, d)] for g in GIO]); m = q.mean(0)
-            ra(f"   {ten:33s} {m[0]:5.2f} USD | ×20: {m[0] + 19 * m[5] * usd:6.2f} | ×150: {m[0] + 149 * m[5] * usd:7.2f} | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | {q[:, 4].min():.2f} V/cell lúc hạ | H2 {m[2]:5.1f} g"
+            ra(f"   {ten:33s} {m[0]:5.2f} USD | ×7: {m[0] + 6 * m[5] * usd:6.2f} | ×110: {m[0] + 109 * m[5] * usd:7.2f} | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | {q[:, 4].min():.2f} V/cell lúc hạ | H2 {m[2]:5.1f} g"
                f" | đạt {q[:, 3].sum():.0f}/{len(GIO)} | số lần đổi {m[6]:5.0f} / {m[7]:5.0f} / {m[8]:5.0f}")
 
 
@@ -97,8 +97,8 @@ def main():
     if phan == "1":
         nhom = [("", (), 2.0, ())]
     elif phan == "2":
-        nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), ("đổi tải hại gấp 20 lần, 8,4 µV mỗi chu kỳ đầy đủ ([Yo24])", (("fca.v_chg", 8.4),), 2.0, ()),
-                ("đổi tải hại gấp 150 lần, 64 µV mỗi chu kỳ đầy đủ ([Ph19])", (("fca.v_chg", 64.0),), 2.0, ()),
+        nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), ("đổi tải hại gấp 7 lần, 2,9 µV mỗi chu kỳ đầy đủ ([Yo24])", (("fca.v_chg", 2.93),), 2.0, ()),
+                ("đổi tải hại gấp 110 lần, 46 µV mỗi chu kỳ đầy đủ ([Ph19])", (("fca.v_chg", 46.0),), 2.0, ()),
                 ("hại theo bình phương biên độ (m = 2)", (("fca.m_chg", 2.0),), 2.0, ()),
                 ("tốc độ già chuyển dần từ tải trung bình sang tải cao (±0,1 quanh 0,8)", (("fca.be_rong", 0.1),), 2.0, ()),
                 ("phần khi chạy già nhanh hơn (k_dung 0,84)", tuple(FC_SETS["chay_gia_nhanh"].items()), 2.0, ())]

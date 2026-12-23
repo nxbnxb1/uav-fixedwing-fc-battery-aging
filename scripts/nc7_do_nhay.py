@@ -14,7 +14,7 @@ K = {"aero.e": (0.60, 0.77), "aero.eta_cr": (0.60, 0.70), "aero.P_avionics": (15
      "fc.k_amb": (0.97, 1.02), "bat.R0": (0.009, 0.026), "batt.f_day": (0.0, 0.4), "batt.f_ct": (0.37, 0.79), "batt.n_bv": (3.0, 5.5), "batt.E_ct": (56000.0, 69000.0), "batt.k_soc": (0.10, 0.27),
      "batt.h": (8.0, 18.0), "bata.he_so_r": (1.0, 7.0), "bata.n_dod": (1.0, 3.0),
      "bata.q_knee": (8.0, 20.0), "bata.m_knee": (4.0, 17.0), "fca.v_mid": (1.0, 6.0), "fca.k_env": (1.0, 1.72), "fca.be_rong": (0.0, 0.15),
-     "log:doi_tai": (-3.0, 1.3), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}
+     "log:doi_tai": (-3.0, 0.85), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}
 
 
 def mot(v):
