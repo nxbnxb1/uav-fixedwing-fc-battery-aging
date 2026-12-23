@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v1.0.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v1.1.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn

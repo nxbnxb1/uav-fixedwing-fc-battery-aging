@@ -1,0 +1,43 @@
+USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.
+Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): mới (0.0, 0.0, 0.0); già vừa (0.6, 0.8, 8.0); già (1.2, 0.8, 15.0). FC 6000 USD, thay khi x = 1.7.
+Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử: 15% ([Ph19]).
+Hai cột cuối: chi phí nếu mỗi lần đổi từ 5% trở lên gây hại 2 µV ([Yo24]) hoặc 6,4 µV ([Ph19]) bất kể biên độ, cộng thêm vào luật danh nghĩa.
+
+nguồn MỚI
+   HS, chỉnh mỗi 5 phút            3.13 USD | SOC hạ cánh 0.36–0.37 | H2  61.9 g | đạt 6/6 | số lần đổi    28 /    20 /    10 |   4.34 /   7.01 USD
+   HS, chỉnh mỗi 10 phút           3.12 USD | SOC hạ cánh 0.36–0.37 | H2  61.9 g | đạt 6/6 | số lần đổi    17 /    13 /     6 |   3.94 /   5.75 USD
+   HS, chỉnh mỗi 20 phút           3.12 USD | SOC hạ cánh 0.36–0.37 | H2  61.8 g | đạt 6/6 | số lần đổi    17 /    13 /     6 |   3.90 /   5.62 USD
+   HS, chỉnh mỗi 30 phút           3.12 USD | SOC hạ cánh 0.36–0.36 | H2  61.7 g | đạt 6/6 | số lần đổi    17 /    12 /     6 |   3.84 /   5.42 USD
+   HS, chỉnh mỗi 60 phút           3.11 USD | SOC hạ cánh 0.36–0.37 | H2  61.9 g | đạt 6/6 | số lần đổi    15 /    11 /     6 |   3.81 /   5.35 USD
+   HS, đặt một lần cho cả chuyến   3.10 USD | SOC hạ cánh 0.34–0.40 | H2  61.5 g | đạt 6/6 | số lần đổi    15 /    11 /     6 |   3.80 /   5.34 USD
+   ECMS                            3.11 USD | SOC hạ cánh 0.35–0.36 | H2  61.3 g | đạt 6/6 | số lần đổi    23 /    18 /     9 |   4.22 /   6.66 USD
+   E                               3.22 USD | SOC hạ cánh 0.36–0.36 | H2  61.7 g | đạt 6/6 | số lần đổi   206 /   105 /    23 |   9.68 /  23.88 USD
+   A60                             4.58 USD | SOC hạ cánh 0.89–0.90 | H2  90.8 g | đạt 6/6 | số lần đổi   411 /   239 /    87 |  19.31 /  51.70 USD
+   B                               4.26 USD | SOC hạ cánh 0.35–0.41 | H2  62.2 g | đạt 6/6 | số lần đổi  1366 /   782 /   335 |  52.50 / 158.64 USD
+   A                               5.31 USD | SOC hạ cánh 0.84–0.90 | H2  90.6 g | đạt 6/6 | số lần đổi  1342 /   803 /   347 |  54.85 / 163.83 USD
+
+nguồn GIÀ VỪA
+   HS, chỉnh mỗi 5 phút            3.39 USD | SOC hạ cánh 0.36–0.37 | H2  69.3 g | đạt 6/6 | số lần đổi    14 /    10 /     6 |   4.03 /   5.43 USD
+   HS, chỉnh mỗi 10 phút           3.40 USD | SOC hạ cánh 0.36–0.37 | H2  69.2 g | đạt 6/6 | số lần đổi    11 /     9 /     4 |   3.93 /   5.11 USD
+   HS, chỉnh mỗi 20 phút           3.37 USD | SOC hạ cánh 0.36–0.37 | H2  69.3 g | đạt 6/6 | số lần đổi    10 /     8 /     4 |   3.86 /   4.95 USD
+   HS, chỉnh mỗi 30 phút           3.37 USD | SOC hạ cánh 0.35–0.37 | H2  69.1 g | đạt 6/6 | số lần đổi    10 /     7 /     4 |   3.80 /   4.75 USD
+   HS, chỉnh mỗi 60 phút           3.36 USD | SOC hạ cánh 0.36–0.37 | H2  69.2 g | đạt 6/6 | số lần đổi     8 /     7 /     4 |   3.77 /   4.68 USD
+   HS, đặt một lần cho cả chuyến   3.34 USD | SOC hạ cánh 0.34–0.40 | H2  68.7 g | đạt 6/6 | số lần đổi     8 /     7 /     4 |   3.75 /   4.66 USD
+   ECMS                            3.35 USD | SOC hạ cánh 0.35–0.36 | H2  68.6 g | đạt 6/6 | số lần đổi    16 /    12 /     6 |   4.07 /   5.65 USD
+   E                               3.57 USD | SOC hạ cánh 0.36–0.36 | H2  70.5 g | đạt 6/6 | số lần đổi   189 /    94 /    20 |   9.37 /  22.13 USD
+   A60                             4.88 USD | SOC hạ cánh 0.72–0.85 | H2 104.0 g | đạt 0/6 | số lần đổi   167 /    85 /    29 |  10.15 /  21.73 USD
+   B                               4.57 USD | SOC hạ cánh 0.34–0.35 | H2  70.8 g | đạt 6/6 | số lần đổi  1304 /   753 /   312 |  51.00 / 153.16 USD
+   A                               5.25 USD | SOC hạ cánh 0.68–0.83 | H2 100.0 g | đạt 5/6 | số lần đổi   942 /   556 /   198 |  39.54 / 114.98 USD
+
+nguồn GIÀ
+   HS, chỉnh mỗi 5 phút            4.05 USD | SOC hạ cánh 0.36–0.36 | H2  78.0 g | đạt 6/6 | số lần đổi     9 /     7 /     2 |   4.47 /   5.37 USD
+   HS, chỉnh mỗi 10 phút           4.06 USD | SOC hạ cánh 0.36–0.37 | H2  77.9 g | đạt 6/6 | số lần đổi     6 /     5 /     2 |   4.36 /   5.04 USD
+   HS, chỉnh mỗi 20 phút           4.03 USD | SOC hạ cánh 0.35–0.36 | H2  77.7 g | đạt 6/6 | số lần đổi     5 /     4 /     2 |   4.26 /   4.76 USD
+   HS, chỉnh mỗi 30 phút           4.01 USD | SOC hạ cánh 0.35–0.36 | H2  77.4 g | đạt 6/6 | số lần đổi     5 /     3 /     2 |   4.20 /   4.61 USD
+   HS, chỉnh mỗi 60 phút           4.06 USD | SOC hạ cánh 0.36–0.37 | H2  78.1 g | đạt 6/6 | số lần đổi     3 /     3 /     2 |   4.24 /   4.65 USD
+   HS, đặt một lần cho cả chuyến   4.05 USD | SOC hạ cánh 0.34–0.41 | H2  77.6 g | đạt 6/6 | số lần đổi     3 /     3 /     2 |   4.24 /   4.64 USD
+   ECMS                            4.02 USD | SOC hạ cánh 0.35–0.35 | H2  77.1 g | đạt 6/6 | số lần đổi     4 /     3 /     2 |   4.23 /   4.68 USD
+   E                               4.02 USD | SOC hạ cánh 0.36–0.38 | H2  79.8 g | đạt 6/6 | số lần đổi   123 /    58 /    13 |   7.58 /  15.41 USD
+   A60                             4.60 USD | SOC hạ cánh 0.62–0.68 | H2  97.1 g | đạt 6/6 | số lần đổi    16 /     9 /     6 |   5.17 /   6.44 USD
+   B                               4.68 USD | SOC hạ cánh 0.33–0.37 | H2  79.5 g | đạt 6/6 | số lần đổi   924 /   527 /   216 |  37.17 / 108.65 USD
+   A                               4.79 USD | SOC hạ cánh 0.48–0.64 | H2  92.6 g | đạt 6/6 | số lần đổi   611 /   363 /   104 |  27.17 /  76.39 USD

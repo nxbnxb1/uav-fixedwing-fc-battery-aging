@@ -2,57 +2,57 @@ FC 6000 USD (3 stack), pin 638 USD, H2 35.5 USD/kg, 100 USD mỗi lần dừng t
 
 HS, 1 chuyến/ngày
   mỗi lần dừng thay 0 USD
-   tối ưu, thay lệch nhau      2934 USD/năm (8.04 USD/chuyến) | FC dùng 3.7 năm, thay khi mất 30% công suất lớn nhất (x = 1.69, sụt 40% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +99% | thay cùng lúc 0/81 lần
-   luôn thay cả hai một lượt   2971 USD/năm (8.14 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.65, sụt 39% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 41/41 lần
+   tối ưu, thay lệch nhau      2936 USD/năm (8.04 USD/chuyến) | FC dùng 3.7 năm, thay khi mất 30% công suất lớn nhất (x = 1.69, sụt 40% điện áp ở dòng định mức) | pin dùng 3.5 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 0/82 lần
+   luôn thay cả hai một lượt   2986 USD/năm (8.18 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.64, sụt 38% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 42/42 lần
   mỗi lần dừng thay 100 USD
-   tối ưu, thay lệch nhau      2985 USD/năm (8.18 USD/chuyến) | FC dùng 3.7 năm, thay khi mất 30% công suất lớn nhất (x = 1.69, sụt 40% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +99% | thay cùng lúc 1/80 lần
-   luôn thay cả hai một lượt   2997 USD/năm (8.21 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.65, sụt 39% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 41/41 lần
+   tối ưu, thay lệch nhau      2987 USD/năm (8.18 USD/chuyến) | FC dùng 3.7 năm, thay khi mất 30% công suất lớn nhất (x = 1.69, sụt 40% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 1/81 lần
+   luôn thay cả hai một lượt   3011 USD/năm (8.25 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.64, sụt 38% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 42/42 lần
   mỗi lần dừng thay 300 USD
-   tối ưu, thay lệch nhau      3047 USD/năm (8.35 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.65, sụt 39% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 41/41 lần
-   luôn thay cả hai một lượt   3047 USD/năm (8.35 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.65, sụt 39% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 41/41 lần
+   tối ưu, thay lệch nhau      3063 USD/năm (8.39 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.64, sụt 38% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 42/42 lần
+   luôn thay cả hai một lượt   3063 USD/năm (8.39 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.64, sụt 38% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 42/42 lần
   mỗi lần dừng thay 1000 USD
-   tối ưu, thay lệch nhau      3225 USD/năm (8.84 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.65, sụt 39% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 41/41 lần
-   luôn thay cả hai một lượt   3225 USD/năm (8.84 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.65, sụt 39% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 41/41 lần
+   tối ưu, thay lệch nhau      3242 USD/năm (8.88 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.64, sụt 38% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 42/42 lần
+   luôn thay cả hai một lượt   3242 USD/năm (8.88 USD/chuyến) | FC dùng 3.6 năm, thay khi mất 29% công suất lớn nhất (x = 1.64, sụt 38% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 42/42 lần
   ngưỡng thông dụng: FC sụt 10% điện áp ở dòng định mức (x = 0.43), pin mất 20%, hoặc khi hết bay được
-     7434 USD/năm (20.37 USD/chuyến) | FC dùng 1.0 năm, thay khi mất 11% công suất lớn nhất (x = 0.44, sụt 10% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 1/192 lần
-  giá FC 1500 USD: tối ưu 1628, ngưỡng thông dụng 2761 USD/năm, gấp 1.7 lần
-  giá FC 3000 USD: tối ưu 2084, ngưỡng thông dụng 4319 USD/năm, gấp 2.1 lần
-  giá FC 8745 USD: tối ưu 3802, ngưỡng thông dụng 10284 USD/năm, gấp 2.7 lần
+     7436 USD/năm (20.37 USD/chuyến) | FC dùng 1.0 năm, thay khi mất 11% công suất lớn nhất (x = 0.44, sụt 10% điện áp ở dòng định mức) | pin dùng 3.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 2/192 lần
+  giá FC 1500 USD: tối ưu 1633, ngưỡng thông dụng 2763 USD/năm, gấp 1.7 lần
+  giá FC 3000 USD: tối ưu 2092, ngưỡng thông dụng 4321 USD/năm, gấp 2.1 lần
+  giá FC 8745 USD: tối ưu 3803, ngưỡng thông dụng 10286 USD/năm, gấp 2.7 lần
 
 HS, 4 chuyến/ngày
   mỗi lần dừng thay 0 USD
-   tối ưu, thay lệch nhau      6771 USD/năm (4.64 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.70, sụt 32% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 19% dung lượng, điện trở +93% | thay cùng lúc 0/141 lần
-   luôn thay cả hai một lượt   7298 USD/năm (5.00 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 25% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 77/77 lần
+   tối ưu, thay lệch nhau      6780 USD/năm (4.64 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.70, sụt 32% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 19% dung lượng, pack 26 mΩ | thay cùng lúc 0/141 lần
+   luôn thay cả hai một lượt   7304 USD/năm (5.00 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 26% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 21% dung lượng, pack 27 mΩ | thay cùng lúc 77/77 lần
   mỗi lần dừng thay 100 USD
-   tối ưu, thay lệch nhau      6853 USD/năm (4.69 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.70, sụt 32% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 17% dung lượng, điện trở +83% | thay cùng lúc 20/123 lần
-   luôn thay cả hai một lượt   7347 USD/năm (5.03 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 25% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 77/77 lần
+   tối ưu, thay lệch nhau      6868 USD/năm (4.70 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.69, sụt 32% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 17% dung lượng, pack 25 mΩ | thay cùng lúc 20/124 lần
+   luôn thay cả hai một lượt   7353 USD/năm (5.04 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 26% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 21% dung lượng, pack 27 mΩ | thay cùng lúc 77/77 lần
   mỗi lần dừng thay 300 USD
-   tối ưu, thay lệch nhau      7012 USD/năm (4.80 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.70, sụt 32% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 17% dung lượng, điện trở +83% | thay cùng lúc 20/123 lần
-   luôn thay cả hai một lượt   7445 USD/năm (5.10 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 25% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 77/77 lần
+   tối ưu, thay lệch nhau      7028 USD/năm (4.81 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.69, sụt 32% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 17% dung lượng, pack 25 mΩ | thay cùng lúc 20/124 lần
+   luôn thay cả hai một lượt   7451 USD/năm (5.10 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 26% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 21% dung lượng, pack 27 mΩ | thay cùng lúc 77/77 lần
   mỗi lần dừng thay 1000 USD
-   tối ưu, thay lệch nhau      7571 USD/năm (5.19 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.70, sụt 32% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 17% dung lượng, điện trở +83% | thay cùng lúc 20/123 lần
-   luôn thay cả hai một lượt   7787 USD/năm (5.33 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 25% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 77/77 lần
+   tối ưu, thay lệch nhau      7590 USD/năm (5.20 USD/chuyến) | FC dùng 2.4 năm, thay khi mất 28% công suất lớn nhất (x = 1.69, sụt 32% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 17% dung lượng, pack 25 mΩ | thay cùng lúc 20/124 lần
+   luôn thay cả hai một lượt   7793 USD/năm (5.34 USD/chuyến) | FC dùng 1.9 năm, thay khi mất 24% công suất lớn nhất (x = 1.34, sụt 26% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 21% dung lượng, pack 27 mΩ | thay cùng lúc 77/77 lần
   ngưỡng thông dụng: FC sụt 10% điện áp ở dòng định mức (x = 0.52), pin mất 20%, hoặc khi hết bay được
-    11765 USD/năm (8.06 USD/chuyến) | FC dùng 0.8 năm, thay khi mất 10% công suất lớn nhất (x = 0.52, sụt 10% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 2/263 lần
-  giá FC 1500 USD: tối ưu 4873, ngưỡng thông dụng 5992 USD/năm, gấp 1.2 lần
-  giá FC 3000 USD: tối ưu 5533, ngưỡng thông dụng 7917 USD/năm, gấp 1.4 lần
-  giá FC 8745 USD: tối ưu 8056, ngưỡng thông dụng 15287 USD/năm, gấp 1.9 lần
+    11770 USD/năm (8.06 USD/chuyến) | FC dùng 0.8 năm, thay khi mất 10% công suất lớn nhất (x = 0.52, sụt 10% điện áp ở dòng định mức) | pin dùng 1.9 năm, thay khi mất 21% dung lượng, pack 27 mΩ | thay cùng lúc 2/263 lần
+  giá FC 1500 USD: tối ưu 4879, ngưỡng thông dụng 5997 USD/năm, gấp 1.2 lần
+  giá FC 3000 USD: tối ưu 5539, ngưỡng thông dụng 7922 USD/năm, gấp 1.4 lần
+  giá FC 8745 USD: tối ưu 8061, ngưỡng thông dụng 15292 USD/năm, gấp 1.9 lần
 
 HS, 1 chuyến/tuần
   mỗi lần dừng thay 0 USD
-   tối ưu, thay lệch nhau      1789 USD/năm (34.31 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 5.7 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 0/60 lần
-   luôn thay cả hai một lượt   1821 USD/năm (34.92 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, điện trở +49% | thay cùng lúc 34/34 lần
+   tối ưu, thay lệch nhau      1789 USD/năm (34.31 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 5.7 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 0/60 lần
+   luôn thay cả hai một lượt   1821 USD/năm (34.92 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, pack 19 mΩ | thay cùng lúc 34/34 lần
   mỗi lần dừng thay 100 USD
-   tối ưu, thay lệch nhau      1824 USD/năm (34.98 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 5.6 năm, thay khi mất 20% dung lượng, điện trở +99% | thay cùng lúc 3/57 lần
-   luôn thay cả hai một lượt   1841 USD/năm (35.31 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, điện trở +49% | thay cùng lúc 34/34 lần
+   tối ưu, thay lệch nhau      1824 USD/năm (34.98 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 5.6 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 3/57 lần
+   luôn thay cả hai một lượt   1841 USD/năm (35.31 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, pack 19 mΩ | thay cùng lúc 34/34 lần
   mỗi lần dừng thay 300 USD
-   tối ưu, thay lệch nhau      1882 USD/năm (36.09 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, điện trở +49% | thay cùng lúc 34/34 lần
-   luôn thay cả hai một lượt   1882 USD/năm (36.09 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, điện trở +49% | thay cùng lúc 34/34 lần
+   tối ưu, thay lệch nhau      1882 USD/năm (36.09 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, pack 19 mΩ | thay cùng lúc 34/34 lần
+   luôn thay cả hai một lượt   1882 USD/năm (36.09 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, pack 19 mΩ | thay cùng lúc 34/34 lần
   mỗi lần dừng thay 1000 USD
-   tối ưu, thay lệch nhau      2025 USD/năm (38.83 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, điện trở +49% | thay cùng lúc 34/34 lần
-   luôn thay cả hai một lượt   2025 USD/năm (38.83 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, điện trở +49% | thay cùng lúc 34/34 lần
+   tối ưu, thay lệch nhau      2025 USD/năm (38.83 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, pack 19 mΩ | thay cùng lúc 34/34 lần
+   luôn thay cả hai một lượt   2025 USD/năm (38.83 USD/chuyến) | FC dùng 4.4 năm, thay khi mất 31% công suất lớn nhất (x = 1.70, sụt 43% điện áp ở dòng định mức) | pin dùng 4.4 năm, thay khi mất 10% dung lượng, pack 19 mΩ | thay cùng lúc 34/34 lần
   ngưỡng thông dụng: FC sụt 10% điện áp ở dòng định mức (x = 0.39), pin mất 20%, hoặc khi hết bay được
-     6433 USD/năm (123.37 USD/chuyến) | FC dùng 1.0 năm, thay khi mất 10% công suất lớn nhất (x = 0.39, sụt 10% điện áp ở dòng định mức) | pin dùng 5.7 năm, thay khi mất 20% dung lượng, điện trở +100% | thay cùng lúc 0/173 lần
-  giá FC 1500 USD: tối ưu 681, ngưỡng thông dụng 1883 USD/năm, gấp 2.8 lần
+     6433 USD/năm (123.37 USD/chuyến) | FC dùng 1.0 năm, thay khi mất 10% công suất lớn nhất (x = 0.39, sụt 10% điện áp ở dòng định mức) | pin dùng 5.7 năm, thay khi mất 20% dung lượng, pack 27 mΩ | thay cùng lúc 0/173 lần
+  giá FC 1500 USD: tối ưu 682, ngưỡng thông dụng 1883 USD/năm, gấp 2.8 lần
   giá FC 3000 USD: tối ưu 1062, ngưỡng thông dụng 3400 USD/năm, gấp 3.2 lần
   giá FC 8745 USD: tối ưu 2521, ngưỡng thông dụng 9208 USD/năm, gấp 3.7 lần

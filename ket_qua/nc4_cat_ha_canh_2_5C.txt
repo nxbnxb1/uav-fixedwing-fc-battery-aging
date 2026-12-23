@@ -1,6 +1,8 @@
-100 bộ hệ số (siêu khối Latin): bat.R0 0.007–0.023; batt.f_ct 0.25–0.8; batt.n_bv 1–4; bata.he_so_r 1–2.4; batt.h 8–18; batt.E_s 5000–8000
-% dung lượng mất lớn nhất còn giữ ≥ 3,0 V/cell: phân vị 10 / 50 / 90%, và tỉ lệ bộ hệ số mà pin mới cũng không đạt
-   bay luôn            5 °C:      9 /     24 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.67), batt.f_ct (+0.62), batt.n_bv (-0.34)
-   sấy tới 25 °C       5 °C:     10 /     25 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.68), batt.f_ct (+0.61), batt.n_bv (-0.32)
-   siêu tụ             5 °C:      9 /     24 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.67), batt.f_ct (+0.62), batt.n_bv (-0.34)
-   5 °C: siêu tụ cho phép pin già hơn bay luôn (từ 1 điểm % trở lên) ở 36% số bộ, kém hơn ở 3%, còn lại ngang nhau
+5 °C, 100 bộ hệ số (siêu khối Latin): bat.R0 0.009–0.026; batt.f_day 0–0.4; batt.f_ct 0.37–0.79; batt.n_bv 3–5.5; batt.E_ct 56000–69000; batt.E_s 5000–15000; batt.k_soc 0.1–0.27; bata.he_so_r 1–7; batt.h 8–18
+   bay luôn        : điện trở pack cho phép, phân vị 10 / 50 / 90%: 20 / 23 / 29 mΩ | quyết định nhất: batt.n_bv (-0.76), batt.f_ct (+0.39), batt.h (-0.33), batt.E_ct (-0.28)
+                     quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): không / 3 / 15% | pack mới đã không đạt ở 11% số bộ, chạm giới hạn trước khi mất 20% ở 95%
+   sấy tới 25 °C   : điện trở pack cho phép, phân vị 10 / 50 / 90%: 21 / 25 / 31 mΩ | quyết định nhất: batt.n_bv (-0.67), batt.h (-0.52), batt.f_ct (+0.40), batt.E_ct (-0.25)
+                     quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): 0 / 4 / 17% | pack mới đã không đạt ở 6% số bộ, chạm giới hạn trước khi mất 20% ở 93%
+   siêu tụ         : điện trở pack cho phép, phân vị 10 / 50 / 90%: 21 / 24 / 29 mΩ | quyết định nhất: batt.n_bv (-0.72), batt.f_ct (+0.44), batt.h (-0.36), batt.E_ct (-0.26)
+                     quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): 0 / 4 / 16% | pack mới đã không đạt ở 9% số bộ, chạm giới hạn trước khi mất 20% ở 95%
+   siêu tụ so với bay luôn, cùng bộ hệ số: điện trở cho phép thêm +0.4 / +0.6 / +1.0 mΩ (phân vị 10 / 50 / 90%); cao hơn từ 1 mΩ ở 10% số bộ, thấp hơn từ 1 mΩ ở 0%

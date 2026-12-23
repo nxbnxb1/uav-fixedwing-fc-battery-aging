@@ -25,29 +25,30 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 - Chỉ làm mô phỏng.
 - Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
 
-## Kết quả chính đến nay (v1.0, 23/12/2026)
+## Kết quả chính đến nay (v1.1, 23/12/2026)
 
-1. **Đã già thì bay thế nào:** cho fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút, pin gánh gió và cạn đều tới 35% lúc bắt đầu hạ cánh. Cách này chỉ đắt hơn mốc tối ưu 2–6%. Bay chậm lại càng già càng lợi: già mà bay 19 m/s thì đi được lâu bằng mới mà bay 21 m/s.
-2. **Trước mỗi chuyến đo dung lượng pin và công suất lớn nhất của fuel cell.** Chuyến 2 giờ chỉ cần dung lượng pin; chuyến 2,5 giờ mà không đo fuel cell thì 12% số chuyến hết H₂ khi đang bay.
-3. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất, pin khi mất khoảng 20% dung lượng (đều là giới hạn của số đo lão hoá hiện có). Ngưỡng thông dụng "fuel cell sụt 10% điện áp" tốn gấp 1,7–3,5 lần. Muốn chịu được hỏng một stack thì không để cả hai cùng già một lúc.
-4. **Siêu tụ giúp rất ít** trên máy bay này: pin được phép già thêm 0–4 điểm %, đổi lại tốn thêm 5–11% H₂.
-5. **Chỗ chưa chắc:** khi nguồn đã già, cách bay ở mục 1 chỉ rẻ hơn bám tải vài %; giới hạn tuổi pin phụ thuộc điện trở pack chưa đo; chưa tính nguy cơ stack già hỏng đột ngột.
+1. **Đã già thì bay thế nào:** cho fuel cell giữ một mức công suất không đổi suốt chuyến, kể cả lúc cất và hạ cánh, chỉnh lại mỗi 30 phút; pin gánh phần còn lại và cạn đều tới 35% lúc bắt đầu hạ cánh. Cách này chỉ đắt hơn mốc tối ưu 1–6%, và vẫn trong khoảng 6% nếu đổi tải làm hại fuel cell gấp 20 lần số danh nghĩa, trong khi bám tải đắt gấp 3–8 lần. Bay chậm lại càng già càng lợi: già mà bay 19 m/s thì đi được lâu bằng mới mà bay 21 m/s.
+2. **Trước mỗi chuyến đo ba thứ:** dung lượng pin (đủ năng lượng để về không), **điện trở pin** (điện áp có giữ được lúc hạ cánh không), và công suất lớn nhất của fuel cell (chuyến dài có đủ H₂ không; phải giữ tải 1–2 phút). Bỏ qua điện trở pin thì 3% số chuyến ở 15 °C, 10% ở 5 °C và 32% ở −5 °C bị sụt điện áp quá mức lúc hạ cánh; đo rồi thì không chuyến nào.
+3. **Pin già còn hạ cánh được không là do điện trở và nhiệt độ, không do dung lượng:** pack phải dưới khoảng 35 mΩ nếu bay ở 15 °C, 26 mΩ ở 5 °C, 18 mΩ ở −5 °C (đo ở 25 °C; pack mới khoảng 12). Giữ ấm pin bằng khí thải của fuel cell nâng các mức này thêm 6–11 mΩ mà gần như không tốn khối lượng (mới tính, chưa thử thật).
+4. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất (giới hạn của số đo hiện có); pin khi điện trở chạm mức ở mục 3 cho ngày lạnh nhất sẽ bay, hoặc khi mất khoảng 20% dung lượng, cái nào tới trước. Ngưỡng thông dụng "fuel cell sụt 10% điện áp" tốn gấp 1,7–3,5 lần.
+5. **Siêu tụ giúp rất ít** trên máy bay này: điện trở pin cho phép chỉ thêm 0–3 mΩ, đổi lại tốn thêm 6–11% H₂.
+6. **Chỗ chưa chắc:** điện trở của đúng pack đang dùng chưa đo; hại do đổi tải của stack hở catốt (các phép đo chênh nhau 150 lần, nhưng số nào cũng cho cùng kết luận ở mục 1); chưa tính nguy cơ stack già hỏng đột ngột.
 
-Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_bai_bao.md). Kết quả trước v1.0 có lỗi, đã chuyển vào [_rac](_rac/2026-12-23_ket_qua_truoc_v1/GHI_CHU.md).
+Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_bai_bao.md). Kết quả trước v1.0, và giới hạn hạ cánh của v1.0, có lỗi, đã chuyển vào [_rac](_rac/).
 
 **Khác với các nghiên cứu trước** ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D): các EMS UAV đã có hoặc bỏ qua lão hoá, hoặc chỉ coi lão hoá là chi phí cần giảm trong một chuyến bay. Trong các bài UAV đã đọc, chỉ một bài (Pang 2026) có kịch bản nguồn già, và bài đó chưa xét chuyến còn bay được không, chừa bao nhiêu pin, hay khi nào thay linh kiện.
 
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường) và kết quả, v1.0
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường) và kết quả, v1.1
 - [dan_y_bai_bao.md](dan_y_bai_bao.md): dàn ý bài báo, điều nói được và chưa nói được
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.0. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 23 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.1. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 26 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
 
 | Tệp | Nội dung |
 |---|---|
@@ -56,8 +57,8 @@ Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.0. Siêu tụ mặc đ�
 | `aero.py` | Polar parabol, chế độ chuẩn tĩnh 3-DOF, công suất pusher và VTOL, vế phải 3-DOF đầy đủ |
 | `mission.py` | Kịch bản nhiệm vụ → hồ sơ công suất, gồm hạ cánh thẳng đứng |
 | `fuelcell.py` | Đường phân cực, độ cao, H₂, lão hoá FC (đếm điều kiện vận hành) |
-| `battery.py` | Pin LiHV: OCV đo, sụt áp Butler–Volmer theo dòng và nhiệt độ, mô hình nhiệt một khối; lão hoá LCO khớp từ số đo (mặc định), Cordoba-Arenas 2015 (tuỳ chọn), Wang 2011 để kiểm chứng |
-| `do_muc_gia.py` | Tự đo mức già của pin và fuel cell; tính mức pin gánh, mức chừa và có nên bay (mo_hinh §5.5) |
+| `battery.py` | Pin LiHV: OCV đo, sụt áp Butler–Volmer theo dòng, nhiệt độ, mức sạc và tuổi (kiểm với cell 40 Ah mới và già), mô hình nhiệt một khối; lão hoá LCO khớp từ số đo (mặc định), Cordoba-Arenas 2015 (tuỳ chọn), Wang 2011 để kiểm chứng |
+| `do_muc_gia.py` | Tự đo mức già của pin và fuel cell; tính mức pin gánh, mức chừa, điện áp dự kiến lúc cất và hạ cánh, và có nên bay (mo_hinh §5.5) |
 | `chi_phi.py` | Giá và chi phí mỗi chuyến (mo_hinh §8.3) |
 | `gio.py` | Bay ngang trong gió giật và gió đứng, bộ điều khiển TECS của PX4 (mo_hinh §7.1) |
 | `supercap.py` | Siêu tụ BCAP0350 qua DC/DC: điện, nhiệt, lão hoá Kovaltchouk 2015 |
@@ -73,18 +74,19 @@ python scripts/kiem_chung_q25.py              # tái tạo Q25 (mo_hinh §8.1)
 python scripts/khop_dien_ap_pin.py            # sụt áp pin so với số đo (§5.3)
 python scripts/khop_lao_hoa_pin.py            # khớp lão hoá pin (§6.3)
 python scripts/kiem_lao_hoa_fc_sieu_tu.py     # lão hoá fuel cell, siêu tụ so với số đo (§5.4, §6.1)
-python scripts/nc1_chia_tai.py 1              # chia tải thế nào khi đã già; phần 1–4 (§8.4, §8.10)
+python scripts/nc1_chia_tai.py 1              # chia tải thế nào khi đã già; phần 1–5 (§8.4, §8.10)
 python scripts/nc2_toc_do_bay.py 1            # bay nhanh hay chậm; phần 1–3 (§8.5)
-python scripts/nc3_chua_pin.py 2 300          # đo gì trước chuyến, chừa bao nhiêu; phần 1–4 (§8.8)
-python scripts/nc4_cat_ha_canh.py 1           # pin già có hạ cánh được không, sấy, siêu tụ; phần 1–3 (§8.6)
+python scripts/nc3_chua_pin.py 2 300          # đo gì trước chuyến, chừa bao nhiêu; phần 1–5 (§8.8)
+python scripts/nc4_cat_ha_canh.py 1           # pin già có hạ cánh được không, sấy, giữ ấm, siêu tụ; phần 1–4 (§8.6)
 python scripts/nc5_thay_linh_kien.py 1        # khi nào thay linh kiện nào; phần 1–3 (§8.7)
 python scripts/nc6_su_co.py                   # hỏng một stack giữa chuyến (§8.9)
-python scripts/nc7_do_nhay.py 300             # đổi cùng lúc 23 hệ số (§8.10)
+python scripts/nc7_do_nhay.py 300             # đổi cùng lúc 26 hệ số (§8.10)
 python scripts/nc8_pin_nho_sieu_tu.py         # pin nhỏ hơn kèm siêu tụ (§8.6)
 python scripts/ve_hinh.py                     # vẽ các hình của bài báo
 python scripts/rut_du_lieu_gio.py RAAVEN      # rút lại gió đo thật: RAAVEN | BLUECAT5 (tải dữ liệu gốc, chạy trên Actions)
 python scripts/rut_du_lieu_pin.py calce       # rút lại số đo lão hoá pin: calce | polito | pln | pl
 python scripts/rut_dien_ap_pin.py lihv        # rút lại số đo điện áp pin: calce | lihv
+python scripts/rut_dien_tro_wg13.py papers/33.pdf   # lấy số đo điện trở pin từ hình của bài 33 (chạy ở máy có PDF)
 ```
 
 Không cần chạy trên máy riêng, mọi thứ chạy trên GitHub Actions:
