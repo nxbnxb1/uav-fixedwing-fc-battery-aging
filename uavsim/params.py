@@ -119,7 +119,7 @@ class BatThermal:
     T_ref: float = 298.15       # K, nhiệt độ tham chiếu của R0 và [Tr14]
     bv: bool = True             # phần chuyển điện tích theo Butler–Volmer (v1.0); False = tỉ lệ thuận với dòng như trước, chỉ đúng khi dòng nhỏ
     n_bv: float = 4.0           # 🔵 3–5,5: số bậc 2RT/F, khớp số đo (ket_qua/khop_dien_ap_pin.txt): [Wg13] 4,6 (cell mới), 5,2 (cell già), 0–25 °C, tới 4,25C; [Di18] khoảng 3
-    k_soc: float = 0.18         # 🔵 0,10–0,27: R_ct tăng thêm bao nhiêu khi SOC đi từ 50% xuống 30%, 🟡 tính từ [Wg13] Fig. 8, 9, 11; trên 50% coi như không đổi
+    k_soc: float = 0.18         # 🔵 0,10–0,27: R_ct tăng thêm bao nhiêu khi SOC đi từ 50% xuống 30%, 🟡 tính từ [Wg13] Fig. 8, 9, 11. Dưới 30% tăng theo bình phương: ở 20% và 10% cho +40% và +72%, số đo trung bình +41% và +75%. Trên 50% coi như không đổi
     dT0: float = 0.0            # K, 🔵 tham số kịch bản: pack lúc cất cánh nóng hơn môi trường bao nhiêu
     dT_quanh: float = 0.0       # K, 🔵 tham số kịch bản 0–30: không khí quanh pin ấm hơn ngoài trời khi fuel cell chạy (dẫn khí thải của stack qua khoang pin, §8.6)
 

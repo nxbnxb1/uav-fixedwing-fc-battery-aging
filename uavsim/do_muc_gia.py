@@ -26,12 +26,12 @@ class CamBien:
 CAM_BIEN = {
     # [ACS758] X200B: 10 mV/A; lệch điểm 0 ±25 mV khi lạnh hoặc trôi theo tuổi; sai số tổng điển hình 1,2%.
     # P_fc: bản ±50 A sai điển hình 2% của 50 A = 1 A trên 12 A, cộng 3% do nhiệt độ, độ ẩm khác điểm chuẩn (k_amb 0,97–1,02, §5.1).
-    # Đối chiếu [Gu24]: cùng stack, cùng 40 A, điện áp ở các lần thử khác nhau 21,5–23,0 V (±3,4%) tuỳ nhiệt độ phòng và tải trước đó
+    # Lệch do thời tiết và do cách thử: [Gu24] cùng một stack hở catốt, cùng 40 A, điện áp 21,3–23,0 V tuỳ tải trước đó và thời gian giữ (±3,7%), tới 23,4 V nếu đọc ở phút đầu (±4,7%); lấy ±5%
     "Hall, không chỉnh 0": CamBien(2.5, 0.012, 0.11),
     # chỉnh 0 dưới đất lúc chưa có dòng: còn lệch từ dư 0,23 A ([ACS758]) và trôi nhiệt khi bay, 🔵 0,25–1,0
     "Hall, chỉnh 0 trước bay": CamBien(0.5, 0.012, 0.11),
     # [INA226]: 10 µV trên shunt 0,375 mΩ = 0,027 A; sai hệ số 0,1% cộng dung sai shunt 0,5% 🔵
-    "shunt": CamBien(0.027, 0.006, 0.036),
+    "shunt": CamBien(0.027, 0.006, 0.05),
 }
 
 
@@ -115,7 +115,7 @@ def P_pin_theo_chuyen(p, profile, Q, P_max, bien=0.05, tran=0.6, R=None):
     return min(P_co, tran * tb), L, tb - P_max <= P_co, E / (S1 - L)
 
 
-SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ riêng thời gian nghỉ khác nhau đã làm điện trở lệch 5% (cell mới) tới 10% (cell già), 🟢 [Wg13] §3.2
+SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ riêng thời gian nghỉ khác nhau (8 so với 40 giờ, 25 °C, SOC 50%) đã làm điện trở lệch 5% (cell mới) tới 10% (cell già), 🟢 [Wg13] §3.2; nghỉ dưới 8 giờ thì bài không đo
 
 
 def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):

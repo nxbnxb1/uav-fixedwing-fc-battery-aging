@@ -137,6 +137,10 @@ def test_R_T_factor():
     assert abs(b.R / P.bat.R0 - 1.619) < 0.002         # −10 K
     b.T, b.soc = 298.15, 0.30
     assert b.R / P.bat.R0 == pytest.approx(1 + 0.78 * 0.5 * P.batt.k_soc)      # 30% SOC: chỉ phần chuyển điện tích của cell tăng
+    for soc, do in ((0.30, 0.18), (0.20, 0.41), (0.10, 0.75)):                 # [Wg13]: R_ct so với 50% SOC, trung bình ba cell ở −10 và 25 °C
+        b.soc = soc
+        assert abs((b.R / P.bat.R0 - 1) / (0.78 * 0.5) - do) < 0.05
+    b.soc = 0.30
     off = BatteryPack(P.with_(**{"batt.on": False}), T_amb=320.0)
     off.T = 330.0
     assert off.R == P.bat.R0                           # tắt nhiệt: R hằng như v0.3

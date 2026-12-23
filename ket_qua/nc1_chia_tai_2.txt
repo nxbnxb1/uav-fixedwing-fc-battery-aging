@@ -21,45 +21,45 @@ Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pi
    ECMS ECMS thích nghi             4.02 USD (  +5%) | H2  77.3 g | FC già 17.8 µV (đổi tải  0.0) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.35 | 3.22 V/cell | đạt 6/6
    DP   tối ưu, biết trước tải      3.81 USD (  +0%) | H2  77.9 g | FC già 13.7 µV (đổi tải  0.0) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.35 | 3.10 V/cell | đạt 6/6
 
-đổi tải hại gấp 20 lần, 8,4 µV mỗi chu kỳ đầy đủ ([Yo24]), nguồn MỚI
-   A    bám tải                    26.70 USD (+742%) | H2  90.6 g | FC già 395.6 µV (đổi tải 379.5) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.84 | 3.81 V/cell | đạt 6/6
-   A60  bám tải có lọc 60 s        10.73 USD (+239%) | H2  90.8 g | FC già 126.3 µV (đổi tải 109.1) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.89 | 3.87 V/cell | đạt 6/6
-   B    pin gánh đều 220 W         25.83 USD (+715%) | H2  62.2 g | FC già 394.3 µV (đổi tải 382.7) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.35 | 3.45 V/cell | đạt 6/6
-   E    gánh 220 W + lọc            5.69 USD ( +79%) | H2  61.7 g | FC già 55.0 µV (đổi tải 43.7) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.46 V/cell | đạt 6/6
-   E*v  như E*, tính lại khi bay    5.72 USD ( +80%) | H2  61.8 g | FC già 55.5 µV (đổi tải 44.2) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.47 V/cell | đạt 6/6
-   HS   FC công suất không đổi      3.61 USD ( +14%) | H2  61.9 g | FC già 19.9 µV (đổi tải  8.7) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.50 V/cell | đạt 6/6
-   ECMS ECMS thích nghi             3.50 USD ( +10%) | H2  64.2 g | FC già 17.2 µV (đổi tải  5.9) | pin, điện 0.20 USD | SOC hạ cánh thấp nhất 0.37 | 3.49 V/cell | đạt 6/6
-   DP   tối ưu, biết trước tải      3.17 USD (  +0%) | H2  61.3 g | FC già 12.7 µV (đổi tải  1.7) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.45 V/cell | đạt 6/6
+đổi tải hại gấp 7 lần, 2,9 µV mỗi chu kỳ đầy đủ ([Yo24]), nguồn MỚI
+   A    bám tải                    12.04 USD (+287%) | H2  90.6 g | FC già 148.4 µV (đổi tải 132.4) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.84 | 3.81 V/cell | đạt 6/6
+   A60  bám tải có lọc 60 s         6.52 USD (+110%) | H2  90.8 g | FC già 55.3 µV (đổi tải 38.1) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.89 | 3.87 V/cell | đạt 6/6
+   B    pin gánh đều 220 W         11.05 USD (+256%) | H2  62.2 g | FC già 145.1 µV (đổi tải 133.5) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.35 | 3.45 V/cell | đạt 6/6
+   E    gánh 220 W + lọc            4.00 USD ( +29%) | H2  61.7 g | FC già 26.5 µV (đổi tải 15.3) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.46 V/cell | đạt 6/6
+   E*v  như E*, tính lại khi bay    4.01 USD ( +29%) | H2  61.8 g | FC già 26.7 µV (đổi tải 15.4) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.47 V/cell | đạt 6/6
+   HS   FC công suất không đổi      3.28 USD (  +5%) | H2  61.9 g | FC già 14.3 µV (đổi tải  3.0) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.50 V/cell | đạt 6/6
+   ECMS ECMS thích nghi             3.22 USD (  +3%) | H2  61.7 g | FC già 13.2 µV (đổi tải  2.0) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.33 | 3.48 V/cell | đạt 6/6
+   DP   tối ưu, biết trước tải      3.11 USD (  +0%) | H2  60.8 g | FC già 11.7 µV (đổi tải  0.8) | pin, điện 0.25 USD | SOC hạ cánh thấp nhất 0.35 | 3.43 V/cell | đạt 6/6
 
-đổi tải hại gấp 20 lần, 8,4 µV mỗi chu kỳ đầy đủ ([Yo24]), nguồn GIÀ
-   A    bám tải                    11.87 USD (+201%) | H2  92.6 g | FC già 143.2 µV (đổi tải 125.5) | pin, điện 0.09 USD | SOC hạ cánh thấp nhất 0.48 | 3.29 V/cell | đạt 6/6
-   A60  bám tải có lọc 60 s         4.94 USD ( +25%) | H2  97.1 g | FC già 24.0 µV (đổi tải  6.0) | pin, điện 0.07 USD | SOC hạ cánh thấp nhất 0.62 | 3.37 V/cell | đạt 6/6
-   B    pin gánh đều 220 W         17.84 USD (+352%) | H2  79.5 g | FC già 249.3 µV (đổi tải 233.6) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.33 | 3.22 V/cell | đạt 6/6
-   E    gánh 220 W + lọc            5.35 USD ( +35%) | H2  79.8 g | FC già 38.8 µV (đổi tải 23.5) | pin, điện 0.21 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
-   E*v  như E*, tính lại khi bay    6.08 USD ( +54%) | H2  78.0 g | FC già 52.2 µV (đổi tải 34.9) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
-   HS   FC công suất không đổi      4.21 USD (  +7%) | H2  77.9 g | FC già 20.7 µV (đổi tải  2.8) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.23 V/cell | đạt 6/6
-   ECMS ECMS thích nghi             4.21 USD (  +7%) | H2  79.7 g | FC già 19.9 µV (đổi tải  2.9) | pin, điện 0.20 USD | SOC hạ cánh thấp nhất 0.37 | 3.23 V/cell | đạt 6/6
-   DP   tối ưu, biết trước tải      3.95 USD (  +0%) | H2  78.8 g | FC già 15.7 µV (đổi tải  2.0) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.18 V/cell | đạt 6/6
+đổi tải hại gấp 7 lần, 2,9 µV mỗi chu kỳ đầy đủ ([Yo24]), nguồn GIÀ
+   A    bám tải                     7.02 USD ( +82%) | H2  92.6 g | FC già 61.4 µV (đổi tải 43.8) | pin, điện 0.09 USD | SOC hạ cánh thấp nhất 0.48 | 3.29 V/cell | đạt 6/6
+   A60  bám tải có lọc 60 s         4.70 USD ( +22%) | H2  97.1 g | FC già 20.1 µV (đổi tải  2.1) | pin, điện 0.07 USD | SOC hạ cánh thấp nhất 0.62 | 3.37 V/cell | đạt 6/6
+   B    pin gánh đều 220 W          8.82 USD (+129%) | H2  79.5 g | FC già 97.2 µV (đổi tải 81.5) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.33 | 3.22 V/cell | đạt 6/6
+   E    gánh 220 W + lọc            4.44 USD ( +15%) | H2  79.8 g | FC già 23.5 µV (đổi tải  8.2) | pin, điện 0.21 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
+   E*v  như E*, tính lại khi bay    4.74 USD ( +23%) | H2  78.0 g | FC già 29.5 µV (đổi tải 12.2) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
+   HS   FC công suất không đổi      4.10 USD (  +6%) | H2  77.9 g | FC già 18.9 µV (đổi tải  1.0) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.23 V/cell | đạt 6/6
+   ECMS ECMS thích nghi             4.09 USD (  +6%) | H2  77.4 g | FC già 18.8 µV (đổi tải  1.0) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.33 | 3.22 V/cell | đạt 6/6
+   DP   tối ưu, biết trước tải      3.86 USD (  +0%) | H2  78.2 g | FC già 14.3 µV (đổi tải  0.8) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.35 | 3.16 V/cell | đạt 6/6
 
-đổi tải hại gấp 150 lần, 64 µV mỗi chu kỳ đầy đủ ([Ph19]), nguồn MỚI
-   A    bám tải                    175.71 USD (+4502%) | H2  90.6 g | FC già 2907.6 µV (đổi tải 2891.5) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.84 | 3.81 V/cell | đạt 6/6
-   A60  bám tải có lọc 60 s        53.56 USD (+1303%) | H2  90.8 g | FC già 848.4 µV (đổi tải 831.2) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.89 | 3.87 V/cell | đạt 6/6
-   B    pin gánh đều 220 W         176.09 USD (+4512%) | H2  62.2 g | FC già 2927.4 µV (đổi tải 2915.8) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.35 | 3.45 V/cell | đạt 6/6
-   E    gánh 220 W + lọc           22.85 USD (+499%) | H2  61.7 g | FC già 344.4 µV (đổi tải 333.2) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.46 V/cell | đạt 6/6
-   E*v  như E*, tính lại khi bay   23.08 USD (+504%) | H2  61.8 g | FC già 348.1 µV (đổi tải 336.9) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.47 V/cell | đạt 6/6
-   HS   FC công suất không đổi      7.02 USD ( +84%) | H2  61.9 g | FC già 77.5 µV (đổi tải 66.2) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.50 V/cell | đạt 6/6
-   ECMS ECMS thích nghi             5.94 USD ( +56%) | H2  64.6 g | FC già 52.8 µV (đổi tải 38.4) | pin, điện 0.39 USD | SOC hạ cánh thấp nhất 0.20 | 3.43 V/cell | đạt 3/6 (SOC 3)
-   DP   tối ưu, biết trước tải      3.82 USD (  +0%) | H2  61.5 g | FC già 23.5 µV (đổi tải 12.6) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.45 V/cell | đạt 6/6
+đổi tải hại gấp 110 lần, 46 µV mỗi chu kỳ đầy đủ ([Ph19]), nguồn MỚI
+   A    bám tải                    127.47 USD (+3434%) | H2  90.6 g | FC già 2094.3 µV (đổi tải 2078.3) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.84 | 3.81 V/cell | đạt 6/6
+   A60  bám tải có lọc 60 s        39.70 USD (+1001%) | H2  90.8 g | FC già 614.6 µV (đổi tải 597.4) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.89 | 3.87 V/cell | đạt 6/6
+   B    pin gánh đều 220 W         127.44 USD (+3433%) | H2  62.2 g | FC già 2107.4 µV (đổi tải 2095.7) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.35 | 3.45 V/cell | đạt 6/6
+   E    gánh 220 W + lọc           17.30 USD (+380%) | H2  61.7 g | FC già 250.7 µV (đổi tải 239.5) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.46 V/cell | đạt 6/6
+   E*v  như E*, tính lại khi bay   17.46 USD (+384%) | H2  61.8 g | FC già 253.4 µV (đổi tải 242.1) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.47 V/cell | đạt 6/6
+   HS   FC công suất không đổi      5.92 USD ( +64%) | H2  61.9 g | FC già 58.8 µV (đổi tải 47.6) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.50 V/cell | đạt 6/6
+   ECMS ECMS thích nghi             5.25 USD ( +45%) | H2  68.3 g | FC già 42.4 µV (đổi tải 27.6) | pin, điện 0.26 USD | SOC hạ cánh thấp nhất 0.20 | 3.43 V/cell | đạt 5/6 (SOC 1)
+   DP   tối ưu, biết trước tải      3.61 USD (  +0%) | H2  61.4 g | FC già 20.0 µV (đổi tải  9.0) | pin, điện 0.24 USD | SOC hạ cánh thấp nhất 0.36 | 3.45 V/cell | đạt 6/6
 
-đổi tải hại gấp 150 lần, 64 µV mỗi chu kỳ đầy đủ ([Ph19]), nguồn GIÀ
-   A    bám tải                    61.16 USD (+1235%) | H2  92.6 g | FC già 974.1 µV (đổi tải 956.5) | pin, điện 0.09 USD | SOC hạ cánh thấp nhất 0.48 | 3.29 V/cell | đạt 6/6
-   A60  bám tải có lọc 60 s         7.29 USD ( +59%) | H2  97.1 g | FC già 63.7 µV (đổi tải 45.7) | pin, điện 0.07 USD | SOC hạ cánh thấp nhất 0.62 | 3.37 V/cell | đạt 6/6
-   B    pin gánh đều 220 W         109.56 USD (+2291%) | H2  79.5 g | FC già 1795.4 µV (đổi tải 1779.7) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.33 | 3.22 V/cell | đạt 6/6
-   E    gánh 220 W + lọc           14.56 USD (+218%) | H2  79.8 g | FC già 194.1 µV (đổi tải 178.8) | pin, điện 0.21 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
-   E*v  như E*, tính lại khi bay   19.77 USD (+331%) | H2  78.0 g | FC già 282.9 µV (đổi tải 265.6) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
-   HS   FC công suất không đổi      5.30 USD ( +16%) | H2  77.9 g | FC già 39.0 µV (đổi tải 21.1) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.23 V/cell | đạt 6/6
-   ECMS ECMS thích nghi             5.54 USD ( +21%) | H2  69.8 g | FC già 36.0 µV (đổi tải 21.7) | pin, điện 0.55 USD | SOC hạ cánh thấp nhất 0.08 | 3.10 V/cell | đạt 1/6 (SOC 5)
-   DP   tối ưu, biết trước tải      4.58 USD (  +0%) | H2  79.3 g | FC già 26.4 µV (đổi tải 11.1) | pin, điện 0.20 USD | SOC hạ cánh thấp nhất 0.37 | 3.22 V/cell | đạt 6/6
+đổi tải hại gấp 110 lần, 46 µV mỗi chu kỳ đầy đủ ([Ph19]), nguồn GIÀ
+   A    bám tải                    45.20 USD (+926%) | H2  92.6 g | FC già 705.1 µV (đổi tải 687.5) | pin, điện 0.09 USD | SOC hạ cánh thấp nhất 0.48 | 3.29 V/cell | đạt 6/6
+   A60  bám tải có lọc 60 s         6.53 USD ( +48%) | H2  97.1 g | FC già 50.8 µV (đổi tải 32.9) | pin, điện 0.07 USD | SOC hạ cánh thấp nhất 0.62 | 3.37 V/cell | đạt 6/6
+   B    pin gánh đều 220 W         79.87 USD (+1712%) | H2  79.5 g | FC già 1294.9 µV (đổi tải 1279.2) | pin, điện 0.23 USD | SOC hạ cánh thấp nhất 0.33 | 3.22 V/cell | đạt 6/6
+   E    gánh 220 W + lọc           11.58 USD (+163%) | H2  79.8 g | FC già 143.8 µV (đổi tải 128.5) | pin, điện 0.21 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
+   E*v  như E*, tính lại khi bay   15.34 USD (+248%) | H2  78.0 g | FC già 208.3 µV (đổi tải 190.9) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.22 V/cell | đạt 6/6
+   HS   FC công suất không đổi      4.94 USD ( +12%) | H2  77.9 g | FC già 33.1 µV (đổi tải 15.1) | pin, điện 0.22 USD | SOC hạ cánh thấp nhất 0.36 | 3.23 V/cell | đạt 6/6
+   ECMS ECMS thích nghi             5.05 USD ( +15%) | H2  73.6 g | FC già 30.5 µV (đổi tải 15.6) | pin, điện 0.40 USD | SOC hạ cánh thấp nhất 0.17 | 3.17 V/cell | đạt 1/6 (SOC 5)
+   DP   tối ưu, biết trước tải      4.41 USD (  +0%) | H2  79.5 g | FC già 23.4 µV (đổi tải  8.2) | pin, điện 0.20 USD | SOC hạ cánh thấp nhất 0.38 | 3.22 V/cell | đạt 6/6
 
 hại theo bình phương biên độ (m = 2), nguồn MỚI
    A    bám tải                     4.42 USD | H2  90.6 g | FC già 19.9 µV (đổi tải  3.9) | pin, điện 0.02 USD | SOC hạ cánh thấp nhất 0.84 | 3.81 V/cell | đạt 6/6

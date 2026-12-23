@@ -146,7 +146,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Ku18 | Kulkarni, Hogge, Quach (2018). Remaining flying time prediction implementing battery prognostics framework for electric UAVs. NTRS 20180004466 | SOC 30% lúc bắt đầu hạ cánh, còn đủ hai lần bay lại |
 | Me25 | Clark S., Guldahl J.C., Tolchard J. (2025). Melasta SLPBA842124HV Lithium-Polymer Battery (dữ liệu, CC BY 4.0). doi:10.5281/zenodo.15553919 | Cell LiHV cùng loại với pack của máy bay: đường OCV, điện trở theo dòng tới 9C |
 | HP25 | Khan, Thatipamula, Tresca, Xu, Trewartha, Onori (2025). High-power lithium-ion battery characterization dataset for stochastic battery modeling. *Sci. Data* 12:1506. [doi:10.1038/s41597-025-05725-y](https://doi.org/10.1038/s41597-025-05725-y) (đọc bản PubMed Central) | Điện trở xung giảm khi dòng tăng, rõ khi lạnh |
-| Wg13 | Waag, Käbitz, Sauer (2013). *Appl. Energy* 102:885. doi:10.1016/j.apenergy.2012.09.030 (bài 33) | Sụt áp theo dòng, nhiệt độ, mức sạc trên cell túi 40 Ah mới và già: kiểm chứng §5.3; luật tăng điện trở §6.3 |
+| Wg13 | Waag, Käbitz, Sauer (2013). *Appl. Energy* 102:885. doi:10.1016/j.apenergy.2012.09.030 (bài 33) | Sụt áp theo dòng, nhiệt độ, mức sạc trên cell 40 Ah mới và già: kiểm dạng công thức §5.3; luật tăng điện trở §6.3 |
 | ZZL19 | Zhang, Zhou, Lan (2019). *Energies* 12:3960. doi:10.3390/en12203960 | R(SOC, T) định tính |
 | TD09 | Tremblay, Dessaint (2009). *WEVJ* 3(2):289. doi:10.3390/wevj3020289 | Phương pháp fit từ datasheet |
 | Sm17 | Smith et al. (2017). Life prediction model for grid-connected Li-ion BESS. ACC 2017, NREL/CP-5400-67102 | Mô hình lịch + chu kỳ (cho bản sau) |
@@ -168,7 +168,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Lu20 | Luo, Huang, Cheng, Jian (2020). *Int. J. Energy Res.* 44:4784. doi:10.1002/er.5266 | Stack làm mát khí 40 cell bị vận hành sai: −39,6% công suất sau 74,6 h |
 | Yo24 | Yoo, Park (2024). *J. Power Sources* 624:235580. doi:10.1016/j.jpowsour.2024.235580 | Stack Horizon 12 W hở catốt, bật/tắt không purge: −40% sau 1800 lần, hoặc 1000 lần khi có chuyển tải kiểu drone |
 | Ph19 | Pahon, Jemei, Yousfi Steiner, Hissel (2019). IEEE VPPC. doi:10.1109/VPPC46532.2019.8952418 (bài 31) | Đổi tải 1 và 10 chu kỳ mỗi ngày: 14,3 và 28,8 µV/cell/h (chỉ ba cell tốt; cả năm cell 65,5); cận trên thô của hại do đổi tải |
-| Gu24 | Guo, Tian, Gong et al. (2024). *Int. J. Hydrogen Energy* 57:601. doi:10.1016/j.ijhydene.2024.01.045 (bài 32) | Stack hở catốt 40 cell: điện áp ổn định sau 30–92 s khi đổi tải; sai số lặp lại ±3,4% |
+| Gu24 | Guo, Tian, Gong et al. (2024). *Int. J. Hydrogen Energy* 57:601. doi:10.1016/j.ijhydene.2024.01.045 (bài 32) | Stack hở catốt 40 cell: điện áp ổn định sau 30–92 s khi đổi tải; cùng dòng, điện áp chênh ±3,7–4,7% tuỳ cách thử |
 | Ko10 | Kötz, Ruch, Cericola (2010). *J. Power Sources* 195:923. doi:10.1016/j.jpowsour.2009.08.045 | Tuổi thọ đo trên BCAP0350 ở 2,5–3,5 V, 30–85 °C |
 | DOE | CALCE Battery Accelerated Cycle Life Testing Data (dữ liệu). https://calce.umd.edu/battery-accelerated-cycle-life-testing-data ; trích dẫn Diao, Saxena, Pecht (2019) *JPS* 435:226830 | 192 cell LCO dạng túi 4,4 V; khớp mô hình §6.3 |
 | PL, PLN | CALCE Battery Data, "PL Samples" và "PLN Samples" (dữ liệu). https://web.calce.umd.edu/batteries/data/ | Cell LCO dạng túi 1,5 Ah: sạc xả nông và cất kho; khớp mô hình §6.3 |

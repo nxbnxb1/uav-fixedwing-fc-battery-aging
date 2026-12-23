@@ -725,20 +725,25 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 ### 32 [Gu24] Guo, Tian, Gong và cs. 2024, *Int. J. Hydrogen Energy* 57:601–615 — đọc trọn (15 trang)
 - Stack hở catốt làm mát bằng quạt, **40 cell** (cùng số cell với stack của ta), 51 cm², 860 W ở 40 A, anode kín có xả định kỳ, 75 cặp nhiệt điện, phòng 16–25 °C.
 - **Tăng tải đột ngột** 10→40 A: điện áp tụt thấp hơn mức ổn định 5,09 V (Fig. 8a: khoảng 18 V so với 23 V, tức 22%), 20→40 A: 2,71 V, 30→40 A: 1,18 V. Thời gian về mức ổn định đọc ở Fig. 10: khoảng 62 / 38 / 30 s khi tăng, 92 / 79 / 67 s khi giảm (tóm tắt ghi 11,23 s, không khớp với hình). Nhiệt độ stack cần 100–200 s mới ổn định.
-- **Stack nguội mà tăng tải mạnh thì hỏng cục bộ:** 20→40 A khi quạt chạy 60%, một cell tụt dưới 0,2 V vì nước đọng; hạ quạt còn 40% trước khi tăng tải thì hết. Quạt 100% làm stack ngập nước ngay ở 10 A; quạt 40% ở 30 A thì quá 60 °C.
-- Cùng dòng, lúc giảm tải điện áp cao hơn lúc tăng tải (tới 1,5 V ở 8 A) vì màng ẩm hơn. Ở 40 A, các lần thử khác nhau cho 21,5–23,0 V, tức ±3,4%.
-- **Dùng:** (1) giới hạn đổi công suất 3,3% định mức mỗi giây (30 s cho cả dải) cùng cỡ với thời gian điện áp ổn định của stack cùng loại; (2) khi đo công suất lớn nhất trước chuyến phải giữ tải ít nhất 1–2 phút; (3) sai số ±3,6% đang dùng cho phép đo đó là hợp lý.
-- **Hạn chế:** không đo lão hoá; một stack; lực tăng tải do tải điện tử áp đặt.
+- **Ngập nước khi tăng tải lúc stack còn mát:** 20→40 A khi quạt chạy 60%, khoảng 1–1,5 phút sau bậc tải một cell tụt dưới 0,2 V, xả nước lâu thì phục hồi. Hạ quạt còn 40% trước bậc tải thì các thử chính thức chạy hết, nhưng 20→40 A vẫn ngập và dao động ở giây 150–210. Không phải cứ nguội và bậc lớn là tệ hơn: 10→40 A bắt đầu ở 27 °C lại chạy êm hơn 20→40 A. Quạt 100% làm stack ngập nước ngay ở 10 A; quạt 40% ở 30 A thì quá 60 °C. Tác giả dừng thử khi có cell dưới 0,4 V hoặc tâm stack quá 60 °C.
+- Cùng dòng, lúc giảm tải điện áp cao hơn lúc tăng tải (1,5 V ở 8 A, khoảng 2 V ở 2 A) vì màng ẩm hơn. **Cùng 40 A mà điện áp khác nhau tuỳ cách thử:** 21,3 V sau 10 phút ở 40 A (Fig. 9a), 21,5 V (§2.3), 22,0 V (§3.1), 22,6–23,0 V (Fig. 8a), tới 23,4 V ở phút đầu sau bậc 10→40 A. Tức ±3,7% giữa các mức ổn định, ±4,7% nếu đọc ở phút 1–2.
+- **Dùng:** (1) đối chiếu giới hạn đổi công suất 3,3% định mức mỗi giây (30 s cho cả dải): bằng hoặc ngắn hơn tới 3 lần thời gian điện áp ổn định ở đây; bài chỉ thử bậc nhảy nên không cho biết tốc độ nào là an toàn; (2) khi đo công suất lớn nhất trước chuyến phải làm ấm stack trước, giữ tải 1–2 phút, theo dõi điện áp từng cell; (3) sai số của phép đo đó: ±5% (trước ngày 23/12/2026 dùng ±3,6%).
+- **Hạn chế:** không đo lão hoá; một stack, 860 W, lớn gần 3 lần stack 300 W của ta; tải điện tử áp bậc nhảy.
 
 ### 33 [Wg13] Waag, Käbitz, Sauer 2013, *Appl. Energy* 102:885–897 — đọc trọn (13 trang)
-- Ba cell dạng túi Kokam 40 Ah, NMC/graphite: **A** mới (42,5 Ah); **B** còn 40,0 trên 42,4 Ah, 200 chu kỳ và 18 tháng cất ở 25–50 °C; **C** còn 38,0 Ah, 1900 chu kỳ và 18 tháng cất. EIS ở −10…40 °C; xung 10 s từ 0,25C tới 4,25C ở 0, 10, 25 °C, SOC 10–100%.
-- **Điện trở tăng nhanh hơn dung lượng mất rất nhiều** (25 °C, SOC 70%): cell B mất 5,7% dung lượng, điện trở gấp 1,7; cell C mất 10,4%, điện trở gấp 3,4 (gấp 2,7 khi xả 4,25C). Riêng phần chuyển điện tích của cell C gấp 5,7.
+- Ba cell Kokam SLPB 40 Ah, catốt NMC (bài không nêu anốt): **A** mới (42,5 Ah); **B** còn 40,0 trên 42,4 Ah, 200 chu kỳ và 18 tháng cất ở 25–50 °C; **C** còn 38,0 Ah, 1900 chu kỳ và 18 tháng cất. EIS ở −10…40 °C; xung 10 s từ 0,25C tới 4,25C ở 0, 10, 25 °C, SOC 10–90% theo Table 1 (chú giải Fig. 19, 20 lại ghi có 100%). Điện trở xung của bài là phần sụt áp kéo thẳng từ giây 5–10 về đầu xung, chia cho dòng: **không gồm khuếch tán** (§2.1).
+- **Điện trở tăng nhanh hơn dung lượng mất rất nhiều** (🟡 tự tính, 25 °C, EIS ở SOC 70%, so với cell A mới): cell B mất 5,7% dung lượng, điện trở gấp 1,7; cell C mất 10,4%, điện trở gấp 3,4. Đo bằng xung ở SOC 50% thì cell C gấp 3,1 ở 0,75C và 2,7 ở 4,25C. Riêng phần chuyển điện tích của cell C gấp 5,7.
 - Nhiệt độ: phần chuyển điện tích tăng 2,4–2,7 lần khi lạnh đi 10 °C, năng lượng kích hoạt 50–60 kJ/mol theo tác giả (tự khớp trên −10…25 °C được 56–68). Dạng phụ thuộc nhiệt độ gần như không đổi khi cell già.
 - Dòng: điện trở giảm khi dòng tăng, rõ khi lạnh (0 °C: 6,6 mΩ ở 0,25C còn 3,7 mΩ ở 4,25C); cell già có hiện tượng này cả ở 25 °C.
-- Mức sạc: thấp nhất ở SOC 30–90% (mới) và 50–70% (già); tăng nhanh dưới 30%. Chỉ riêng thời gian nghỉ khác nhau đã làm điện trở lệch 5% (mới) tới 10% (già) (§3.2).
-- **Dùng:** kiểm chứng độc lập công thức sụt áp (mo_hinh §5.3, `ket_qua/khop_dien_ap_pin.txt` mục D): n = 4–5 khớp trong 2–5%, n = 2 của v1.0 đoán thiếu tới 21–35% khi lạnh; khoảng của E_ct, E_s; hệ số tăng theo SOC; đầu trên của luật tăng điện trở; sai số ±10% khi đo điện trở trước bay.
-- Số đo lấy từ hình vector trong PDF bằng `scripts/rut_dien_tro_wg13.py`, đúng toạ độ từng điểm.
-- **Hạn chế:** NMC chứ không phải LCO điện áp cao; mỗi mức già chỉ một cell; lịch sử già gồm cả cất ở 50 °C.
+- Mức sạc: thấp nhất ở SOC 30–90% (mới) và 50–70% (già). Phần chuyển điện tích so với SOC 50% (🟡 tự tính, ba cell, −10 và 25 °C): +18% ở SOC 30%, +41% ở 20%, +75% ở 10%. **Cell già còn tăng ở SOC cao:** +37% (25 °C) và +86% (−10 °C) ở SOC 100%.
+- Nghỉ từ 8 tới 40 giờ (25 °C, SOC 50%) làm điện trở tăng 5% (mới) và 10% (già) (§3.2); nghỉ dưới 8 giờ thì bài không đo.
+- **Dùng:** kiểm dạng công thức sụt áp (mo_hinh §5.3, `ket_qua/khop_dien_ap_pin.txt` mục D), với R_ct và E_ct khớp lại cho từng cell:
+  - lệch RMS 2–5% với n = 4–5, so với 14–15% với n = 2 của v1.0;
+  - chỉ biết điện trở ở 0,25C rồi đoán ở dòng lớn nhất, 0–10 °C: n = 4 còn thiếu 4–8% (mới) và 7–17% (già); n = 2 thiếu 21–35%;
+  - n danh nghĩa chọn một phần theo chính bài này, nên đây không phải kiểm chứng độc lập cho n.
+  - Ngoài ra: khoảng của E_ct, E_s; hệ số tăng theo SOC; đầu trên của luật tăng điện trở; sai số ±10% khi đo điện trở trước bay (giả thiết cho lúc nghỉ dưới 8 giờ).
+- Số đo lấy từ hình vector trong PDF bằng `scripts/rut_dien_tro_wg13.py`, sai số đọc dưới 1–1,5%.
+- **Hạn chế:** NMC chứ không phải LCO điện áp cao; mỗi mức già chỉ một cell, và bài không cho điện trở lúc mới của B và C nên tỉ số trên gồm cả chênh lệch giữa các cell; lịch sử già gồm cả cất ở 50 °C; hạ cánh kéo dài 25–35 s nên còn thêm phần khuếch tán mà bài này không cho biết.
 
 ### [Ja25] Jang, Choi, Choi, Kim 2025, *Energies* 18:3262, doi:10.3390/en18133262 (CC BY) — đọc trọn trên trang MDPI, gồm cả 14 bảng
 - Tính tay (không thử nghiệm) một bộ trao đổi nhiệt ống chùm dùng nhiệt thải của fuel cell để sấy **không khí nạp vào chính fuel cell** tới −5 °C, trên UAV cỡ MQ-9 bay ở 15.000–30.000 ft. Fuel cell 369 kW làm mát bằng nước, nhiệt thải 388 kW (Table 4), cần 8–58 kW để sấy khí (Table 6).

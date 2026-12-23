@@ -361,7 +361,7 @@ def hinh8():
             b.plot(x, r0 * np.exp(E_s * 1e3 / R_GAS * c_) + v / (40 * x) * np.arcsinh(40 * x * R_ct * np.exp(E_ct * 1e3 / R_GAS * c_) / v), color=mau, lw=0.9)
             b.text(*{("17", 0): (4.45, 4.05), ("17", 10): (4.45, 2.2), ("17", 25): (4.45, 1.09), ("18", 0): (2.95, 8.6), ("18", 10): (4.45, 5.5), ("18", 25): (4.45, 2.95)}[(hinh, int(t))], f"{t:.0f} °C", color=mau, fontsize=7.5, va="center")
     b.plot([], [], "o", color="black", ms=3.6, label="cell mới"); b.plot([], [], "s", color="black", mfc="white", ms=3.6, mew=0.8, label="cell đã mất 10% dung lượng"); b.plot([], [], color="black", lw=0.9, label="mô hình, n = 4")
-    b.set(yscale="log", xlabel="Dòng xả (C)", ylabel="Điện trở sau 10 s (mΩ)", xlim=(0, 5.4), ylim=(0.8, 60), xticks=range(0, 6))
+    b.set(yscale="log", xlabel="Dòng xả (C)", ylabel="Điện trở xung (mΩ)", xlim=(0, 5.4), ylim=(0.8, 60), xticks=range(0, 6))
     b.set_yticks([1, 2, 5, 10, 20, 50], ["1", "2", "5", "10", "20", "50"]); b.minorticks_off()
     b.legend(loc="upper right", fontsize=7, handletextpad=0.4, borderaxespad=0.3)
     b.set_title("(b) điện trở pin theo dòng", fontsize=9, pad=4)

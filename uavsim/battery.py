@@ -46,7 +46,7 @@ class BatteryPack:
             return self.R25, 0.0, 1.0
         x = 1.0 / self.T - 1.0 / th.T_ref
         cell = max(self.R25 - self.R_day, 0.0)
-        rc = cell * th.f_ct * (1.0 + th.k_soc * max(0.5 - self.soc, 0.0) / 0.2)
+        rc = cell * th.f_ct * (1.0 + th.k_soc * (max(0.5 - self.soc, 0.0) / 0.2) ** 2)
         return (self.R_day + cell * (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x), rc * math.exp(th.E_ct / R_GAS * x),
                 self.b.n_series * th.n_bv * 2 * R_GAS * self.T / 96485.0)
 
