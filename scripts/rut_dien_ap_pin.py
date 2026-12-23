@@ -167,8 +167,8 @@ def lihv():
     tai("https://zenodo.org/api/records/15553919/files/sintef__melasta-slpba842124hv-2024-10-23-15077312__rate-testing.bdf.parquet/content", f)
     d = pd.read_parquet(f)
     print(d.shape, list(d.columns)); print(d.head(3).to_string())
-    tim = lambda *n: next(c for c in d.columns if all(x in c.lower() for x in n))
-    t, V, I = (d[tim(k)].to_numpy(float) for k in ("test time", "voltage", "current"))
+    tim = lambda *n: next(c for c in d.columns if any(x in c.lower() for x in n))
+    t, V, I = (d[tim(*k)].to_numpy(float) for k in (("test time", "test_time", "time"), ("voltage",), ("current",)))
     nhiet = [c for c in d.columns if "temperature" in c.lower()]
     T = d[nhiet].mean(axis=1).to_numpy(float) if nhiet else np.full(len(t), np.nan)
     if np.median(I[np.abs(I) > 0.05]) > 0 and V[np.argmax(np.abs(I))] < 4.0:

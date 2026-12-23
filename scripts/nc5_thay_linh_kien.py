@@ -21,7 +21,8 @@ from uavsim.fuelcell import FuelCellStack
 from uavsim.params import FC_SETS
 
 GIO = (3, 11, 17)
-XN, SN = (0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1), (0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0)
+XN, SN = (0.0, 0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8, 3.2), (0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0)
+X_DO = 1.7                                            # tới mức này còn có số đo: [Zh14] sau phục hồi 102 mV ở tải trung bình, mất 29% công suất lớn nhất
 KY = 10.0                                             # ngày mỗi kỳ
 
 
@@ -35,6 +36,7 @@ class CanhBay:
     bien: float = 0.05
     T_kho: float = 25.0
     pin_kem: float = 1.0                              # nhân hệ số chu kỳ của pin (bi quan)
+    trong_do: bool = True                             # chỉ dùng linh kiện trong vùng có số đo (FC x ≤ 1,7; pin mất ≤ 20%); False = ngoại suy tới khi không bay được
 
 
 @dataclass(frozen=True)
@@ -91,12 +93,14 @@ class BaiToan:
             d.apply_mission(n * (m[2] - m[6]), m[3], 1, 0, T=m[4], n=n, Ah_nap=n * m[6], SOC_end=m[5])
             self.S.append(min(d.S_loss, SN[-1]))
         self.S = np.array(self.S)
-        self.X = np.linspace(0, XN[-1], 85)
+        self.X = np.linspace(0, XN[-1], 129)
         X, S = np.meshgrid(self.X, self.S, indexing="ij")
         self.h2, self.nap = noi(self.M, X, S, 0), noi(self.M, X, S, 6)
         self.dx = n * (noi(self.M, X, S, 1) + p.fca.v_ngay * cb.ngay) / p.fca.dV_EoL
         self.ok = noi(self.M, X, S, 7) > 0.999                  # mọi nút quanh đó đều đạt
         self.ok[-1, :] = False; self.ok[:, -1] = False          # hết vùng bảng
+        if cb.trong_do:
+            self.ok[self.X > X_DO, :] = False; self.ok[:, self.S > 20.0] = False
         self.n = n
 
     def chay_ky(self, g):
@@ -163,7 +167,7 @@ def ban_do(bt, D, ra):
     KH = "·BFX"
     b = [int(np.argmin(np.abs(bt.S - s))) for s in (0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28)]
     ra("      bản đồ quyết định (· giữ, B thay pin, F thay FC, X thay cả hai); hàng: FC mất % công suất lớn nhất; cột: pin mất " + " ".join(f"{bt.S[k]:.0f}" for k in b) + " %")
-    for x in np.arange(0, 2.01, 0.2):
+    for x in np.arange(0, 3.01, 0.25):
         i = int(round(x / (bt.X[1] - bt.X[0])))
         ra(f"      {bt.P_mat(x)[0]:4.0f}%  " + "  ".join(KH[int(D[i, k])] for k in b))
 
@@ -177,13 +181,13 @@ def main():
     if phan == "1":
         for ngay, tn in TS:
             ra(f"\n{tn}")
-            for cach, V in (("HS", None), ("HS", 19.0), ("E", None), ("A", None), ("A", 19.0)):
-                bt = BaiToan(CanhBay(cach, ngay, V=V)); W, D, _ = bt.giai(g0)
-                ra(f"  {cach}{f', bay {V:.0f} m/s' if V else ', bay 21 m/s'} (phần FC già do cất kho {100 * bt.w:.0f}%)")
+            for cach, V, td in (("HS", None, True), ("HS", None, False), ("HS", 19.0, True), ("HS", 19.0, False), ("E", None, True), ("A", None, True), ("A", None, False), ("A", 19.0, True)):
+                bt = BaiToan(CanhBay(cach, ngay, V=V, trong_do=td)); W, D, _ = bt.giai(g0)
+                ra(f"  {cach}{f', bay {V:.0f} m/s' if V else ', bay 21 m/s'}{', chỉ trong vùng có số đo' if td else ', ngoại suy tới khi không bay được'} (phần FC già do cất kho {100 * bt.w:.0f}%)")
                 ta(bt, D, g0, ra)
-                if cach in ("HS", "A") and ngay == 1.0:
+                if cach in ("HS", "A") and ngay == 1.0 and not td and V is None:
                     ban_do(bt, D, ra)
-                    ra("      không bay được vì: " + "; ".join(f"FC x={x} pin −{s:.0f}%: {'/'.join(sorted(set(filter(None, bt.LD[i, j]))))}" for i, x in enumerate(XN) for j, s in enumerate(SN) if x in (0.0, 0.9, 1.5, 2.1) and s in (0.0, 15.0, 25.0) and any(bt.LD[i, j])))
+                    ra("      không bay được vì: " + "; ".join(f"FC x={x} pin −{s:.0f}%: {'/'.join(sorted(set(filter(None, bt.LD[i, j]))))}" for i, x in enumerate(XN) for j, s in enumerate(SN) if x in (0.0, 0.8, 1.6, 2.4, 3.2) and s in (0.0, 15.0, 25.0) and any(bt.LD[i, j])))
         ra(f"\nSiêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§6.4), tức {GIA_SC / 22:.0f}–{GIA_SC / 5.8:.0f} USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.")
     elif phan == "2":
         bt = BaiToan(CanhBay()); 
