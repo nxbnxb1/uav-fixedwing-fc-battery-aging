@@ -1,12 +1,17 @@
 300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
-5 °C, chuyến 2 giờ, gió đo thật; đo dung lượng pin, công suất fuel cell như phần 5. Pin thật khác công thức ở: batt.f_ct 0.37–0.79; batt.n_bv 3–5.5; batt.E_ct 50000–70000; batt.E_s 5000–15000; batt.k_soc 0.1–0.27; batt.k_cao 0–0.86; batt.h 8–18; R_day 0.0005–0.003
-Cách 0: không đo điện trở, coi pin như mới. Cách 1: đo điện trở ở 25 °C (±10%) trước chuyến, cho bay khi điện áp dự kiến lúc cất và hạ cánh đều từ ngưỡng trở lên.
-Cách 2: cất cánh nếu điện áp cất dự kiến từ ngưỡng trở lên; rồi suy điện trở từ điện áp thấp nhất đo được lúc cất (±10 mV/cell); điện áp hạ cánh dự kiến dưới ngưỡng thì quay xuống ngay.
-  cách, ngưỡng V/cell | cất cánh | bay hết chuyến | trong đó ĐẠT               hỏng vì            | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95%
-  cách 0, 3.10        |  300/300 |  300/300       | 228/300 =  76.0% (70.8–80.7) V 72           | 0, 0 | -0.729 / -0.519 / -0.170 / -0.010
-  cách 1, 3.03        |  215/300 |  215/300       | 206/215 =  95.8% (92.2–98.1) V 9            | 85, 33 | -0.214 / -0.135 / +0.008 / +0.183
-  cách 1, 3.10        |  178/300 |  178/300       | 175/178 =  98.3% (95.2–99.7) V 3            | 122, 66 | -0.212 / -0.133 / +0.015 / +0.188
-  cách 1, 3.20        |   89/300 |   89/300       | 89/89 = 100.0% (95.9–100.0)                | 211, 153 | -0.212 / -0.131 / +0.021 / +0.188
-  cách 2, 3.03        |  253/300 |  224/300       | 221/224 =  98.7% (96.1–99.7) V 3            | 76, 20 | -0.129 / -0.099 / -0.023 / +0.075 | quay xuống ngay 29, trong đó hạ dưới 3,0 V/cell 0; cất cánh dưới 3,0 V/cell 9
-  cách 2, 3.10        |  244/300 |  191/300       | 191/191 = 100.0% (98.1–100.0)                | 109, 51 | -0.124 / -0.090 / -0.017 / +0.075 | quay xuống ngay 53, trong đó hạ dưới 3,0 V/cell 0; cất cánh dưới 3,0 V/cell 6
-  cách 2, 3.20        |  217/300 |  112/300       | 112/112 = 100.0% (96.8–100.0)                | 188, 130 | -0.118 / -0.081 / -0.008 / +0.083 | quay xuống ngay 105, trong đó hạ dưới 3,0 V/cell 0; cất cánh dưới 3,0 V/cell 2
+5 °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin.
+Máy bay và pin thật khác công thức ở: batt.f_ct 0.37–0.79; batt.n_bv 3–5.5; batt.E_ct 50000–70000; batt.E_s 5000–15000; batt.k_soc 0.1–0.27; batt.k_cao 0–0.86; batt.h 8–18; aero.P_hover 2764.5–3135; batt.f_cham 0–0.5; batt.tau_cham 10–40; R_day 0.0005–0.003; điện trở cell tăng 3,3–23% cho mỗi 1% dung lượng mất (đều theo thang log)
+Đo trước chuyến: xung 30 s ở 25 °C, sai số ±10%. Cho cất cánh khi điện áp dự kiến lúc cất và lúc hạ đều từ ngưỡng trở lên.
+Kiểm lại: suy điện trở từ điện áp thấp nhất lúc cất (±10 mV/cell), chia phần cell cho tỉ số điện trở 10 s / 30 s đo dưới đất (±3%); điện áp hạ dự kiến dưới ngưỡng thì quay xuống ngay.
+Nếu cứ bay hết 300 chuyến theo kế hoạch của cách không đo: đạt 243; điện áp dưới 3,0 V/cell lúc cất 29, lúc hạ 56; lúc cất thấp hơn lúc hạ 12
+  cách biết điện trở pin                      ngưỡng | cất cánh | bay hết | trong đó ĐẠT               hỏng vì        | lúc cất dưới 3,0 V/cell, trên mọi lần cất | quay xuống ngay, trong đó hạ dưới 3,0 | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95% (bỏ các chuyến pin không đủ công suất)
+  không đo, coi pin như mới                    3.10 |  300/300 |  300/300 | 243/300 =  81.0% (76.1–85.3) V 57           | 29/300 | 0, 0 | 0, 0 | -0.623 / -0.436 / -0.136 / +0.035 (1)
+  suy từ dung lượng, 9.2% mỗi 1%               3.10 |  157/300 |  157/300 | 143/157 =  91.1% (85.5–95.0) V 14           | 6/157 | 0, 0 | 143, 106 | -0.371 / -0.227 / +0.044 / +0.260 (0)
+  suy từ dung lượng, 23% mỗi 1%                3.10 |   80/300 |   80/300 | 77/80 =  96.2% (89.4–99.2) V 3            | 2/80 | 0, 0 | 220, 174 | -0.196 / -0.098 / +0.297 / +0.787 (0)
+  đo trước chuyến                              3.03 |  215/300 |  215/300 | 211/215 =  98.1% (95.3–99.5) V 4            | 0/215 | 0, 0 | 85, 41 | -0.130 / -0.082 / +0.040 / +0.197 (0)
+  đo trước chuyến                              3.10 |  170/300 |  170/300 | 170/170 = 100.0% (97.9–100.0)                | 0/170 | 0, 0 | 130, 82 | -0.130 / -0.082 / +0.040 / +0.197 (0)
+  đo trước chuyến                              3.20 |   90/300 |   90/300 | 90/90 = 100.0% (96.0–100.0)                | 0/90 | 0, 0 | 210, 162 | -0.130 / -0.082 / +0.039 / +0.197 (0)
+  đo trước chuyến, kiểm lại lúc cất            3.03 |  215/300 |  200/300 | 199/200 =  99.5% (97.2–100.0) V 1            | 0/215 | 15, 0 | 100, 53 | -0.065 / -0.031 / +0.037 / +0.127 (0)
+  đo trước chuyến, kiểm lại lúc cất            3.10 |  170/300 |  153/300 | 153/153 = 100.0% (97.6–100.0)                | 0/170 | 17, 0 | 147, 99 | -0.065 / -0.031 / +0.036 / +0.123 (0)
+  đo trước chuyến, kiểm lại lúc cất            3.20 |   90/300 |   74/300 | 74/74 = 100.0% (95.1–100.0)                | 0/90 | 16, 0 | 226, 178 | -0.065 / -0.032 / +0.035 / +0.126 (0)
+  trước chuyến chỉ xét lúc cất, rồi kiểm lại   3.10 |  244/300 |  180/300 | 180/180 = 100.0% (98.0–100.0)                | 1/244 | 64, 0 | 120, 72 | -0.065 / -0.031 / +0.036 / +0.123 (0)

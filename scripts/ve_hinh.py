@@ -241,8 +241,8 @@ def hinh5():
         ax[k].set_title(f"({'ab'[k]}) hành trình {so(gio)} giờ, 15 °C", fontsize=9, pad=4)
         ax[k].tick_params(axis="y", length=0)
     ax[0].set_yticks(range(len(CB)), [t for _, t in CB])
-    CD = [("không đo, coi pin như mới", "Không đo điện trở pin"), ("suy từ dung lượng, 9.2% mỗi 1%", "Suy từ dung lượng"), ("đo trước chuyến", "Đo trước chuyến"),
-          ("đo trước chuyến, kiểm lại lúc cất", "Đo, kiểm lại lúc cất cánh"), ("trước chuyến chỉ xét lúc cất, rồi kiểm lại", "Chỉ theo lần cất cánh")]
+    CD = [("không đo, coi pin như mới", "Không đo điện trở pin"), ("suy từ dung lượng, 9.2% mỗi 1%", "Suy từ dung lượng"), ("đo trước chuyến, luôn chừa 35%", "Đo, luôn chừa 35%"),
+          ("đo trước chuyến, chừa theo điện trở", "Đo, chừa theo điện trở"), ("như trên, tính lại sau khi cất cánh", "Thêm tính lại sau khi cất cánh")]
     for k, T in enumerate((5, -5)):
         a, O = tat[1][k], {}
         for l in doc(f"nc3_chua_pin_6_{T}C.txt").split("\n"):

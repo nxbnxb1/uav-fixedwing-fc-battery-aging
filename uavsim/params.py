@@ -124,7 +124,7 @@ class BatThermal:
     k_soc: float = 0.18         # 🔵 0,10–0,27: R_ct tăng thêm bao nhiêu khi SOC đi từ 50% xuống 30%, 🟡 tính từ [Wg13] Fig. 8, 9, 11. Dưới 30% tăng theo bình phương: ở 20% và 10% cho +40% và +72%, số đo trung bình +41% và +75%. Từ 50 tới 70% không đổi
     k_cao: float = 0.38         # 🔵 0–0,86: R_ct tăng thêm bao nhiêu khi SOC đi từ 70% lên 100% (theo bình phương), 🟡 cùng nguồn: trung bình ba cell +16% ở 90%, +38% ở 100%; cell mới gần 0, cell già lúc lạnh tới 0,86
     f_cham: float = 0.0         # phần sụt áp của cell hình thành chậm (phân cực nồng độ), 🔵 0–0,5; 0 = có ngay toàn bộ, thiên về an toàn cho đỉnh ngắn. Chỉ bật cho pin "thật" ở nc3 phần 6–7
-    tau_cham: float = 20.0      # s, 🔵 10–40, hằng số thời gian của phần chậm. Với hai khoảng này xung 10 s cho 0,61–1 lần mức ổn định; đo trên cell LiHV [Me25]: 0,59–0,70 (khop_dien_ap_pin.txt mục C)
+    tau_cham: float = 20.0      # s, 🔵 10–40, hằng số thời gian của phần chậm. Với hai khoảng này điện trở ở giây 10 bằng 0,78–1 lần ở giây 30; đo trên cell LiHV [Me25]: 0,73 / 0,75 / 0,86 / 0,93 ở 1 / 2 / 5 / 9C (khop_dien_ap_pin.txt mục C)
     dT0: float = 0.0            # K, 🔵 tham số kịch bản: pack lúc cất cánh nóng hơn môi trường bao nhiêu
     dT_quanh: float = 0.0       # K, 🔵 tham số kịch bản 0–30: không khí quanh pin ấm hơn ngoài trời khi fuel cell chạy (dẫn khí thải của stack qua khoang pin, §8.6)
 
@@ -136,7 +136,7 @@ class FCAging:
     v_low: float = 8.662        # µV/h, 🟢 [7] Table 1
     v_mid: float = 3.5          # µV/h, 🔵 1–6, [De24] Table 3.1
     v_high: float = 10.00       # µV/h, 🟢 [7] Table 1
-    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1. 🔵 stack hở catốt, tải kiểu drone: khoảng 1,4–3 ([Yo24]); chu kỳ chậm 2,4 h: khoảng 46, cận trên thô ([Ph19]); mo_hinh §6.1. Mọi mục đều được nhân k_dung, nên muốn thử số đo trực tiếp thì phải chia nó cho k_dung trước
+    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1. 🔵 stack hở catốt, tải kiểu drone: khoảng 1,4–3 ([Yo24]); chu kỳ chậm 2,4 h: khoảng 46 (tự tính từ ba cell tốt của [Ph19]), 116–164 nếu tính cả năm cell; mo_hinh §6.1. Mọi mục đều được nhân k_dung, nên muốn thử số đo trực tiếp thì phải chia nó cho k_dung trước
     chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [14] Eq. 21)
     v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
     low_frac: float = 0.2       # 🟢 [Hu20] Table II

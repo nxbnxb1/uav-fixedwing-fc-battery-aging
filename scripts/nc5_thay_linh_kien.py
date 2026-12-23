@@ -6,6 +6,7 @@ Trước v1.0 dùng ngưỡng cố định và luật "thay pin trước", nên 
    và cả ba chuyến gió đo thật đều đạt (SOC ≥ 0,30 lúc bắt đầu hạ, ≥ 3,0 V/cell). Cùng một điều kiện cho mọi cách bay; gần hết H2 thì tắt FC, bay nốt bằng pin. Phần dư của từng điều kiện được nội suy trên lưới rồi mới xét dấu;
  - chi phí: H2, điện, tiền linh kiện, tiền công mỗi lần thay; chiết khấu 5% mỗi năm; giải lặp giá trị rồi chạy lại từ lúc mới. Báo cáo chi phí quy đều hằng năm
    (tổng đã chiết khấu của 150 năm, gồm cả bộ đầu tiên, nhân hệ số quy đều), cùng thước đo với hàm mục tiêu; tuổi thọ là khoảng cách trung bình giữa hai lần thay.
+ - HS chừa 35% pin lúc bắt đầu hạ cánh, hoặc nhiều hơn khi điện áp hạ cánh dự kiến còn dưới ngưỡng (muc_chua);
  - fuel cell già theo giờ chạy, đổi tải (bảng mô phỏng) và theo ngày cất kho; pin già theo mô hình LCO với đúng độ sâu xả, số Ah và mức sạc khi cất của cách bay đó.
 Phần:
  1 = bản đồ quyết định và lịch thay cho cách bay HS, E, A; 1 và 4 chuyến mỗi ngày, 1 chuyến mỗi tuần;
@@ -17,7 +18,7 @@ Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 import sys
 from dataclasses import dataclass
 import numpy as np
-from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, he, ho_so, r_Q, run_mission
+from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, muc_chua, he, ho_so, r_Q, run_mission
 from uavsim.battery import LCODegradation
 from uavsim.chi_phi import GIA_DIEN, GIA_SC
 from uavsim.fuelcell import FuelCellStack
@@ -42,6 +43,7 @@ class CanhBay:
     T_kho: float = 25.0
     pin_kem: float = 1.0                              # nhân hệ số chu kỳ của pin (bi quan)
     hong_stack: bool = False                          # đòi chịu được hỏng một stack ở phút 60
+    tu_chua: bool = True                              # HS chừa nhiều pin hơn 35% khi điện áp hạ cánh dự kiến quá thấp
     trong_do: bool = True                             # chỉ dùng linh kiện trong vùng có số đo (FC x ≤ 1,7 và chạy ≤ 5165 giờ; pin mất ≤ 20%); False = ngoại suy tới khi không bay được
 
 
@@ -63,11 +65,14 @@ def nut(v):
     p = Params().with_(**dict(cb.kw))
     y, ke = he(p, (x, w, s)), ho_so(p, None, 2.0, cb.dT, cb.V)
     h = ke if g is None else ho_so(p, g, 2.0, cb.dT, cb.V)
-    bay = lambda h: run_mission(y, h, dieu_khien(cb.cach, p, ke, y, bien=cb.bien)[0], record=False)[1]
+    e = dieu_khien(cb.cach, p, ke, y, bien=cb.bien, tu_chua=cb.tu_chua)[0]
+    bay = lambda h: run_mission(y, h, e, record=False)[1]
     V = lambda r: 2.0 if r["t_bat_infeasible_s"] > 0 else r["V_bat_min"] / p.bat.n_series
     r, du = bay(h), [1.0] * len(DK)
     if g is None:
-        du[0], du[1] = r["SOC_ha"] - (p.bat.SOC_min + cb.bien - 0.01), V(r) - V_CHO_BAY          # bớt 1 điểm %: sai số của lần chỉnh công suất cuối
+        du[0], du[1] = r["SOC_ha"] - ((e.SOC_giu if cb.cach == "HS" else p.bat.SOC_min + cb.bien) - 0.01), V(r) - V_CHO_BAY          # bớt 1 điểm %: sai số của lần chỉnh công suất cuối
+        if cb.cach == "HS" and cb.tu_chua:                       # điện áp tốt nhất đạt được khi chừa nhiều pin hơn
+            du[1] = muc_chua(p, ke, y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R(), cb.bien)[1] - V_CHO_BAY
     else:
         du[2], du[3] = r["SOC_ha"] - p.bat.SOC_min, V(r) - 3.0
         if cb.hong_stack:
@@ -223,9 +228,9 @@ def main():
                        ("pin già do sạc xả nhanh gấp 2,5", dict(pin_kem=2.5)),
                        ("điện trở pin tăng chậm, 3,3% mỗi 1% ([DOE])", dict(kw=(("bata.he_so_r", 1.0),))), ("điện trở pin tăng nhanh, 13% mỗi 1% ([Wg13] cell B)", dict(kw=(("bata.he_so_r", 4.0),))),
                        ("điện trở pin tăng rất nhanh, 23% mỗi 1% ([Wg13] cell C)", dict(kw=(("bata.he_so_r", 7.0),))), ("điểm gãy của pin chỉ tính phần sạc xả", dict(kw=(("bata.gay_o", "chu_ky"),))),
-                       ("ngày lạnh 5 °C", dict(dT=-10.0)), ("ngày lạnh 0 °C", dict(dT=-15.0)), ("ngày lạnh −5 °C", dict(dT=-20.0)), ("ngày lạnh −5 °C, điện trở pin tăng 23% mỗi 1%", dict(dT=-20.0, kw=(("bata.he_so_r", 7.0),))), ("ngày nóng 30 °C, cất 35 °C", dict(dT=15.0, T_kho=35.0)), ("biên chừa pin 10%", dict(bien=0.10))]:
+                       ("ngày lạnh 5 °C", dict(dT=-10.0)), ("ngày lạnh 0 °C", dict(dT=-15.0)), ("ngày lạnh −5 °C", dict(dT=-20.0)), ("ngày lạnh −5 °C, điện trở pin tăng 23% mỗi 1%", dict(dT=-20.0, kw=(("bata.he_so_r", 7.0),))), *[(f"ngày lạnh {t} °C, luôn chừa 35%", dict(dT=d, tu_chua=False)) for t, d in (("5", -10.0), ("0", -15.0), ("−5", -20.0))], ("ngày nóng 30 °C, cất 35 °C", dict(dT=15.0, T_kho=35.0)), ("biên chừa pin 10%", dict(bien=0.10))]:
             ra(f"  {ten}")
-            for c in ("HS", "A"):
+            for c in ("HS",) if k.get("tu_chua") is False else ("HS", "A"):
                 q = BaiToan(CanhBay(c, 1.0, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")
     else:
         CB = [("HS", None)] if phan == "3" else [("HS", None), ("HS", 19.0), ("A", None), ("A", 19.0)]

@@ -33,6 +33,16 @@ V/cell thấp nhất lúc cất cánh / lúc hạ cánh, chuyến 2 giờ, đi�
    sấy tới 25 °C              10      12      15      18      22      26      35      47
    sấy + bọc cách nhiệt       27      29      31      33      35      37      41      53
    siêu tụ                     7      10      13      16      20      25      35      48
+
+Điều kiện khó hơn, bay luôn: điện trở pack lớn nhất, mΩ. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
+   ≥ 3.0 V/cell, treo nặng +5%                13      16      19      23      28      33      45      58
+   ≥ 3.0 V/cell, treo nặng +10%               12      15      18      22      26      31      42      55
+   ≥ 3.0 V/cell, phải hạ lần hai              10      12      14      17      20      24      32      41
+   ≥ 3.0 V/cell, h = 18                       11      14      18      22      26      31      44      58
+   ≥ 3.1 V/cell, treo nặng +5%                10      12      15      19      23      28      39      51
+   ≥ 3.1 V/cell, treo nặng +10%                9      11      14      18      21      26      36      48
+   ≥ 3.1 V/cell, phải hạ lần hai               7       9      11      14      16      20      27      36
+   ≥ 3.1 V/cell, h = 18                        9      11      14      18      22      27      38      51
    bay luôn, 3.0 V/cell, nếu pin mất 0% thay vì 15%:     16      19      22      26      31      37      49      64
    bay luôn, 3.0 V/cell, nếu pin mất 25% thay vì 15%:     13      16      20      24      29      34      47      61
 

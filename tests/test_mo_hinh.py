@@ -729,3 +729,20 @@ def test_ha_canh_lan_hai():
     """Phải bỏ lần hạ đầu rồi hạ lại: tốn thêm năng lượng và điện áp pin lúc hạ thấp hơn, SOC lúc bắt đầu hạ không đổi."""
     a, b = (run_mission(System(P), build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0, ha_canh=x)), ems.ChiaTai(P_pin=300.0, hoi=True, SOC_giu=0.35), record=False)[1] for x in ("thuc", "lai"))
     assert b["SOC_ha"] == pytest.approx(a["SOC_ha"], abs=1e-9) and b["SOC_end"] < a["SOC_end"] - 0.03 and b["V_ha_min"] < a["V_ha_min"]
+
+
+def test_chua_pin_theo_dien_tro():
+    """Pin càng già hoặc trời càng lạnh thì chừa càng nhiều pin; đủ điện áp thì giữ mức tối thiểu; quá già thì báo không bay được. HS hạ cánh đúng mức đã chọn."""
+    import chung as c
+    p = c.Params()
+    y = c.he(p, "già vừa")
+    Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
+    lanh, mat = c.ho_so(p, None, 2.0, -20.0), c.ho_so(p, None, 2.0, 0.0)
+    b = [c.muc_chua(p, lanh, Q, Pm, R)[0] for R in (0.010, 0.015, 0.017)]
+    assert b[0] == 0.05 < b[1] < b[2] and c.muc_chua(p, mat, Q, Pm, 0.017)[0] == 0.05
+    assert min(c.V_du_kien(p, lanh, Q, 0.017, Pm, b[2])) >= c.V_CHO_BAY > min(c.V_du_kien(p, lanh, Q, 0.017, Pm))
+    assert c.muc_chua(p, lanh, Q, Pm, 0.045)[2] is False
+    y = c.he(p, "già vừa", R=0.017)
+    e, cho = c.dieu_khien("HS", p, lanh, y)
+    r = run_mission(y, lanh, e, record=False)[1]
+    assert cho and r["SOC_ha"] == pytest.approx(0.30 + b[2], abs=0.015) and r["V_ha_min"] / 6 > c.V_CHO_BAY - 0.01

@@ -102,6 +102,8 @@ doc = (OD[-1] - OD[-3]) / 0.10 / 7.28                              # V mỗi Ah 
 Ix, V0x, V10 = M[1:, 0], M[1:, 2], M[1:, 7]
 R10 = (V0x - V10) / Ix - doc * 10 / 3600                           # trừ phần OCV giảm do xả 10 s
 ra("   điện trở sau 10 s xả từ đầy, đã trừ phần OCV giảm: " + ", ".join(f"{i / 6.5:.1f}C {1e3 * x:.2f} mΩ" for i, x in zip(Ix, R10)))
+R30 = (V0x - M[1:, 8]) / Ix - doc * 30 / 3600
+ra("   sau 30 s, cùng cách tính: " + ", ".join(f"{i / 6.5:.1f}C {1e3 * x:.2f} mΩ" for i, x in zip(Ix, R30)) + "; tỉ số giây 10 / giây 30: " + ", ".join(f"{a / b:.2f}" for a, b in zip(R10, R30)) + " (ở 5C và 9C cell đã tự ấm lên)")
 ra(f"   quy về cell 32 Ah theo tỉ lệ dung lượng rồi nhân 6: {6e3 * R10[0] * 6.5 / 32:.1f} mΩ ở 1C, {6e3 * R10[-1] * 6.5 / 32:.1f} mΩ ở 9C, chưa kể dây, mối hàn, đầu nối")
 MC = 0.12e3         # J/K, 🟡 nhiệt dung cell: 8,4 × 42 × 124 mm × khoảng 2,5 g/cm³ × 1,1 J/(g·K); chỉ để ước phần cell tự ấm lên trong 10 s
 for am in (False, True):

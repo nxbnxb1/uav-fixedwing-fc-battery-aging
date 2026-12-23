@@ -36,6 +36,7 @@ C. CELL LiHV CÙNG LOẠI VỚI PIN MÁY BAY: Melasta SLPBA842124HV, LCO/graphit
    Butler–Volmer n = 6  , trừ phần cell tự ấm lên: R_s 1.81 mΩ, R_ct 3.92 mΩ, tỉ phần chuyển điện tích 0.68, lệch lớn nhất 0.05 mΩ
    xả liên tục 1C, SOC 30–40%, cell khoảng 28–30 °C: 7.60 mΩ, tức 9.3 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: 10.7 mΩ
    xả liên tục 2C, SOC 30–40%, cell khoảng 30–33 °C: 6.40 mΩ, tức 7.8 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: 10.1 mΩ
+   xung 10 s so với mức gần ổn định, cùng quy về 25 °C, SOC 50%, 1C: 6.3 mΩ (k_cao = 0.38) hoặc 7.5 mΩ (k_cao = 0) so với 10.7, tức 0.59 hoặc 0.70 lần
 
 D. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)
    DCR của bài kéo điện áp về đầu xung nên không gồm khuếch tán. R_ct và E_ct khớp lại cho từng cell; n danh nghĩa của mô hình chọn một phần theo chính bài này.
@@ -81,3 +82,10 @@ D. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B c
    R_ct ở 20% SOC so với 50%: A 25 °C +37%, A -10 °C +31%, B 25 °C +48%, B -10 °C +60%, C 25 °C +24%, C -10 °C +44%; mô hình: +40%
    R_ct ở 10% SOC so với 50%: A 25 °C +66%, A -10 °C +62%, B 25 °C +83%, B -10 °C +112%, C 25 °C +47%, C -10 °C +77%; mô hình: +72%
    R_ct ở 30% SOC so với 50%: A 25 °C +19%, A -10 °C +13%, B 25 °C +19%, B -10 °C +27%, C 25 °C +10%, C -10 °C +19%; trung bình +18%
+
+E. ĐO ĐIỆN TRỞ Ở NHIỆT ĐỘ KHÁC RỒI QUY VỀ 25 °C BẰNG CÔNG THỨC DANH NGHĨA: điện trở thật ở 25 °C lệch bao nhiêu so với số quy đổi (dương là thật cao hơn, tức phía nguy hiểm)
+   1000 bộ hệ số dạng sụt áp chạy trong khoảng ở §5.3 (KHOANG_V của scripts/chung.py), xung 1,5C, SOC 60%, pack 30 mΩ
+   đo ở 25 °C: phân vị 5 / 95% -1 / +6%, lớn nhất -2 / +10%
+   đo ở 20 °C: phân vị 5 / 95% -4 / +8%, lớn nhất -7 / +14%
+   đo ở 10 °C: phân vị 5 / 95% -12 / +23%, lớn nhất -21 / +37%
+   đo ở 0 °C: phân vị 5 / 95% -22 / +45%, lớn nhất -34 / +78%

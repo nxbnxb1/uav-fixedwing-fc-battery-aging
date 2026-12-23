@@ -1,7 +1,8 @@
 """NC3. Chừa lại bao nhiêu pin, và tự đo mức già trước chuyến bay đáng giá tới đâu? Mô phỏng ngẫu nhiên nhiều chuyến.
 
 Mỗi chuyến i bốc riêng: mức già FC x ~ U(0,2; 1,4), phần do cất ~ U(0,6; 0,9), pin mất s ~ U(0; 18) %, một chuyến gió đo thật (19 chuyến, đoạn và hướng bay ngẫu nhiên),
-sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 30 phút, giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến cho phép). Cho bay khi: đủ công suất, đủ pin, lượng H2 dự kiến
+sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 30 phút, giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến cho phép),
+chừa 35% pin, hoặc nhiều hơn nếu điện áp hạ cánh dự kiến còn dưới ngưỡng (muc_chua). Cho bay khi: đủ công suất, đủ pin, lượng H2 dự kiến
 không quá 97% bình, và điện áp dự kiến lúc cất và hạ cánh, tính từ điện trở pin (V_du_kien), từ V_CHO_BAY = 3,10 V/cell trở lên.
 Tỉ lệ đạt phụ thuộc cách bốc mức già ở trên, nên in thêm mức mất dung lượng pin lớn nhất mà cách đó còn đạt. Chuyến ĐẠT: SOC lúc bắt đầu hạ cánh ≥ 0,30, ≥ 3,0 V/cell ở mọi pha;
 phải tắt FC sớm vì gần hết H2 mà pin bay nốt được thì vẫn đạt. Gió chỉ tác động lúc hành trình; cất và hạ cánh tính lặng gió.
@@ -69,9 +70,10 @@ def mot(v):
     ke, h = ho_so(P, None, T), ho_so(P, gio, round(T * keo, 3))
     b, lech = biet(kieu, y, i)
     e, cho = dieu_khien("HS", P, ke, y, bien=bien, biet=b, lech=lech, chinh_tiep="không chỉnh tiếp" not in kieu)
-    Pp = P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bien, R=b[2])[0]
+    bc = e.SOC_giu - P.bat.SOC_min                               # biên thật sự chừa
+    Pp = P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bc, R=b[2])[0]
     H2 = H2_du_kien(P, ke, Pp, (x_tu_P_max(P, b[1]), 0.8))
-    cho = cho and H2 <= H2_MAX and min(V_du_kien(P, ke, b[0], b[2], b[1], bien)) >= V_DU
+    cho = cho and H2 <= H2_MAX and min(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= V_DU
     r = run_mission(y, h, e, record=False)[1]
     return r["SOC_ha"], r["V_bat_min"] / 6, r["H2_g"], chi_phi_chuyen(P, r)["tong"], tuple(dat_nhiem_vu(P, r)), bool(cho), P_max_fc(P, y.fc_dV, y.fc_kho), H2, can_H2(r)
 
@@ -92,7 +94,7 @@ def he_that(that, tt, R30):
     return he(that, tt, R=d + max(R30 - d, 0.0) / (1 - that.batt.f_cham * np.exp(-30.0 / that.batt.tau_cham)))
 
 
-def du_H2(ke, b, bien=0.05):
+def du_H2(ke, b, bien):
     """H2 dự kiến có đủ không, theo (Q, P_max, R) mà bộ điều khiển tin."""
     return H2_du_kien(P, ke, P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bien, R=b[2])[0], (x_tu_P_max(P, b[1]), 0.8)) <= H2_MAX
 
@@ -100,25 +102,30 @@ def du_H2(ke, b, bien=0.05):
 SAI_V, SAI_TI_SO = 0.010, 0.03  # V/cell, sai số đọc điện áp thấp nhất lúc cất cánh ([INA226] sai 0,1% tức 4 mV/cell, cộng nhiễu), và sai số tương đối của tỉ số điện trở 10 s / 30 s; 🔵 giả thiết
 
 
-def kiem_lai(i, y, ke, h, b, ti_so, e, r, ng):
-    """Sau khi cất cánh: suy điện trở từ điện áp thấp nhất vừa đo, tính lại điện áp hạ cánh.
+def kiem_lai(i, y, ke, h, b, lech, ti_so, e, r, ng):
+    """Sau khi cất cánh: suy điện trở từ điện áp thấp nhất vừa đo, rồi lập lại kế hoạch với điện trở đó (chừa nhiều pin hơn nếu cần, FC phát hết sức lúc hạ nếu cần).
 
-    Đang định giữ FC đều mà điện áp hạ cánh dự kiến dưới ngưỡng thì chuyển sang FC phát hết sức lúc hạ. Trả (V hạ dự kiến khi FC phát hết sức, điện trở suy ra, kết quả chuyến bay).
+    Trả (bộ điều khiển mới, điện trở suy ra, kết quả chuyến bay, có bay tiếp được không).
     """
     V = r["V_cat_min"] / 6 + np.random.default_rng(13000 + i).uniform(-1, 1) * SAI_V
     Rc = R_tu_cat_canh(P, ke, b[0], b[1], V, deu_ca_vtol=e.deu_ca_vtol, ti_so=ti_so * (1 + np.random.default_rng(15000 + i).uniform(-1, 1) * SAI_TI_SO))
-    if e.deu_ca_vtol and V_du_kien(P, ke, b[0], Rc, b[1], deu_ca_vtol=True)[1] < ng:
-        e.het_suc_ha = True
-        r = run_mission(y, h, e, record=False)[1]
-    return V_du_kien(P, ke, b[0], Rc, b[1])[1], Rc, r
+    q = (b[0], b[1], Rc)
+    m, cho = dieu_khien("HS", P, ke, y, biet=q, lech=lech, V_can=ng)
+    bc = m.SOC_giu - P.bat.SOC_min
+    tiep = bool(cho and du_H2(ke, q, bc) and V_du_kien(P, ke, q[0], q[2], q[1], bc)[1] >= ng)
+    if e.deu_ca_vtol and not m.deu_ca_vtol:                      # lúc cất đã giữ đều rồi: chỉ đổi cách phát lúc hạ
+        m.deu_ca_vtol = m.het_suc_ha = True
+    elif not e.deu_ca_vtol:
+        m.deu_ca_vtol = False
+    return m, Rc, run_mission(y, h, m, record=False)[1], tiep
 
 
-CACH6 = {0: "không đo, coi pin như mới", 1: f"suy từ dung lượng, {r_Q(P):.1f}% mỗi 1%", 2: "suy từ dung lượng, 23% mỗi 1%", 3: "đo trước chuyến", 4: "đo trước chuyến, kiểm lại lúc cất",
-         5: "trước chuyến chỉ xét lúc cất, rồi kiểm lại"}
+CACH6 = {0: "không đo, coi pin như mới", 1: f"suy từ dung lượng, {r_Q(P):.1f}% mỗi 1%", 2: "suy từ dung lượng, 23% mỗi 1%", 3: "đo trước chuyến, luôn chừa 35%", 4: "đo trước chuyến, chừa theo điện trở",
+         5: "như trên, tính lại sau khi cất cánh"}
 
 
 def mot6(v):
-    """Một chuyến với máy bay và pin thật. Trả (lỗi, có cho cất cánh, có bay hết chuyến, V cất thật, V hạ thật, V hạ dự kiến cùng chế độ FC, V hạ nếu quay xuống ngay, tắt FC sớm)."""
+    """Một chuyến với máy bay và pin thật. Trả (lỗi, có cho cất cánh, có bay hết chuyến, V cất thật, V hạ thật, V hạ dự kiến cùng chế độ FC, V hạ nếu quay xuống ngay, tắt FC sớm, mức chừa, H2)."""
     i, T_kk, cach, ng = v
     tt, that, R30, ti_so = pin_rieng(i)
     y = he_that(that, tt, R30)
@@ -127,19 +134,19 @@ def mot6(v):
     if cach < 3:
         mat = max(100 * (1 - b[0] / P.bat.Q0), 0.0)
         b = (b[0], b[1], (P.bat.R0, R_pack(P, r_Q(P) * mat), R_pack(P, 23.0 * mat))[cach])
-    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech, V_can=ng)
-    Vc, Vh = V_du_kien(P, ke, b[0], b[2], b[1])
-    cat = bool(cho and du_H2(ke, b) and (Vc if cach == 5 else min(Vc, Vh)) >= ng)
+    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech, V_can=ng, tu_chua=cach != 3)
+    bc = e.SOC_giu - P.bat.SOC_min
+    cat = bool(cho and du_H2(ke, b, bc) and min(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= ng)
     r = run_mission(y, h, e, record=False)[1]
-    tiep, V_ngay, R = cat, np.nan, b[2]
-    if cach >= 4:
-        Vh, R, r = kiem_lai(i, y, ke, h, b, ti_so, e, r, ng)
-        tiep = cat and Vh >= ng
+    tiep, V_ngay, R, V_cat = cat, np.nan, b[2], r["V_cat_min"] / 6
+    if cach == 5:
+        e, R, r, ok = kiem_lai(i, y, ke, h, b, lech, ti_so, e, r, ng)
+        tiep = cat and ok
         if cat and not tiep:                                     # quay xuống ngay: hành trình 72 s, FC phát hết sức
-            e2 = dieu_khien("HS", P, ho_so(P, None, 0.02, T_kk - 15.0), y, biet=b, lech=lech, deu_ca_vtol=False)[0]
+            e2 = dieu_khien("HS", P, ho_so(P, None, 0.02, T_kk - 15.0), y, biet=b, lech=lech, deu_ca_vtol=False, tu_chua=False)[0]
             V_ngay = run_mission(y, ho_so(that, None, 0.02, T_kk - 15.0), e2, record=False)[1]["V_ha_min"] / 6
-    dk = V_du_kien(P, ke, b[0], R, b[1], deu_ca_vtol=e.deu_ca_vtol and not e.het_suc_ha)[1]
-    return tuple(dat_nhiem_vu(P, r)), cat, tiep, r["V_cat_min"] / 6, 0.0 if r["t_bat_infeasible_s"] > 0 else r["V_ha_min"] / 6, dk, V_ngay, can_H2(r)
+    dk = V_du_kien(P, ke, b[0], R, b[1], e.SOC_giu - P.bat.SOC_min, deu_ca_vtol=e.deu_ca_vtol and not e.het_suc_ha)[1]
+    return tuple(dat_nhiem_vu(P, r)), cat, tiep, V_cat, 0.0 if r["t_bat_infeasible_s"] > 0 else r["V_ha_min"] / 6, dk, V_ngay, can_H2(r), e.SOC_giu, r["H2_g"]
 
 
 def dem_loi(q):
@@ -151,16 +158,16 @@ def dem_loi(q):
 def phan6(ra, N):
     T = float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
     ra.ten += f"_{T:.0f}C"
-    CA = [(0, 3.10), (1, 3.10), (2, 3.10), (3, 3.03), (3, 3.10), (3, 3.20), (4, 3.03), (4, 3.10), (4, 3.20), (5, 3.10)]
+    CA = [(0, 3.10), (1, 3.10), (2, 3.10), (3, 3.10), (4, 3.03), (4, 3.10), (4, 3.20), (5, 3.03), (5, 3.10), (5, 3.20)]
     viec = [(i, T, c, n) for i in chuyen(N) for c, n in CA]
     kq = dict(zip(viec, chay_song_song(mot6, viec, len(CA))))
     ra(f"{T:.0f} °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin.")
     ra("Máy bay và pin thật khác công thức ở: " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in {**KHOANG_V, "batt.h": (8.0, 18.0), **KHOANG_TREO, **KHOANG_CHAM, **KHOANG_R}.items() if k != "R_cell") + "; điện trở cell tăng 3,3–23% cho mỗi 1% dung lượng mất (đều theo thang log)")
-    ra(f"Đo trước chuyến: xung 30 s ở 25 °C, sai số ±{100 * SAI_R:.0f}%. Cho cất cánh khi điện áp dự kiến lúc cất và lúc hạ đều từ ngưỡng trở lên.")
-    ra(f"Kiểm lại: suy điện trở từ điện áp thấp nhất lúc cất (±{1e3 * SAI_V:.0f} mV/cell), chia phần cell cho tỉ số điện trở 10 s / 30 s đo dưới đất (±{100 * SAI_TI_SO:.0f}%); điện áp hạ dự kiến dưới ngưỡng thì quay xuống ngay.")
+    ra(f"Đo trước chuyến: xung 30 s ở 25 °C, sai số ±{100 * SAI_R:.0f}%. Cho cất cánh khi điện áp dự kiến lúc cất và lúc hạ đều từ ngưỡng trở lên. Chừa theo điện trở: SOC lúc hạ nâng từ 35% lên tới mức điện áp hạ dự kiến đạt ngưỡng, trong giới hạn công suất FC và lượng H2.")
+    ra(f"Tính lại: suy điện trở từ điện áp thấp nhất lúc cất (±{1e3 * SAI_V:.0f} mV/cell), chia phần cell cho tỉ số điện trở 10 s / 30 s đo dưới đất (±{100 * SAI_TI_SO:.0f}%); lập lại kế hoạch với điện trở đó, không mức chừa nào đủ thì quay xuống ngay.")
     a = [kq[(i, T, 0, 3.10)] for i in chuyen(N)]                  # chuyến bay giống nhau dù có được phép hay không
     ra(f"Nếu cứ bay hết {N} chuyến theo kế hoạch của cách không đo: đạt {sum(not x[0] for x in a)}; điện áp dưới 3,0 V/cell lúc cất {sum(x[3] < 3.0 for x in a)}, lúc hạ {sum(x[4] < 3.0 for x in a)}; lúc cất thấp hơn lúc hạ {sum(x[3] < x[4] for x in a)}")
-    ra("  cách biết điện trở pin                      ngưỡng | cất cánh | bay hết | trong đó ĐẠT               hỏng vì        | lúc cất dưới 3,0 V/cell, trên mọi lần cất | quay xuống ngay, trong đó hạ dưới 3,0 | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95% (bỏ các chuyến pin không đủ công suất)")
+    ra("  cách biết điện trở pin                      ngưỡng | cất cánh | bay hết | trong đó ĐẠT               hỏng vì        | lúc cất dưới 3,0 V/cell, trên mọi lần cất | quay xuống ngay, trong đó hạ dưới 3,0 | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95% (bỏ các chuyến pin không đủ công suất) | mức chừa trung bình, lớn nhất; H2 trung bình của các chuyến bay hết")
     for c, n in CA:
         q = [kq[(i, T, c, n)] for i in chuyen(N)]
         t, cat = [x for x in q if x[2]], [x for x in q if x[1]]
@@ -168,10 +175,11 @@ def phan6(ra, N):
         d = np.array([x[4] - x[5] for x in q if x[4] > 0 and x[5] > 0])
         xuong = [x for x in cat if not x[2]]
         ra(f"  {CACH6[c]:44s} {n:.2f} | {len(cat):4d}/{N} | {len(t):4d}/{N} | {dat}/{len(t)} = {100 * dat / max(len(t), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {dem_loi(t):14s} | {sum(x[3] < 3.0 for x in cat)}/{len(cat)} | {len(xuong)}, {sum(x[6] < 3.0 for x in xuong)}"
-           f" | {N - len(t)}, {sum(not x[0] for x in q if not x[2])} | " + " / ".join(f"{np.quantile(d, z):+.3f}" for z in (.01, .05, .5, .95)) + f" ({N - len(d)})")
+           f" | {N - len(t)}, {sum(not x[0] for x in q if not x[2])} | " + " / ".join(f"{np.quantile(d, z):+.3f}" for z in (.01, .05, .5, .95)) + f" ({N - len(d)})"
+           + (f" | {100 * np.mean([x[8] for x in t]):.0f}%, {100 * max(x[8] for x in t):.0f}%; {np.mean([x[9] for x in t]):.1f} g" if t else " | –"))
 
 
-DO7 = {"đo cả ba, kiểm lại lúc cất cánh": (1, 1, 1), "đo cả ba": (1, 1, 1), "bỏ dung lượng pin": (0, 1, 1), "bỏ điện trở pin": (1, 0, 1), "bỏ công suất fuel cell": (1, 1, 0), "không đo gì": (0, 0, 0)}
+DO7 = {"đo cả ba, tính lại sau khi cất": (1, 1, 1), "đo cả ba": (1, 1, 1), "đo cả ba, luôn chừa 35%": (1, 1, 1), "bỏ dung lượng pin": (0, 1, 1), "bỏ điện trở pin": (1, 0, 1), "bỏ công suất fuel cell": (1, 1, 0), "không đo gì": (0, 0, 0)}
 
 
 def mot7(v):
@@ -184,13 +192,15 @@ def mot7(v):
     if not dQ:                                                   # tin pin còn mới: SOC đọc theo dung lượng mới
         Q, sQ, lI = P.bat.Q0, sQ * P.bat.Q0 / Q, lI * Q / P.bat.Q0
     b = (Q, Pm if dP else P_max_fc(P, 0.0, 0.0), Rd if dR else P.bat.R0)
-    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=(sQ, lI))
-    cat = bool(cho and du_H2(ke, b) and min(V_du_kien(P, ke, b[0], b[2], b[1])) >= V_DU)
+    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=(sQ, lI), tu_chua="luôn chừa" not in k)
+    bc = e.SOC_giu - P.bat.SOC_min
+    cat = bool(cho and du_H2(ke, b, bc) and min(V_du_kien(P, ke, b[0], b[2], b[1], bc)) >= V_DU)
     r, tiep = run_mission(y, h, e, record=False)[1], cat
-    if "kiểm lại" in k:
-        Vh, _, r = kiem_lai(i, y, ke, h, b, ti_so, e, r, V_DU)
-        tiep = cat and Vh >= V_DU
-    return tuple(dat_nhiem_vu(P, r)), cat, tiep, r["V_cat_min"] / 6, can_H2(r)
+    V_cat = r["V_cat_min"] / 6
+    if "tính lại" in k:
+        e, _, r, ok = kiem_lai(i, y, ke, h, b, (sQ, lI), ti_so, e, r, V_DU)
+        tiep = cat and ok
+    return tuple(dat_nhiem_vu(P, r)), cat, tiep, V_cat, can_H2(r)
 
 
 def phan7(ra, N):

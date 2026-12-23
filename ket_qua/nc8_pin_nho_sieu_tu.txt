@@ -1,5 +1,5 @@
 Mỗi ô: điện áp thấp nhất (V/cell) | SOC lúc bắt đầu hạ cánh | dòng đỉnh (C) | H2 g | USD mỗi chuyến, gió đo thật; và khi hỏng một stack ở phút 60 (bay êm): V/cell | SOC. Siêu tụ đã già hết mức.
-Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 lúc bắt đầu hạ cánh, còn H2, ≤ 10C
+Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 lúc bắt đầu hạ cánh, ≤ 10C; "sát" là đạt nhưng dưới ngưỡng cho bay 3,10 V/cell
 
 5 °C, mới
    pin 32 Ah              22.00 kg: 3.33 | 0.35 |  5.0 |  62.2 | 3.11  ĐẠT    hỏng stack: 3.29 | +0.35 về được
@@ -26,9 +26,9 @@ Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 
    pin 32 Ah + siêu tụ 2P 23.72 kg: 3.18 | 0.35 |  5.9 |  85.2 | 4.32  ĐẠT    hỏng stack: 2.96 | +0.10 KHÔNG
    pin 32 Ah + siêu tụ 3P 24.32 kg: 3.18 | 0.35 |  4.0 |  88.6 | 4.44  ĐẠT    hỏng stack: 2.77 | +0.07 KHÔNG
    pin 32 Ah + siêu tụ 4P 24.92 kg: 3.22 | 0.35 |  4.2 |  92.2 | 4.57  ĐẠT    hỏng stack: 2.25 | +0.03 KHÔNG
-   pin 24 Ah              21.14 kg: 3.05 | 0.35 |  6.9 |  84.4 | 4.25  ĐẠT    hỏng stack: 1.87 | +0.01 KHÔNG
-   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.07 | 0.35 |  7.6 |  90.3 | 4.46  ĐẠT    hỏng stack: 1.97 | -0.06 KHÔNG
-   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.07 | 0.35 |  7.3 |  93.7 | 4.59  ĐẠT    hỏng stack: 2.02 | -0.11 KHÔNG
+   pin 24 Ah              21.14 kg: 3.05 | 0.35 |  6.9 |  84.4 | 4.25  sát    hỏng stack: 1.87 | +0.01 KHÔNG
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.07 | 0.35 |  7.6 |  90.3 | 4.46  sát    hỏng stack: 1.97 | -0.06 KHÔNG
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.07 | 0.35 |  7.3 |  93.7 | 4.59  sát    hỏng stack: 2.02 | -0.11 KHÔNG
    pin 20 Ah              20.72 kg: 2.98 | 0.36 |  8.3 |  88.7 | 4.39  hỏng   hỏng stack: 1.77 | -0.14 KHÔNG
    pin 20 Ah + siêu tụ 1P 21.84 kg: 2.96 | 0.35 |  9.1 |  94.8 | 4.61  hỏng   hỏng stack: 1.93 | -0.25 KHÔNG
    pin 20 Ah + siêu tụ 2P 22.44 kg: 2.99 | 0.33 |  8.4 |  97.3 | 4.72  hỏng   hỏng stack: 1.98 | -0.32 KHÔNG
@@ -43,8 +43,8 @@ Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 
    pin 32 Ah              22.00 kg: 2.95 | 0.35 |  5.8 |  82.3 | 4.21  hỏng   hỏng stack: 2.53 | +0.08 KHÔNG
    pin 32 Ah + siêu tụ 1P 23.12 kg: 2.92 | 0.35 |  6.4 |  88.1 | 4.42  hỏng   hỏng stack: 1.74 | +0.04 KHÔNG
    pin 32 Ah + siêu tụ 2P 23.72 kg: 2.94 | 0.35 |  5.9 |  91.7 | 4.55  hỏng   hỏng stack: 1.71 | -0.00 KHÔNG
-   pin 32 Ah + siêu tụ 3P 24.32 kg: 3.03 | 0.35 |  4.8 |  95.0 | 4.66  ĐẠT    hỏng stack: 1.72 | -0.06 KHÔNG
-   pin 32 Ah + siêu tụ 4P 24.92 kg: 3.03 | 0.32 |  4.3 |  97.5 | 4.77  ĐẠT    hỏng stack: 1.72 | -0.12 KHÔNG
+   pin 32 Ah + siêu tụ 3P 24.32 kg: 3.03 | 0.35 |  4.8 |  95.0 | 4.66  sát    hỏng stack: 1.72 | -0.06 KHÔNG
+   pin 32 Ah + siêu tụ 4P 24.92 kg: 3.03 | 0.32 |  4.3 |  97.5 | 4.77  sát    hỏng stack: 1.72 | -0.12 KHÔNG
    pin 24 Ah              21.14 kg: 2.67 | 0.36 |  8.0 |  89.2 | 4.42  hỏng   hỏng stack: 0.00 | -0.11 KHÔNG
    pin 24 Ah + siêu tụ 1P 22.27 kg: 2.76 | 0.35 |  7.7 |  95.3 | 4.65  hỏng   hỏng stack: 1.47 | -0.22 KHÔNG
    pin 24 Ah + siêu tụ 2P 22.86 kg: 2.79 | 0.32 |  6.7 |  97.5 | 4.75  hỏng   hỏng stack: 1.58 | -0.30 KHÔNG
@@ -89,7 +89,7 @@ Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 
    pin 20 Ah              20.72 kg: 3.15 | 0.36 |  7.8 |  85.9 | 4.30  ĐẠT    hỏng stack: 1.92 | -0.09 KHÔNG
    pin 20 Ah + siêu tụ 1P 21.84 kg: 3.16 | 0.36 |  8.6 |  92.1 | 4.53  ĐẠT    hỏng stack: 2.04 | -0.18 KHÔNG
    pin 20 Ah + siêu tụ 2P 22.44 kg: 3.19 | 0.35 |  8.5 |  95.5 | 4.65  ĐẠT    hỏng stack: 2.06 | -0.25 KHÔNG
-   pin 16 Ah              20.29 kg: 3.06 | 0.36 |  9.9 |  90.5 | 4.45  ĐẠT    hỏng stack: 1.72 | -0.29 KHÔNG
+   pin 16 Ah              20.29 kg: 3.06 | 0.36 |  9.9 |  90.5 | 4.45  sát    hỏng stack: 1.72 | -0.29 KHÔNG
    pin 16 Ah + siêu tụ 1P 21.41 kg: 3.05 | 0.35 | 10.9 |  96.7 | 4.68  hỏng   hỏng stack: 1.94 | -0.45 KHÔNG
    pin 16 Ah + siêu tụ 2P 22.01 kg: 3.07 | 0.28 | 10.6 |  97.5 | 4.77  hỏng   hỏng stack: 1.96 | -0.56 KHÔNG
    pin 12 Ah              19.86 kg: 2.75 | 0.36 | 14.2 |  95.5 | 4.63  hỏng   hỏng stack: 0.00 | -0.70 KHÔNG
@@ -102,7 +102,7 @@ Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 
    pin 32 Ah + siêu tụ 2P 23.72 kg: 3.13 | 0.35 |  5.9 |  89.0 | 4.47  ĐẠT    hỏng stack: 1.94 | +0.04 KHÔNG
    pin 32 Ah + siêu tụ 3P 24.32 kg: 3.18 | 0.35 |  4.1 |  92.8 | 4.60  ĐẠT    hỏng stack: 1.90 | -0.01 KHÔNG
    pin 32 Ah + siêu tụ 4P 24.92 kg: 3.18 | 0.34 |  4.0 |  96.2 | 4.73  ĐẠT    hỏng stack: 1.89 | -0.07 KHÔNG
-   pin 24 Ah              21.14 kg: 3.01 | 0.36 |  7.2 |  86.3 | 4.33  ĐẠT    hỏng stack: 1.56 | -0.06 KHÔNG
+   pin 24 Ah              21.14 kg: 3.01 | 0.36 |  7.2 |  86.3 | 4.33  sát    hỏng stack: 1.56 | -0.06 KHÔNG
    pin 24 Ah + siêu tụ 1P 22.27 kg: 2.98 | 0.36 |  8.0 |  92.8 | 4.56  hỏng   hỏng stack: 1.68 | -0.16 KHÔNG
    pin 24 Ah + siêu tụ 2P 22.86 kg: 3.00 | 0.35 |  7.1 |  96.1 | 4.69  hỏng   hỏng stack: 1.73 | -0.22 KHÔNG
    pin 20 Ah              20.72 kg: 2.83 | 0.36 |  9.0 |  90.1 | 4.45  hỏng   hỏng stack: 0.00 | -0.22 KHÔNG

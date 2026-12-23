@@ -1,31 +1,31 @@
-300 bộ, 28 siêu tham số: aero.e 0.6…0.77; aero.eta_cr 0.6…0.7; aero.P_avionics 15…45; fc.P_aux 10…30; fc.k_purge 0…0.056; fc.gamma_alt 1…2; fc.k_amb 0.97…1.02; R_cell 0.009…0.026; R_day 0.0005…0.003; batt.f_ct 0.37…0.79; batt.n_bv 3…5.5; batt.E_ct 50000…70000; batt.E_s 5000…15000; batt.k_soc 0.1…0.27; batt.k_cao 0…0.86; batt.h 8…18; bata.he_so_r 1…7; bata.n_dod 1…3; bata.q_knee 8…20; bata.m_knee 4…17; fca.v_mid 1…6; fca.k_env 1…1.72; fca.be_rong 0…0.15; log:doi_tai -3…1.14; log:toc_do -1…1; log:gia_H2 1…2.3; gia_FC 1500…8745; gia_PIN 400…1000
+300 bộ, 29 siêu tham số: aero.e 0.6…0.77; aero.eta_cr 0.6…0.7; aero.P_avionics 15…45; fc.P_aux 10…30; fc.k_purge 0…0.056; fc.gamma_alt 1…2; fc.k_amb 0.97…1.02; aero.P_hover 2764.5…3135; R_cell 0.009…0.026; R_day 0.0005…0.003; batt.f_ct 0.37…0.79; batt.n_bv 3…5.5; batt.E_ct 50000…70000; batt.E_s 5000…15000; batt.k_soc 0.1…0.27; batt.k_cao 0…0.86; batt.h 8…18; bata.he_so_r 1…7; bata.n_dod 1…3; bata.q_knee 8…20; bata.m_knee 4…17; fca.v_mid 1…6; fca.k_env 1…1.72; fca.be_rong 0…0.15; log:doi_tai -3…1.14; log:toc_do -1…1; log:gia_H2 1…2.3; gia_FC 1500…8745; gia_PIN 400…1000
 (log: là số mũ cơ số 10: hại do đổi tải nhân 10^x so với danh nghĩa 0,22 µV mỗi chu kỳ đầy đủ, 10^1,14 ứng với 3 µV ([Yo24]); giới hạn đổi công suất FC nhân 10^x; giá H2 10^x USD/kg)
 
-  nguồn MỚI, HS so với bám tải, 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -73 / -31 / -20%
-     chỉ các bộ cả hai cùng hoàn thành (87% số bộ): rẻ hơn ở 100%; -73 / -31 / -20%
-     chi phối: log:doi_tai (-0.71), log:toc_do (-0.28), fca.v_mid (+0.24), gia_FC (-0.17)
+  nguồn MỚI, HS so với bám tải, 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -74 / -31 / -21%
+     chỉ các bộ cả hai cùng hoàn thành (100% số bộ): rẻ hơn ở 100%; -74 / -31 / -21%
+     chi phối: log:doi_tai (-0.78), fca.v_mid (+0.25), gia_PIN (+0.15), log:toc_do (-0.15)
 
   nguồn MỚI, HS ở 19 so với 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -19 / -15 / -8%
      chỉ các bộ cả hai cùng hoàn thành (100% số bộ): rẻ hơn ở 100%; -19 / -15 / -8%
-     chi phối: log:gia_H2 (-0.86), gia_FC (+0.35), aero.e (-0.30), aero.eta_cr (-0.23)
-     còn bay được nhiệm vụ 2 giờ: bám tải 87%, HS 21 m/s 100%, HS 19 m/s 100% số bộ
+     chi phối: log:gia_H2 (-0.85), aero.e (-0.33), gia_FC (+0.26), aero.eta_cr (-0.24)
+     còn bay được nhiệm vụ 2 giờ: bám tải 100%, HS 21 m/s 100%, HS 19 m/s 100% số bộ; gần hết H2 phải tắt FC sớm: 37 / 0 / 0% số bộ
 
-  nguồn GIÀ VỪA, HS so với bám tải, 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -56 / -24 / -12%
-     chỉ các bộ cả hai cùng hoàn thành (21% số bộ): rẻ hơn ở 100%; -60 / -25 / -13%
-     chi phối: log:doi_tai (-0.54), fc.P_aux (+0.34), log:toc_do (-0.25), log:gia_H2 (-0.19)
+  nguồn GIÀ VỪA, HS so với bám tải, 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -58 / -22 / -11%
+     chỉ các bộ cả hai cùng hoàn thành (49% số bộ): rẻ hơn ở 100%; -59 / -22 / -11%
+     chi phối: log:doi_tai (-0.58), fc.P_aux (+0.40), aero.P_avionics (+0.28), log:gia_H2 (-0.21)
 
-  nguồn GIÀ VỪA, HS ở 19 so với 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -23 / -20 / -13%
-     chỉ các bộ cả hai cùng hoàn thành (55% số bộ): rẻ hơn ở 100%; -23 / -20 / -13%
-     chi phối: fca.v_mid (+0.45), aero.e (-0.38), fc.k_amb (+0.34), aero.eta_cr (-0.26)
-     còn bay được nhiệm vụ 2 giờ: bám tải 23%, HS 21 m/s 55%, HS 19 m/s 55% số bộ
-     HS không bay được chủ yếu do: R_cell (-0.61), bata.he_so_r (-0.43), batt.f_ct (+0.21)
+  nguồn GIÀ VỪA, HS ở 19 so với 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -23 / -19 / -14%
+     chỉ các bộ cả hai cùng hoàn thành (49% số bộ): rẻ hơn ở 100%; -23 / -19 / -14%
+     chi phối: fca.v_mid (+0.46), aero.e (-0.39), fc.P_aux (-0.28), aero.eta_cr (-0.26)
+     còn bay được nhiệm vụ 2 giờ: bám tải 54%, HS 21 m/s 51%, HS 19 m/s 49% số bộ; gần hết H2 phải tắt FC sớm: 82 / 0 / 0% số bộ
+     HS không bay được chủ yếu do: R_cell (-0.60), bata.he_so_r (-0.45), batt.f_ct (+0.29)
 
-  nguồn GIÀ, HS so với bám tải, 21 m/s: rẻ hơn ở 90% số bộ; chênh lệch 5 / 50 / 95%: -37 / -6 / +1%
-     chỉ các bộ cả hai cùng hoàn thành (24% số bộ): rẻ hơn ở 93%; -45 / -6 / +1%
-     chi phối: log:doi_tai (-0.52), fc.P_aux (+0.37), log:toc_do (-0.21), R_cell (+0.20)
+  nguồn GIÀ, HS so với bám tải, 21 m/s: rẻ hơn ở 86% số bộ; chênh lệch 5 / 50 / 95%: -38 / -5 / +1%
+     chỉ các bộ cả hai cùng hoàn thành (19% số bộ): rẻ hơn ở 100%; -48 / -8 / -1%
+     chi phối: log:doi_tai (-0.55), fc.P_aux (+0.45), aero.P_avionics (+0.26), fc.k_amb (-0.21)
 
-  nguồn GIÀ, HS ở 19 so với 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -29 / -22 / -17%
-     chỉ các bộ cả hai cùng hoàn thành (24% số bộ): rẻ hơn ở 100%; -29 / -22 / -17%
-     chi phối: aero.e (-0.49), fca.v_mid (+0.48), fc.P_aux (+0.33), aero.eta_cr (-0.26)
-     còn bay được nhiệm vụ 2 giờ: bám tải 25%, HS 21 m/s 25%, HS 19 m/s 24% số bộ
-     HS không bay được chủ yếu do: bata.he_so_r (-0.50), R_cell (-0.46), batt.f_ct (+0.21)
+  nguồn GIÀ, HS ở 19 so với 21 m/s: rẻ hơn ở 100% số bộ; chênh lệch 5 / 50 / 95%: -27 / -22 / -16%
+     chỉ các bộ cả hai cùng hoàn thành (20% số bộ): rẻ hơn ở 100%; -27 / -22 / -17%
+     chi phối: aero.e (-0.48), fca.v_mid (+0.47), aero.eta_cr (-0.34), fc.P_aux (+0.31)
+     còn bay được nhiệm vụ 2 giờ: bám tải 22%, HS 21 m/s 20%, HS 19 m/s 20% số bộ; gần hết H2 phải tắt FC sớm: 2 / 1 / 0% số bộ
+     HS không bay được chủ yếu do: R_cell (-0.51), bata.he_so_r (-0.47), batt.f_ct (+0.16)
