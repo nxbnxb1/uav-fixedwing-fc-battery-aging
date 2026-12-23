@@ -2,4 +2,5 @@
 % dung lượng mất lớn nhất còn giữ ≥ 3,0 V/cell: phân vị 10 / 50 / 90%, và tỉ lệ bộ hệ số mà pin mới cũng không đạt
    bay luôn           15 °C:     15 /     35 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.69), batt.f_ct (+0.63), batt.n_bv (-0.14)
    sấy tới 25 °C      15 °C:     15 /     36 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.69), batt.f_ct (+0.62), batt.h (-0.14)
-   siêu tụ            15 °C:     11 /     32 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.71), batt.f_ct (+0.64), batt.n_bv (-0.15)
+   siêu tụ            15 °C:     16 /     36 /   ≥ 40 | pin mới không đạt   0% | quyết định nhất: bat.R0 (-0.69), batt.f_ct (+0.62), batt.h (-0.14)
+   15 °C: siêu tụ cho phép pin già hơn bay luôn (từ 1 điểm % trở lên) ở 55% số bộ, kém hơn ở 0%, còn lại ngang nhau

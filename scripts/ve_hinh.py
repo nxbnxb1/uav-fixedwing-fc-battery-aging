@@ -5,7 +5,7 @@ Hình 1: sơ đồ hệ nguồn và quy trình mỗi chuyến bay.
 Hình 2: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, gió đo thật.
 Hình 3: chi phí mỗi chuyến vượt mốc tối ưu bao nhiêu % theo cách bay và mức già (nc1_chia_tai_1.txt).
 Hình 4: chi phí và thời gian bay dài nhất theo tốc độ bay (nc2_toc_do_bay_1.txt, _2.txt).
-Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt) và mức chừa theo gió (nc3_chua_pin_1.txt).
+Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt, _3.txt).
 Hình 6: mức mất dung lượng pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt).
 Hình 7: chi phí mỗi năm theo cách thay linh kiện, và độ nhạy (nc5_thay_linh_kien_3.txt, _2.txt).
 Hình 8: mô hình so với số đo: fuel cell cất kho, sụt áp pin, dung lượng pin, siêu tụ.
@@ -190,25 +190,28 @@ def hinh4():
 
 
 def hinh5():
-    O = {}
-    for tep, gio in (("nc3_chua_pin_2.txt", 2.0), ("nc3_chua_pin_3.txt", 2.5)):
+    CB = [("không đo, coi như mới", "Không đo, coi như còn mới"), ("chỉ đo FC", "Chỉ đo fuel cell"), ("không đo, coi như già nhất", "Không đo, coi như già nhất"),
+          ("Hall, không chỉnh 0", "Đo cả hai, Hall không chỉnh 0"), ("Hall, chỉnh 0 trước bay", "Đo cả hai, Hall có chỉnh 0"), ("chỉ đo pin", "Chỉ đo pin (shunt)"),
+          ("đo cả hai (shunt)", "Đo cả hai (shunt)"), ("biết đúng", "Biết đúng mức già")]
+    fig, ax = plt.subplots(1, 2, figsize=(6.8, 2.9), sharey=True, gridspec_kw={"wspace": 0.06})
+    for k, (tep, gio) in enumerate((("nc3_chua_pin_2.txt", 2.0), ("nc3_chua_pin_3.txt", 2.5))):
+        O = {}
         for l in doc(tep).split("\n"):
-            if m := re.match(r"\s+(.+?)\s+5%\s+0%\s+\|\s+\d+/300 \|\s+(\d+)/(\d+) =\s+([\d.]+)% \(([\d.]+)–([\d.]+)\)", l):
-                O[(m[1].strip(), gio)] = tuple(float(m[i]) for i in (4, 5, 6))
-    CB = ["không đo gì", "chỉ đo FC", "Hall, không chỉnh 0", "Hall, chỉnh 0 trước bay", "chỉ đo pin", "đo cả hai (shunt)", "biết đúng"]
-    TEN = ["Không đo gì", "Chỉ đo fuel cell", "Đo cả hai, Hall không chỉnh 0", "Đo cả hai, Hall có chỉnh 0", "Chỉ đo pin (shunt)", "Đo cả hai (shunt)", "Biết đúng mức già"]
-    fig, ax = plt.subplots(figsize=(5.6, 2.8))
-    for j, (gio, mau, d) in enumerate(((2.0, XANH, "o"), (2.5, DO, "s"))):
-        for i, c in enumerate(CB):
-            v, a, b = O[(c, gio)]
-            y = i + (0.5 - j) * 0.3
-            ax.plot([a, b], [y, y], color=mau, lw=1.1); ax.plot(v, y, d, color=mau, ms=4.2)
-        ax.plot([], [], d + "-", color=mau, ms=4.2, label=f"hành trình {so(gio)} giờ")
-    ax.set_yticks(range(len(CB)), TEN); ax.tick_params(axis="y", length=0)
-    for i in range(len(CB) - 1):
-        ax.axhline(i + 0.5, color="#d0d0d0", lw=0.4)
-    ax.set(xlim=(35, 102), ylim=(-0.5, len(CB) - 0.5), xlabel="Tỉ lệ chuyến đạt trong 300 chuyến ngẫu nhiên (%), khoảng tin cậy 95%")
-    ax.legend(loc="lower right", bbox_to_anchor=(0.88, 0.01), frameon=True, framealpha=1, edgecolor="none", fancybox=False)
+            if m := re.match(r"\s+(.+?)\s+5%\s+0%\s+\|\s+(\d+)/300 \|\s+(\d+)/(\d+) =", l):
+                O[m[1].strip()] = (int(m[2]), int(m[3]))
+        for i, (c, _) in enumerate(CB):
+            cho, dat = O[c]
+            q, x = (dat / 3, (300 - cho) / 3, (cho - dat) / 3), 0.0
+            for v, mau, soc in zip(q, (XANH, "#d9d9d9", "#e3c4b8"), (None, None, "/////")):
+                ax[k].barh(i, v, left=x, height=0.62, color=mau, hatch=soc, edgecolor="black", linewidth=0.5)
+                x += v
+        ax[k].set(xlim=(0, 100), ylim=(-0.6, len(CB) - 0.4), xticks=range(0, 101, 25), xlabel="Phần trong 300 chuyến (%)")
+        ax[k].set_title(f"({'ab'[k]}) hành trình {so(gio)} giờ", fontsize=9, pad=4)
+        ax[k].tick_params(axis="y", length=0)
+    ax[0].set_yticks(range(len(CB)), [t for _, t in CB])
+    from matplotlib.patches import Patch
+    fig.legend(handles=[Patch(fc=XANH, ec="black", lw=0.5, label="Đạt"), Patch(fc="#d9d9d9", ec="black", lw=0.5, label="Từ chối bay"),
+                        Patch(fc="#e3c4b8", ec="black", lw=0.5, hatch="/////", label="Bay nhưng không đạt")], loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.1), fontsize=7.5)
     luu(fig, "hinh_5_can_do_gi.png")
 
 

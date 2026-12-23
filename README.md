@@ -27,10 +27,10 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 
 ## Kết quả chính đến nay (v1.0, 23/12/2026)
 
-1. **Đã già thì bay thế nào:** cho fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút, pin gánh gió và cạn đều tới 35% lúc bắt đầu hạ cánh. Cách này chỉ đắt hơn mốc tối ưu 2–8%. Nguồn càng già càng bay chậm lại: già mà bay 19 m/s thì đi được lâu bằng mới mà bay 21 m/s.
-2. **Trước mỗi chuyến phải đo dung lượng pin.** Không đo thì gần nửa số chuyến hạ cánh dưới mức dự trữ.
-3. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất, pin khi mất 20% dung lượng. Ngưỡng thông dụng "fuel cell sụt 10% điện áp" tốn gấp 1,7–3,5 lần.
-4. **Siêu tụ không đáng lắp** trên máy bay này: khối lượng của nó ăn hết phần công suất nó góp.
+1. **Đã già thì bay thế nào:** cho fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút, pin gánh gió và cạn đều tới 35% lúc bắt đầu hạ cánh. Cách này chỉ đắt hơn mốc tối ưu 2–6%. Bay chậm lại càng già càng lợi: già mà bay 19 m/s thì đi được lâu bằng mới mà bay 21 m/s.
+2. **Trước mỗi chuyến đo dung lượng pin và công suất lớn nhất của fuel cell.** Chuyến 2 giờ chỉ cần dung lượng pin; chuyến 2,5 giờ mà không đo fuel cell thì 12% số chuyến hết H₂ khi đang bay.
+3. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất, pin khi mất khoảng 20% dung lượng (đều là giới hạn của số đo lão hoá hiện có). Ngưỡng thông dụng "fuel cell sụt 10% điện áp" tốn gấp 1,7–3,5 lần. Muốn chịu được hỏng một stack thì không để cả hai cùng già một lúc.
+4. **Siêu tụ giúp rất ít** trên máy bay này: pin được phép già thêm 0–4 điểm %, đổi lại tốn thêm 5–11% H₂.
 5. **Chỗ chưa chắc:** khi nguồn đã già, cách bay ở mục 1 chỉ rẻ hơn bám tải vài %; giới hạn tuổi pin phụ thuộc điện trở pack chưa đo; chưa tính nguy cơ stack già hỏng đột ngột.
 
 Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_bai_bao.md). Kết quả trước v1.0 có lỗi, đã chuyển vào [_rac](_rac/2026-12-23_ket_qua_truoc_v1/GHI_CHU.md).

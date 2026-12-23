@@ -1,14 +1,14 @@
 Siêu tụ 10S, giới hạn dòng tốt nhất cho từng ô (dò 3.5, 3.75, 4, 4.25, 4.5, 5C): % dung lượng pin mất lớn nhất còn giữ ≥ 3,0 V/cell. Cột: -10, -5, 0, 5, 10, 15 °C
    bay luôn, không siêu tụ                             22      25      30      34      39    ≥ 40
-   1P, DC/DC 0.00 kg, mới:                              22      26      30      35      39    ≥ 40
-   1P, DC/DC 0.52 kg, mới:                              21      25      28      31      36    ≥ 40
-   1P, DC/DC 0.52 kg, già hết mức:                      21      25      28      31      36    ≥ 40
-   2P, DC/DC 0.00 kg, mới:                              21      25      30      34      38    ≥ 40
-   2P, DC/DC 0.52 kg, mới:                              20      22      26      31      35      39
-   2P, DC/DC 0.52 kg, già hết mức:                      19      22      26      30      34      38
-   3P, DC/DC 0.00 kg, mới:                              21      25      29      34      39    ≥ 40
-   3P, DC/DC 0.52 kg, mới:                              21      24      26      30      35      39
-   3P, DC/DC 0.52 kg, già hết mức:                      19      22      26      30      32      36
-   4P, DC/DC 0.00 kg, mới:                              22      25      29      32      36    ≥ 40
-   4P, DC/DC 0.52 kg, mới:                              21      24      26      29      32      36
-   4P, DC/DC 0.52 kg, già hết mức:                      19      22      25      29      31      35
+   1P, DC/DC 0.00 kg, mới:                              24      29      32      38    ≥ 40    ≥ 40
+   1P, DC/DC 0.52 kg, mới:                              22      25      30      35      39    ≥ 40
+   1P, DC/DC 0.52 kg, già hết mức:                      21      25      30      34      38    ≥ 40
+   2P, DC/DC 0.00 kg, mới:                              24      29      32      38    ≥ 40    ≥ 40
+   2P, DC/DC 0.52 kg, mới:                              24      29      32      36    ≥ 40    ≥ 40
+   2P, DC/DC 0.52 kg, già hết mức:                      24      29      30      34      39    ≥ 40
+   3P, DC/DC 0.00 kg, mới:                              24      28      32      36    ≥ 40    ≥ 40
+   3P, DC/DC 0.52 kg, mới:                              24      28      31      35      39    ≥ 40
+   3P, DC/DC 0.52 kg, già hết mức:                      24      28      31      35      39    ≥ 40
+   4P, DC/DC 0.00 kg, mới:                              24      28      31      35      39    ≥ 40
+   4P, DC/DC 0.52 kg, mới:                              22      26      30      34      38    ≥ 40
+   4P, DC/DC 0.52 kg, già hết mức:                      22      26      30      34      38    ≥ 40

@@ -235,10 +235,10 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 **Khoảng trống mà đề tài nhắm tới** *(viết lại 23/12/2026 theo kết quả v1.0)*
 
 1. **Nguồn đã già thì còn bay được không, bay thế nào.** Trong các bài UAV đã đọc, chỉ [Pa26] có một kịch bản nguồn già và cho bộ điều khiển biết mức già; bài đó không nêu già bao nhiêu, không hỏi còn hạ cánh được không, và chưa xét tốc độ bay. Đề tài trả lời ở mo_hinh §8.4–8.6: fuel cell giữ công suất không đổi, bay chậm lại khi già, và chỗ khó nhất là lúc hạ cánh.
-2. **Phải đo mức già nào trước chuyến.** Chưa thấy bài UAV nào so giá trị của từng phép đo. Kết quả ở đây: dung lượng pin là số phải đo; công suất lớn nhất của fuel cell dùng để biết khi nào thay (§8.8).
+2. **Phải đo mức già nào trước chuyến.** Chưa thấy bài UAV nào so giá trị của từng phép đo. Kết quả ở đây: dung lượng pin quyết định phần dự trữ hạ cánh; công suất lớn nhất của fuel cell quyết định chuyến dài có đủ H₂ không và khi nào phải thay (§8.8).
 3. **Fuel cell già mất công suất lớn nhất nhiều hơn mất điện áp ở tải trung bình** ([Zh14]), và **già cả khi cất kho**: hai điều này gần như vắng mặt trong các bài EMS đã đọc, trong khi UAV nằm kho nhiều hơn bay (§6.1, §8.7).
 4. **Khi nào thay linh kiện nào** theo khả năng hoàn thành nhiệm vụ, thay cho ngưỡng cố định "sụt 10% điện áp / mất 20% dung lượng": chưa thấy ở UAV fuel cell (§8.7).
-5. **Siêu tụ trên UAV cất hạ cánh thẳng đứng, tính cả khối lượng của chính nó.** [De26] có siêu tụ nhưng trên máy bay nhiều cánh quạt, và không nhắc tới khối lượng của siêu tụ. Ở đây cho kết quả âm có lý do rõ (§8.6).
+5. **Siêu tụ trên UAV cất hạ cánh thẳng đứng, tính cả khối lượng của chính nó.** [De26] có siêu tụ nhưng trên máy bay nhiều cánh quạt, và không nhắc tới khối lượng của siêu tụ. Ở đây cho thấy siêu tụ chỉ giúp rất ít, và lý do (§8.6).
 6. **Gió đo thật bằng UAV cánh bằng** chưa được dùng trong các bài EMS đã đọc; phần lớn dùng tải định sẵn (§7.1).
 
 **Chỗ phải bàn kỹ trong bài báo:**
@@ -255,9 +255,9 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
   - đưa hao mòn của fuel cell và pin vào hàm chi phí (G23, [Yu26], [Pa26]); cho EMS biết mức già ([Pa26], [Wa19]);
   - đếm số lần thay linh kiện theo ngưỡng cố định ([Ag25]).
 - **Vẫn chưa thấy ai làm:**
-  1. chỉ ra rằng một quy tắc rất đơn giản (fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút theo dung lượng pin đo trước chuyến) chỉ đắt hơn mốc tối ưu biết trước tải 2–8% ở mọi mức già (hệ số danh nghĩa), chịu được sai số cảm biến trong gió đo thật;
+  1. chỉ ra rằng một quy tắc rất đơn giản (fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút theo dung lượng pin đo trước chuyến) chỉ đắt hơn mốc tối ưu biết trước tải 2–6% ở cả ba mức già (hệ số danh nghĩa), chịu được sai số cảm biến trong gió đo thật;
   2. so giá trị của từng phép đo mức già đối với khả năng hoàn thành chuyến;
   3. ngưỡng thay fuel cell theo công suất lớn nhất còn lại và khả năng bay, có tính phần già khi cất kho, và cho thấy ngưỡng 10% điện áp thay quá sớm;
-  4. giới hạn tuổi pin theo điện áp **lúc hạ cánh thẳng đứng** và nhiệt độ, cùng kết quả âm cho siêu tụ;
+  4. giới hạn tuổi pin theo điện áp **lúc hạ cánh thẳng đứng** và nhiệt độ, và siêu tụ giúp được tới đâu khi tính cả khối lượng;
   5. dùng tốc độ bay như một cách bù cho nguồn đã già.
 - **Chưa chốt được:** Tian et al. 2024 (*Aerospace Science and Technology*, doi:10.1016/j.ast.2024.108938) theo tóm tắt có EMS phân tầng cho UAV fuel cell + pin với đường SOC định trước. Phải đọc trọn trước khi khẳng định điểm 1.

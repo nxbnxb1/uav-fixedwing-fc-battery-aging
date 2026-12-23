@@ -6,20 +6,20 @@
 
 ## Trả lời ngắn
 
-1. **Bay thế nào khi đã già:** cho fuel cell giữ một mức công suất không đổi, chỉnh lại mỗi 10 phút; để pin gánh gió và cạn đều tới 35% lúc bắt đầu hạ cánh. Nguồn càng già càng bay chậm lại: nguồn già bay ở 19 m/s đi được 2,94 giờ, bằng nguồn mới bay ở 21 m/s.
-2. **Trước mỗi chuyến phải đo gì:** dung lượng pin. Không biết nó thì gần một nửa số chuyến hạ cánh dưới mức dự trữ; biết nó thì 300/300 chuyến đạt, kể cả với cảm biến rẻ hay gió mạnh.
-3. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất (giới hạn của số đo hiện có), pin khi mất 20% dung lượng. Thay fuel cell theo ngưỡng thông dụng "sụt 10% điện áp" tốn gấp 1,7–3,5 lần.
-4. **Siêu tụ:** không đáng lắp trên máy bay này, vì khối lượng của nó ăn hết phần công suất nó góp.
+1. **Bay thế nào khi đã già:** cho fuel cell giữ một mức công suất không đổi, chỉnh lại mỗi 10 phút; để pin gánh gió và cạn đều tới 35% lúc bắt đầu hạ cánh. Bay chậm lại có lợi ở mọi mức già và càng già càng lợi: nguồn già bay ở 19 m/s đi được 2,94 giờ, bằng nguồn mới bay ở 21 m/s.
+2. **Trước mỗi chuyến đo gì:** dung lượng pin và công suất lớn nhất của fuel cell. Với chuyến 2 giờ, biết dung lượng pin là đủ (300/300 chuyến đạt). Với chuyến 2,5 giờ, không đo fuel cell thì 12% số chuyến hết H₂ khi đang bay. Không đo mà chừa dư pin thì chuyến 2 giờ cũng an toàn, chỉ tốn hơn 3–5%, nhưng phải bỏ các chuyến dài.
+3. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất, pin khi mất khoảng 20% dung lượng; cả hai là giới hạn của vùng có số đo lão hoá, chưa phải giới hạn của máy bay. Thay fuel cell theo ngưỡng thông dụng "sụt 10% điện áp" tốn gấp 1,7–3,5 lần (tuỳ tần suất bay, ở giá 6.000 USD). Muốn chịu được hỏng một stack giữa chuyến thì không để fuel cell và pin cùng già một lúc.
+4. **Siêu tụ:** giúp rất ít. Pin được phép già thêm 0–4 điểm %, rõ nhất khi trời rất lạnh, đổi lại tốn thêm 5–11% H₂ vì khối lượng của chính nó.
 
 ## Đóng góp dự kiến
 
 *Đã đối chiếu ở [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D. Trải đều phần pin tới cuối chuyến ([Tu09], [DS20]), tách tần số cho fuel cell chạy êm ([De26]) và đưa hao mòn vào hàm chi phí **không** phải đóng góp mới.*
 
 1. **Mô hình lão hoá đúng loại linh kiện, gồm cả lúc cất kho,** khớp số đo công bố; chỉ ra rằng số đo của hai stack hở catốt khớp nhau khi so ở cùng mức tải, và phần già khi cất gần tuyến tính theo thời gian.
-2. **Một quy tắc vận hành rất đơn giản mà gần tối ưu:** đắt hơn mốc biết trước toàn bộ tải 2–8% ở mọi mức già, chịu được sai số cảm biến và gió mô phỏng tới 30 kt.
-3. **Giá trị của từng phép đo mức già** đối với khả năng hoàn thành chuyến.
-4. **Giới hạn tuổi pin theo điện áp lúc hạ cánh thẳng đứng** và nhiệt độ; kết quả âm có giải thích cho siêu tụ.
-5. **Lịch thay theo khả năng bay,** giải bằng quy hoạch động, so với ngưỡng thông dụng.
+2. **Một quy tắc vận hành rất đơn giản mà gần tối ưu:** đắt hơn mốc biết trước toàn bộ tải 2–6% ở cả ba mức già với hệ số danh nghĩa (tới 9% nếu fuel cell già nhanh hơn khi chạy), chịu được sai số cảm biến trong gió đo thật.
+3. **Giá trị của từng phép đo mức già** đối với khả năng hoàn thành chuyến, gồm cả việc quyết định có bay hay không.
+4. **Giới hạn tuổi pin theo điện áp lúc hạ cánh thẳng đứng** và nhiệt độ; siêu tụ giúp tới đâu khi tính cả khối lượng của nó.
+5. **Lịch thay theo khả năng bay,** giải bằng quy hoạch động, có cả trường hợp phải chịu được hỏng một stack, so với ngưỡng thông dụng.
 
 ## Cấu trúc
 
@@ -42,7 +42,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Sơ đồ hệ nguồn và quy trình mỗi chuyến bay](ket_qua/hinh_1_so_do.png)
 
-**Hình 2. Ba cách bay khi nguồn đã già:** (a)–(c) công suất fuel cell, (d) SOC của pin. Fuel cell mất 24% công suất lớn nhất, pin mất 15% dung lượng, gió đo thật, 21 m/s. Fuel cell chỉ còn phát tối đa khoảng 616 W trong khi hành trình cần khoảng 713 W, nên khi bám tải nó chạy gần hết sức suốt chuyến.
+**Hình 2. Ba cách bay khi nguồn đã già:** (a)–(c) công suất fuel cell, (d) SOC của pin. Fuel cell đã mất 24% công suất lớn nhất, pin mất 15% dung lượng, gió đo thật, 21 m/s. Fuel cell chỉ còn phát tối đa khoảng 616 W trong khi hành trình cần khoảng 713 W, nên khi bám tải nó chạy gần hết sức suốt chuyến.
 
 ![Công suất fuel cell và mức pin theo thời gian của ba cách bay](ket_qua/hinh_2_chuyen_bay_nguon_gia.png)
 
@@ -54,7 +54,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Chi phí và hành trình dài nhất theo tốc độ bay](ket_qua/hinh_4_toc_do_bay.png)
 
-**Hình 5. Biết mức già bằng cách nào thì chuyến đạt?** 300 chuyến ngẫu nhiên mỗi dòng, mức già và gió ngẫu nhiên; vạch ngang là khoảng tin cậy 95%. Ở 2,5 giờ, phần không đạt chủ yếu do hết H₂.
+**Hình 5. Biết mức già bằng cách nào thì chuyến đạt?** 300 chuyến ngẫu nhiên, hành trình (a) 2 giờ và (b) 2,5 giờ; mức già bốc đều, gió đo thật. "Từ chối bay" là khi quy tắc trước chuyến thấy không đủ công suất, pin hoặc H₂.
 
 ![Tỉ lệ chuyến đạt theo cách đo mức già](ket_qua/hinh_5_can_do_gi.png)
 
@@ -75,11 +75,12 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 | Nói được | Chưa nói được |
 |---|---|
 | Nguồn mới và già vừa: công suất không đổi rẻ hơn bám tải ở 100% trong 300 bộ hệ số | Nguồn đã già: chỉ hơn trung vị 5%, 8% số bộ cho kết quả ngược. Không được viết là "luôn rẻ hơn" |
-| Với cách công suất không đổi, bay 19 m/s rẻ hơn 21 m/s ở mọi mức già và mọi bộ hệ số đã thử (với bám tải khi nguồn đã già thì không) | Tốc độ tối ưu chính xác (đường lực cản suy từ một điểm công suất) |
-| Dung lượng pin là số phải đo trước chuyến | Đo fuel cell là vô ích (vẫn cần để biết khi nào thay) |
-| Ngưỡng 10% điện áp thay fuel cell quá sớm về khả năng bay | Dùng fuel cell tới mất 30% công suất là an toàn (chưa có số liệu hỏng đột ngột) |
-| Thay lệch nhau hay cùng lúc gần như ngang nhau (−1% tới +7%) | Thay lệch nhau là lợi ích |
-| Siêu tụ không giúp trên máy bay này, kể cả khi chọn ngưỡng tốt nhất và mang pin nhỏ hơn | Siêu tụ vô ích cho mọi UAV (đỉnh tải ngắn hơn nhiều thì có thể khác) |
+| Công suất không đổi ngang với ECMS và cách mốc tối ưu 2–6% (hệ số danh nghĩa) | Công suất không đổi là cách rẻ nhất khi nguồn đã già (pin gánh đều có lọc và ECMS nhỉnh hơn 1%) |
+| Với cách công suất không đổi, bay 19 m/s rẻ hơn 21 m/s ở mọi mức già và mọi bộ hệ số đã thử | Bay chậm có lợi cho mọi cách bay (với bám tải khi nguồn đã già thì không); tốc độ tối ưu chính xác |
+| Muốn bay xa an toàn thì phải đo cả dung lượng pin lẫn công suất lớn nhất của fuel cell | Phép đo là bắt buộc cho chuyến ngắn (chừa dư pin cũng an toàn, tốn hơn 3–5%) |
+| Ngưỡng 10% điện áp thay fuel cell quá sớm về khả năng bay, kể cả khi đòi chịu được hỏng một stack | Dùng fuel cell tới mất 30% công suất là an toàn tuyệt đối (chưa có số liệu hỏng đột ngột theo tuổi) |
+| Thay lệch nhau rẻ hơn thay cùng lúc 0–7% | Thay lệch nhau là lợi ích lớn |
+| Siêu tụ giúp rất ít trên máy bay này, kể cả khi chọn ngưỡng tốt nhất và mang pin nhỏ hơn | Siêu tụ vô ích cho mọi UAV (đỉnh tải ngắn hơn nhiều thì có thể khác) |
 | Fuel cell già đáng kể khi cất kho | Tốc độ già khi vừa bay vừa cất |
 
 ## Việc phải xong trước khi viết
