@@ -396,7 +396,7 @@ def test_cong_thuc_nang_luong_khop_mo_phong():
         assert bay and r["SOC_ha"] == pytest.approx(0.30, abs=0.025)
         S, bay = du_tru(P, h, Q, Pm, bien=0.0, R=Rb)
         r = run_mission(y, h, ems.ChiaTai(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=S), record=False)[1]
-        assert bay and r["SOC_ha"] == pytest.approx(0.30, abs=0.025)
+        assert bay and r["SOC_ha"] >= 0.295 and (x == 0 or r["SOC_ha"] < 0.33)      # nguồn mới: 220 W chưa dùng hết phần pin được phép
 
 
 def test_ke_hoach_tinh_lai_khi_bay():
@@ -406,6 +406,18 @@ def test_ke_hoach_tinh_lai_khi_bay():
     chay = lambda **k: run_mission(System(P), h, ems.ChiaTai(tau=60.0, hoi=True, SOC_giu=0.35, **k), record=False)[1]
     r = chay(ke_hoach=(het, 0.95 * P.bat.Q0 * 6 * 3.85, 400.0))
     assert r["SOC_ha"] == pytest.approx(0.35, abs=0.03)
+
+
+def test_thu_vien_gio():
+    """Ghép gió đo thật: đủ dài, không có bước nhảy giả ở chỗ nối, cùng hạt giống cho cùng chuỗi, mức rối cùng cỡ với chuyến đo."""
+    from uavsim.gio import gio_ngau_nhien, thu_vien
+    assert len(thu_vien("RAAVEN")) >= 8 and len(thu_vien("BLUECAT5")) >= 3
+    for i in range(6):
+        (u, w), k = gio_ngau_nhien(i, 72010)
+        goc = np.concatenate(thu_vien()[k], axis=1)
+        assert len(u) == len(w) == 72010 and np.array_equal(w, gio_ngau_nhien(i, 72010)[0][1])
+        assert np.abs(np.diff(w)).max() <= np.abs(np.concatenate([np.diff(x[2]) for x in thu_vien()[k]])).max() * 1.5
+        assert w.std() == pytest.approx(goc[2].std(), rel=0.35)
 
 
 def _gio_vuong(n=3600, bien=300.0):
