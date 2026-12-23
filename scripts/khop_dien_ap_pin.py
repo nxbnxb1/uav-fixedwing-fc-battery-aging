@@ -1,9 +1,11 @@
-"""Khớp đường OCV và dạng sụt áp của pin từ số đo trên cell LCO dạng túi 4,4 V ([Di18], CALCE), mo_hinh §5.2–5.3.
+"""Khớp đường OCV và dạng sụt áp của pin từ số đo trên bốn loại cell dạng túi, mo_hinh §5.2–5.3.
 
-Đầu vào: ket_qua/dien_ap_pin_calce.csv và dien_ap_pin_lihv.csv (scripts/rut_dien_ap_pin.py). Trả lời ba câu hỏi:
- 1. Phần chuyển điện tích có tỉ lệ thuận với dòng như code trước v1.0 không, hay theo Butler–Volmer?
+Đầu vào: ket_qua/dien_ap_pin_calce.csv và dien_ap_pin_lihv.csv (scripts/rut_dien_ap_pin.py), dien_tro_pin_wg13.csv (scripts/rut_dien_tro_wg13.py). Trả lời năm câu hỏi:
+ 1. Phần chuyển điện tích có tỉ lệ thuận với dòng như code trước v1.0 không, hay theo Butler–Volmer, và với n bằng bao nhiêu?
  2. OCV của cell LCO sạc tới 4,35 V, suy từ cell 4,4 V.
  3. OCV và điện trở của cell LiHV cùng loại với pin máy bay, đo trực tiếp.
+ 4. Công thức đó có đúng ở 0–10 °C, tới 4,25C, trên cell mới và cell đã già không ([Wg13], không dùng để dựng công thức)?
+ 5. Pin già thì điện trở tăng bao nhiêu cho mỗi 1% dung lượng mất, và tăng thế nào khi pin gần cạn?
 Kết quả: ket_qua/khop_dien_ap_pin.txt
 """
 import csv
@@ -29,6 +31,7 @@ T, I, V0, V120 = D[:, 0], D[:, 5], D[:, 4], D[:, 7]
 do = V0 - V120
 
 
+E_CT = 65.0        # kJ/mol
 K_OCV = 0.37       # V/Ah, độ dốc OCV gần lúc đầy của chính cell này (mục B: (4,344 − 4,282) / 0,05 / 3,38 Ah). Đặt trước vì khi E_s = 0 thì không tách được khỏi R_s
 
 
@@ -52,6 +55,9 @@ for ten, bv, n in (("tỉ lệ thuận với dòng (trước v1.0)", False, 1), 
     p, e = tot.x, np.sqrt(np.mean(tot.fun ** 2))
     kq[ten] = e
     ra(f"   {ten:36s}: " + " ".join(f"{1e3 * x:.0f}" for x in mh(p, bv, n)) + f" | RMS {e:.1f} mV | R_s {1e3 * p[0]:.0f} mΩ (E {p[1]:.0f} kJ/mol), R_ct {1e3 * p[2]:.0f} mΩ (E {p[3]:.0f} kJ/mol) ở 25 °C")
+for n in (1, 2, 3, 4.5, 6):                                      # đặt trước năng lượng kích hoạt đo bằng EIS ([Tr14] 65; [Wg13] 56–69 kJ/mol), chỉ còn R_s, E_s, R_ct tự do
+    m = least_squares(lambda q: 1e3 * (mh((q[0], q[1], q[2], E_CT), True, n) - do), [0.05, 6, 0.03], bounds=([0, 0, 0], [1, 60, 1]))
+    ra(f"   đặt E_ct = {E_CT:.0f} kJ/mol, n = {n:<3g}: RMS {np.sqrt(np.mean(m.fun ** 2)):4.1f} mV | R_s {1e3 * m.x[0]:.0f} mΩ (E {m.x[1]:.0f} kJ/mol), R_ct {1e3 * m.x[2]:.0f} mΩ, tỉ phần chuyển điện tích {m.x[2] / (m.x[0] + m.x[2]):.2f}")
 ra("   Điện trở biểu kiến giảm khi dòng tăng, rõ nhất khi lạnh; dạng tỉ lệ thuận không tả được. [HP25] đo xung C/2–8C ở 5, 25, 40 °C trên cell khác cũng thấy vậy.")
 
 ra("\nB. OCV THEO SOC: ngoại suy đường xả 0,7C, 1C, 2C về dòng 0 ở 45 và 60 °C (nhiệt độ có sụt áp nhỏ nhất và gần tuyến tính nhất)")
@@ -95,8 +101,86 @@ Ix, V0x, V10 = M[1:, 0], M[1:, 2], M[1:, 7]
 R10 = (V0x - V10) / Ix - doc * 10 / 3600                           # trừ phần OCV giảm do xả 10 s
 ra("   điện trở sau 10 s xả từ đầy, đã trừ phần OCV giảm: " + ", ".join(f"{i / 6.5:.1f}C {1e3 * x:.2f} mΩ" for i, x in zip(Ix, R10)))
 ra(f"   quy về cell 32 Ah theo tỉ lệ dung lượng rồi nhân 6: {6e3 * R10[0] * 6.5 / 32:.1f} mΩ ở 1C, {6e3 * R10[-1] * 6.5 / 32:.1f} mΩ ở 9C, chưa kể dây, mối hàn, đầu nối")
-for n in (1, 2, 4):
-    vt = n * 2 * R_GAS * 299.5 / FA
-    m = least_squares(lambda p: 1e3 * (p[0] + vt / Ix * np.arcsinh(Ix * p[1] / vt) - R10), [3e-3, 3e-3], bounds=(0, 0.02), x_scale=1e-3)
-    ra(f"   Butler–Volmer n = {n}: R_s {1e3 * m.x[0]:.2f} mΩ, R_ct {1e3 * m.x[1]:.2f} mΩ, tỉ phần chuyển điện tích f_ct = {m.x[1] / m.x.sum():.2f}, lệch lớn nhất {np.max(np.abs(m.fun)):.2f} mΩ (ở 9C pin đã ấm lên một ít nên f_ct thật nhỏ hơn)")
+MC = 0.12e3         # J/K, 🟡 nhiệt dung cell: 8,4 × 42 × 124 mm × khoảng 2,5 g/cm³ × 1,1 J/(g·K); chỉ để ước phần cell tự ấm lên trong 10 s
+for am in (False, True):
+    dT = Ix ** 2 * R10 * 10 / MC if am else 0 * Ix
+    for n in (1, 2, 3, 4.5, 6):
+        T_ = 299.5 + dT
+        vt, k_ = n * 2 * R_GAS * T_ / FA, np.exp(E_CT * 1e3 / R_GAS * (1 / T_ - 1 / 299.5))
+        m = least_squares(lambda p: 1e3 * (p[0] + vt / Ix * np.arcsinh(Ix * p[1] * k_ / vt) - R10), [3e-3, 3e-3], bounds=(0, 0.02), x_scale=1e-3)
+        ra(f"   Butler–Volmer n = {n:<3g}{', trừ phần cell tự ấm lên' if am else ''}: R_s {1e3 * m.x[0]:.2f} mΩ, R_ct {1e3 * m.x[1]:.2f} mΩ, tỉ phần chuyển điện tích {m.x[1] / m.x.sum():.2f}, lệch lớn nhất {np.max(np.abs(m.fun)):.2f} mΩ")
+Vq, qAh = np.array([[float(x) if x else np.nan for x in y[11:]] for y in r[1:]]), np.arange(0, 1.0001, 0.02) * 7.2
+for i in (1, 2):                                                  # xả liên tục, SOC 30–40%: gần mức ổn định, dài hơn một lần hạ cánh
+    s_ = 1 - qAh / 7.28
+    g = (s_ > 0.29) & (s_ < 0.41) & np.isfinite(Vq[i])
+    Rl = np.median((np.interp(s_[g], np.linspace(0, 1, 21), OD) - Vq[i][g]) / M[i, 0])
+    ra(f"   xả liên tục {M[i, 0] / 6.5:.0f}C, SOC 30–40%, cell khoảng {0.5 * (M[i, 3] + M[i, 4]):.0f}–{M[i, 4]:.0f} °C: {1e3 * Rl:.2f} mΩ, tức {6e3 * Rl * 6.5 / 32:.1f} mΩ cho sáu cell 32 Ah")
+ra("\nD. KIỂM TRA ĐỘC LẬP: cell Kokam dạng túi 40 Ah, NMC/graphite, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)")
+W = [z for z in csv.DictReader(open(os.path.join(KQ, "dien_tro_pin_wg13.csv"), encoding="utf-8"))]
+
+
+def lay(h, cell, **k):
+    z = [(float(w["T_C"]), float(w["SOC"]), float(w["I_A"] or 0), float(w["gia_tri"])) for w in W if w["hinh"] == h and w["cell"] == cell]
+    return np.array([x for x in z if all(x[("T", "SOC").index(a)] == v for a, v in k.items())])
+
+
+arr = lambda x: 1 / (np.asarray(x) + 273.15) - 1 / 298.15
+for ten, h, soc in (("R_s (r0, 50% SOC)", "8", 50), ("R_ct (70% SOC)", "10", 70), ("R_ct (10% SOC)", "10", 10)):
+    E = []
+    for c in "ABC":
+        z = lay(h, c, SOC=soc); z = z[z[:, 0] < 30]
+        E.append(np.polyfit(arr(z[:, 0]), np.log(z[:, 3]), 1)[0] * R_GAS / 1e3)
+    ra(f"   năng lượng kích hoạt, −10…25 °C, {ten:18s}: A {E[0]:.0f}, B {E[1]:.0f}, C {E[2]:.0f} kJ/mol")
+z = lay("9", "A", SOC=70)
+f0, Es0, Ec0 = 0.32, 6.0, 65.47                                    # tỉ phần của chính cell A ở 25 °C: 0,31 / 0,97; E_s và E_ct của [Tr14]
+ra("   điện trở dòng nhỏ so với 25 °C, cell A, −10 / 0 / 10 °C: đo " + " / ".join(f"{z[z[:, 0] == t, 3][0] / z[z[:, 0] == 25, 3][0]:.1f}" for t in (-10, 0, 10)) +
+   "; R(T) của mô hình với E_s, E_ct đo trên cell LiPo khác ([Tr14]): " + " / ".join(f"{(1 - f0) * np.exp(Es0 * 1e3 / R_GAS * arr(t)) + f0 * np.exp(Ec0 * 1e3 / R_GAS * arr(t)):.1f}" for t in (-10, 0, 10)))
+
+
+def bv(I, rs, rc, n, T):
+    v = n * 2 * R_GAS * (T + 273.15) / FA * 1e3
+    return rs + v / I * np.arcsinh(I * rc / v)
+
+
+for c, h, ten in (("A", "17", "mới"), ("C", "18", "già")):
+    D_ = lay(h, c); D_ = D_[D_[:, 2] > 0]                           # chỉ lấy chiều xả
+    Td, Id, Rd = D_[:, 0], D_[:, 2], D_[:, 3]
+    r0 = {t: lay("8", c, SOC=50, T=t)[0, 3] for t in (0.0, 10.0, 25.0)}
+    rs = np.array([r0[t] for t in Td])
+    ra(f"   cell {c} ({ten}), 50% SOC, 0 / 10 / 25 °C, xả 0,25–4,25C, {len(Rd)} điểm; R_s lấy từ EIS, khớp R_ct ở 25 °C và E_ct:")
+    for n in (1, 2, 3, 4, 4.5, 5, 6, None):
+        f = lambda q: bv(Id, rs, q[0] * np.exp(q[1] * 1e3 / R_GAS * arr(Td)), n or q[2], Td) / Rd - 1
+        m = least_squares(f, [0.6 if c == "A" else 2.0, 60.0] + ([] if n else [4.0]), bounds=([0.01, 10] + ([] if n else [0.5]), [20, 150] + ([] if n else [20])))
+        dT0 = Td == 0
+        ra(f"      n = {f'{n:g}' if n else f'{m.x[2]:.1f} (tự do)':12s}: lệch RMS {100 * np.sqrt(np.mean(m.fun ** 2)):4.1f}%, ở dòng lớn nhất lúc 0 °C {100 * m.fun[dT0][np.argmax(Id[dT0])]:+4.0f}% | R_ct {m.x[0]:.2f} mΩ, E_ct {m.x[1]:.0f} kJ/mol, tỉ phần chuyển điện tích {m.x[0] / (m.x[0] + r0[25.0]):.2f}")
+    for n in (2, 4.5):                                              # chỉ biết điện trở ở dòng nhỏ nhất rồi ngoại suy lên dòng lớn nhất, như khi dùng số EIS
+        o = []
+        for t in (0.0, 10.0, 25.0):
+            k = Td == t; a, b = np.argmin(Id[k]), np.argmax(Id[k])
+            rc = least_squares(lambda q: bv(Id[k][a], r0[t], q[0], n, t) - Rd[k][a], [1.0], bounds=(0, 100)).x[0]
+            o.append(f"{t:.0f} °C {Id[k][b] / 40:.2f}C {100 * (bv(Id[k][b], r0[t], rc, n, t) / Rd[k][b] - 1):+.0f}%")
+        ra(f"      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = {n:g}: " + "; ".join(o))
+ra("   thử ngoài mẫu, 10 °C, SOC 100 / 70 / 30 / 10%: từ 0,25C đoán ở dòng lớn nhất, lệch với n = 2 và n = 4,5")
+for c, h in (("A", "19"), ("C", "20")):
+    o = []
+    for soc in (100.0, 70.0, 30.0, 10.0):
+        z = lay(h, c, SOC=soc); z = z[z[:, 2] > 0]
+        a, b = np.argmin(z[:, 2]), np.argmax(z[:, 2]); r0 = lay("8", c, SOC=50, T=10.0)[0, 3]
+        q = [least_squares(lambda q: bv(z[a, 2], r0, q[0], n, 10.0) - z[a, 3], [1.0], bounds=(0, 100)).x[0] for n in (2, 4.5)]
+        o.append(f"{z[b, 2] / 40:.2f}C " + " / ".join(f"{100 * (bv(z[b, 2], r0, rc, n, 10.0) / z[b, 3] - 1):+.0f}%" for n, rc in zip((2, 4.5), q)))
+    ra(f"      cell {c}: " + "; ".join(o))
+ra("   điện trở tăng theo tuổi, 25 °C, cho mỗi 1% dung lượng mất:")
+for c, mat in (("B", 100 * (1 - 40 / 42.4)), ("C", 100 * (1 - 38 / 42.4))):
+    x = {k: lay(h, c, SOC=s, T=25.0)[0, 3] / lay(h, "A", SOC=s, T=25.0)[0, 3] for k, h, s in (("R_s", "8", 50), ("R_ct", "10", 70), ("tổng, dòng nhỏ", "9", 70))}
+    if c == "C":
+        x["tổng, xả 4,25C"] = lay("18", "C", T=25.0)[:, 3][np.argmax(lay("18", "C", T=25.0)[:, 2])] / lay("17", "A", T=25.0)[:, 3][np.argmax(lay("17", "A", T=25.0)[:, 2])]
+    ra(f"      cell {c}, mất {mat:.1f}%: " + "; ".join(f"{k} gấp {v:.2f} ({100 * (v - 1) / mat:.0f}% mỗi 1%)" for k, v in x.items()))
+ra("      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] khoảng 8% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt")
+o = []
+for c in "ABC":
+    for t, soc in ((25.0, 70), (-10.0, 70)):
+        z = lay("11", c, T=t); rd50 = lay("9", c, SOC=70, T=t)[0, 3] / z[z[:, 1] == 70, 3][0]
+        r0 = lay("8", c, SOC=50, T=t)[0, 3]
+        o.append((rd50 * z[z[:, 1] == 30, 3][0] - r0) / (rd50 - r0) - 1)
+ra("   R_ct ở 30% SOC so với 50%: " + ", ".join(f"{c} {t} °C {100 * x:+.0f}%" for (c, t), x in zip([(c, t) for c in "ABC" for t in (25, -10)], o)) + f"; trung bình {100 * np.mean(o):+.0f}%")
 open(os.path.join(KQ, "khop_dien_ap_pin.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
