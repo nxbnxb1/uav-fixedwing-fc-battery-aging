@@ -29,11 +29,14 @@ T, I, V0, V120 = D[:, 0], D[:, 5], D[:, 4], D[:, 7]
 do = V0 - V120
 
 
+K_OCV = 0.37       # V/Ah, độ dốc OCV gần lúc đầy của chính cell này (mục B: (4,344 − 4,282) / 0,05 / 3,38 Ah). Đặt trước vì khi E_s = 0 thì không tách được khỏi R_s
+
+
 def mh(p, bv, n):
-    Rs, Es, Rc, Ec, k = p
+    Rs, Es, Rc, Ec = p
     a = 1 / (T + 273.15) - 1 / 298.15
     rs, rc, v = Rs * np.exp(Es * 1e3 / R_GAS * a), Rc * np.exp(Ec * 1e3 / R_GAS * a), n * 2 * R_GAS * (T + 273.15) / FA
-    return I * rs + (v * np.arcsinh(I * rc / v) if bv else I * rc) + k * I * 120 / 3600
+    return I * rs + (v * np.arcsinh(I * rc / v) if bv else I * rc) + K_OCV * I * 120 / 3600
 
 
 ra("A. SỤT ÁP SAU 120 s XẢ TỪ TRẠNG THÁI SẠC NO, cell LCO 3,36 Ah 4,4 V còn mới, trung vị 21–24 lần xả mỗi điều kiện (mV)")
@@ -42,8 +45,8 @@ ra("   đo            : " + " ".join(f"{1e3 * x:.0f}" for x in do))
 kq = {}
 for ten, bv, n in (("tỉ lệ thuận với dòng (trước v1.0)", False, 1), ("Butler–Volmer n = 1", True, 1), ("Butler–Volmer n = 2", True, 2), ("Butler–Volmer n = 4", True, 4)):
     tot = None
-    for x0 in ([0.05, 6, 0.03, 60, 0.35], [0.06, 10, 0.05, 40, 0.35], [0.04, 3, 0.08, 50, 0.3]):
-        m = least_squares(lambda p: 1e3 * (mh(p, bv, n) - do), x0, bounds=([0, 0, 0, 0, 0.2], [1, 60, 1, 200, 0.6]))
+    for x0 in ([0.05, 6, 0.03, 60], [0.06, 10, 0.05, 40], [0.04, 3, 0.08, 50]):
+        m = least_squares(lambda p: 1e3 * (mh(p, bv, n) - do), x0, bounds=([0, 0, 0, 0], [1, 60, 1, 200]))
         if tot is None or m.cost < tot.cost:
             tot = m
     p, e = tot.x, np.sqrt(np.mean(tot.fun ** 2))
