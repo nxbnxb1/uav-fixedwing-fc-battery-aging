@@ -8,7 +8,7 @@ Phần:
  1 = biên chừa pin theo gió: hụt SOC so với mức chừa khi biết đúng mức già, gió đo thật và Dryden mỗi chuyến một hạt giống;
  2 = biết hay không biết mức già (2 giờ, biên 5%);
  3 = như phần 2 với chuyến 2,5 giờ, khi có chuyến thật sự không bay được: quyết định bay / không bay có đúng không;
- 4 = chừa thêm bao nhiêu nếu chuyến kéo dài hơn dự kiến 10% và 20% (gió ngược, phải chờ), và nếu không đo gì;
+ 4 = chừa thêm bao nhiêu nếu chuyến kéo dài hơn dự kiến 10% và 20% (gió ngược, phải chờ), nếu quá giờ mà không chỉnh tiếp công suất, và nếu không đo gì;
  5 = có cần đo điện trở pin không, ở 15, 5 và −5 °C: mỗi pin một luật tăng điện trở riêng, bốc trong 3,3–23% cho mỗi 1% dung lượng mất ([DOE], [Tor], [Wg13]).
      Ở phần này công thức dự kiến và pin "thật" dùng cùng một dạng sụt áp;
  6 = như phần 5 nhưng dạng sụt áp của pin thật khác với công thức: các hệ số ở mo_hinh §5.3 bốc riêng cho từng pin trong khoảng của chúng, còn quy tắc cho bay chỉ biết giá trị danh nghĩa.
@@ -61,7 +61,7 @@ def mot(v):
     y = he(P, tt)
     ke, h = ho_so(P, None, T), ho_so(P, gio, round(T * keo, 3))
     b, lech = biet(kieu, y, i)
-    e, cho = dieu_khien("HS", P, ke, y, bien=bien, biet=b, lech=lech)
+    e, cho = dieu_khien("HS", P, ke, y, bien=bien, biet=b, lech=lech, chinh_tiep="không chỉnh tiếp" not in kieu)
     Pp = P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bien, R=b[2])[0]
     H2 = H2_du_kien(P, ke, Pp, (x_tu_P_max(P, b[1]), 0.8))
     cho = cho and H2 <= H2_MAX and min(V_du_kien(P, ke, b[0], b[2], b[1], bien)) >= V_DU
@@ -255,7 +255,7 @@ def main():
                 ra(f"    σ_w {a:.1f}–{b:.1f} m/s: n = {m.sum():4d}, trung bình {H[m].mean():+.3f}, 95% {np.quantile(H[m], .95):+.3f}, 99% {np.quantile(H[m], .99):+.3f}")
     else:
         T, B = {"2": (2.0, (0.05,)), "3": (2.5, (0.05,)), "4": (2.0, (0.05, 0.10, 0.15))}[phan]
-        K = ("biết đúng", "đo cả hai (shunt)", "chỉ đo pin", "chỉ đo FC", "không đo, coi như mới", "không đo, coi như già nhất", "Hall, chỉnh 0 trước bay", "Hall, không chỉnh 0") if phan != "4" else ("đo cả hai (shunt)", "không đo, coi như mới")
+        K = ("biết đúng", "đo cả hai (shunt)", "chỉ đo pin", "chỉ đo FC", "không đo, coi như mới", "không đo, coi như già nhất", "Hall, chỉnh 0 trước bay", "Hall, không chỉnh 0") if phan != "4" else ("đo cả hai (shunt)", "đo cả hai, không chỉnh tiếp", "không đo, coi như mới")
         KEO = (1.0,) if phan != "4" else (1.0, 1.1, 1.2)
         viec = [(i, i, T, b, k, m) for i in range(N) for m in KEO for b in B for k in K]
         kq = dict(zip(viec, chay_song_song(mot, viec, len(KEO) * len(B) * len(K))))

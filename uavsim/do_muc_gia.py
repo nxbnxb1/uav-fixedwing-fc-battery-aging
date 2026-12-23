@@ -1,6 +1,6 @@
 """§5.5, §8.8: tự đo mức già của pin và fuel cell trước mỗi chuyến, rồi đặt mức gánh của pin và mức pin chừa lại, và đoán điện áp pin lúc hạ cánh.
 
-Pin: dung lượng = điện lượng đã xả của chuyến trước / độ giảm SOC đọc từ điện áp nghỉ; điện trở = sụt áp / dòng của một xung khoảng 10 s (dùng trong V_du_kien, R_cho_phep).
+Pin: dung lượng = điện lượng đã xả của chuyến trước / độ giảm SOC đọc từ điện áp nghỉ; điện trở = sụt áp / dòng của một xung khoảng 30 s, 1–2C, pack ở 20–30 °C (dùng trong V_du_kien, R_cho_phep).
 Fuel cell: chạy tải cao dưới đất rồi đọc công suất net lớn nhất. Phải giữ tải ít nhất 1–2 phút: sau một bậc tải lớn, stack hở catốt 40 cell của [Gu24] cần 30–62 s
 để điện áp ổn định, lúc đầu thấp hơn mức ổn định tới 22%; đọc sớm sẽ tưởng stack già hơn thực tế.
 Sai số cảm biến dòng: Hall [ACS758] (−200…200 A), hoặc điện trở shunt 75 mV/200 A với [INA226].

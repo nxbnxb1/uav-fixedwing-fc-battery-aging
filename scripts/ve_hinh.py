@@ -55,7 +55,9 @@ def duong_de_chu(fig, ve):
     """Các cặp (chữ, đường) mà đường hoặc điểm số liệu chạy qua chữ trong cùng một khung."""
     de = []
     for ax in fig.axes:
-        ch = [t for t in ax.texts if t.get_visible() and t.get_text().strip()] + (ax.get_legend().get_texts() if ax.get_legend() else [])
+        ch, lg = [t for t in ax.texts if t.get_visible() and t.get_text().strip()], ax.get_legend()
+        if lg and not (lg.get_frame_on() and lg.get_frame().get_alpha() in (None, 1)):      # chú giải có nền đục thì che đường phía sau
+            ch += lg.get_texts()
         for d in ax.lines:
             P = d.get_transform().transform_path(d.get_path()).vertices
             P = P[np.isfinite(P).all(1)]
@@ -118,7 +120,7 @@ def hinh1():
     hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất lớn nhất\ncủa fuel cell", co=7.5)
     hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nmức fuel cell giữ,\nSOC và điện áp pin\nlúc hạ cánh", co=7.5)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
-    hop(76, 19, 23, 12.5, "Cất cánh, suy lại điện trở\npin. Thiếu: quay xuống.\nĐủ: fuel cell giữ công suất\nđều, chỉnh mỗi 30 phút", co=7.5)
+    hop(76, 19, 23, 12.5, "Cất cánh, suy lại điện trở\npin. Thiếu: quay xuống.\nĐủ: fuel cell chạy đều,\nchỉnh lại mỗi 30 phút", co=7.5)
     hop(76, 6, 23, 11, "Giữ ấm pin, bay chậm,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
     mt(22, 20, 28, 20); mt(49, 20, 55, 20)
     ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)

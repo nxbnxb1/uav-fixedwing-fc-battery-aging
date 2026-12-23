@@ -670,7 +670,7 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 | Linh kiện | Giá dùng | Khoảng thử | Nguồn |
 |---|---|---|---|
 | Fuel cell, 3 stack | **6.000 USD** (2.000 USD mỗi stack) | 1.500–8.745 USD | Giá niêm yết stack làm mát khí 100–500 W: Hefei Sinopower, made-in-china.com (một giá chung cho cả dải công suất, giá thật phải hỏi hãng). Đầu trên: Horizon H-300 trọn bộ 2.915 USD (fuelcellstore.com). Đầu dưới là giả định 500 USD mỗi stack nếu mua nhiều hoặc chỉ thay MEA (⚪ chưa có báo giá) |
-| Pack Tattu 6S HV 32 Ah | **638 USD** (579,82 €) | 400–1.000 USD | gensace.de |
+| Pack Tattu 6S HV 32 Ah | **638 USD** (579,82 €, quy đổi 1,1 USD/€) | 400–1.000 USD | gensace.de. Tỉ giá tham chiếu của ECB ngày 22/12/2026 là 1,069 USD/€, tức 620 USD; chênh 3%, nằm trong khoảng thử và không làm đổi lịch thay (§8.7) |
 | H₂ | **35,47 USD/kg** | 10–200 USD/kg | Bình quân trạm xe ở California, quý 2/2025 (CEC-600-2026-022, tr. 25–26). Chưa có giá H₂ đóng bình công khai |
 | Siêu tụ BCAP0350 | 10,64 USD/cell | | DigiKey (kết quả tra cứu, chưa mở được trang) |
 | Điện | 0,20 USD/kWh | 0,08–0,40 | ⚪ giả thiết, ảnh hưởng nhỏ |
@@ -679,7 +679,7 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 
 **Ba mức già** dùng xuyên suốt: *mới*; *già vừa* (fuel cell x = 0,6, mất khoảng 14% công suất lớn nhất; pin mất 8%); *già* (x = 1,2, mất khoảng 24%; pin mất 15%). 80% phần già của fuel cell là do cất kho.
 
-**Chi phí mỗi chuyến** = H₂ + phần fuel cell già thêm khi chạy + phần pin già thêm do sạc xả + điện. Phần già khi cất kho giống nhau giữa các cách bay nên không tính ở đây. Tiền hao mòn fuel cell chia theo mức già lúc thay ở §8.7 (x = 1,7). Chuyến 2 giờ, 21 m/s, trung bình 6 chuyến gió đo thật:
+**Chi phí mỗi chuyến** = H₂ + phần fuel cell già thêm khi chạy + phần pin già thêm do sạc xả + điện. Phần già khi cất kho giống nhau giữa các cách bay nên không tính ở đây. Tiền hao mòn fuel cell chia theo mức già lúc thay ở §8.7 (x = 1,7). Chuyến 2 giờ, 21 m/s, ngày 15 °C, trung bình 6 chuyến gió đo thật. Trời mát hơn thì mức già này còn hạ cánh được không là do điện trở pin (§8.6): pack "già" ở đây khoảng 27 mΩ, ở 5 °C đã quá giới hạn.
 
 | Cách bay | Mới | Già vừa | Già |
 |---|---|---|---|
@@ -716,9 +716,11 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
   - Vì vậy **bản đề xuất, và là bản dùng ở mọi mục sau, là chỉnh mỗi 30 phút (lần cuối khi còn 10 phút), giữ đều suốt chuyến nếu điện áp dự kiến khi làm vậy vẫn từ 3,10 V/cell trở lên; không thì cho fuel cell phát hết sức lúc cất và hạ cánh** (§5.5). Giới hạn hạ cánh ở §8.6 là giới hạn khi fuel cell đã phát hết sức.
 - **Khi nguồn già, khoảng cách giữa các cách bay thu hẹp**, vì fuel cell già phải chạy gần hết sức dù chia kiểu nào. Lúc đó đòn bẩy lớn hơn là tốc độ bay (§8.5).
 - **Bám tải nằm sát giới hạn H₂:** 90 g khi mới, khoảng 100 g khi già vừa, trên 104 g mang theo.
-- Độ dài chuyến khác (1; 1,5; 2,5 giờ): HS cách mốc 0–3% ở các trường hợp bay được. Ở 2,5 giờ bám tải hết H₂ ở mọi mức già; HS bay được khi mới và già vừa, còn khi già thì mọi cách, kể cả mốc tối ưu, đều hết H₂. 3 giờ ở 21 m/s thì chỉ HS với nguồn mới đạt 1 trong 3 chuyến.
+- Độ dài chuyến khác (1; 1,5; 2,5 giờ): HS cách mốc 0–3% ở các trường hợp bay được. Ở 2,5 giờ bám tải hết H₂ ở mọi mức già; HS bay được khi mới và già vừa, còn khi già thì mọi cách, kể cả mốc tối ưu, đều hết H₂. 3 giờ ở 21 m/s thì HS cũng hết H₂ (0/3 chuyến), chỉ mốc tối ưu với nguồn mới đạt 1/3; muốn bay 3 giờ phải chậm lại: 20 m/s khi mới, 19 m/s khi già vừa, 18 m/s khi già (§8.5).
 
 ### 8.5 Nguồn đã già thì bay nhanh hay chậm (`scripts/nc2_toc_do_bay.py`)
+
+Ngày 15 °C, trung bình 4 chuyến gió đo thật (§8.4 dùng 6 chuyến nên số cùng ca lệch nhau chút ít). Hành trình dài nhất là trị nhỏ nhất trong 4 chuyến đó.
 
 | HS, chuyến 2 giờ, USD | 17 m/s | 18 | 19 | 20 | 21 | 22 |
 |---|---|---|---|---|---|---|
@@ -758,9 +760,10 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 | Sấy, rồi giữ ấm bằng khí thải, +20 °C, 3,0 V | 34 | 39 | 44 | 50 | 54 | 53 | |
 | Sấy và bọc cách nhiệt, 3,0 V | 41 | 44 | 46 | 48 | 51 | 53 | 52 |
 
-Chuyến 2 giờ, bay êm, cách bay HS chừa 35%, fuel cell đã già (x = 1,2) và phát hết sức lúc cất, hạ cánh, pin mất 15% dung lượng. Bọc cách nhiệt là h = 2 W/(m²·K) (🔵 giả thiết); giữ ấm tính với h = 8 và lúc cất cánh pin vẫn lạnh. Muốn giữ từ 3,2 V/cell thì khi bay luôn chỉ còn 7 / 10 / 12 / 15 / 20 / 24 / 35 mΩ. Hình: [ket_qua/hinh_6_ha_canh_khi_pin_gia.png](ket_qua/hinh_6_ha_canh_khi_pin_gia.png).
+Chuyến 2 giờ, bay êm, cách bay HS chừa 35%, fuel cell đã già (x = 1,2) và phát hết sức lúc cất, hạ cánh, pin mất 15% dung lượng. Mọi hàng tính với h = 8 W/(m²·K), trừ bọc cách nhiệt là h = 2 (🔵 giả thiết); khi giữ ấm thì lúc cất cánh pin vẫn lạnh. Muốn giữ từ 3,2 V/cell thì khi bay luôn chỉ còn 7 / 10 / 12 / 16 / 20 / 24 / 35 mΩ. Hình: [ket_qua/hinh_6_ha_canh_khi_pin_gia.png](ket_qua/hinh_6_ha_canh_khi_pin_gia.png).
 
 - **Lạnh đi 5 °C thì điện trở cho phép giảm khoảng 3–5 mΩ.** Pin đang bay tốt ở 15 °C có thể không hạ cánh được ở 5 °C.
+- **Pin đặt chỗ thoáng gió (h = 18) thì giới hạn vật lý thấp hơn 3–4 mΩ:** 11 / 14 / 18 / 22 / 26 / 31 mΩ từ −10 tới 15 °C. Hàng "ngưỡng cho bay 3,10 V/cell" vẫn nằm dưới dãy này, nên dùng được cho cả hai cách đặt pin.
 - **Quy ra dung lượng thì tuỳ bộ số đo, chênh nhau tới 7 lần.** Bay luôn, giới hạn vật lý 3,0 V/cell, % dung lượng đã mất khi chạm giới hạn:
 
 | Điện trở cell tăng cho mỗi 1% dung lượng mất | −10 °C | −5 | 0 | 5 | 10 | 15 | 25 |
@@ -784,7 +787,7 @@ Chuyến 2 giờ, bay êm, cách bay HS chừa 35%, fuel cell đã già (x = 1,2
   - Ở −5 °C ngay pack mới đã không đạt ở 65% số bộ, nên **dưới 0 °C không nên bay nếu không giữ ấm hoặc bọc cách nhiệt cho pin, kể cả pin mới**.
   - Hệ số quyết định là n khi lạnh và tỉ phần chuyển điện tích ở 15 °C, sau đó là hai năng lượng kích hoạt, tức dạng của sụt áp. Các hệ số này mới đối chiếu được trên cell khác loại (§5.3).
   - **Ngưỡng cho bay 3,10 V/cell gần trùng phân vị 10%:** 13 / 20 / 30 mΩ so với 12 / 20 / 30. Vì vậy khi chưa đo được dạng sụt áp của đúng pack thì dùng thẳng hàng 3,10 V trong bảng đầu.
-- **Giữ ấm pin bằng khí thải của fuel cell là cách đáng thử nhất** (kịch bản, chưa thử thật; khối lượng ống dẫn chưa tính). Ba stack bỏ đi khoảng 700 W nhiệt khi hành trình (nguồn đã già); nếu dẫn một phần khí thải qua khoang pin để không khí quanh pin ấm hơn ngoài trời 10 °C thì pin chỉ nhận vào khoảng 8–17 W (h = 8–18 W/(m²·K)). Khi đó điện trở cho phép tăng khoảng 5 mΩ; ấm hơn nữa thì gần như không thêm được vì chỗ giới hạn chuyển sang lúc cất cánh, khi pin vẫn lạnh. Sấy trước rồi giữ ấm hơn 20 °C thì thêm được nhiều: 18–25 mΩ. Nếu pin nằm chỗ thoáng gió hơn (h = 18) thì hàng "+10 °C" gần như không đổi, còn hàng "sấy rồi giữ ấm" giảm tới 6 mΩ. Chưa tính: ngày nóng phải chuyển hướng luồng khí này để pin không già nhanh, độ ẩm của khí thải, khối lượng và lực cản của ống dẫn. Dùng nhiệt thải fuel cell trên UAV đã được tính cho việc sấy khí nạp của chính fuel cell ([Ja25]); chưa thấy bài nào dùng cho pin, nhưng chưa tìm kỹ.
+- **Giữ ấm pin bằng khí thải của fuel cell là cách đáng thử nhất** (kịch bản, chưa thử thật; khối lượng ống dẫn chưa tính). Ba stack bỏ đi khoảng 700 W nhiệt khi hành trình (nguồn đã già); nếu dẫn một phần khí thải qua khoang pin để không khí quanh pin ấm hơn ngoài trời 10 °C thì pin chỉ nhận vào khoảng 8–17 W (h = 8–18 W/(m²·K)). Khi đó điện trở cho phép tăng khoảng 5 mΩ; ấm hơn nữa thì gần như không thêm được vì chỗ giới hạn chuyển sang lúc cất cánh, khi pin vẫn lạnh. Sấy trước rồi mới giữ ấm thì thêm được nhiều: 11–14 mΩ nếu ấm hơn 10 °C, 18–25 mΩ nếu ấm hơn 20 °C. Nếu pin nằm chỗ thoáng gió hơn (h = 18) thì hàng "+10 °C" gần như không đổi, còn hàng "sấy rồi giữ ấm" giảm tới 6 mΩ. Chưa tính: ngày nóng phải chuyển hướng luồng khí này để pin không già nhanh, độ ẩm của khí thải, khối lượng và lực cản của ống dẫn. Dùng nhiệt thải fuel cell trên UAV đã được tính cho việc sấy khí nạp của chính fuel cell ([Ja25]); chưa thấy bài nào dùng cho pin, nhưng chưa tìm kỹ.
 - **Chỉ sấy trước khi bay** thì giúp thêm 2–3 mΩ, vì pin nguội lại trong 2 giờ; pin nằm chỗ thoáng gió (h = 18) thì gần như không được gì. Muốn giữ được tới lúc hạ cánh thì phải bọc cách nhiệt hoặc giữ ấm.
 - **Siêu tụ chỉ giúp một ít, và phải trả giá bằng H₂.** Giới hạn dòng được dò tốt nhất cho từng ô, siêu tụ được nạp đầy lại trong hành trình:
 
@@ -797,7 +800,7 @@ Chuyến 2 giờ, bay êm, cách bay HS chừa 35%, fuel cell đã già (x = 1,2
 
   - Lý do: hạ cánh cần công suất cao trong khoảng 25–35 s. Phần năng lượng siêu tụ góp được chỉ nhỉnh hơn phần công suất treo tăng thêm do chính khối lượng của nó (194 W mỗi kg). Giữ cho không khí quanh pin ấm hơn 10 °C thêm được khoảng 5 mΩ, tức hơn siêu tụ 1–2 nhánh và ngang 3–4 nhánh.
   - Nặng thêm còn làm mất khả năng chịu hỏng một stack: ở 15 °C, nguồn đã già và pin mất 10% thì không siêu tụ về được, 3–4 nhánh thì không.
-  - **Mang pin nhỏ hơn rồi dùng siêu tụ bù cũng không lợi** (pin 12–32 Ah, 0–2 nhánh). Pin nhỏ hơn tốn H₂ hơn dù nhẹ hơn (24 Ah: +8–10%), vì điện sạc dưới đất phải thay bằng H₂; ở 5 °C và pin mất 20% thì điện áp lúc hạ của pack 24 Ah xuống 2,67 V/cell (pack 32 Ah: 2,95, cũng không đạt); và khi nguồn già thì hỏng một stack ở giữa chuyến là không về được dù ở 15 °C, trong khi pack 32 Ah mất 10% vẫn về được.
+  - **Mang pin nhỏ hơn rồi dùng siêu tụ bù cũng không lợi** (pin 12–32 Ah, 0–2 nhánh). Pin nhỏ hơn tốn H₂ hơn dù nhẹ hơn (24 Ah: +8–10%), vì điện sạc dưới đất phải thay bằng H₂; ở 5 °C và pin mất 20% thì điện áp thấp nhất trong chuyến của pack 24 Ah xuống 2,67 V/cell (pack 32 Ah: 2,95, cũng không đạt); và khi nguồn già thì hỏng một stack ở giữa chuyến là không về được dù ở 15 °C, trong khi pack 32 Ah mất 10% vẫn về được.
   - Siêu tụ chỉ đáng dùng khi đỉnh tải ngắn hơn nhiều. Ví dụ đỉnh 10 s: hai nhánh góp khoảng 4 Wh tức 1,4 kW, trừ 0,33 kW do nặng thêm, còn lợi khoảng 1 kW (🟡 tính tay). Máy bay này phải treo và hạ trong 25–35 s nên không rơi vào trường hợp đó.
 
 ### 8.7 Khi nào thay linh kiện nào (`scripts/nc5_thay_linh_kien.py`)

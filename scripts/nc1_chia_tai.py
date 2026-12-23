@@ -64,10 +64,10 @@ def dem(P, nguong):
 
 
 def mot5(v):
-    tt, g, cach, ck, deu = v
+    tt, g, cach, ck, deu, cuoi = v
     p = Params()
     y, h, ke = he(p, tt), ho_so(p, g, 2.0), ho_so(p, None, 2.0)
-    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck, cuoi=600.0 if ck < 1e6 else 0.0, deu_ca_vtol=deu)
+    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck, cuoi=cuoi, deu_ca_vtol=deu)
     o, r = run_mission(y, h, e, record=True)
     c, Pd = chi_phi_chuyen(p, r), p.fc.n_stack * p.fc.P_rated
     return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["SOC_ha"], r["H2_g"], float(not dat_nhiem_vu(p, r)), r["V_ha_min"] / 6, r["fc_breakdown_uV"]["chuyen_tai"],
@@ -77,16 +77,17 @@ def mot5(v):
 def phan5(ra):
     usd = GIA_FC / (X_THAY * Params().fca.dV_EoL)                               # USD cho mỗi µV/cell già thêm
     ra(f"Danh nghĩa: đổi tải hại {V0_CHG:.2f} µV mỗi chu kỳ đầy đủ. Hai cột sau: tính lại phần này với " + " và ".join(f"{v:g} µV ({b}, gấp {v / V0_CHG:.0f} lần)" for b, v in V_CAO) + ", cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
-    ra("Mọi bản HS trừ bản đặt một lần đều có thêm một lần chỉnh cuối khi còn 10 phút.")
+    ra("Mọi bản HS đều có thêm một lần chỉnh cuối khi còn 10 phút, trừ bản đặt một lần và bản ghi rõ là bỏ.")
     ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử trong các bài đo: 15% ([Ph19]).")
-    CAU = [("HS", ck, False, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả hành trình") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + \
-          [("HS", 1800.0, True, "HS 30 phút, đều cả khi cất, hạ"), ("HS", 1e9, True, "HS một lần, đều cả khi cất, hạ")] + [(c, 1800.0, False, c) for c in ("ECMS", "E", "A60", "B", "A")]
-    viec = [(tt, g, c, ck, d) for tt in TT for g in GIO for c, ck, d, _ in CAU]
+    CAU = [("HS", ck, False, 600.0 if ck < 1e6 else 0.0, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả hành trình") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + \
+          [("HS", 1800.0, True, 600.0, "HS 30 phút, đều cả khi cất, hạ"), ("HS", 1800.0, True, 0.0, "như trên, bỏ lần chỉnh cuối"), ("HS", 1e9, True, 0.0, "HS một lần, đều cả khi cất, hạ")] + \
+          [(c, 1800.0, False, 600.0, c) for c in ("ECMS", "E", "A60", "B", "A")]
+    viec = [(tt, g, *k[:4]) for tt in TT for g in GIO for k in CAU]
     kq = dict(zip(viec, chay_song_song(mot5, viec, 3)))
     for tt in TT:
         ra(f"\nnguồn {tt.upper()}")
-        for c, ck, d, ten in CAU:
-            q = np.array([kq[(tt, g, c, ck, d)] for g in GIO]); m = q.mean(0)
+        for *k, ten in CAU:
+            q = np.array([kq[(tt, g, *k)] for g in GIO]); m = q.mean(0)
             ra(f"   {ten:33s} {m[0]:5.2f} USD | {V_CAO[0][1]:g} µV: {m[0] + (V_CAO[0][1] / V0_CHG - 1) * m[5] * usd:6.2f} | {V_CAO[1][1]:g} µV: {m[0] + (V_CAO[1][1] / V0_CHG - 1) * m[5] * usd:7.2f} | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | {q[:, 4].min():.2f} V/cell lúc hạ | H2 {m[2]:5.1f} g"
                f" | đạt {q[:, 3].sum():.0f}/{len(GIO)} | số lần đổi {m[6]:5.0f} / {m[7]:5.0f} / {m[8]:5.0f}")
 
