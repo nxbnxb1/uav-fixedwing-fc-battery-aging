@@ -50,8 +50,8 @@ def main():
     ra = Ghi("nc8_pin_nho_sieu_tu")
     MUC = {"mới": "mới", "FC già, pin mất 10%": (1.2, 0.8, 10.0), "FC già, pin mất 20%": (1.2, 0.8, 20.0)}
     TS = (5.0, 15.0)
-    CAU = [(0, 0.0), (1, 1.0), (2, 1.0)]
-    viec = [(Q, n, I, tt, T, sc, soa) for Q in QS for n, soa in CAU for I in (LUOI_I if n else (None,)) for tt in MUC.values() for T in TS for sc in (False, True)]
+    CAU = {Q: [(0, 0.0), (1, 1.0), (2, 1.0)] + ([(3, 1.0), (4, 1.0)] if Q == 32.0 else []) for Q in QS}
+    viec = [(Q, n, I, tt, T, sc, soa) for Q in QS for n, soa in CAU[Q] for I in (LUOI_I if n else (None,)) for tt in MUC.values() for T in TS for sc in (False, True)]
     kq = dict(zip(viec, chay_song_song(bay, viec, 4)))
     ra("Mỗi ô: điện áp thấp nhất (V/cell) | SOC lúc bắt đầu hạ cánh | dòng đỉnh (C) | H2 g | USD mỗi chuyến, gió đo thật; và khi hỏng một stack ở phút 60 (bay êm): V/cell | SOC. Siêu tụ đã già hết mức.")
     ra("Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 lúc bắt đầu hạ cánh, còn H2, ≤ 10C")
@@ -59,7 +59,7 @@ def main():
         for ten, tt in MUC.items():
             ra(f"\n{T:.0f} °C, {ten}")
             for Q in QS:
-                for n, soa in CAU:
+                for n, soa in CAU[Q]:
                     a, b = tot(kq, (Q, n, None, tt, T, False, soa)), tot(kq, (Q, n, None, tt, T, True, soa))
                     p = may_bay(Q, n, 100.0)
                     ra(f"   pin {Q:.0f} Ah{'' if not n else f' + siêu tụ {n}P'}".ljust(26) + f"{p.plat.m_tot:5.2f} kg: {a[0]:.2f} | {a[1]:.2f} | {a[4]:4.1f} | {a[2]:5.1f} | {a[3]:.2f}  {'ĐẠT ' if dat(a) else 'hỏng'}   hỏng stack: {b[0]:.2f} | {b[1]:+.2f} {'về được' if b[0] >= 3.0 and b[1] > 0.10 and b[6] else 'KHÔNG'}")

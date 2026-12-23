@@ -1,7 +1,7 @@
 """NC4. Pin đã già thì cất cánh và hạ cánh thẳng đứng còn an toàn không; khi nào phải thay pin; sấy pin và siêu tụ giúp tới đâu.
 
 Tiêu chí: điện áp pin ≥ 3,0 V/cell ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Bay êm, cách bay HS chừa 35%, FC đã già (x = 1,2).
-Giới hạn được phát biểu theo ĐIỆN TRỞ của pack (đo ở 25 °C, xung khoảng 10 s, dòng nhỏ, SOC từ 50%), không theo dung lượng: cùng mất 1% dung lượng, điện trở cell tăng 3,3% ([DOE]),
+Giới hạn được phát biểu theo ĐIỆN TRỞ của pack (ở 25 °C, dòng nhỏ, SOC 50%, xung dài cỡ lúc hạ cánh, khoảng 30 s), không theo dung lượng: cùng mất 1% dung lượng, điện trở cell tăng 3,3% ([DOE]),
 khoảng 8% ([Tor]), 13% hoặc 23% ([Wg13]), nên mức mất dung lượng cho phép chỉ là số quy đổi theo từng luật.
 Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), giới hạn dòng TỐT NHẤT cho đúng điều kiện đó (dò trong LUOI_C), nạp đầy lại trong hành trình.
 Phần:
@@ -86,7 +86,7 @@ def main():
         viec = [((), T, b, V0, SC if b == BP[3] else None, 15.0) for V0 in (3.0, 3.2) for b in BP for T in TT] + [((), T, BP[0], 3.0, None, s) for s in (0.0, 25.0) for T in TT]
         kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
         for V0 in (3.0, 3.2):
-            ra(f"\nĐiện trở lớn nhất của cả pack (mΩ, đo ở 25 °C, xung khoảng 10 s, dòng nhỏ) mà mọi pha còn ≥ {V0} V/cell; pack mới danh nghĩa {1e3 * p0.bat.R0:.0f} mΩ. " + cot)
+            ra(f"\nĐiện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ {V0} V/cell; pack mới danh nghĩa {1e3 * p0.bat.R0:.0f} mΩ. " + cot)
             for b in BP:
                 ra(f"   {b:22s} " + "  ".join(f"{mO(kq[((), T, b, V0, SC if b == BP[3] else None, 15.0)]):>6s}" for T in TT))
         for s in (0.0, 25.0):

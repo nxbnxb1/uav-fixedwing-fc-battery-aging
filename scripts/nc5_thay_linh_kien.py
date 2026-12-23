@@ -23,7 +23,7 @@ from uavsim.fuelcell import FuelCellStack
 from uavsim.params import FC_SETS
 
 GIO = (3, 11, 17)
-XN, SN = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.4, 2.8, 3.2), (0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0)
+XN, SN = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.4, 2.8, 3.2), (0.0, 2.5, 5.0, 7.5, 10.0, 12.5, 15.0, 17.5, 20.0, 25.0, 30.0)
 X_DO = 1.7                                            # tới mức này còn có số đo: [Zh14] sau phục hồi 102 mV ở tải trung bình, mất 29% công suất lớn nhất
 KY = 10.0                                             # ngày mỗi kỳ
 
@@ -211,7 +211,7 @@ def main():
                        ("pin già do sạc xả nhanh gấp 2,5", dict(pin_kem=2.5)),
                        ("điện trở pin tăng chậm, 3,3% mỗi 1% ([DOE])", dict(kw=(("bata.he_so_r", 1.0),))), ("điện trở pin tăng nhanh, 13% mỗi 1% ([Wg13] cell B)", dict(kw=(("bata.he_so_r", 4.0),))),
                        ("điện trở pin tăng rất nhanh, 23% mỗi 1% ([Wg13] cell C)", dict(kw=(("bata.he_so_r", 7.0),))), ("điểm gãy của pin chỉ tính phần sạc xả", dict(kw=(("bata.gay_o", "chu_ky"),))),
-                       ("ngày lạnh 5 °C", dict(dT=-10.0)), ("ngày nóng 30 °C, cất 35 °C", dict(dT=15.0, T_kho=35.0)), ("biên chừa pin 10%", dict(bien=0.10))]:
+                       ("ngày lạnh 5 °C", dict(dT=-10.0)), ("ngày lạnh 0 °C", dict(dT=-15.0)), ("ngày lạnh −5 °C", dict(dT=-20.0)), ("ngày lạnh −5 °C, điện trở pin tăng 23% mỗi 1%", dict(dT=-20.0, kw=(("bata.he_so_r", 7.0),))), ("ngày nóng 30 °C, cất 35 °C", dict(dT=15.0, T_kho=35.0)), ("biên chừa pin 10%", dict(bien=0.10))]:
             ra(f"  {ten}")
             for c in ("HS", "A"):
                 q = BaiToan(CanhBay(c, 1.0, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")

@@ -10,6 +10,9 @@ Phần:
  3 = như phần 2 với chuyến 2,5 giờ, khi có chuyến thật sự không bay được: quyết định bay / không bay có đúng không;
  4 = chừa thêm bao nhiêu nếu chuyến kéo dài hơn dự kiến 10% và 20% (gió ngược, phải chờ), và nếu không đo gì;
  5 = có cần đo điện trở pin không, ở 15, 5 và −5 °C: mỗi pin một luật tăng điện trở riêng, bốc trong 3,3–23% cho mỗi 1% dung lượng mất ([DOE], [Tor], [Wg13]).
+     Ở phần này công thức dự kiến và pin "thật" dùng cùng một dạng sụt áp;
+ 6 = như phần 5 nhưng dạng sụt áp của pin thật khác với công thức: bảy hệ số (n, tỉ phần chuyển điện tích, phần dây, năng lượng kích hoạt, k_SOC, hệ số toả nhiệt) bốc riêng cho
+     từng pin trong khoảng của chúng, còn quy tắc cho bay chỉ biết giá trị danh nghĩa. So các ngưỡng, và so với cách suy điện trở từ chính lần cất cánh (đúng nhiệt độ, đúng cỡ dòng).
 Tham số: <phần> [số chuyến]. Kết quả: ket_qua/nc3_chua_pin_<phần>.txt
 """
 import sys
@@ -83,6 +86,66 @@ def mot5(v):
     return tuple(dat_nhiem_vu(P, r)), cho, 0.0 if kho else r["V_ha_min"] / 6, 0.0 if kho else r["V_cat_min"] / 6, R, s, {k: V_du_kien(P, ke, b[0], z, b[1]) for k, z in tin.items()}
 
 
+HINH = {"batt.n_bv": (3.0, 5.5), "batt.f_ct": (0.37, 0.79), "batt.f_day": (0.0, 0.4), "batt.E_ct": (56000.0, 69000.0), "batt.E_s": (5000.0, 15000.0), "batt.k_soc": (0.10, 0.27),
+        "batt.h": (8.0, 18.0)}                                   # khoảng ở mo_hinh §5.3
+SAI_V = 0.010                   # V/cell, sai số đọc điện áp thấp nhất lúc cất cánh, 🔵 giả thiết ([INA226] sai 0,1% tức 4 mV/cell, cộng nhiễu)
+
+
+def R_tu_cat_canh(ke, Q, P_max, V):
+    """Điện trở pack (Ω ở 25 °C) mà với dạng sụt áp danh nghĩa sẽ cho điện áp thấp nhất lúc cất cánh đúng bằng V (V/cell)."""
+    a, b = 0.004, 0.150
+    for _ in range(12):
+        m = 0.5 * (a + b)
+        a, b = (m, b) if V_du_kien(P, ke, Q, m, P_max)[0] > V else (a, m)
+    return 0.5 * (a + b)
+
+
+def mot6(v):
+    """Như mot5, nhưng pin thật có dạng sụt áp riêng. Trả (lỗi, các điều kiện khác có cho bay không, V hạ thật, V cất thật, (V cất, V hạ dự kiến từ điện trở đo ở 25 °C), V hạ dự kiến từ lần cất cánh, V hạ nếu quay xuống ngay)."""
+    i, T_kk = v
+    x, w, s = boc(i)
+    g = float(np.exp(np.random.default_rng(9000 + i).uniform(np.log(3.3), np.log(23.0))))
+    r6 = np.random.default_rng(11000 + i)
+    that = P.with_(**{k: float(r6.uniform(a, b)) for k, (a, b) in HINH.items()})
+    y = he(that, (x, w, s), R=R_pack(P, g * s))
+    ke, h = ho_so(P, None, 2.0, T_kk - 15.0), ho_so(P, i, 2.0, T_kk - 15.0)
+    b, lech = biet("đo cả hai (shunt)", y, i)
+    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech)
+    cho = bool(cho and H2_du_kien(P, ke, P_pin_theo_chuyen(P, ke, b[0], b[1], R=b[2])[0], (x_tu_P_max(P, b[1]), 0.8)) <= H2_MAX)
+    r = run_mission(y, h, e, record=False)[1]
+    Rc = R_tu_cat_canh(ke, b[0], b[1], r["V_cat_min"] / 6 + r6.uniform(-1, 1) * SAI_V)
+    ng = ho_so(P, None, 0.02, T_kk - 15.0)                       # quay xuống ngay: hành trình 72 s
+    q = run_mission(y, ng, dieu_khien("HS", P, ng, y, biet=b, lech=lech)[0], record=False)[1]
+    return tuple(dat_nhiem_vu(P, r)), cho, 0.0 if r["t_bat_infeasible_s"] > 0 else r["V_ha_min"] / 6, r["V_cat_min"] / 6, V_du_kien(P, ke, b[0], b[2], b[1]), V_du_kien(P, ke, b[0], Rc, b[1])[1], q["V_ha_min"] / 6
+
+
+def phan6(ra, N):
+    TS = (15.0, 5.0, -5.0)
+    viec = [(i, T) for T in TS for i in range(N)]
+    kq = dict(zip(viec, chay_song_song(mot6, viec, 6)))
+    ra("Chuyến 2 giờ, gió đo thật; đo dung lượng pin và công suất fuel cell như phần 5. Pin thật khác công thức ở: " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in HINH.items()))
+    ra("Cách 1: đo điện trở ở 25 °C (±10%), cho bay khi điện áp dự kiến lúc cất và hạ cánh đều từ ngưỡng trở lên.")
+    ra(f"Cách 2: cất cánh nếu điện áp cất dự kiến ≥ {V_DU:.2f}; rồi suy điện trở từ điện áp thấp nhất đo được lúc cất (±{1e3 * SAI_V:.0f} mV/cell), bay tiếp nếu điện áp hạ cánh dự kiến từ ngưỡng trở lên, không thì quay xuống ngay.")
+    for T in TS:
+        q = [kq[(i, T)] for i in range(N)]
+        ra(f"\n{T:.0f} °C: đạt ≥ 3,0 V/cell ở {sum('V' not in x[0] for x in q)}/{N} chuyến nếu cứ bay")
+        ra("  cách, ngưỡng V/cell | bay hết chuyến | trong đó ĐẠT               hỏng vì            | không bay (tiếp) vì điện áp, trong đó thật ra bay được")
+        for cach, nguong in ((1, V_DU), (1, 3.10), (1, 3.20), (1, 3.30), (2, V_DU), (2, 3.10), (2, 3.20)):
+            duoc = [x for x in q if x[1]]
+            len_ = [x for x in duoc if x[4][0] >= (nguong if cach == 1 else V_DU)]
+            c = [x for x in len_ if (x[4][1] if cach == 1 else x[5]) >= nguong]
+            ko = [x for x in duoc if not any(x is z for z in c)]
+            dat = sum(not x[0] for x in c); lo, hi = khoang(dat, max(len(c), 1)); loi = [n for x in c for n in x[0]]
+            them = ""
+            if cach == 2:
+                xuong = [x for x in len_ if x[5] < nguong]
+                them = f" | quay xuống ngay {len(xuong)}, hạ được với ≥ 3,0 V/cell {sum(min(x[6], x[3]) >= 3.0 for x in xuong)}"
+            ra(f"  cách {cach}, {nguong:.2f}        | {len(c):4d}/{N}       | {dat}/{len(c)} = {100 * dat / max(len(c), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {' '.join(f'{n} {loi.count(n)}' for n in sorted(set(loi))):14s} | {len(ko)}, {sum(not x[0] for x in ko)}{them}")
+        for ten, f in (("cách 1", lambda x: x[4][1]), ("cách 2", lambda x: x[5])):
+            d = np.array([x[2] - f(x) for x in q if x[2] > 0 and f(x) > 0])
+            ra(f"  điện áp hạ cánh thật trừ dự kiến, {ten}, {len(d)} chuyến: trung bình {d.mean():+.3f}, phân vị 1 / 5 / 95%: {np.quantile(d, .01):+.3f} / {np.quantile(d, .05):+.3f} / {np.quantile(d, .95):+.3f} V/cell")
+
+
 def phan5(ra, N):
     TS = (15.0, 5.0, -5.0)
     viec = [(i, T) for T in TS for i in range(N)]
@@ -108,8 +171,8 @@ def main():
     phan, N = sys.argv[1] if len(sys.argv) > 1 else "1", int(sys.argv[2]) if len(sys.argv) > 2 else 300
     ra = Ghi(f"nc3_chua_pin_{phan}")
     ra(f"{N} chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.")
-    if phan == "5":
-        phan5(ra, N)
+    if phan in ("5", "6"):
+        (phan5 if phan == "5" else phan6)(ra, N)
     elif phan == "1":
         nguon = {"gió đo thật": lambda i: i, **{f"Dryden u20 {k} kt": (lambda k: lambda i: ("Dryden", float(k), i))(k) for k in (10, 15, 20, 30)}}
         viec = [(i, f(i), 2.0, 0.05, "biết đúng", 1.0) for f in nguon.values() for i in range(N)]
