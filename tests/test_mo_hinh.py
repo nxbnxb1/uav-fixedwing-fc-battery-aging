@@ -488,11 +488,11 @@ def test_ha_canh_thuc():
 
 def test_chi_phi():
     """Chi phí tăng theo từng phần; phần hao mòn thô cả đời pin là 10 + 10/8 = 11,25%."""
-    from uavsim.chi_phi import chi_phi_chuyen, q_tho
+    from uavsim.chi_phi import X_THAY, chi_phi_chuyen, q_tho
     assert q_tho(P.bata) == pytest.approx(11.25)
     s = {"H2_g": 60.0, "fc_dV_uV": 10.0, "Ah_throughput": 20.0, "Ah_nap": 20.0, "SOC_min": 0.35, "T_eq_S_K": 298.15}
     c = chi_phi_chuyen(P, s)
-    assert c["H2"] == pytest.approx(60 * 35.47e-3) and c["FC"] == pytest.approx(10 / 71.4e3 * 6000)
+    assert c["H2"] == pytest.approx(60 * 35.47e-3) and c["FC"] == pytest.approx(10 / (X_THAY * 59.5e3) * 6000)
     assert c["tong"] == pytest.approx(c["H2"] + c["FC"] + c["pin"] + c["dien"]) and 0.02 < c["pin"] < 1.0
 
 # ---- Nghiên cứu v1.0 (scripts/nc*.py) ----
