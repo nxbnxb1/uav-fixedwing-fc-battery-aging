@@ -6,7 +6,7 @@ Phần (tham số dòng lệnh):
      hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
  3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
  4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ;
- 5 = HS nên chỉnh lại công suất FC mỗi bao lâu; và số lần đổi tải của từng cách, để xem điều gì xảy ra nếu hại tính theo SỐ LẦN đổi chứ không theo biên độ ([Ph19]).
+ 5 = HS nên chỉnh lại công suất FC mỗi bao lâu, có nên giữ đều cả khi cất và hạ cánh không, nếu đổi tải hại hơn nhiều so với [7]; và số lần đổi tải của từng cách.
 Kết quả: ket_qua/nc1_chia_tai_<n>.txt
 """
 import sys
@@ -61,28 +61,30 @@ def dem(P, nguong):
 
 
 def mot5(v):
-    tt, g, cach, ck = v
+    tt, g, cach, ck, deu = v
     p = Params()
     y, h, ke = he(p, tt), ho_so(p, g, 2.0), ho_so(p, None, 2.0)
-    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck)
+    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck, deu_ca_vtol=deu)
     o, r = run_mission(y, h, e, record=True)
     c, Pd = chi_phi_chuyen(p, r), p.fc.n_stack * p.fc.P_rated
-    return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["SOC_ha"], r["H2_g"], float(not dat_nhiem_vu(p, r)), dem(o["P_fc"], 0.02 * Pd), dem(o["P_fc"], 0.05 * Pd), dem(o["P_fc"], 0.15 * Pd))
+    return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["SOC_ha"], r["H2_g"], float(not dat_nhiem_vu(p, r)), r["V_ha_min"] / 6, r["fc_breakdown_uV"]["chuyen_tai"],
+            dem(o["P_fc"], 0.02 * Pd), dem(o["P_fc"], 0.05 * Pd), dem(o["P_fc"], 0.15 * Pd))
 
 
 def phan5(ra):
-    p = Params()
-    usd = p.fca.k_dung * GIA_FC / (X_THAY * p.fca.dV_EoL)                       # USD cho mỗi µV/cell già thêm
-    ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử: 15% ([Ph19]).")
-    ra("Hai cột cuối: chi phí nếu mỗi lần đổi từ 5% trở lên gây hại 2 µV ([Yo24]) hoặc 6,4 µV ([Ph19]) bất kể biên độ, cộng thêm vào luật danh nghĩa.")
-    CAU = [("HS", ck, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả chuyến") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + [(c, 600.0, c) for c in ("ECMS", "E", "A60", "B", "A")]
-    viec = [(tt, g, c, ck) for tt in TT for g in GIO for c, ck, _ in CAU]
+    usd = GIA_FC / (X_THAY * Params().fca.dV_EoL)                               # USD cho mỗi µV/cell già thêm
+    ra("Cột ×20 và ×150: tính lại phần hại do đổi tải lớn gấp 20 ([Yo24]) và 150 lần ([Ph19]), cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
+    ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử trong các bài đo: 15% ([Ph19]).")
+    CAU = [("HS", ck, False, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả hành trình") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + \
+          [("HS", 1800.0, True, "HS 30 phút, đều cả khi cất, hạ"), ("HS", 1e9, True, "HS một lần, đều cả khi cất, hạ")] + [(c, 600.0, False, c) for c in ("ECMS", "E", "A60", "B", "A")]
+    viec = [(tt, g, c, ck, d) for tt in TT for g in GIO for c, ck, d, _ in CAU]
     kq = dict(zip(viec, chay_song_song(mot5, viec, 3)))
     for tt in TT:
         ra(f"\nnguồn {tt.upper()}")
-        for c, ck, ten in CAU:
-            q = np.array([kq[(tt, g, c, ck)] for g in GIO]); m = q.mean(0)
-            ra(f"   {ten:30s} {m[0]:5.2f} USD | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | H2 {m[2]:5.1f} g | đạt {q[:, 3].sum():.0f}/{len(GIO)} | số lần đổi {m[4]:5.0f} / {m[5]:5.0f} / {m[6]:5.0f} | {m[0] + 2.0 * m[5] * usd:6.2f} / {m[0] + 6.4 * m[5] * usd:6.2f} USD")
+        for c, ck, d, ten in CAU:
+            q = np.array([kq[(tt, g, c, ck, d)] for g in GIO]); m = q.mean(0)
+            ra(f"   {ten:33s} {m[0]:5.2f} USD | ×20: {m[0] + 19 * m[5] * usd:6.2f} | ×150: {m[0] + 149 * m[5] * usd:7.2f} | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | {q[:, 4].min():.2f} V/cell lúc hạ | H2 {m[2]:5.1f} g"
+               f" | đạt {q[:, 3].sum():.0f}/{len(GIO)} | số lần đổi {m[6]:5.0f} / {m[7]:5.0f} / {m[8]:5.0f}")
 
 
 def main():

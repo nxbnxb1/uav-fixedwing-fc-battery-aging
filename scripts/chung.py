@@ -61,7 +61,7 @@ def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
 
 
-def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=600.0):
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=600.0, deu_ca_vtol=False):
     """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
 
     A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
@@ -85,7 +85,7 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
     if ten == "E*v":
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
     if ten == "HS":
-        return ems.HangSo(P_tb=tb, chu_ky=chu_ky, **k), bay
+        return ems.HangSo(P_tb=tb, chu_ky=chu_ky, deu_ca_vtol=deu_ca_vtol, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
     if ten == "ECMS":

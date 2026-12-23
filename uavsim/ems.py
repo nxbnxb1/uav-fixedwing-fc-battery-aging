@@ -99,6 +99,7 @@ class HangSo(ChiaTai):
     """FC giữ công suất không đổi khi hành trình, chỉnh lại mỗi chu_ky giây từ tải trung bình vừa bay, SOC và thời gian còn lại."""
     chu_ky: float = 600.0
     P_tb: float = 700.0         # W, tải hành trình dự kiến dùng cho chu kỳ đầu
+    deu_ca_vtol: bool = False   # True: giữ mức đó cả khi cất và hạ cánh, pin gánh hết đỉnh tải: ít đổi tải nhất nhưng điện áp pin lúc hạ cánh thấp hơn
     name: str = "hang_so_chinh_lai"
 
     def reset(self):
@@ -108,8 +109,12 @@ class HangSo(ChiaTai):
     def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc, pha=None, P_max=None):
         soc = self._soc_doc(soc, dt)
         if pha in VTOL:
-            self._dat = None
-            return self._gioi_han(P_load / eta_dc, P_prev, dt, P_rated_total)
+            if not self.deu_ca_vtol:
+                self._dat = None
+                return self._gioi_han(P_load / eta_dc, P_prev, dt, P_rated_total)
+            T_het, E, tran = self.ke_hoach
+            truoc = max(self.P_tb - min((0.95 - self.SOC_giu) * E / T_het, tran), 0.0) / eta_dc          # trước khi vào hành trình: mức dự kiến
+            return self._gioi_han(truoc if self._dat is None else self._dat, P_prev, dt, P_rated_total)
         self._tong += P_load
         self._n += 1
         if self._dat is None or self._t >= self._ke:
