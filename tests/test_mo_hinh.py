@@ -130,17 +130,16 @@ def test_mission_energy_balance():
 
 def test_R_T_factor():
     b = BatteryPack(P, T_amb=298.15)
-    assert abs(b.R - P.bat.R0) < 1e-12                 # tại T_ref: R = R0
+    b.soc = 0.6
+    assert abs(b.R - P.bat.R0) < 1e-12                 # tại T_ref, SOC 50–70%: R = R0
     b.T = 303.15
-    assert abs(b.R / P.bat.R0 - 0.847) < 0.002         # +5 K: 0,22 dây + 0,78 × trung bình của hai phần cell (mo_hinh §5.3)
+    assert abs(b.R / P.bat.R0 - 0.815) < 0.002         # +5 K: 0,11 dây + 0,89 × trung bình của hai phần cell (mo_hinh §5.3)
     b.T = 288.15
-    assert abs(b.R / P.bat.R0 - 1.619) < 0.002         # −10 K
-    b.T, b.soc = 298.15, 0.30
-    assert b.R / P.bat.R0 == pytest.approx(1 + 0.78 * 0.5 * P.batt.k_soc)      # 30% SOC: chỉ phần chuyển điện tích của cell tăng
-    for soc, do in ((0.30, 0.18), (0.20, 0.41), (0.10, 0.75)):                 # [Wg13]: R_ct so với 50% SOC, trung bình ba cell ở −10 và 25 °C
+    assert abs(b.R / P.bat.R0 - 1.733) < 0.002         # −10 K
+    b.T, ct = 298.15, (1 - P.batt.f_day) * P.batt.f_ct
+    for soc, do in ((1.0, 0.38), (0.9, 0.16), (0.7, 0.0), (0.5, 0.0), (0.30, 0.18), (0.20, 0.41), (0.10, 0.75)):   # [Wg13]: R_ct so với 50% SOC, trung bình ba cell ở −10 và 25 °C
         b.soc = soc
-        assert abs((b.R / P.bat.R0 - 1) / (0.78 * 0.5) - do) < 0.05
-    b.soc = 0.30
+        assert abs((b.R / P.bat.R0 - 1) / ct - do) < 0.05
     off = BatteryPack(P.with_(**{"batt.on": False}), T_amb=320.0)
     off.T = 330.0
     assert off.R == P.bat.R0                           # tắt nhiệt: R hằng như v0.3
@@ -620,7 +619,7 @@ def test_dien_ap_du_kien():
     """Công thức đoán điện áp cất và hạ cánh khớp mô phỏng đầy đủ khi bay êm; giới hạn điện trở chặt dần khi trời lạnh."""
     from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien
     gh = []
-    for T, x, s, tang in ((15.0, 0.0, 0.0, 0.0), (15.0, 1.2, 15.0, 120.0), (-5.0, 1.2, 10.0, 40.0)):
+    for T, x, s, tang, sai in ((15.0, 0.0, 0.0, 0.0, 0.012), (15.0, 1.2, 15.0, 120.0, 0.012), (-5.0, 1.2, 10.0, 40.0, 0.015), (-10.0, 1.2, 10.0, 60.0, 0.03)):
         h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0))
         y = System(P)
         y.fc_dV = x * P.fca.dV_EoL
@@ -628,8 +627,9 @@ def test_dien_ap_du_kien():
         Pm, Q, Rb = P_max_fc(P, y.fc_dV, y.fc_kho), y.bat_aging.Q(), y.bat_aging.R()
         Pp, L, _, E = P_pin_theo_chuyen(P, h, Q, Pm, R=Rb)
         ht = h["phase"] == "hanh_trinh"
-        r = run_mission(y, h, ems.HangSo(P_tb=float(h["P_load"][ht].mean()), SOC_giu=L, ke_hoach=(h["t"][ht][-1] / 3600, E, 430.0)), record=False)[1]
-        assert V_du_kien(P, h, Q, Rb, Pm) == pytest.approx((r["V_cat_min"] / 6, r["V_ha_min"] / 6), abs=0.03)
+        for deu in (False, True):                       # FC phát hết sức, hoặc giữ đều cả trong các pha thẳng đứng
+            r = run_mission(y, h, ems.HangSo(P_tb=float(h["P_load"][ht].mean()), SOC_giu=L, ke_hoach=(h["t"][ht][-1] / 3600, E, 430.0), deu_ca_vtol=deu), record=False)[1]
+            assert V_du_kien(P, h, Q, Rb, Pm, deu_ca_vtol=deu) == pytest.approx((r["V_cat_min"] / 6, r["V_ha_min"] / 6), abs=sai)
         gh.append(R_cho_phep(P, h, Q, Pm))
         assert min(V_du_kien(P, h, Q, gh[-1], Pm)) == pytest.approx(3.0, abs=0.01)
     assert gh[2] < 0.8 * gh[1]
@@ -646,3 +646,16 @@ def test_giu_am_pin_bang_khi_thai():
     assert b["V_cat_min"] == pytest.approx(a["V_cat_min"], abs=0.05)              # lúc cất cánh pin chưa kịp ấm
     assert V_du_kien(q, h, 30.0, 0.02, 700.0)[1] > V_du_kien(P, h, 30.0, 0.02, 700.0)[1] + 0.05
 
+
+def test_giu_deu_ca_vtol():
+    """Bản giữ đều: FC đổi công suất ít hơn, điện áp pin lúc hạ thấp hơn; pin hụt so với kế hoạch hoặc được yêu cầu thì FC phát hết sức lúc hạ."""
+    h = build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0))
+    ht, ha = h["phase"] == "hanh_trinh", h["phase"] == "ha_canh"
+    k = dict(P_tb=float(h["P_load"][ht].mean()), SOC_giu=0.35, ke_hoach=(h["t"][ht][-1] / 3600, 300.0, 400.0))
+    o = {t: run_mission(System(P), h, ems.HangSo(**k, **z)) for t, z in (("het", {}), ("deu", {"deu_ca_vtol": True}), ("ha", {"deu_ca_vtol": True, "het_suc_ha": True}))}
+    P_ha = {t: float(x[0]["P_fc"][ha].max()) for t, x in o.items()}
+    assert P_ha["deu"] < 0.8 * P_ha["het"] and P_ha["ha"] == pytest.approx(P_ha["het"], rel=0.01)
+    assert o["deu"][1]["fc_breakdown_uV"]["chuyen_tai"] < 0.7 * o["het"][1]["fc_breakdown_uV"]["chuyen_tai"]
+    assert o["deu"][1]["V_ha_min"] <= o["het"][1]["V_ha_min"] and o["deu"][1]["V_cat_min"] < o["het"][1]["V_cat_min"]
+    e = ems.HangSo(**{**k, "SOC_giu": 0.99}, deu_ca_vtol=True)          # đặt mức chừa cao hơn SOC lúc hạ: coi như pin hụt so với kế hoạch
+    assert float(run_mission(System(P), h, e)[0]["P_fc"][ha].max()) == pytest.approx(P_ha["het"], rel=0.01)

@@ -171,7 +171,7 @@ for T in (10, 25, 45, 60):
     P(f"   {T} °C: tăng {a:.1f}% điện trở cho mỗi 1% mất dung lượng (tứ phân vị {np.percentile(y/x,25):.1f}–{np.percentile(y/x,75):.1f}; n = {len(x)})")
 
 # ---------- E. kiểm tra độc lập ----------
-P("\nE. KIỂM TRA ĐỘC LẬP: LiPo LCO 22 Ah, 4,2 V, xả 1C, sạc C/2, khoảng 24 °C (không dùng để khớp)")
+P("\nE. KIỂM TRA TRÊN CELL KHÁC: LiPo LCO 22 Ah, 4,2 V, xả 1C, sạc C/2, khoảng 24 °C (phần dung lượng không dùng để khớp; tốc độ tăng điện trở và điểm gãy thì có dùng để chọn hệ số)")
 cyA = [10, 20, 30, 52, 73] + list(range(100, 1126, 25)); cyA = cyA[:47]
 qa = {}
 for r in doc("du_lieu_pin_polito_dung_luong.csv"):
@@ -191,6 +191,11 @@ rb = {}
 for r in doc("du_lieu_pin_polito_dien_tro.csv"):
     rb.setdefault(int(r["rpt_B"]), []).append(fnum(r["R_9s_mOhm"]))
 P("   Điện trở 9 s (mΩ, trung vị theo SOC): " + ", ".join(f"{cyB[k]}: {np.nanmedian(v):.1f}" for k, v in sorted(rb.items())))
+rm = {cyB[k]: np.nanmedian(v) for k, v in rb.items()}
+R0t = np.median([rm[c] for c in (50, 100, 150, 200)])
+tt = [(np.interp(c, n, ql), 100 * (r / R0t - 1)) for c, r in sorted(rm.items())]
+tt = np.array([b / a for a, b in tt if 2 < a < 15])
+P(f"   Điện trở tăng cho mỗi 1% dung lượng mất (cùng cách tính với mục D, mức mất 2–15%): trung vị {np.median(tt):.1f}%, tứ phân vị {np.percentile(tt, 25):.1f}–{np.percentile(tt, 75):.1f}, từ {tt.min():.1f} tới {tt.max():.1f}; n = {len(tt)}, một cell")
 
 fig, ax = plt.subplots(1, 3, figsize=(15, 4.4))
 for T, s, c in ((25, .5, "C0"), (25, 1, "C1"), (50, .5, "C2"), (50, 1, "C3")):

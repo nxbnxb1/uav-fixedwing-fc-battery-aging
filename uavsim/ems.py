@@ -97,20 +97,23 @@ class ChiaTai(LoadFollowing):
 @dataclass
 class HangSo(ChiaTai):
     """FC giữ công suất không đổi khi hành trình, chỉnh lại mỗi chu_ky giây từ tải trung bình vừa bay, SOC và thời gian còn lại."""
-    chu_ky: float = 600.0
+    chu_ky: float = 1800.0
     P_tb: float = 700.0         # W, tải hành trình dự kiến dùng cho chu kỳ đầu
-    deu_ca_vtol: bool = False   # True: giữ mức đó cả khi cất và hạ cánh, pin gánh hết đỉnh tải: ít đổi tải nhất nhưng điện áp pin lúc hạ cánh thấp hơn
+    # True: giữ mức đó cả khi cất và hạ cánh, pin gánh hết đỉnh tải: ít đổi tải nhất nhưng điện áp pin thấp hơn. Nếu tới lúc hạ cánh mà pin hụt hơn 2 điểm % so với kế hoạch thì FC vẫn phát hết sức
+    deu_ca_vtol: bool = False
+    het_suc_ha: bool = False    # chỉ có nghĩa khi deu_ca_vtol: FC phát hết sức riêng lúc hạ cánh (điện áp dự kiến tính lại sau khi cất cánh thấp quá)
     name: str = "hang_so_chinh_lai"
 
     def reset(self):
         super().reset()
-        self._dat, self._tong, self._n, self._ke = None, 0.0, 0, 0.0
+        self._dat, self._tong, self._n, self._ke, self._het = None, 0.0, 0, 0.0, None
 
     def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc, pha=None, P_max=None):
         soc = self._soc_doc(soc, dt)
         if pha in VTOL:
-            if not self.deu_ca_vtol:
-                self._dat = None
+            if self._dat is not None and self._het is None:                    # bắt đầu hạ cánh
+                self._het = self.het_suc_ha or soc < self.SOC_giu - 0.02
+            if not self.deu_ca_vtol or self._het:
                 return self._gioi_han(P_load / eta_dc, P_prev, dt, P_rated_total)
             T_het, E, tran = self.ke_hoach
             truoc = max(self.P_tb - min((0.95 - self.SOC_giu) * E / T_het, tran), 0.0) / eta_dc          # trước khi vào hành trình: mức dự kiến

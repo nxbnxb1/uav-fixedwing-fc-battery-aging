@@ -44,7 +44,7 @@ def main():
     ra = Ghi(f"nc2_toc_do_bay_{phan}")
     P = Params()
     if phan == "2":
-        ra("THỜI GIAN HÀNH TRÌNH DÀI NHẤT CÒN ĐẠT (giờ; nhỏ nhất trong 4 chuyến gió đo thật; sai số ±0,04 h). HS = FC công suất không đổi, chỉnh lại mỗi 10 phút.")
+        ra("THỜI GIAN HÀNH TRÌNH DÀI NHẤT CÒN ĐẠT (giờ; nhỏ nhất trong 4 chuyến gió đo thật; sai số ±0,04 h). HS = FC công suất không đổi, chỉnh lại mỗi 30 phút.")
         VS, CA = (18.0, 19.0, 20.0, 21.0), ("A", "E", "HS")
         viec = [((), tt, g, c, V) for tt in TT for c in CA for V in VS for g in GIO]
         kq = dict(zip(viec, chay_song_song(dai_nhat, viec, 1)))

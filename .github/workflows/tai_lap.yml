@@ -30,7 +30,10 @@ jobs:
           - nc3_chua_pin 3 300
           - nc3_chua_pin 4 300
           - nc3_chua_pin 5 300
-          - nc3_chua_pin 6 300
+          - nc3_chua_pin 6 300 15
+          - nc3_chua_pin 6 300 5
+          - nc3_chua_pin 6 300 -5
+          - nc3_chua_pin 7 300
           - nc4_cat_ha_canh 1
           - nc4_cat_ha_canh 2 100 -5
           - nc4_cat_ha_canh 2 100 5

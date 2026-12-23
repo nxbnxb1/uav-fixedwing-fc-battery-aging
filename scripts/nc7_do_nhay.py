@@ -1,20 +1,20 @@
 """NC7. Kết luận chính có đứng vững khi mọi siêu tham số cùng chạy trong khoảng của chúng không?
 
-Siêu khối Latin N bộ, 26 siêu tham số cùng đổi. Mỗi bộ: chuyến 2 giờ trong gió đo thật, nguồn mới / già vừa / già, so HS (FC công suất không đổi) với A (bám tải),
+Siêu khối Latin N bộ, 28 siêu tham số cùng đổi. Mỗi bộ: chuyến 2 giờ trong gió đo thật, nguồn mới / già vừa / già, so HS (FC công suất không đổi) với A (bám tải),
 và HS ở 21 so với 19 m/s. Báo cáo: tỉ lệ bộ mà HS rẻ hơn, khoảng chênh lệch, tỉ lệ còn bay được, siêu tham số nào chi phối (tương quan hạng Spearman).
 Tham số: [số bộ]. Kết quả: ket_qua/nc7_do_nhay.txt
 """
 import sys
 import numpy as np
 from scipy.stats import qmc, spearmanr
-from chung import TT, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, run_mission
+from chung import KHOANG_R, KHOANG_V, TT, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_R, dat_nhiem_vu, dieu_khien, he, ho_so, run_mission
 from uavsim.chi_phi import GIA_DIEN
 
 K = {"aero.e": (0.60, 0.77), "aero.eta_cr": (0.60, 0.70), "aero.P_avionics": (15.0, 45.0), "fc.P_aux": (10.0, 30.0), "fc.k_purge": (0.0, 0.056), "fc.gamma_alt": (1.0, 2.0),
-     "fc.k_amb": (0.97, 1.02), "bat.R0": (0.009, 0.026), "batt.f_day": (0.0, 0.4), "batt.f_ct": (0.37, 0.79), "batt.n_bv": (3.0, 5.5), "batt.E_ct": (56000.0, 69000.0), "batt.k_soc": (0.10, 0.27),
+     "fc.k_amb": (0.97, 1.02), **KHOANG_R, **KHOANG_V,
      "batt.h": (8.0, 18.0), "bata.he_so_r": (1.0, 7.0), "bata.n_dod": (1.0, 3.0),
      "bata.q_knee": (8.0, 20.0), "bata.m_knee": (4.0, 17.0), "fca.v_mid": (1.0, 6.0), "fca.k_env": (1.0, 1.72), "fca.be_rong": (0.0, 0.15),
-     "log:doi_tai": (-3.0, 0.85), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}
+     "log:doi_tai": (-3.0, 1.14), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}
 
 
 def mot(v):
@@ -22,7 +22,7 @@ def mot(v):
     d = dict(zip(K, x))
     kw = {k: float(z) for k, z in d.items() if "." in k}
     kw["fca.v_chg"] = 0.4185 * 10 ** d["log:doi_tai"]
-    p = Params().with_(**kw)
+    p = Params().with_(**dat_R({**kw, "R_cell": float(d["R_cell"]), "R_day": float(d["R_day"])}))
     gia = {"H2": 10 ** d["log:gia_H2"] / 1e3, "FC": d["gia_FC"], "PIN": d["gia_PIN"], "DIEN": GIA_DIEN}
     ra = []
     for tt in TT:
@@ -40,7 +40,7 @@ def main():
     R = np.array(chay_song_song(mot, list(enumerate(X)), 2)).reshape(N, len(TT), 3, 4)
     ra = Ghi("nc7_do_nhay")
     ra(f"{N} bộ, {len(K)} siêu tham số: " + "; ".join(f"{k} {a:g}…{b:g}" for k, (a, b) in K.items()))
-    ra("(log: là số mũ cơ số 10: hại do đổi tải nhân 10^x so với [7]; giới hạn đổi công suất FC nhân 10^x; giá H2 10^x USD/kg)")
+    ra("(log: là số mũ cơ số 10: hại do đổi tải nhân 10^x so với danh nghĩa 0,22 µV mỗi chu kỳ đầy đủ, 10^1,14 ứng với 3 µV ([Yo24]); giới hạn đổi công suất FC nhân 10^x; giá H2 10^x USD/kg)")
     for j, tt in enumerate(TT):
         a, h, c = R[:, j, 0], R[:, j, 1], R[:, j, 2]
         for ten, u, w in (("HS so với bám tải, 21 m/s", h, a), ("HS ở 19 so với 21 m/s", c, h)):

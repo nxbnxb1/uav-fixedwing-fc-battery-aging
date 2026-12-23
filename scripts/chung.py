@@ -13,7 +13,7 @@ from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # 
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
-from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien, du_tru  # noqa: E402
+from uavsim.do_muc_gia import V_CHO_BAY, P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
 from uavsim.sim import dat_nhiem_vu  # noqa: E402
@@ -29,14 +29,30 @@ def r_Q(p):
     return p.bata.he_so_r * float(np.interp(25.0, p.bata.T_cyc, p.bata.r_Q))
 
 
+def _phan_cell(p):
+    return 1 - p.batt.f_day if p.batt.on else 1.0
+
+
 def R_pack(p, tang):
     """Ω của cả pack ở 25 °C khi phần cell đã tăng `tang` %."""
-    return p.bat.R0 * (1 + (1 - p.batt.f_day) * tang / 100)
+    return p.bat.R0 * (1 + _phan_cell(p) * tang / 100)
 
 
 def tang_tu_R(p, R):
     """Ngược của R_pack: % tăng của phần cell khi cả pack đo được R (Ω)."""
-    return 100 * (R / p.bat.R0 - 1) / (1 - p.batt.f_day)
+    return 100 * (R / p.bat.R0 - 1) / _phan_cell(p)
+
+
+# Khoảng của các hệ số pin (mo_hinh §5.2, §5.3), dùng chung cho nc3 phần 6–7, nc4 phần 2 và nc7. R_cell, R_day: Ω của sáu cell và của dây nối khi pack còn mới
+KHOANG_R = {"R_cell": (0.009, 0.026), "R_day": (0.0005, 0.003)}
+KHOANG_V = {"batt.f_ct": (0.37, 0.79), "batt.n_bv": (3.0, 5.5), "batt.E_ct": (50000.0, 70000.0), "batt.E_s": (5000.0, 15000.0), "batt.k_soc": (0.10, 0.27), "batt.k_cao": (0.0, 0.86)}
+
+
+def dat_R(kw):
+    """Đổi cặp R_cell, R_day trong từ điển tham số thành bat.R0 và batt.f_day."""
+    kw = dict(kw)
+    c, d = kw.pop("R_cell"), kw.pop("R_day")
+    return {**kw, "bat.R0": c + d, "batt.f_day": d / (c + d)}
 
 
 def he(p, tt, soa=0.0, R=None):
@@ -61,11 +77,12 @@ def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
 
 
-def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=600.0, deu_ca_vtol=False):
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=1800.0, deu_ca_vtol=None, V_can=V_CHO_BAY):
     """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
 
     A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
-    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (10 phút); NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
+    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (30 phút); deu_ca_vtol = None: giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến khi làm vậy vẫn từ V_can trở lên,
+    không thì FC phát hết sức ở các pha đó. NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
     """
     Q, Pm, R = biet or (y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())
     k = dict(toc_do=toc_do, sai_Q=lech[0], lech_I=lech[1])
@@ -85,6 +102,8 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
     if ten == "E*v":
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
     if ten == "HS":
+        if deu_ca_vtol is None:
+            deu_ca_vtol = min(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True)) >= V_can
         return ems.HangSo(P_tb=tb, chu_ky=chu_ky, deu_ca_vtol=deu_ca_vtol, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
@@ -154,6 +173,7 @@ class DP(ems.LoadFollowing):
         b = BatteryPack(p, isa(0.0, h["dT"])[0])
         b.Q, b.R25 = y.bat_aging.Q(), y.bat_aging.R()
         b.T += 3.0                                                                          # pin ấm lên vài độ khi bay
+        b.soc = 0.6                                                                         # giữa hành trình
         self.Rb, self.Q, self.usd_Ah = b.sut_ap(15.0) / 15.0, b.Q, usd_Ah
         self.S = np.linspace(self.soc0, 1.0, nS)
         n = int(np.ceil(len(h["P_load"]) / buoc))

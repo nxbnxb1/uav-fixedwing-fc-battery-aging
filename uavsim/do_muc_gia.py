@@ -110,19 +110,23 @@ def P_pin_theo_chuyen(p, profile, Q, P_max, bien=0.05, tran=0.6, R=None):
         return 0.0, L, False, 1.0
     P_co = 200.0
     for _ in range(4):
-        E = nang_luong_pin(p, Q, S1, L, P_co, R)
-        P_co = E / T
-    return min(P_co, tran * tb), L, tb - P_max <= P_co, E / (S1 - L)
+        E = max(nang_luong_pin(p, Q, S1, L, P_co, R), 0.0)
+        P_co = min(E / T, tran * tb)
+    return P_co, L, tb - P_max <= P_co, E / (S1 - L)
 
 
 SAI_R = 0.10     # 🔵 sai số tương đối khi đo điện trở pin: chỉ riêng thời gian nghỉ khác nhau (8 so với 40 giờ, 25 °C, SOC 50%) đã làm điện trở lệch 5% (cell mới) tới 10% (cell già), 🟢 [Wg13] §3.2; nghỉ dưới 8 giờ thì bài không đo
 
 
-def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
+V_CHO_BAY = 3.10   # V/cell: chỉ cho bay khi điện áp dự kiến lúc cất và hạ cánh từ mức này trở lên. 3,0 cộng biên cho sai số đo điện trở (±10% cần 0,06) và cho dạng sụt áp chưa biết đúng (mo_hinh §8.8)
+
+
+def V_du_kien(p, ke, Q, R25, P_max, bien=0.05, deu_ca_vtol=False):
     """(V/cell thấp nhất lúc cất cánh, lúc hạ cánh) dự kiến khi bay êm; pin có dung lượng Q (Ah), điện trở R25 (Ω, 25 °C, dòng nhỏ), FC phát tối đa P_max (W trên bus).
 
     Tính lại dòng và nhiệt độ pin theo hồ sơ dự kiến với cách bay HS: hành trình từng phút, các pha khác từng giây; bắt đầu hạ cánh ở SOC_min + bien.
-    Bay êm nên thiên về an toàn: gió giật làm pin nóng thêm và bớt sụt áp. Trả 0 cho pha mà pin không đủ công suất.
+    deu_ca_vtol: FC giữ nguyên mức hành trình trong các pha thẳng đứng; mặc định FC phát hết sức ở các pha đó.
+    Lúc hạ cánh thì thiên về an toàn vì gió giật khi hành trình làm pin nóng thêm. Trả 0 cho pha mà pin không đủ công suất.
     """
     ph, dt, n = ke["phase"], ke["dt"], len(ke["phase"])
     P_pin = P_pin_theo_chuyen(p, ke, Q, P_max, bien=bien, R=R25)[0]
@@ -143,7 +147,7 @@ def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
             continue
         if ph[i] == "chuyen_ve" and not ve:
             b.soc, ve = p.bat.SOC_min + bien, True
-        dich = P if ph[i] in VTOL else P_deu
+        dich = P if ph[i] in VTOL and not deu_ca_vtol else P_deu
         P_fc = min(max(dich, P_fc - doc * dt), P_fc + doc * dt, P_max)
         I, ok = b.current_for(P - P_fc)
         if ph[i] in VTOL:                                      # leo và hạ độ cao tải nhẹ, không phải chỗ nguy hiểm

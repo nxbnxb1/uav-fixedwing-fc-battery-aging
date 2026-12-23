@@ -14,7 +14,8 @@ import sys
 import numpy as np
 from scipy.optimize import least_squares
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from uavsim.params import R_GAS  # noqa: E402
+from uavsim.params import Params, R_GAS  # noqa: E402
+P_ = Params()
 KQ = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
 FA, L = 96485.0, []
 
@@ -114,7 +115,10 @@ for i in (1, 2):                                                  # xả liên t
     s_ = 1 - qAh / 7.28
     g = (s_ > 0.29) & (s_ < 0.41) & np.isfinite(Vq[i])
     Rl = np.median((np.interp(s_[g], np.linspace(0, 1, 21), OD) - Vq[i][g]) / M[i, 0])
-    ra(f"   xả liên tục {M[i, 0] / 6.5:.0f}C, SOC 30–40%, cell khoảng {0.5 * (M[i, 3] + M[i, 4]):.0f}–{M[i, 4]:.0f} °C: {1e3 * Rl:.2f} mΩ, tức {6e3 * Rl * 6.5 / 32:.1f} mΩ cho sáu cell 32 Ah")
+    t_, b_ = 0.25 * (M[i, 3] + 3 * M[i, 4]) + 273.15, P_.batt        # nhiệt độ giữa khoảng đo; quy về 25 °C, SOC 50% bằng công thức của mô hình
+    a_ = 1 / t_ - 1 / 298.15
+    qd = (1 - b_.f_ct) * np.exp(b_.E_s / R_GAS * a_) + b_.f_ct * np.exp(b_.E_ct / R_GAS * a_) * (1 + b_.k_soc * (0.15 / 0.2) ** 2)
+    ra(f"   xả liên tục {M[i, 0] / 6.5:.0f}C, SOC 30–40%, cell khoảng {0.5 * (M[i, 3] + M[i, 4]):.0f}–{M[i, 4]:.0f} °C: {1e3 * Rl:.2f} mΩ, tức {6e3 * Rl * 6.5 / 32:.1f} mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: {6e3 * Rl / qd * 6.5 / 32:.1f} mΩ")
 ra("\nD. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)")
 ra("   DCR của bài kéo điện áp về đầu xung nên không gồm khuếch tán. R_ct và E_ct khớp lại cho từng cell; n danh nghĩa của mô hình chọn một phần theo chính bài này.")
 W = [z for z in csv.DictReader(open(os.path.join(KQ, "dien_tro_pin_wg13.csv"), encoding="utf-8"))]
@@ -132,10 +136,11 @@ for ten, h, soc in (("R_s (r0, 50% SOC)", "8", 50), ("R_ct (70% SOC)", "10", 70)
         z = lay(h, c, SOC=soc); z = z[z[:, 0] < 30]
         E.append(np.polyfit(arr(z[:, 0]), np.log(z[:, 3]), 1)[0] * R_GAS / 1e3)
     ra(f"   năng lượng kích hoạt, −10…25 °C, {ten:18s}: A {E[0]:.0f}, B {E[1]:.0f}, C {E[2]:.0f} kJ/mol")
-z = lay("9", "A", SOC=70)
-f0, Es0, Ec0 = 0.32, 6.0, 65.47                                    # tỉ phần của chính cell A ở 25 °C: 0,31 / 0,97; E_s và E_ct của [Tr14]
-ra("   điện trở dòng nhỏ so với 25 °C, cell A, −10 / 0 / 10 °C: đo " + " / ".join(f"{z[z[:, 0] == t, 3][0] / z[z[:, 0] == 25, 3][0]:.1f}" for t in (-10, 0, 10)) +
-   "; R(T) của mô hình với E_s, E_ct đo trên cell LiPo khác ([Tr14]): " + " / ".join(f"{(1 - f0) * np.exp(Es0 * 1e3 / R_GAS * arr(t)) + f0 * np.exp(Ec0 * 1e3 / R_GAS * arr(t)):.1f}" for t in (-10, 0, 10)))
+Es0, Ec0 = P_.batt.E_s / 1e3, P_.batt.E_ct / 1e3                   # của mô hình: đo trên cell LiPo khác ([Tr14])
+for c in "ABC":
+    z = lay("9", c, SOC=70); f0 = 1 - lay("8", c, SOC=50, T=25.0)[0, 3] / z[z[:, 0] == 25, 3][0]       # tỉ phần chuyển điện tích của chính cell đó theo EIS ở 25 °C
+    ra(f"   điện trở dòng nhỏ so với 25 °C, cell {c}, −10 / 0 / 10 °C: đo " + " / ".join(f"{z[z[:, 0] == t, 3][0] / z[z[:, 0] == 25, 3][0]:.1f}" for t in (-10, 0, 10)) +
+       f"; R(T) của mô hình (E_s {Es0:.1f}, E_ct {Ec0:.1f} kJ/mol của [Tr14], tỉ phần {f0:.2f} của cell này): " + " / ".join(f"{(1 - f0) * np.exp(Es0 * 1e3 / R_GAS * arr(t)) + f0 * np.exp(Ec0 * 1e3 / R_GAS * arr(t)):.1f}" for t in (-10, 0, 10)))
 
 
 def bv(I, rs, rc, n, T):
@@ -177,7 +182,7 @@ for c, mat in (("B", 100 * (1 - 40 / 42.4)), ("C", 100 * (1 - 38 / 42.4))):
         y, z = (dict(lay(h, c_, T=25.0)[:, 2:4]) for h, c_ in (("18", "C"), ("17", "A")))
         x.update({f"xung, SOC 50%, xả {i / 40:g}C": y[i] / z[i] for i in (30.0, 170.0)})
     ra(f"      cell {c}, mất {mat:.1f}%: " + "; ".join(f"{k} gấp {v:.2f} ({100 * (v - 1) / mat:.0f}% mỗi 1%)" for k, v in x.items()))
-ra("      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] khoảng 8% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt")
+ra("      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] trung vị 9,2% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt mục E")
 o = []
 for c in "ABC":
     for t, soc in ((25.0, 70), (-10.0, 70)):
@@ -190,6 +195,6 @@ for soc in (100, 90, 20, 10):                                     # công thức
         for t in (25.0, -10.0):
             z = dict(lay("11", c, T=t)[:, [1, 3]]); r0 = lay("8", c, SOC=50, T=t)[0, 3]; rd50 = lay("9", c, SOC=70, T=t)[0, 3] / z[70.0]
             q.append(f"{c} {t:.0f} °C {100 * ((rd50 * z[float(soc)] - r0) / (rd50 - r0) - 1):+.0f}%")
-    ra(f"   R_ct ở {soc}% SOC so với 50%: " + ", ".join(q) + f"; công thức với k_SOC = 0,18: {18 * max(0.5 - soc / 100, 0) / 0.2:+.0f}%")
+    ra(f"   R_ct ở {soc}% SOC so với 50%: " + ", ".join(q) + f"; mô hình: {100 * (P_.batt.k_soc * (max(0.5 - soc / 100, 0) / 0.2) ** 2 + P_.batt.k_cao * (max(soc / 100 - 0.7, 0) / 0.3) ** 2):+.0f}%")
 ra("   R_ct ở 30% SOC so với 50%: " + ", ".join(f"{c} {t} °C {100 * x:+.0f}%" for (c, t), x in zip([(c, t) for c in "ABC" for t in (25, -10)], o)) + f"; trung bình {100 * np.mean(o):+.0f}%")
 open(os.path.join(KQ, "khop_dien_ap_pin.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
