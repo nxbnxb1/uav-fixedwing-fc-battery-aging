@@ -47,7 +47,7 @@ Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.0. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.0. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 23 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
 
 | Tệp | Nội dung |
 |---|---|

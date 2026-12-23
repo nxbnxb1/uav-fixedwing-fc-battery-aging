@@ -1,10 +1,10 @@
 A. SỤT ÁP SAU 120 s XẢ TỪ TRẠNG THÁI SẠC NO, cell LCO 3,36 Ah 4,4 V còn mới, trung vị 21–24 lần xả mỗi điều kiện (mV)
    nhiệt độ, dòng: 10°C/0.7C 10°C/1.0C 10°C/2.0C 25°C/0.7C 25°C/1.0C 25°C/2.0C 45°C/0.7C 45°C/1.0C 45°C/2.0C 60°C/0.7C 60°C/1.0C 60°C/2.0C
    đo            : 344 475 770 217 305 548 157 220 433 141 200 396
-   tỉ lệ thuận với dòng (trước v1.0)   : 288 411 822 198 283 566 153 218 436 139 199 397 | RMS 30.6 mV | R_s 40 mΩ (E 0 kJ/mol), R_ct 32 mΩ (E 37 kJ/mol) ở 25 °C
-   Butler–Volmer n = 1                 : 361 460 768 206 292 566 152 217 433 139 198 397 | RMS 9.8 mV | R_s 55 mΩ (E 7 kJ/mol), R_ct 17 mΩ (E 142 kJ/mol) ở 25 °C
-   Butler–Volmer n = 2                 : 357 463 769 206 292 566 151 216 431 140 200 399 | RMS 9.3 mV | R_s 49 mΩ (E 4 kJ/mol), R_ct 22 mΩ (E 88 kJ/mol) ở 25 °C
-   Butler–Volmer n = 4                 : 347 462 777 207 294 568 150 214 428 139 198 396 | RMS 9.1 mV | R_s 38 mΩ (E 0 kJ/mol), R_ct 34 mΩ (E 57 kJ/mol) ở 25 °C
+   tỉ lệ thuận với dòng (trước v1.0)   : 288 411 822 198 283 566 153 218 436 139 199 397 | RMS 30.6 mV | R_s 42 mΩ (E 0 kJ/mol), R_ct 32 mΩ (E 37 kJ/mol) ở 25 °C
+   Butler–Volmer n = 1                 : 361 461 768 206 292 566 152 217 434 139 198 397 | RMS 9.9 mV | R_s 63 mΩ (E 6 kJ/mol), R_ct 16 mΩ (E 143 kJ/mol) ở 25 °C
+   Butler–Volmer n = 2                 : 357 463 769 206 292 566 151 216 431 140 199 399 | RMS 9.3 mV | R_s 56 mΩ (E 4 kJ/mol), R_ct 22 mΩ (E 88 kJ/mol) ở 25 °C
+   Butler–Volmer n = 4                 : 347 462 777 207 294 568 150 214 428 139 198 396 | RMS 9.1 mV | R_s 45 mΩ (E 0 kJ/mol), R_ct 34 mΩ (E 57 kJ/mol) ở 25 °C
    Điện trở biểu kiến giảm khi dòng tăng, rõ nhất khi lạnh; dạng tỉ lệ thuận không tả được. [HP25] đo xung C/2–8C ở 5, 25, 40 °C trên cell khác cũng thấy vậy.
 
 B. OCV THEO SOC: ngoại suy đường xả 0,7C, 1C, 2C về dòng 0 ở 45 và 60 °C (nhiệt độ có sụt áp nhỏ nhất và gần tuyến tính nhất)
