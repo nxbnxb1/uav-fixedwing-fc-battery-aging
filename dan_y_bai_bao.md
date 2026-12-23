@@ -9,7 +9,7 @@
 1. **Bay thế nào khi đã già:** cho fuel cell giữ một mức công suất không đổi suốt chuyến, kể cả lúc cất và hạ cánh, chỉnh lại mỗi 30 phút; để pin gánh phần còn lại và cạn đều tới 35% lúc bắt đầu hạ cánh. Bay chậm lại có lợi ở mọi mức già và càng già càng lợi: nguồn già bay ở 19 m/s đi được 2,94 giờ, bằng nguồn mới bay ở 21 m/s.
 2. **Trước mỗi chuyến đo ba thứ:** dung lượng pin, **điện trở pin** và công suất lớn nhất của fuel cell. Mỗi thứ chặn một kiểu hỏng khác nhau: thiếu dung lượng thì hết phần dự trữ, điện trở cao thì điện áp sập lúc hạ cánh, fuel cell yếu thì chuyến dài hết H₂.
 3. **Pin già tới đâu thì không hạ cánh được là do điện trở và nhiệt độ quyết định:** pack phải dưới khoảng 35 mΩ ở 15 °C, 26 mΩ ở 5 °C, 18 mΩ ở −5 °C. Quy ra dung lượng thì không dùng được, vì cùng mất 1% dung lượng, điện trở của các loại cell tăng từ 3 tới 23%.
-4. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất (giới hạn của số đo hiện có); pin khi điện trở chạm mức trên cho ngày lạnh nhất sẽ bay, hoặc mất khoảng 20% dung lượng, cái nào tới trước. Thay fuel cell theo ngưỡng thông dụng "sụt 10% điện áp" tốn gấp 1,7–3,5 lần (tuỳ tần suất bay, ở giá 6.000 USD). Muốn chịu được hỏng một stack giữa chuyến thì không để fuel cell và pin cùng già một lúc.
+4. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất (giới hạn của số đo hiện có); pin khi điện trở chạm mức trên cho ngày lạnh nhất sẽ bay, hoặc mất khoảng 20% dung lượng, cái nào tới trước; thay pin sớm hơn gần như không tốn thêm (khoảng 1%). Thay fuel cell theo ngưỡng thông dụng "sụt 10% điện áp" tốn gấp 1,7–3,5 lần (tuỳ tần suất bay, ở giá 6.000 USD). Muốn chịu được hỏng một stack giữa chuyến thì không để fuel cell và pin cùng già một lúc.
 5. **Siêu tụ:** giúp rất ít. Điện trở pin cho phép chỉ thêm 0–3 mΩ, đổi lại tốn thêm 6–11% H₂ vì khối lượng của chính nó. Giữ ấm pin bằng khí thải của fuel cell thêm được 6–11 mΩ mà gần như không tốn khối lượng.
 
 ## Đóng góp dự kiến
@@ -55,7 +55,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Chi phí và hành trình dài nhất theo tốc độ bay](ket_qua/hinh_4_toc_do_bay.png)
 
-**Hình 5. Biết mức già bằng cách nào thì chuyến đạt?** 300 chuyến ngẫu nhiên, hành trình (a) 2 giờ và (b) 2,5 giờ; mức già bốc đều, gió đo thật. "Từ chối bay" là khi quy tắc trước chuyến thấy không đủ công suất, pin hoặc H₂.
+**Hình 5. Biết mức già bằng cách nào thì chuyến đạt?** 300 chuyến ngẫu nhiên, mức già bốc đều, gió đo thật. (a), (b): hành trình 2 và 2,5 giờ ở 15 °C, mọi pin cùng luật tăng điện trở danh nghĩa; "đo cả hai" là đo pin và fuel cell. (c), (d): hành trình 2 giờ ở 5 và −5 °C, mỗi pin một luật tăng điện trở bốc trong khoảng đã đo (3,3–23% cho mỗi 1% dung lượng mất); mọi cách đều đo dung lượng và fuel cell, chỉ khác cách biết điện trở. "Từ chối bay" là khi quy tắc trước chuyến thấy không đủ công suất, pin, H₂ hoặc điện áp lúc hạ cánh.
 
 ![Tỉ lệ chuyến đạt theo cách đo mức già](ket_qua/hinh_5_can_do_gi.png)
 
@@ -67,7 +67,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Chi phí mỗi năm theo cách thay linh kiện và độ nhạy](ket_qua/hinh_7_thay_linh_kien.png)
 
-**Hình 8. Mô hình so với số đo.** (a) Fuel cell hở catốt khi cất kho: hai stack của hai hãng khớp nhau khi so ở cùng mức tải và cùng trạng thái đã chạy phục hồi ([Zh14], [Pa21]). (b) Điện trở sau 10 s của cell 40 Ah theo dòng xả, ở 0, 10 và 25 °C ([Wg13], số đo lấy từ hình trong bài): cell mới và cell đã mất 10% dung lượng; mô hình dùng n = 4, chỉ khớp R_ct và năng lượng kích hoạt cho từng cell. (c) Dung lượng: pack LiPo 22 Ah của [Tor], không dùng để khớp; mô hình cao hơn số đo tới khoảng 3,5 điểm % cho tới chu kỳ khoảng 925, sau đó thấp hơn vì gãy muộn hơn pack thật. (d) Tuổi thọ siêu tụ BCAP0350 [Ko10] so với luật [Kv15]; đường đứt là lệch 2 lần.
+**Hình 8. Mô hình so với số đo.** (a) Fuel cell hở catốt khi cất kho: hai stack của hai hãng khớp nhau khi so ở cùng mức tải và cùng trạng thái đã chạy phục hồi ([Zh14], [Pa21]). (b) Điện trở sau 10 s của cell 40 Ah theo dòng xả, ở 0, 10 và 25 °C ([Wg13], số đo lấy từ hình trong bài): cell mới và cell đã mất 10% dung lượng; mô hình dùng n = 4, chỉ khớp R_ct và năng lượng kích hoạt cho từng cell. (c) Dung lượng: cell LiPo 22 Ah của [Tor], không dùng để khớp; mô hình cao hơn số đo tới khoảng 3,5 điểm % cho tới chu kỳ khoảng 925, sau đó thấp hơn vì gãy muộn hơn cell thật. (d) Tuổi thọ siêu tụ BCAP0350 [Ko10] so với luật [Kv15]; đường đứt là lệch 2 lần.
 
 ![Mô hình so với số đo cho fuel cell, pin và siêu tụ](ket_qua/hinh_8_mo_hinh_so_voi_so_do.png)
 

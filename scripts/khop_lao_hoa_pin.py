@@ -6,7 +6,7 @@ Dữ liệu: ket_qua/du_lieu_pin_*.csv (rút bằng scripts/rut_du_lieu_pin.py).
      KHÔNG ép theo Arrhenius vì Diao 2018 cho thấy nó không khớp trên 10–60 °C
   C. Sạc xả nông (CALCE PL, 1,5 Ah): so với chu kỳ đầy ở cùng số chu kỳ đầy tương đương (EFC), sau khi trừ phần cất kho
   D. Điện trở theo mức mất dung lượng
-  E. Kiểm tra độc lập: pack LiPo 22 Ah (Politecnico di Torino), KHÔNG dùng để khớp
+  E. Kiểm tra độc lập: cell LiPo 22 Ah (Politecnico di Torino), KHÔNG dùng để khớp
 """
 import csv, datetime as dt, os
 import numpy as np

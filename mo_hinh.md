@@ -576,7 +576,7 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 - Số chu kỳ tương đương = (điện lượng sạc và xả trong lúc bay **+ lần sạc lại dưới đất**) / (2 × 32 Ah). Trước v1.0 bỏ sót lần sạc dưới đất.
 - Giữa hai chuyến, pin cất ở đúng mức sạc lúc hạ cánh (khoảng 35%) rồi sạc đầy ngay trước chuyến sau (`SOC_store = −1`). Cất đầy là một kịch bản riêng.
 
-**Kiểm tra độc lập với [Tor]:** ở chu kỳ 500 / 700 / 900 / 1000, đo được mất 3,7 / 5,1 / 7,5 / 10,4%, mô hình (chưa có điểm gãy) cho 6,0 / 7,4 / 8,7 / 9,3%. Tính trên mọi lần đo, mô hình cao hơn tới khoảng 3,5 điểm % (quanh chu kỳ 350) cho tới chu kỳ khoảng 925, rồi thấp hơn. Sau chu kỳ 1000 pack sụt nhanh (28% ở chu kỳ 1125), đó là lý do phải có điểm gãy.
+**Kiểm tra độc lập với [Tor]:** ở chu kỳ 500 / 700 / 900 / 1000, đo được mất 3,7 / 5,1 / 7,5 / 10,4%, mô hình (chưa có điểm gãy) cho 6,0 / 7,4 / 8,7 / 9,3%. Tính trên mọi lần đo, mô hình cao hơn tới khoảng 3,5 điểm % (quanh chu kỳ 350) cho tới chu kỳ khoảng 925, rồi thấp hơn. Sau chu kỳ 1000 cell sụt nhanh (28% ở chu kỳ 1125), đó là lý do phải có điểm gãy.
 
 **Hạn chế:**
 - Phần cất giữ chỉ có 8 tháng số đo. Tuổi thọ vài năm là **ngoại suy**.
@@ -765,7 +765,7 @@ Muốn giữ từ 3,2 V/cell thì khi bay luôn chỉ còn 8 / 10 / 13 / 16 / 20
 | Chạm giới hạn trước khi mất 20% dung lượng | 100% số bộ | 95% số bộ | 78% số bộ |
 
   "Không" nghĩa là pack mới đã quá giới hạn: ở −5 °C điều này xảy ra ở 56% số bộ, nên **dưới 0 °C không nên bay nếu không giữ ấm hoặc bọc cách nhiệt cho pin, kể cả pin mới**. Hệ số quyết định là n và tỉ phần chuyển điện tích, tức dạng của sụt áp; hai hệ số này đã kiểm được trên cell mới và già khác loại (§5.3) nhưng chưa trên đúng pack.
-- **Giữ ấm pin bằng khí thải của fuel cell là cách rẻ nhất về khối lượng** (kịch bản, chưa thử thật). Ba stack bỏ đi khoảng 700 W nhiệt khi hành trình; giữ không khí quanh pin ấm hơn ngoài trời 10 °C chỉ cần 8–17 W (h = 8–18 W/(m²·K)). Khi đó điện trở cho phép tăng 6–11 mΩ; ấm hơn nữa thì không thêm được vì lúc cất cánh pin vẫn lạnh, trừ khi sấy trước. Nếu pin nằm chỗ thoáng gió hơn (h = 18) thì con số trong bảng chỉ giảm 1–3 mΩ. Chưa tính: ngày nóng phải chuyển hướng luồng khí này để pin không già nhanh, độ ẩm của khí thải, khối lượng ống dẫn.
+- **Giữ ấm pin bằng khí thải của fuel cell là cách rẻ nhất về khối lượng** (kịch bản, chưa thử thật). Ba stack bỏ đi khoảng 700 W nhiệt khi hành trình; nếu dẫn một phần khí thải qua khoang pin để không khí quanh pin ấm hơn ngoài trời 10 °C thì pin chỉ nhận vào khoảng 8–17 W (h = 8–18 W/(m²·K)). Khi đó điện trở cho phép tăng 6–11 mΩ; ấm hơn nữa thì không thêm được vì lúc cất cánh pin vẫn lạnh, trừ khi sấy trước. Nếu pin nằm chỗ thoáng gió hơn (h = 18) thì con số trong bảng chỉ giảm 1–3 mΩ. Chưa tính: ngày nóng phải chuyển hướng luồng khí này để pin không già nhanh, độ ẩm của khí thải, khối lượng ống dẫn. Dùng nhiệt thải fuel cell trên UAV đã được tính cho việc sấy khí nạp của chính fuel cell ([Ja25]); chưa thấy bài nào dùng cho pin, nhưng chưa tìm kỹ.
 - **Chỉ sấy trước khi bay** thì giúp thêm 2–4 mΩ, vì pin nguội lại trong 2 giờ; pin nằm chỗ thoáng gió (h = 18) thì gần như không được gì. Muốn giữ được tới lúc hạ cánh thì phải bọc cách nhiệt hoặc giữ ấm.
 - **Siêu tụ chỉ giúp một ít, và phải trả giá bằng H₂.** Giới hạn dòng được dò tốt nhất cho từng ô, siêu tụ được nạp đầy lại trong hành trình:
   - Điện trở pin cho phép tăng 0–3 mΩ (2 nhánh, đã già) và tới 1–5 mΩ với 3–4 nhánh. So từng cặp trên 100 bộ hệ số: thêm 0,7–1,3 mΩ ở −5 °C, 0,4–1,0 ở 5 °C, 1,2–1,9 ở 15 °C (phân vị 10–90%). Giữ ấm pin thêm được nhiều hơn hẳn mà không tốn khối lượng đáng kể.
@@ -783,25 +783,26 @@ HS, 21 m/s, trong vùng có số đo, USD mỗi năm:
 | Tần suất | Thay lệch nhau, tối ưu | Luôn thay cả hai một lượt | Ngưỡng thông dụng (FC sụt 10% điện áp ở dòng định mức, pin mất 20%) |
 |---|---|---|---|
 | 1 chuyến/tuần | **1.824** | 1.841 (+1%) | 6.433 (gấp 3,5) |
-| 1 chuyến/ngày | **2.985** | 2.997 (+0,4%) | 7.434 (gấp 2,5) |
-| 4 chuyến/ngày | **6.853** | 7.347 (+7%) | 11.765 (gấp 1,7) |
+| 1 chuyến/ngày | **2.987** | 3.011 (+1%) | 7.436 (gấp 2,5) |
+| 4 chuyến/ngày | **6.868** | 7.353 (+7%) | 11.770 (gấp 1,7) |
 
 Lịch thay tối ưu:
 
 | Tần suất | Fuel cell | Pin |
 |---|---|---|
-| 1 chuyến/tuần | sau 4,4 năm, khi mất 31% công suất lớn nhất | sau 5,6 năm, khi mất 20% dung lượng |
-| 1 chuyến/ngày | sau 3,7 năm, khi mất 30% | sau 3,6 năm, khi mất 20% |
-| 4 chuyến/ngày | sau 2,4 năm, khi mất 28% | sau 1,8 năm, khi mất 17% |
+| 1 chuyến/tuần | sau 4,4 năm, khi mất 31% công suất lớn nhất | sau 5,6 năm, khi mất 20% dung lượng (pack 27 mΩ) |
+| 1 chuyến/ngày | sau 3,7 năm, khi mất 30% | sau 3,6 năm, khi mất 20% (27 mΩ) |
+| 4 chuyến/ngày | sau 2,4 năm, khi mất 28% | sau 1,8 năm, khi mất 17% (25 mΩ) |
 
 - **Ngưỡng "sụt 10% điện áp" bắt thay fuel cell quá sớm**: lúc đó stack mới mất khoảng 10–11% công suất lớn nhất và máy bay vẫn bay được nhiệm vụ. Thay theo khả năng bay được rẻ hơn 1,7–3,5 lần tuỳ tần suất bay, ở giá 6.000 USD mỗi bộ. Nếu một bộ chỉ 1.500 USD thì còn 1,2–2,8 lần; nếu 8.745 USD thì 1,9–3,7 lần.
 - **Điểm dừng hiện nay là giới hạn của số đo, không phải của máy bay.** Lời giải luôn chạm trần x = 1,7 đặt sẵn theo số đo, nên 30% **chưa phải** ngưỡng tối ưu đã chứng minh. Bỏ trần, ngoại suy tới khi không bay được nữa, thì fuel cell dùng tới mất 34–36% công suất ở 21 m/s (45–48% ở 19 m/s) và chi phí giảm thêm 6–11% (13–31% ở 19 m/s); nhưng chưa có số đo nào cho stack già hơn mức đó.
-- **Đòi máy bay chịu được hỏng một stack ở giữa chuyến** (phút 60, về được với SOC > 0,10 và ≥ 3,0 V/cell, ở 15 °C): chi phí gần như không đổi (2.987; 6.863; 1.833 USD mỗi năm), pin phải thay sớm hơn một chút (khi mất 17–19%). Nhưng **không được để fuel cell và pin cùng già một lúc**: khi đó thay cả hai một lượt đắt hơn thay lệch nhau 7% (một chuyến mỗi ngày), vì phải thay sớm hơn. Bay 19 m/s thì phần đắt hơn này chỉ còn 2%.
+- **Đòi máy bay chịu được hỏng một stack ở giữa chuyến** (phút 60, về được với SOC > 0,10 và ≥ 3,0 V/cell, ở 15 °C): chi phí gần như không đổi (2.989 USD mỗi năm nếu bay mỗi ngày một chuyến, 6.868 nếu bốn chuyến, 1.838 nếu mỗi tuần một chuyến), pin phải thay sớm hơn một chút (khi mất 14–19%, tức 22–26 mΩ). Nhưng **không được để fuel cell và pin cùng già một lúc**: khi đó thay cả hai một lượt đắt hơn thay lệch nhau 7% (một chuyến mỗi ngày), vì phải thay sớm hơn. Bay 19 m/s thì phần đắt hơn này chỉ còn 3%.
 - **Ngoài trường hợp trên, thay lệch nhau hay cùng lúc không quan trọng** (0–7%). Đừng coi đây là điểm mạnh chính.
 - **Fuel cell già chủ yếu vì nằm kho:** 97% nếu bay mỗi tuần một chuyến, 83% mỗi ngày một chuyến, 56% mỗi ngày bốn chuyến. Bay ít không giữ được fuel cell.
 - **Bay ở 19 m/s** rẻ thêm 2% (một chuyến mỗi tuần), 8% (mỗi ngày) và 13% (bốn chuyến mỗi ngày).
-- **Bám tải ở 21 m/s** hết H₂ khi fuel cell mới mất khoảng 9–11% công suất, nên phải thay sau 0,5–1,0 năm: 6.340 / 9.771 / 16.744 USD mỗi năm. Đây là hệ quả của việc chuyến 2 giờ nằm sát 104 g H₂ mang theo; bình lớn hơn thì khác. Ở 19 m/s, nơi H₂ không còn là giới hạn, bám tải đắt hơn HS cùng tốc độ 7 / 26 / 50%.
-- **Độ nhạy** (HS, một chuyến mỗi ngày): giá H₂ 10–200 USD/kg cho 2.327–7.213 USD mỗi năm; giá fuel cell 1.500–8.745 USD cho 1.628–3.802; nếu fuel cell không già khi cất kho thì 1.743 và dùng được khoảng 14 năm; bộ hệ số bi quan 3.694 (+24%). Các yếu tố khác đổi không quá 15%.
+- **Bám tải ở 21 m/s** hết H₂ khi fuel cell mới mất khoảng 9–11% công suất, nên phải thay sau 0,5–1,0 năm: 6.340 / 9.772 / 16.674 USD mỗi năm. Đây là hệ quả của việc chuyến 2 giờ nằm sát 104 g H₂ mang theo; bình lớn hơn thì khác. Ở 19 m/s, nơi H₂ không còn là giới hạn, bám tải đắt hơn HS cùng tốc độ 7 / 26 / 50%.
+- **Độ nhạy** (HS, một chuyến mỗi ngày): giá H₂ 10–200 USD/kg cho 2.328–7.220 USD mỗi năm; giá fuel cell 1.500–8.745 USD cho 1.633–3.803; nếu fuel cell không già khi cất kho thì 1.745 và dùng được khoảng 14 năm; bộ hệ số bi quan 3.696 (+24%). Các yếu tố khác đổi không quá 15%.
+- **Thay pin sớm gần như không tốn thêm, nên thay theo điện trở đo được chứ đừng cố dùng tới 20%.** Tiền pin chỉ khoảng 6% chi phí mỗi năm. Nếu điện trở cell tăng nhanh nhất trong các số đã đo (23% cho mỗi 1% dung lượng mất), pin phải thay sau 2,8 năm, khi mới mất 10% dung lượng nhưng pack đã lên 34 mΩ, mà tổng chi phí chỉ tăng 1%. Bay ở 5 °C thì thay khi mất 18% (25 mΩ), chi phí cũng chỉ tăng 1%.
 - **Siêu tụ (nếu lắp)** thay theo thời gian cất, không theo số chuyến: 5,8–22 năm khi giữ 2,52 V ở 25 °C, tuỳ dùng số đo của [Ko10] hay luật [Kv15], khoảng 10–37 USD tiền cell mỗi năm; ở 40 °C chỉ còn 1,9–5,8 năm.
 - **Chưa tính:** hỏng đột ngột (thủng màng, đảo cực một cell), nguy cơ này tăng theo tuổi mà chưa có số liệu; công kiểm tra; giá trị còn lại của linh kiện cũ. Lưới mức già bước 0,2 nên các mốc x của bám tải chỉ đúng tới cỡ đó.
 
@@ -843,7 +844,7 @@ Hình: [ket_qua/hinh_7_thay_linh_kien.png](ket_qua/hinh_7_thay_linh_kien.png).
 - Công thức cho bay hơi thận trọng: ở 2,5 giờ, trong 94 chuyến bị từ chối (đo cả hai) có 58 chuyến thật ra bay được. H₂ thật thấp hơn dự kiến trung bình 1,6 g (5–95%: −5,3 tới +0,5 g).
 - Cảm biến Hall dùng được nếu chỉnh điểm 0 trước mỗi chuyến; không chỉnh thì ở chuyến dài có 6% số chuyến hỏng.
 - **Chuyến kéo dài hơn dự kiến** (có đo): biên 5% chịu được dài thêm 10% (96% đạt); biên 10% chịu được dài thêm 20% (300/300). Mỗi 5 điểm % biên tốn thêm khoảng 2,7 g H₂.
-- **Gió mạnh không đòi chừa thêm pin** khi biết đúng mức già: với biên 5%, HS đạt 300/300 trong gió đo thật và trong cả bốn mức gió mô phỏng Dryden 10–30 kt. SOC lúc hạ cánh hụt so với mức chừa nhiều nhất 1 điểm % trong gió đo thật và 3,5 điểm % ở Dryden 30 kt, vì mức công suất được chỉnh lại mỗi 10 phút. Chưa thử gộp sai số cảm biến với gió Dryden mạnh. Kết luận cũ "gió vừa phải chừa thêm 15%" là do lỗi bộ lọc (§8.11).
+- **Gió mạnh không đòi chừa thêm pin** khi biết đúng mức già: với biên 5%, HS đạt 300/300 trong gió đo thật và trong cả bốn mức gió mô phỏng Dryden 10–30 kt. SOC lúc hạ cánh hụt so với mức chừa nhiều nhất 1 điểm % trong gió đo thật và 3,6 điểm % ở Dryden 30 kt, vì mức công suất được chỉnh lại mỗi 10 phút. Chưa thử gộp sai số cảm biến với gió Dryden mạnh. Kết luận cũ "gió vừa phải chừa thêm 15%" là do lỗi bộ lọc (§8.11).
 
 ### 8.9 Hỏng một stack giữa chuyến (`scripts/nc6_su_co.py`)
 

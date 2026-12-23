@@ -218,6 +218,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Vic | Victron Energy, datasheet Orion XS (12/12-50A, 1400, 12/12-70A) (đọc trọn) | Khối lượng và hiệu suất DC/DC 1400 W |
 | Tu09 | Tulpule P., Marano V., Rizzoni G. (2009). Effects of different PHEV control strategies on vehicle performance. *ACC 2009*, 3950–3955. doi:10.1109/ACC.2009.5160595 | Trải đều phần pin tới cuối chuyến (đã có ở xe hybrid sạc ngoài) |
 | DS20 | Doff-Sotta M., Cannon M., Bacic M. (2020). Optimal energy management for hybrid electric aircraft. *IFAC-PapersOnLine*. doi:10.1016/j.ifacol.2020.12.1672 (đọc bản arXiv:2004.02582) | Trải đều phần pin gần tối ưu ở máy bay hybrid |
+| Ja25 | Jang J., Choi J., Choi S.-J., Kim S.-G. (2025). Designing a waste heat recovery heat exchanger for PEMFC operation in medium-altitude UAVs. *Energies* 18:3262. doi:10.3390/en18133262 | Dùng nhiệt thải fuel cell trên UAV để sấy khí nạp (không phải pin); so sánh cho ý giữ ấm pin ở mo_hinh §8.6 |
 | ACS758 | Allegro MicroSystems, ACS758xCB datasheet, Rev. 20 (3/2025). https://www.allegromicro.com/-/media/files/datasheets/acs758-datasheet.pdf (đọc trọn) | Sai số cảm biến dòng Hall |
 | INA226 | Texas Instruments, INA226 datasheet, SBOS547C (8/2026). https://www.ti.com/lit/ds/symlink/ina226.pdf (đọc trọn) | Sai số đo dòng bằng shunt và đo điện áp |
 

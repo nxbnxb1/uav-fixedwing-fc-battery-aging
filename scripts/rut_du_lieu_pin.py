@@ -2,7 +2,7 @@
 
 calce : CALCE Battery Accelerated Cycle Life Testing Data, 192 cell 3,36 Ah, 3,0–4,4 V, 24 điều kiện.
         https://calce.umd.edu/battery-accelerated-cycle-life-testing-data (trích dẫn: Diao, Saxena, Pecht 2019, JPS 435:226830)
-polito: Politecnico di Torino, pack LiPo LCO/graphite 22 Ah, 1C xả, C/2 sạc, 1125 chu kỳ, doi:10.5281/zenodo.14914172 (CC BY 4.0)
+polito: Politecnico di Torino, một cell LiPo LCO/graphite 22 Ah, 1C xả, C/2 sạc, 1125 chu kỳ, doi:10.5281/zenodo.14914172 (CC BY 4.0)
 Chạy: python scripts/rut_du_lieu_pin.py calce|polito  → ket_qua/du_lieu_pin_*.csv
 """
 import csv, io, os, re, subprocess, sys, time, urllib.request, zipfile

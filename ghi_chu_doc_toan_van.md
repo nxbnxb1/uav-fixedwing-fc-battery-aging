@@ -735,3 +735,9 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Số đo lấy từ hình vector trong PDF bằng `scripts/rut_dien_tro_wg13.py`, đúng toạ độ từng điểm.
 - **Hạn chế:** NMC chứ không phải LCO điện áp cao; mỗi mức già chỉ một cell; lịch sử già gồm cả cất ở 50 °C.
 
+### [Ja25] Jang, Choi, Choi, Kim 2025, *Energies* 18:3262, doi:10.3390/en18133262 (CC BY) — đọc trọn trên trang MDPI, gồm cả 14 bảng
+- Tính tay (không thử nghiệm) một bộ trao đổi nhiệt ống chùm dùng nhiệt thải của fuel cell để sấy **không khí nạp vào chính fuel cell** tới −5 °C, trên UAV cỡ MQ-9 bay ở 15.000–30.000 ft. Fuel cell 369 kW làm mát bằng nước, nhiệt thải 388 kW (Table 4), cần 8–58 kW để sấy khí (Table 6).
+- So với sấy bằng điện thì đỡ tốn 5% công suất ở 20.000–25.000 ft và tới 15,7% ở 30.000 ft.
+- Tác giả nhận xét việc dùng lại nhiệt thải fuel cell trong hàng không còn ít.
+- **Dùng:** cho thấy ý dùng nhiệt thải fuel cell trên UAV đã có, nhưng cho fuel cell, **không phải cho pin**. Không lấy số.
+
