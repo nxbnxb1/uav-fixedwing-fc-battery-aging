@@ -1,0 +1,104 @@
+"""NC4. Pin đã già thì cất cánh và hạ cánh thẳng đứng còn an toàn không; khi nào phải thay pin; sấy pin và siêu tụ giúp tới đâu.
+
+Tiêu chí: điện áp pin ≥ 3,0 V/cell ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Bay êm, cách bay HS chừa 35%, FC đã già (x = 1,2).
+Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC nặng 0,5 kg (⚪ chưa có nguồn), đỡ phần dòng pin vượt giới hạn C đặt trước.
+Phần:
+ 1 = điện áp thấp nhất lúc cất và lúc hạ cánh theo nhiệt độ ngoài trời × mức mất dung lượng, và mức mất lớn nhất còn cho phép với từng biện pháp;
+ 2 = khoảng bất định của mức mất cho phép khi các hệ số điện trở và OCV chạy trong khoảng của chúng (200 bộ ngẫu nhiên), và hệ số nào quyết định;
+ 3 = giới hạn dòng đặt cho siêu tụ, khối lượng DC/DC và mức già của siêu tụ.
+Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
+"""
+import sys
+from dataclasses import replace
+import numpy as np
+from chung import Ghi, Params, chay_song_song, dieu_khien, he, ho_so, run_mission
+from uavsim import with_supercap
+
+BP = ("bay luôn", "sấy tới 25 °C", "sấy + bọc cách nhiệt", "siêu tụ")
+KHONG = 40.0
+
+
+def V(v):
+    """(V/cell thấp nhất lúc cất, lúc hạ, SOC lúc hạ, công thức có cho bay)."""
+    kw, T, s, bp, T_h, sc = v
+    p = Params().with_(**dict(kw))
+    if bp.startswith("sấy") and T < 25:
+        p = p.with_(**{"batt.dT0": 25.0 - T, **({"batt.h": 2.0} if "bọc" in bp else {})})
+    if bp == "siêu tụ":
+        C, m, soa, n = sc or (3.0, 0.5, 1.0, 2)
+        p = with_supercap(p.with_(**{"sc.m_dcdc": m}), n, C_lim=C)
+    y = he(p, (1.2, 0.8, s), soa=(sc or (0, 0, 1.0, 0))[2])
+    h = ho_so(p, None, T_h, T - 15.0)
+    e, cho = dieu_khien("HS", p, h, y)
+    r = run_mission(y, h, e, record=False)[1]
+    kho = r["t_bat_infeasible_s"] > 0
+    return 0.0 if kho else r["V_cat_min"] / 6, 0.0 if kho else r["V_ha_min"] / 6, r["SOC_ha"], cho
+
+
+def cho_phep(v):
+    """% dung lượng mất lớn nhất mà điện áp vẫn ≥ V0 ở mọi pha; −1 nếu pin mới cũng không đạt; 40 nghĩa là ≥ 40."""
+    kw, T, bp, V0, sc = v
+    ok = lambda s: min(V((kw, T, s, bp, 2.0, sc))[:2]) >= V0
+    if not ok(0.0):
+        return -1.0
+    a, b = 0.0, KHONG
+    if ok(b):
+        return b
+    for _ in range(5):
+        m = 0.5 * (a + b)
+        a, b = (m, b) if ok(m) else (a, m)
+    return a
+
+
+def so(x):
+    return "không" if x < 0 else "≥ 40" if x >= KHONG else f"{x:.0f}"
+
+
+def main():
+    phan = sys.argv[1] if len(sys.argv) > 1 else "1"
+    ra = Ghi(f"nc4_cat_ha_canh_{phan}")
+    TT = (-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 25.0, 35.0)
+    if phan == "1":
+        S = (0.0, 10.0, 20.0, 30.0)
+        viec = [((), T, s, b, 2.0, None) for b in BP for s in S for T in TT]
+        kq = dict(zip(viec, chay_song_song(V, viec, 4)))
+        ra("V/cell thấp nhất lúc cất cánh / lúc hạ cánh, chuyến 2 giờ. Cột: nhiệt độ ngoài trời " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
+        for b in BP:
+            ra(f" {b}")
+            for s in S:
+                ra(f"   pin mất {s:2.0f}%: " + "  ".join(f"{kq[((), T, s, b, 2.0, None)][0]:.2f}/{kq[((), T, s, b, 2.0, None)][1]:.2f}" for T in TT))
+        viec = [((), T, b, V0, None) for V0 in (3.0, 3.2) for b in BP for T in TT]
+        kq = dict(zip(viec, chay_song_song(cho_phep, viec, 2)))
+        for V0 in (3.0, 3.2):
+            ra(f"\n% dung lượng mất lớn nhất còn giữ ≥ {V0} V/cell ở mọi pha (hệ số danh nghĩa; trên 20% là ngoài vùng có số đo)")
+            for b in BP:
+                ra(f"   {b:22s} " + "  ".join(f"{so(kq[((), T, b, V0, None)]):>6s}" for T in TT))
+    elif phan == "2":
+        from scipy.stats import qmc, spearmanr
+        K = {"bat.R0": (0.010, 0.023), "batt.f_ct": (0.25, 0.80), "batt.n_bv": (1.0, 4.0), "bata.he_so_r": (1.0, 2.4), "batt.h": (8.0, 18.0), "batt.E_s": (5000.0, 8000.0)}
+        N = int(sys.argv[2]) if len(sys.argv) > 2 else 200
+        X = qmc.scale(qmc.LatinHypercube(len(K), seed=1).random(N), *zip(*K.values()))
+        ra(f"{N} bộ hệ số (siêu khối Latin): " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in K.items()))
+        ra("% dung lượng mất lớn nhất còn giữ ≥ 3,0 V/cell: phân vị 10 / 50 / 90%, và tỉ lệ bộ hệ số mà pin mới cũng không đạt")
+        Ts = (-5.0, 5.0, 15.0)
+        viec = [(tuple(zip(K, map(float, x))), T, b, 3.0, None) for x in X for T in Ts for b in ("bay luôn", "sấy tới 25 °C", "siêu tụ")]
+        kq = dict(zip(viec, chay_song_song(cho_phep, viec, 3)))
+        for b in ("bay luôn", "sấy tới 25 °C", "siêu tụ"):
+            for T in Ts:
+                z = np.array([kq[(tuple(zip(K, map(float, x))), T, b, 3.0, None)] for x in X])
+                rk = sorted(((abs(spearmanr(X[:, j], z)[0]), spearmanr(X[:, j], z)[0], k) for j, k in enumerate(K)), reverse=True)
+                q = np.quantile(z, (0.1, 0.5, 0.9))
+                ra(f"   {b:16s} {T:4.0f} °C: {so(q[0]):>6s} / {so(q[1]):>6s} / {so(q[2]):>6s} | pin mới không đạt {100 * (z < 0).mean():3.0f}% | quyết định nhất: " + ", ".join(f"{k} ({r:+.2f})" for _, r, k in rk[:3]))
+    else:
+        ra("Siêu tụ 10S: % dung lượng pin mất lớn nhất còn giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT[:6]) + " °C")
+        ra("   bay luôn, không siêu tụ                         " + "  ".join(f"{so(x):>6s}" for x in chay_song_song(cho_phep, [((), T, "bay luôn", 3.0, None) for T in TT[:6]])))
+        cau = [(C, m, soa, n) for n in (1, 2, 3) for C in (2.5, 3.0, 3.5, 4.0) for m, soa in ((0.0, 0.0), (0.5, 1.0), (1.0, 1.0))]
+        viec = [((), T, "siêu tụ", 3.0, c) for c in cau for T in TT[:6]]
+        kq = dict(zip(viec, chay_song_song(cho_phep, viec, 3)))
+        for c in cau:
+            ra(f"   {c[3]}P, đỡ phần trên {c[0]:.1f}C, DC/DC {c[1]:.1f} kg, {'mới' if c[2] == 0 else 'già hết mức'}: ".ljust(52) + "  ".join(f"{so(kq[((), T, 'siêu tụ', 3.0, c)]):>6s}" for T in TT[:6]))
+    ra.luu()
+
+
+if __name__ == "__main__":
+    main()
