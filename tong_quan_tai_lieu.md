@@ -242,7 +242,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 6. **Gió đo thật bằng UAV cánh bằng** chưa được dùng trong các bài EMS đã đọc; phần lớn dùng tải định sẵn (§7.1).
 
 **Chỗ phải bàn kỹ trong bài báo:**
-- [Wa19] kết luận fuel cell càng già càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần. Đề tài này thấy ngược lại: giữ công suất không đổi vẫn rẻ nhất ở cả ba mức già, nhưng **khi già thì chỉ hơn bám tải ít** (trung vị 5%, có 8% số bộ hệ số cho kết quả ngược, §8.10). Hai kết luận vì vậy không mâu thuẫn gay gắt. Khác biệt còn lại do pin ở đây được sạc dưới đất nên gánh được một phần tải.
+- [Wa19] kết luận fuel cell càng già càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần. Đề tài này thấy ngược lại: giữ công suất không đổi (ngang với ECMS) vẫn rẻ hơn bám tải ở cả ba mức già, nhưng **khi già thì chỉ hơn ít** và có một phần nhỏ số bộ hệ số cho kết quả ngược (§8.10). Hai kết luận vì vậy không mâu thuẫn gay gắt. Khác biệt còn lại do pin ở đây được sạc dưới đất nên gánh được một phần tải.
 - Số đo của hai stack hở catốt cho phần già khi cất kho gần tuyến tính theo thời gian, không chậm dần (§6.1).
 
 **Khoảng trống cũ vẫn đúng nhưng ngoài phạm vi:** đổi quỹ đạo theo mức già (C25, M24b); kiểm chứng bằng thực nghiệm trên UAV (còn ít; ví dụ L22 có HIL với stack và pin thật, bài 15 có HIL với động cơ và cánh quạt thật nhưng FC nhiều khả năng được giả lập).
@@ -255,7 +255,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
   - đưa hao mòn của fuel cell và pin vào hàm chi phí (G23, [Yu26], [Pa26]); cho EMS biết mức già ([Pa26], [Wa19]);
   - đếm số lần thay linh kiện theo ngưỡng cố định ([Ag25]).
 - **Vẫn chưa thấy ai làm:**
-  1. chỉ ra rằng một quy tắc rất đơn giản (fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút theo dung lượng pin đo trước chuyến) chỉ đắt hơn mốc tối ưu biết trước tải 2–8% ở mọi mức già, và chịu được sai số cảm biến lẫn gió mạnh;
+  1. chỉ ra rằng một quy tắc rất đơn giản (fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút theo dung lượng pin đo trước chuyến) chỉ đắt hơn mốc tối ưu biết trước tải 2–8% ở mọi mức già (hệ số danh nghĩa), chịu được sai số cảm biến trong gió đo thật;
   2. so giá trị của từng phép đo mức già đối với khả năng hoàn thành chuyến;
   3. ngưỡng thay fuel cell theo công suất lớn nhất còn lại và khả năng bay, có tính phần già khi cất kho, và cho thấy ngưỡng 10% điện áp thay quá sớm;
   4. giới hạn tuổi pin theo điện áp **lúc hạ cánh thẳng đứng** và nhiệt độ, cùng kết quả âm cho siêu tụ;

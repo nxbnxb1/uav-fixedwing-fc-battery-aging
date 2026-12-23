@@ -96,8 +96,9 @@ def duong_H2(p, y, n=61):
 def H2_du_kien(p, ke, P_pin, tt):
     """Gam H2 dự kiến cho cả chuyến (bay êm) nếu FC ở mức già tt = (x, phần do cất) và pin gánh đều P_pin khi hành trình. Dùng để quyết định có bay hay không."""
     P, h2 = duong_H2(p, he(p, (*tt, 0.0)))
-    ht = ke["phase"] == "hanh_trinh"
-    x = np.where(ht, ke["P_load"][ht].mean() - P_pin, ke["P_load"]) / p.fc.eta_dc
+    ht, dung = ke["phase"] == "hanh_trinh", np.isin(ke["phase"], ems.VTOL)
+    leo = (~dung[:np.argmax(ht)]).sum()                       # HS giữ công suất đều từ lúc leo tới hết hạ độ cao, phần pin trải từ lúc leo
+    x = np.where(dung, ke["P_load"], ke["P_load"][ht].mean() - P_pin * ht.sum() / (ht.sum() + leo)) / p.fc.eta_dc
     return float(np.interp(np.clip(x, 0.0, P[-1]), P, h2).sum() * ke["dt"])
 
 

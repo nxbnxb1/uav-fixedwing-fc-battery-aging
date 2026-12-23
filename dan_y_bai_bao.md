@@ -25,7 +25,7 @@
 
 | Mục | Nội dung chính | Bằng chứng (mo_hinh) |
 |---|---|---|
-| 1. Mở đầu | UAV nằm kho nhiều hơn bay; các EMS coi lão hoá là chi phí, chưa coi là điều kiện đầu vào | tong_quan mục D |
+| 1. Mở đầu | UAV nằm kho nhiều hơn bay; phần lớn EMS cho UAV coi lão hoá là chi phí; chỉ [Pa26] cho bộ điều khiển biết mức già, nhưng chưa xét còn bay được không, đo gì trước chuyến và khi nào thay | tong_quan mục D |
 | 2. Mô hình | Mugin EV-350, fuel cell, pin LiHV, gió đo thật, hạ cánh thẳng đứng | §1–5, §7 |
 | 3. Lão hoá và đối chiếu số đo | Fuel cell, pin, siêu tụ | §5.3, §5.4, §6 |
 | 4. Cách vận hành | Các cách chia tải; công thức mức gánh; đo trước bay | §5.5 |
@@ -66,7 +66,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 
 ![Chi phí mỗi năm theo cách thay linh kiện và độ nhạy](ket_qua/hinh_7_thay_linh_kien.png)
 
-**Hình 8. Mô hình so với số đo.** (a) Fuel cell hở catốt khi cất kho: hai stack của hai hãng khớp nhau khi so ở cùng mức tải và cùng trạng thái đã chạy phục hồi ([Zh14], [Pa21]). (b) Sụt áp của cell LCO sau 120 s ở 10–60 °C, 0,7–2C (dữ liệu CALCE). (c) Dung lượng: pack LiPo 22 Ah của [Tor], không dùng để khớp; mô hình cao hơn số đo tới khoảng 2,5 điểm % trước chu kỳ 1000 và gãy muộn hơn pack thật. (d) Tuổi thọ siêu tụ BCAP0350 [Ko10] so với luật [Kv15]; đường đứt là lệch 2 lần.
+**Hình 8. Mô hình so với số đo.** (a) Fuel cell hở catốt khi cất kho: hai stack của hai hãng khớp nhau khi so ở cùng mức tải và cùng trạng thái đã chạy phục hồi ([Zh14], [Pa21]). (b) Sụt áp của cell LCO sau 120 s ở 10–60 °C, 0,7–2C (dữ liệu CALCE). (c) Dung lượng: pack LiPo 22 Ah của [Tor], không dùng để khớp; mô hình cao hơn số đo tới khoảng 3,5 điểm % cho tới chu kỳ khoảng 925, sau đó thấp hơn vì gãy muộn hơn pack thật. (d) Tuổi thọ siêu tụ BCAP0350 [Ko10] so với luật [Kv15]; đường đứt là lệch 2 lần.
 
 ![Mô hình so với số đo cho fuel cell, pin và siêu tụ](ket_qua/hinh_8_mo_hinh_so_voi_so_do.png)
 
@@ -75,7 +75,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 | Nói được | Chưa nói được |
 |---|---|
 | Nguồn mới và già vừa: công suất không đổi rẻ hơn bám tải ở 100% trong 300 bộ hệ số | Nguồn đã già: chỉ hơn trung vị 5%, 8% số bộ cho kết quả ngược. Không được viết là "luôn rẻ hơn" |
-| Bay chậm lại rẻ hơn ở mọi mức già, mọi bộ hệ số | Tốc độ tối ưu chính xác (đường lực cản suy từ một điểm công suất) |
+| Với cách công suất không đổi, bay 19 m/s rẻ hơn 21 m/s ở mọi mức già và mọi bộ hệ số đã thử (với bám tải khi nguồn đã già thì không) | Tốc độ tối ưu chính xác (đường lực cản suy từ một điểm công suất) |
 | Dung lượng pin là số phải đo trước chuyến | Đo fuel cell là vô ích (vẫn cần để biết khi nào thay) |
 | Ngưỡng 10% điện áp thay fuel cell quá sớm về khả năng bay | Dùng fuel cell tới mất 30% công suất là an toàn (chưa có số liệu hỏng đột ngột) |
 | Thay lệch nhau hay cùng lúc gần như ngang nhau (−1% tới +7%) | Thay lệch nhau là lợi ích |
