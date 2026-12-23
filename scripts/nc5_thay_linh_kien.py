@@ -16,7 +16,7 @@ Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 import sys
 from dataclasses import dataclass
 import numpy as np
-from chung import GIA_FC, GIA_H2, GIA_PIN, Ghi, P_max_fc, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, r_Q, run_mission
+from chung import GIA_FC, GIA_H2, GIA_PIN, Ghi, P_max_fc, Params, R_pack, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, r_Q, run_mission
 from uavsim.battery import LCODegradation
 from uavsim.chi_phi import GIA_DIEN, GIA_SC
 from uavsim.fuelcell import FuelCellStack
@@ -169,7 +169,7 @@ def ta(bt, D, g, ra, le="   "):
     tb = lambda z, k: float(np.mean([q[k] for q in z])) if z else np.nan
     Pm, dV = bt.P_mat(tb(F, 2)) if F else (np.nan, np.nan)
     ra(le + f"{c:6.0f} USD/năm ({c / 365 * bt.cb.ngay:.2f} USD/chuyến) | FC dùng {nam(F):.1f} năm, thay khi mất {Pm:.0f}% công suất lớn nhất (x = {tb(F, 2):.2f}, sụt {dV:.0f}% điện áp ở dòng định mức)"
-       f" | pin dùng {nam(B):.1f} năm, thay khi mất {tb(B, 3):.0f}% dung lượng, điện trở +{r_Q(bt.p) * tb(B, 3):.0f}% | thay cùng lúc {sum(z[1] == 'cả hai' for z in lan)}/{len(lan)} lần")
+       f" | pin dùng {nam(B):.1f} năm, thay khi mất {tb(B, 3):.0f}% dung lượng, pack {1e3 * R_pack(bt.p, r_Q(bt.p) * tb(B, 3)):.0f} mΩ | thay cùng lúc {sum(z[1] == 'cả hai' for z in lan)}/{len(lan)} lần")
     return c
 
 
@@ -208,7 +208,9 @@ def main():
         ra("\nĐổi mô hình hoặc điều kiện bay (mô phỏng lại bảng), HS và A:")
         for ten, k in [("FC: hệ số bi quan, vừa lấy ra khỏi kho", dict(kw=tuple(FC_SETS["vua_ra_kho"].items()))), ("FC: phần khi chạy già nhanh hơn", dict(kw=tuple(FC_SETS["chay_gia_nhanh"].items()))),
                        ("FC: không già khi cất kho (trái số đo)", dict(kw=tuple(FC_SETS["khong_cat_giu"].items()))), ("đổi tải gần như không hại FC", dict(kw=(("fca.chg_mode", "kW"),))),
-                       ("pin già do sạc xả nhanh gấp 2,5", dict(pin_kem=2.5)), ("điểm gãy của pin chỉ tính phần sạc xả", dict(kw=(("bata.gay_o", "chu_ky"),))),
+                       ("pin già do sạc xả nhanh gấp 2,5", dict(pin_kem=2.5)),
+                       ("điện trở pin tăng chậm, 3,3% mỗi 1% ([DOE])", dict(kw=(("bata.he_so_r", 1.0),))), ("điện trở pin tăng nhanh, 13% mỗi 1% ([Wg13] cell B)", dict(kw=(("bata.he_so_r", 4.0),))),
+                       ("điện trở pin tăng rất nhanh, 23% mỗi 1% ([Wg13] cell C)", dict(kw=(("bata.he_so_r", 7.0),))), ("điểm gãy của pin chỉ tính phần sạc xả", dict(kw=(("bata.gay_o", "chu_ky"),))),
                        ("ngày lạnh 5 °C", dict(dT=-10.0)), ("ngày nóng 30 °C, cất 35 °C", dict(dT=15.0, T_kho=35.0)), ("biên chừa pin 10%", dict(bien=0.10))]:
             ra(f"  {ten}")
             for c in ("HS", "A"):

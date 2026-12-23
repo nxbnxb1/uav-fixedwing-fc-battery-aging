@@ -13,7 +13,7 @@ from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # 
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
-from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, du_tru  # noqa: E402
+from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_ha_canh, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
 from uavsim.sim import dat_nhiem_vu  # noqa: E402
@@ -25,16 +25,26 @@ TT = {"mới": (0.0, 0.0, 0.0), "già vừa": (0.6, 0.8, 8.0), "già": (1.2, 0.8
 
 
 def r_Q(p):
-    """% tăng điện trở pin cho mỗi 1% mất dung lượng ở 25 °C."""
+    """% tăng điện trở của phần cell cho mỗi 1% mất dung lượng ở 25 °C."""
     return p.bata.he_so_r * float(np.interp(25.0, p.bata.T_cyc, p.bata.r_Q))
 
 
-def he(p, tt, soa=0.0):
-    """Hệ nguồn ở mức già tt = tên trong TT hoặc (x FC, phần do cất, % pin mất)."""
+def R_pack(p, tang):
+    """Ω của cả pack ở 25 °C khi phần cell đã tăng `tang` %."""
+    return p.bat.R0 * (1 + (1 - p.batt.f_day) * tang / 100)
+
+
+def tang_tu_R(p, R):
+    """Ngược của R_pack: % tăng của phần cell khi cả pack đo được R (Ω)."""
+    return 100 * (R / p.bat.R0 - 1) / (1 - p.batt.f_day)
+
+
+def he(p, tt, soa=0.0, R=None):
+    """Hệ nguồn ở mức già tt = tên trong TT hoặc (x FC, phần do cất, % pin mất). R: đặt thẳng điện trở pack (Ω ở 25 °C) thay cho luật tăng theo dung lượng."""
     x, w, s = TT[tt] if isinstance(tt, str) else tt
     y = System(p)
     y.fc_dV = x * p.fca.dV_EoL
-    y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc, y.sc_SoA = w * y.fc_dV, s, r_Q(p) * s, soa
+    y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc, y.sc_SoA = w * y.fc_dV, s, r_Q(p) * s if R is None else tang_tu_R(p, R), soa
     return y
 
 
@@ -51,11 +61,11 @@ def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
 
 
-def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0)):
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=600.0):
     """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
 
     A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
-    HS công suất không đổi, chỉnh lại mỗi 10 phút; NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
+    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (10 phút); NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
     """
     Q, Pm, R = biet or (y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())
     k = dict(toc_do=toc_do, sai_Q=lech[0], lech_I=lech[1])
@@ -75,7 +85,7 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
     if ten == "E*v":
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
     if ten == "HS":
-        return ems.HangSo(P_tb=tb, **k), bay
+        return ems.HangSo(P_tb=tb, chu_ky=chu_ky, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
     if ten == "ECMS":

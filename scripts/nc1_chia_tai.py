@@ -2,9 +2,11 @@
 
 Phần (tham số dòng lệnh):
  1 = bảng chính: 3 mức già × 6 chuyến gió đo thật, quy luật hại do đổi tải danh nghĩa;
- 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại gấp đôi, hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
+ 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại gấp 20 lần ([Yo24], stack hở catốt, tải kiểu drone), gấp 150 lần ([Ph19], chu kỳ chậm),
+     hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
  3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
- 4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ.
+ 4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ;
+ 5 = HS nên chỉnh lại công suất FC mỗi bao lâu; và số lần đổi tải của từng cách, để xem điều gì xảy ra nếu hại tính theo SỐ LẦN đổi chứ không theo biên độ ([Ph19]).
 Kết quả: ket_qua/nc1_chia_tai_<n>.txt
 """
 import sys
@@ -44,15 +46,57 @@ def bang(ra, kq, khoa, cach=CACH, goc="DP"):
            + (f" ({', '.join(f'{n} {hong.count(n)}' for n in sorted(set(hong)))})" if hong else "") + ("" if all(x[8] for x in q) else " [công thức không cho bay]"))
 
 
+def dem(P, nguong):
+    """Số lần công suất đi một chiều ít nhất `nguong` W (đếm nửa chu kỳ theo điểm quay đầu)."""
+    n, chieu, moc, xa = 0, 0, P[0], P[0]
+    for x in P:
+        if chieu >= 0 and x > xa or chieu <= 0 and x < xa or chieu == 0 and x != xa:
+            if chieu == 0:
+                chieu = 1 if x > xa else -1
+            xa = x
+        elif abs(x - xa) >= nguong:                       # quay đầu đủ xa: chốt nửa chu kỳ vừa rồi
+            n += abs(xa - moc) >= nguong
+            moc, xa, chieu = xa, x, -chieu
+    return n + (abs(xa - moc) >= nguong)
+
+
+def mot5(v):
+    tt, g, cach, ck = v
+    p = Params()
+    y, h, ke = he(p, tt), ho_so(p, g, 2.0), ho_so(p, None, 2.0)
+    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck)
+    o, r = run_mission(y, h, e, record=True)
+    c, Pd = chi_phi_chuyen(p, r), p.fc.n_stack * p.fc.P_rated
+    return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["SOC_ha"], r["H2_g"], float(not dat_nhiem_vu(p, r)), dem(o["P_fc"], 0.02 * Pd), dem(o["P_fc"], 0.05 * Pd), dem(o["P_fc"], 0.15 * Pd))
+
+
+def phan5(ra):
+    p = Params()
+    usd = p.fca.k_dung * GIA_FC / (X_THAY * p.fca.dV_EoL)                       # USD cho mỗi µV/cell già thêm
+    ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử: 15% ([Ph19]).")
+    ra("Hai cột cuối: chi phí nếu mỗi lần đổi từ 5% trở lên gây hại 2 µV ([Yo24]) hoặc 6,4 µV ([Ph19]) bất kể biên độ, cộng thêm vào luật danh nghĩa.")
+    CAU = [("HS", ck, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả chuyến") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + [(c, 600.0, c) for c in ("ECMS", "E", "A60", "B", "A")]
+    viec = [(tt, g, c, ck) for tt in TT for g in GIO for c, ck, _ in CAU]
+    kq = dict(zip(viec, chay_song_song(mot5, viec, 3)))
+    for tt in TT:
+        ra(f"\nnguồn {tt.upper()}")
+        for c, ck, ten in CAU:
+            q = np.array([kq[(tt, g, c, ck)] for g in GIO]); m = q.mean(0)
+            ra(f"   {ten:30s} {m[0]:5.2f} USD | SOC hạ cánh {q[:, 1].min():.2f}–{q[:, 1].max():.2f} | H2 {m[2]:5.1f} g | đạt {q[:, 3].sum():.0f}/{len(GIO)} | số lần đổi {m[4]:5.0f} / {m[5]:5.0f} / {m[6]:5.0f} | {m[0] + 2.0 * m[5] * usd:6.2f} / {m[0] + 6.4 * m[5] * usd:6.2f} USD")
+
+
 def main():
     phan = sys.argv[1] if len(sys.argv) > 1 else "1"
     ra = Ghi(f"nc1_chia_tai_{phan}")
     ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
     ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay khi x = {X_THAY:g}.")
+    if phan == "5":
+        phan5(ra); ra.luu(); return
     if phan == "1":
         nhom = [("", (), 2.0, ())]
     elif phan == "2":
-        nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), ("đổi tải hại gấp đôi", (("fca.v_chg", 0.837),), 2.0, ()),
+        nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), ("đổi tải hại gấp 20 lần, 8,4 µV mỗi chu kỳ đầy đủ ([Yo24])", (("fca.v_chg", 8.4),), 2.0, ()),
+                ("đổi tải hại gấp 150 lần, 64 µV mỗi chu kỳ đầy đủ ([Ph19])", (("fca.v_chg", 64.0),), 2.0, ()),
                 ("hại theo bình phương biên độ (m = 2)", (("fca.m_chg", 2.0),), 2.0, ()),
                 ("tốc độ già chuyển dần từ tải trung bình sang tải cao (±0,1 quanh 0,8)", (("fca.be_rong", 0.1),), 2.0, ()),
                 ("phần khi chạy già nhanh hơn (k_dung 0,84)", tuple(FC_SETS["chay_gia_nhanh"].items()), 2.0, ())]

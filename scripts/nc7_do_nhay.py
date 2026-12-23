@@ -1,6 +1,6 @@
 """NC7. Kết luận chính có đứng vững khi mọi siêu tham số cùng chạy trong khoảng của chúng không?
 
-Siêu khối Latin N bộ, 23 siêu tham số cùng đổi. Mỗi bộ: chuyến 2 giờ trong gió đo thật, nguồn mới / già vừa / già, so HS (FC công suất không đổi) với A (bám tải),
+Siêu khối Latin N bộ, 26 siêu tham số cùng đổi. Mỗi bộ: chuyến 2 giờ trong gió đo thật, nguồn mới / già vừa / già, so HS (FC công suất không đổi) với A (bám tải),
 và HS ở 21 so với 19 m/s. Báo cáo: tỉ lệ bộ mà HS rẻ hơn, khoảng chênh lệch, tỉ lệ còn bay được, siêu tham số nào chi phối (tương quan hạng Spearman).
 Tham số: [số bộ]. Kết quả: ket_qua/nc7_do_nhay.txt
 """
@@ -11,9 +11,10 @@ from chung import TT, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_nhiem_vu,
 from uavsim.chi_phi import GIA_DIEN
 
 K = {"aero.e": (0.60, 0.77), "aero.eta_cr": (0.60, 0.70), "aero.P_avionics": (15.0, 45.0), "fc.P_aux": (10.0, 30.0), "fc.k_purge": (0.0, 0.056), "fc.gamma_alt": (1.0, 2.0),
-     "fc.k_amb": (0.97, 1.02), "bat.R0": (0.007, 0.023), "batt.f_ct": (0.25, 0.80), "batt.n_bv": (1.0, 4.0), "batt.h": (8.0, 18.0), "bata.he_so_r": (1.0, 2.4), "bata.n_dod": (1.0, 3.0),
+     "fc.k_amb": (0.97, 1.02), "bat.R0": (0.009, 0.026), "batt.f_day": (0.0, 0.4), "batt.f_ct": (0.37, 0.79), "batt.n_bv": (3.0, 5.5), "batt.E_ct": (56000.0, 69000.0), "batt.k_soc": (0.10, 0.27),
+     "batt.h": (8.0, 18.0), "bata.he_so_r": (1.0, 7.0), "bata.n_dod": (1.0, 3.0),
      "bata.q_knee": (8.0, 20.0), "bata.m_knee": (4.0, 17.0), "fca.v_mid": (1.0, 6.0), "fca.k_env": (1.0, 1.72), "fca.be_rong": (0.0, 0.15),
-     "log:doi_tai": (-3.0, 0.3), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}
+     "log:doi_tai": (-3.0, 1.3), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}
 
 
 def mot(v):

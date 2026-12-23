@@ -93,7 +93,9 @@ class Battery:
     n_series: int = 6
     Q0: float = 32.0            # Ah, 🟢 Q25 §2.6
     SOC0: float = 1.0           # 🟢 Q25 Table 5
-    R0: float = 0.012           # Ω ở 25 °C, 🔵 0,007–0,023: 7 mΩ chỉ riêng cell LiHV cùng loại ([Me25], xung 10 s), 10 ([DN23]) và 23 ([Ho24]) đo cả pack; danh nghĩa gần trung bình nhân (12,7) của hai đầu
+    # Ω của cả pack mới ở 25 °C, dòng nhỏ, 🔵 0,009–0,026: 9,3 mΩ chỉ riêng sáu cell LiHV cùng loại ([Me25], xả 1C ở SOC 30–40%); 10 ([DN23]) và 23 ([Ho24]) đo cả pack;
+    # 26 = sáu cell LiPo 22 Ah của [Tor] (6,4 mΩ mỗi cell, xung 9 s). Danh nghĩa 12 = 9,3 của cell cộng khoảng 2,7 của dây, mối hàn, đầu nối
+    R0: float = 0.012
     ocv: str = "LiHV"           # "LiHV": đo trên cell LiHV 4,35 V [Me25] (v1.0); "CR06": đường LiPo tối đa 4,10 V, chỉ để tái tạo Q25
     SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
     SOC_max: float = 0.90       # 🟢 G23 (khi sạc từ FC trong lúc bay)
@@ -110,12 +112,14 @@ class BatThermal:
     cp: float = 1100.0          # J/(kg·K), 🔵 912–1168, [St22]; đối chiếu [Ma99]
     h: float = 8.0              # W/(m²·K), 🔵 8–18 trong thân ([Al18], [Sp23]); 48 = kịch bản gió cưỡng bức
     dUdT: float = 0.0           # V/K mỗi cell, 🔵 −1,0e-3…+0,3e-3 ([Sp23] Fig. 4); 0 = bỏ nhiệt thuận nghịch
-    E_ct: float = 65470.0       # J/mol, 🟢 [Tr14] Eq. 1
-    E_s: float = 6000.0         # J/mol, 🔵 5000–8000, 🟡 đọc [Tr14] Fig. 9
-    f_ct: float = 0.36          # 🔵 0,25–0,8, tỉ phần R_ct trong R0 ở 25 °C (mo_hinh §5.3)
+    E_ct: float = 65470.0       # J/mol, 🟢 [Tr14] Eq. 1; 🔵 56000–69000: [Wg13] đo 56–68 trên cell 40 Ah mới và già
+    E_s: float = 6000.0         # J/mol, 🔵 5000–15000: 6 đọc từ [Tr14] Fig. 9; [Wg13] 5 (mới), 9 và 15 (đã già)
+    f_day: float = 0.22         # 🔵 0–0,4: phần dây, mối hàn, đầu nối trong R0 của pack mới; không già, không đổi theo nhiệt độ. Danh nghĩa 2,7 / 12 (xem Battery.R0)
+    f_ct: float = 0.50          # 🔵 0,37–0,79: tỉ phần chuyển điện tích trong điện trở của CELL ở 25 °C: [Wg13] 0,42 (mới), 0,55 (già); [Di18] 0,37; [Me25] 0,59; [Tr14] 0,79
     T_ref: float = 298.15       # K, nhiệt độ tham chiếu của R0 và [Tr14]
     bv: bool = True             # phần chuyển điện tích theo Butler–Volmer (v1.0); False = tỉ lệ thuận với dòng như trước, chỉ đúng khi dòng nhỏ
-    n_bv: float = 2.0           # 🔵 1–4: số bậc 2RT/F; 2 = hai điện cực, hệ số chuyển 0,5. Kiểm với số đo ở ket_qua/khop_dien_ap_pin.txt
+    n_bv: float = 4.0           # 🔵 3–5,5: số bậc 2RT/F, khớp số đo (ket_qua/khop_dien_ap_pin.txt): [Wg13] 4,6 (cell mới), 5,2 (cell già), 0–25 °C, tới 4,25C; [Di18] khoảng 3
+    k_soc: float = 0.18         # 🔵 0,10–0,27: R_ct tăng thêm bao nhiêu khi SOC đi từ 50% xuống 30%, 🟡 tính từ [Wg13] Fig. 8, 9, 11; trên 50% coi như không đổi
     dT0: float = 0.0            # K, 🔵 tham số kịch bản: pack lúc cất cánh nóng hơn môi trường bao nhiêu
 
 
@@ -126,7 +130,7 @@ class FCAging:
     v_low: float = 8.662        # µV/h, 🟢 [7] Table 1
     v_mid: float = 3.5          # µV/h, 🔵 1–6, [De24] Table 3.1
     v_high: float = 10.00       # µV/h, 🟢 [7] Table 1
-    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1
+    v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1. 🔵 stack hở catốt, tải kiểu drone: khoảng 4–9 ([Yo24]); chu kỳ chậm 2,4 h: khoảng 64 ([Ph19]); mo_hinh §6.1
     chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [14] Eq. 21)
     v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
     low_frac: float = 0.2       # 🟢 [Hu20] Table II
@@ -162,7 +166,9 @@ class BatAging:
     q_knee: float = 10.0        # %, 🔵 8–20: mức mất dung lượng bắt đầu sụt nhanh; [DOE], [Tor]
     m_knee: float = 8.0         # 🔵 4–17: sau điểm gãy nhanh gấp mấy lần; [DOE]
     r_Q: tuple = (1.1, 3.3, 5.2, 7.0)            # % tăng điện trở cho mỗi 1% mất dung lượng ở T_cyc; 🟡 khớp [DOE], cận dưới
-    he_so_r: float = 1.5        # 🔵 1–2,4: nhân r_Q. 1 = [DOE] (3,3 ở 25 °C, đo sau 120 s); 2,4 = pack LiPo 22 Ah [Tor] (khoảng 8, xung 9 s)
+    # 🔵 1–7: nhân r_Q, áp cho phần cell. 1 = [DOE] (3,3 ở 25 °C, đo sau 120 s, cận dưới); 2,4 = cell LiPo LCO 22 Ah [Tor] (khoảng 8, xung 9 s), danh nghĩa vì cùng loại và cùng cỡ thời gian với lúc hạ cánh;
+    # 4 và 7 = cell NMC 40 Ah đã già của [Wg13] (13 và 23)
+    he_so_r: float = 2.4
     gay_o: str = "tong"         # điểm gãy áp cho "tong" (cất + sạc xả) hoặc "chu_ky" (chỉ phần sạc xả); số đo chỉ có điểm gãy khi sạc xả
     # Kịch bản cất giữ giữa hai nhiệm vụ (chưa có số liệu thật của đội bay)
     ngay_moi_chuyen: float = 1.0  # 🔵 0,3–7 ngày từ nhiệm vụ này tới nhiệm vụ sau
@@ -266,7 +272,7 @@ Q25_SET = {"batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": 
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)
 
 
-# Khoảng của các siêu tham số 🔵, để tham khảo (chưa đầy đủ). Bộ 23 hệ số thật sự quét ở mo_hinh.md §8.10 là bảng K trong scripts/nc7_do_nhay.py.
+# Khoảng của các siêu tham số 🔵, để tham khảo (chưa đầy đủ). Bộ hệ số thật sự quét ở mo_hinh.md §8.10 là bảng K trong scripts/nc7_do_nhay.py.
 HYPER = {
     "aero.e": (0.60, 0.77, "lin"),
     "aero.eta_cr": (0.60, 0.70, "lin"),
@@ -275,7 +281,7 @@ HYPER = {
     "fc.k_purge": (0.0, 0.056, "lin"),
     "fc.gamma_alt": (1.0, 2.0, "lin"),
     "fc.k_amb": (0.97, 1.02, "lin"),
-    "bat.R0": (0.007, 0.023, "lin"),
+    "bat.R0": (0.009, 0.026, "lin"),
     "bat.SOC_min": (0.30, 0.40, "lin"),
     "fca.v_ss": (0.164, 13.79, "log"),
     "fca.v_mid": (1.0, 6.0, "lin"),
@@ -287,6 +293,11 @@ HYPER = {
     "batt.cp": (912.0, 1168.0, "lin"),
     "batt.h": (8.0, 18.0, "lin"),
     "batt.dUdT": (-1.0e-3, 0.3e-3, "lin"),
-    "batt.E_s": (5000.0, 8000.0, "lin"),
-    "batt.f_ct": (0.25, 0.80, "lin"),
+    "batt.E_s": (5000.0, 15000.0, "lin"),
+    "batt.E_ct": (56000.0, 69000.0, "lin"),
+    "batt.f_day": (0.0, 0.4, "lin"),
+    "batt.f_ct": (0.37, 0.79, "lin"),
+    "batt.n_bv": (3.0, 5.5, "lin"),
+    "batt.k_soc": (0.10, 0.27, "lin"),
+    "bata.he_so_r": (1.0, 7.0, "lin"),
 }

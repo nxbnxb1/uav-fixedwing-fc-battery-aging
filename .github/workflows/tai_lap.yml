@@ -21,6 +21,7 @@ jobs:
           - nc1_chia_tai 2
           - nc1_chia_tai 3
           - nc1_chia_tai 4
+          - nc1_chia_tai 5
           - nc2_toc_do_bay 1
           - nc2_toc_do_bay 2
           - nc2_toc_do_bay 3
@@ -28,6 +29,7 @@ jobs:
           - nc3_chua_pin 2 300
           - nc3_chua_pin 3 300
           - nc3_chua_pin 4 300
+          - nc3_chua_pin 5 300
           - nc4_cat_ha_canh 1
           - nc4_cat_ha_canh 2 100 -5
           - nc4_cat_ha_canh 2 100 5

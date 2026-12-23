@@ -22,7 +22,8 @@ class BatteryPack:
     """V = V_oc(SOC) − I·R_s(T) − η_ct(I, T). SOC theo 🟢 Q25 Eq. 6.
 
     η_ct = n_s·v_T·asinh(I·R_ct/(n_s·v_T)), v_T = n_bv·2RT/F (Butler–Volmer đối xứng; dòng nhỏ thì về I·R_ct) khi batt.bv = True.
-    R_s và R_ct chia từ R25 theo f_ct và đổi theo nhiệt độ như §5.3.
+    R25 (cả pack, 25 °C, dòng nhỏ, SOC ≥ 50%) = phần dây và đầu nối R_day (không già, không đổi theo nhiệt độ) + phần cell; phần cell chia R_s / R_ct theo f_ct,
+    đổi theo nhiệt độ, và R_ct tăng khi SOC < 50% (§5.3, kiểm với [Wg13]).
     """
 
     def __init__(self, p, T_amb=None):
@@ -30,6 +31,7 @@ class BatteryPack:
         self.th = p.batt
         self.Q = p.bat.Q0          # Ah, giảm theo lão hoá
         self.R25 = p.bat.R0        # Ω ở T_ref, tăng theo lão hoá
+        self.R_day = p.batt.f_day * p.bat.R0 if p.batt.on else 0.0
         self.soc = p.bat.SOC0
         T0 = p.bat.T_cell if T_amb is None else T_amb
         self.T = T0 + p.batt.dT0 if p.batt.on else p.bat.T_cell
@@ -43,7 +45,9 @@ class BatteryPack:
         if not th.on:
             return self.R25, 0.0, 1.0
         x = 1.0 / self.T - 1.0 / th.T_ref
-        return (self.R25 * (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x), self.R25 * th.f_ct * math.exp(th.E_ct / R_GAS * x),
+        cell = max(self.R25 - self.R_day, 0.0)
+        rc = cell * th.f_ct * (1.0 + th.k_soc * max(0.5 - self.soc, 0.0) / 0.2)
+        return (self.R_day + cell * (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x), rc * math.exp(th.E_ct / R_GAS * x),
                 self.b.n_series * th.n_bv * 2 * R_GAS * self.T / 96485.0)
 
     @property
@@ -168,12 +172,13 @@ class LCODegradation:
     """§6.3. Lão hoá pin LCO/graphite dạng túi, khớp với dữ liệu đo mở (CALCE PLN, DOE, PL).
 
     q_cal: do cất giữ (thời gian, nhiệt độ, SOC); q_cyc: do sạc xả (EFC, nhiệt độ, độ sâu xả).
-    Hai phần cộng nhau; khi tổng vượt q_knee thì phần tiếp theo nhanh gấp m_knee lần. Điện trở tăng tỉ lệ với mất dung lượng.
+    Hai phần cộng nhau; khi tổng vượt q_knee thì phần tiếp theo nhanh gấp m_knee lần. Điện trở CELL tăng tỉ lệ với mất dung lượng (R_inc, %); dây nối không già.
     Điều kiện đổi giữa các nhiệm vụ: dùng thời gian / EFC tương đương (🟡, như BatDegradation).
     """
 
     def __init__(self, p):
         self.a, self.b = p.bata, p.bat
+        self.phan_cell = 1.0 - p.batt.f_day if p.batt.on else 1.0
         self.q_cal = self.q_cyc = 0.0      # %
         self.S_loss = self.R_inc = 0.0     # %
 
@@ -218,7 +223,10 @@ class LCODegradation:
 
     SOH = BatDegradation.SOH
     Q = BatDegradation.Q
-    R = BatDegradation.R
+
+    def R(self):
+        """Ω của cả pack ở 25 °C, dòng nhỏ."""
+        return self.b.R0 * (1 + self.phan_cell * self.R_inc / 100)
 
 
 def arrhenius_T_eq(w, T, Ea):

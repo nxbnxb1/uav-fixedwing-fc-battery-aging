@@ -1,23 +1,26 @@
 """NC3. Chừa lại bao nhiêu pin, và tự đo mức già trước chuyến bay đáng giá tới đâu? Mô phỏng ngẫu nhiên nhiều chuyến.
 
 Mỗi chuyến i bốc riêng: mức già FC x ~ U(0,2; 1,4), phần do cất ~ U(0,6; 0,9), pin mất s ~ U(0; 18) %, một chuyến gió đo thật (19 chuyến, đoạn và hướng bay ngẫu nhiên),
-sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 10 phút). Cho bay khi: đủ công suất, đủ pin, và lượng H2 dự kiến (bay êm, mức già FC suy từ công suất lớn nhất đo được) không quá 97% bình.
+sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 10 phút). Cho bay khi: đủ công suất, đủ pin, lượng H2 dự kiến (bay êm, mức già FC suy từ công suất lớn nhất đo được)
+không quá 97% bình, và điện áp hạ cánh dự kiến từ điện trở pin (V_ha_canh) ≥ 3,05 V/cell.
 Tỉ lệ đạt phụ thuộc cách bốc mức già ở trên, nên in thêm mức mất dung lượng pin lớn nhất mà cách đó còn đạt. Chuyến ĐẠT: SOC lúc bắt đầu hạ cánh ≥ 0,30, còn H2, ≥ 3,0 V/cell.
 Phần:
  1 = biên chừa pin theo gió: hụt SOC so với mức chừa khi biết đúng mức già, gió đo thật và Dryden mỗi chuyến một hạt giống;
  2 = biết hay không biết mức già (2 giờ, biên 5%);
  3 = như phần 2 với chuyến 2,5 giờ, khi có chuyến thật sự không bay được: quyết định bay / không bay có đúng không;
- 4 = chừa thêm bao nhiêu nếu chuyến kéo dài hơn dự kiến 10% và 20% (gió ngược, phải chờ), và nếu không đo gì.
+ 4 = chừa thêm bao nhiêu nếu chuyến kéo dài hơn dự kiến 10% và 20% (gió ngược, phải chờ), và nếu không đo gì;
+ 5 = có cần đo điện trở pin không, ở 15, 5 và −5 °C: mỗi pin một luật tăng điện trở riêng, bốc trong 3,3–23% cho mỗi 1% dung lượng mất ([DOE], [Tor], [Wg13]).
 Tham số: <phần> [số chuyến]. Kết quả: ket_qua/nc3_chua_pin_<phần>.txt
 """
 import sys
 import numpy as np
-from chung import H2_du_kien, P_max_fc, P_pin_theo_chuyen, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, khoang, run_mission, x_tu_P_max
-from uavsim.do_muc_gia import CAM_BIEN, do_pin
+from chung import H2_du_kien, P_max_fc, P_pin_theo_chuyen, R_pack, V_ha_canh, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, khoang, r_Q, run_mission, x_tu_P_max
+from uavsim.do_muc_gia import CAM_BIEN, SAI_R, do_pin
 from uavsim.gio import gio_ngau_nhien
 
 P = Params()
 H2_MAX = 0.97 * P.fc.H2_mass
+V_DU = 3.05                     # V/cell: ngưỡng 3,0 cộng biên cho sai số của điện áp dự kiến (phần 5 in sai số này)
 
 
 def boc(i):
@@ -40,6 +43,7 @@ def biet(kieu, y, i):
     r = np.random.default_rng(5000 + i)
     Qd, k, lech = do_pin(Q, cb, r)
     Pd = Pm * (1 + r.uniform(-1, 1) * cb.P_fc)
+    R = R * (1 + np.random.default_rng(7000 + i).uniform(-1, 1) * SAI_R)
     if kieu == "chỉ đo pin":
         Pd = moi[1]
     if kieu == "chỉ đo FC":
@@ -56,16 +60,55 @@ def mot(v):
     e, cho = dieu_khien("HS", P, ke, y, bien=bien, biet=b, lech=lech)
     Pp = P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bien, R=b[2])[0]
     H2 = H2_du_kien(P, ke, Pp, (x_tu_P_max(P, b[1]), 0.8))
-    cho = cho and H2 <= H2_MAX
+    cho = cho and H2 <= H2_MAX and V_ha_canh(P, ke, b[0], b[2], b[1], bien) >= V_DU
     r = run_mission(y, h, e, record=False)[1]
     return r["SOC_ha"], r["V_bat_min"] / 6, r["H2_g"], chi_phi_chuyen(P, r)["tong"], tuple(dat_nhiem_vu(P, r)), bool(cho), P_max_fc(P, y.fc_dV, y.fc_kho), H2
+
+
+def mot5(v):
+    """Một chuyến ở T_kk °C với pin có luật tăng điện trở riêng. Trả kết quả thật, các điều kiện khác có cho bay không, và điện áp hạ cánh dự kiến theo từng cách biết điện trở."""
+    i, T_kk = v
+    x, w, s = boc(i)
+    g = float(np.exp(np.random.default_rng(9000 + i).uniform(np.log(3.3), np.log(23.0))))
+    R = R_pack(P, g * s)
+    y = he(P, (x, w, s), R=R)
+    ke, h = ho_so(P, None, 2.0, T_kk - 15.0), ho_so(P, i, 2.0, T_kk - 15.0)
+    b, lech = biet("đo cả hai (shunt)", y, i)
+    e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech)
+    cho = bool(cho and H2_du_kien(P, ke, P_pin_theo_chuyen(P, ke, b[0], b[1], R=b[2])[0], (x_tu_P_max(P, b[1]), 0.8)) <= H2_MAX)
+    r = run_mission(y, h, e, record=False)[1]
+    do = max(100 * (1 - b[0] / P.bat.Q0), 0.0)
+    tin = {"biết đúng điện trở": R, "đo điện trở (±10%)": b[2], "suy từ dung lượng, 7,9% mỗi 1%": R_pack(P, r_Q(P) * do), "suy từ dung lượng, 23% mỗi 1%": R_pack(P, 23.0 * do), "bỏ qua, coi pin như mới": P.bat.R0}
+    kho = r["t_bat_infeasible_s"] > 0
+    return tuple(dat_nhiem_vu(P, r)), cho, 0.0 if kho else r["V_ha_min"] / 6, 0.0 if kho else r["V_cat_min"] / 6, R, s, {k: V_ha_canh(P, ke, b[0], z, b[1]) for k, z in tin.items()}
+
+
+def phan5(ra, N):
+    TS = (15.0, 5.0, -5.0)
+    viec = [(i, T) for T in TS for i in range(N)]
+    kq = dict(zip(viec, chay_song_song(mot5, viec, 6)))
+    ra(f"Chuyến 2 giờ, gió đo thật. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin; cho bay khi điện áp hạ cánh dự kiến ≥ {V_DU:.2f} V/cell.")
+    for T in TS:
+        q = [kq[(i, T)] for i in range(N)]
+        ra(f"\n{T:.0f} °C: pin đạt ≥ 3,0 V/cell ở {sum('V' not in x[0] for x in q)}/{N} chuyến nếu cứ bay; điện trở pack {1e3 * min(x[4] for x in q):.0f}–{1e3 * max(x[4] for x in q):.0f} mΩ")
+        ra("  cách biết điện trở pin            | cho bay | trong đó ĐẠT               hỏng vì            | không cho bay vì điện áp, trong đó thật ra bay được")
+        for k in q[0][6]:
+            c = [x for x in q if x[1] and x[6][k] >= V_DU]
+            ko = [x for x in q if x[1] and x[6][k] < V_DU]
+            dat = sum(not x[0] for x in c); lo, hi = khoang(dat, max(len(c), 1)); loi = [n for x in c for n in x[0]]
+            ra(f"  {k:33s} | {len(c):4d}/{N} | {dat}/{len(c)} = {100 * dat / max(len(c), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {' '.join(f'{n} {loi.count(n)}' for n in sorted(set(loi))):14s} | {len(ko)}, {sum(not x[0] for x in ko)}")
+        d = np.array([x[2] - x[6]["biết đúng điện trở"] for x in q if x[2] > 0 and x[6]["biết đúng điện trở"] > 0])
+        ra(f"  điện áp hạ cánh thật trừ dự kiến khi biết đúng điện trở: trung bình {d.mean():+.3f}, phân vị 1 / 5 / 95%: {np.quantile(d, .01):+.3f} / {np.quantile(d, .05):+.3f} / {np.quantile(d, .95):+.3f} V/cell"
+           f" | cất cánh thấp hơn hạ cánh ở {sum(x[3] < x[2] for x in q)}/{N} chuyến")
 
 
 def main():
     phan, N = sys.argv[1] if len(sys.argv) > 1 else "1", int(sys.argv[2]) if len(sys.argv) > 2 else 300
     ra = Ghi(f"nc3_chua_pin_{phan}")
     ra(f"{N} chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.")
-    if phan == "1":
+    if phan == "5":
+        phan5(ra, N)
+    elif phan == "1":
         nguon = {"gió đo thật": lambda i: i, **{f"Dryden u20 {k} kt": (lambda k: lambda i: ("Dryden", float(k), i))(k) for k in (10, 15, 20, 30)}}
         viec = [(i, f(i), 2.0, 0.05, "biết đúng", 1.0) for f in nguon.values() for i in range(N)]
         kq = dict(zip(viec, chay_song_song(mot, viec, 4)))

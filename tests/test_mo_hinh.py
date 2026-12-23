@@ -132,9 +132,11 @@ def test_R_T_factor():
     b = BatteryPack(P, T_amb=298.15)
     assert abs(b.R - P.bat.R0) < 1e-12                 # tại T_ref: R = R0
     b.T = 303.15
-    assert abs(b.R / P.bat.R0 - 0.848) < 0.005         # +5 K, f_ct 0,36 (mo_hinh §5.3)
+    assert abs(b.R / P.bat.R0 - 0.847) < 0.002         # +5 K: 0,22 dây + 0,78 × trung bình của hai phần cell (mo_hinh §5.3)
     b.T = 288.15
-    assert abs(b.R / P.bat.R0 - 1.596) < 0.01          # −10 K
+    assert abs(b.R / P.bat.R0 - 1.619) < 0.002         # −10 K
+    b.T, b.soc = 298.15, 0.30
+    assert b.R / P.bat.R0 == pytest.approx(1 + 0.78 * 0.5 * P.batt.k_soc)      # 30% SOC: chỉ phần chuyển điện tích của cell tăng
     off = BatteryPack(P.with_(**{"batt.on": False}), T_amb=320.0)
     off.T = 330.0
     assert off.R == P.bat.R0                           # tắt nhiệt: R hằng như v0.3
@@ -579,3 +581,52 @@ def test_sieu_tu_duoc_nap_lai_khi_fc_gia():
     o, r = run_mission(y, h, c.dieu_khien("HS", p, h, y)[0])
     k = int(np.argmax(h["phase"] == "chuyen_ve"))
     assert o["V_sc"][k - 1] > 0.99 * p.sc.V_hold * p.sc.n_s
+
+
+# ---- v1.1: sụt áp pin kiểm với cell 40 Ah mới và già [Wg13], điện áp hạ cánh dự kiến ----
+
+def _wg13(hinh, cell, T, soc=50):
+    import csv
+    with open(os.path.join(os.path.dirname(__file__), "..", "ket_qua", "dien_tro_pin_wg13.csv"), encoding="utf-8") as f:
+        return [(float(r["I_A"] or 0), float(r["gia_tri"])) for r in csv.DictReader(f) if (r["hinh"], r["cell"], float(r["T_C"]), float(r["SOC"])) == (hinh, cell, T, soc)]
+
+
+@pytest.mark.parametrize("cell,hinh,E_s,R_ct,E_ct", [("A", "17", 4.1, 0.47, 70.0), ("C", "18", 14.9, 1.89, 59.0)])
+def test_sut_ap_khop_cell_40Ah(cell, hinh, E_s, R_ct, E_ct):
+    """Công thức sụt áp tả được số đo 0–25 °C, tới 4,25C, trên cell mới và cell già; n = 2 của v1.0 đoán thiếu sụt áp khi lạnh."""
+    r0 = _wg13("8", cell, 25)[0][1]
+    lech = {}
+    for n in (2.0, 4.0):
+        p = P.with_(**{"bat.n_series": 1, "bat.R0": 1e-3 * (r0 + R_ct), "batt.f_day": 0.0, "batt.f_ct": R_ct / (r0 + R_ct), "batt.E_s": 1e3 * E_s, "batt.E_ct": 1e3 * E_ct, "batt.n_bv": n})
+        e = []
+        for T in (0, 10, 25):
+            b = BatteryPack(p, T_amb=T + 273.15); b.soc = 0.5
+            e += [1e3 * b.sut_ap(I) / I / R - 1 for I, R in _wg13(hinh, cell, T) if I > 0]
+        lech[n] = float(np.sqrt(np.mean(np.square(e))))
+    assert lech[4.0] < 0.065 and lech[2.0] > 2 * lech[4.0]
+
+
+def test_day_noi_khong_gia():
+    y = System(P)
+    y.bat_aging.R_inc = 100.0
+    assert y.bat_aging.R() == pytest.approx(P.bat.R0 * (1 + (1 - P.batt.f_day)))
+
+
+def test_dien_ap_ha_canh_du_kien():
+    """Công thức đoán điện áp hạ cánh khớp mô phỏng đầy đủ; giới hạn điện trở chặt dần khi trời lạnh."""
+    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_ha_canh
+    gh = []
+    for T, x, s, tang in ((15.0, 0.0, 0.0, 0.0), (15.0, 1.2, 15.0, 120.0), (-5.0, 1.2, 10.0, 40.0)):
+        h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0))
+        y = System(P)
+        y.fc_dV = x * P.fca.dV_EoL
+        y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc = 0.8 * y.fc_dV, s, tang
+        Pm, Q, Rb = P_max_fc(P, y.fc_dV, y.fc_kho), y.bat_aging.Q(), y.bat_aging.R()
+        Pp, L, _, E = P_pin_theo_chuyen(P, h, Q, Pm, R=Rb)
+        ht = h["phase"] == "hanh_trinh"
+        r = run_mission(y, h, ems.HangSo(P_tb=float(h["P_load"][ht].mean()), SOC_giu=L, ke_hoach=(h["t"][ht][-1] / 3600, E, 430.0)), record=False)[1]
+        assert V_ha_canh(P, h, Q, Rb, Pm) == pytest.approx(r["V_ha_min"] / 6, abs=0.03)
+        gh.append(R_cho_phep(P, h, Q, Pm))
+        assert V_ha_canh(P, h, Q, gh[-1], Pm) == pytest.approx(3.0, abs=0.01)
+    assert gh[2] < 0.8 * gh[1]
+
