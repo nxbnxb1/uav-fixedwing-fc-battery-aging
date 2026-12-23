@@ -4,9 +4,9 @@ import numpy as np
 from .params import R_GAS
 
 
-# 🟡 Điện áp hở mạch mỗi cell LiHV theo SOC 0; 0,05; …; 1. Rút từ đường xả 0,7C–2C ở 45 và 60 °C của cell LCO/graphite dạng túi 4,4 V
-# ([Di18], CALCE), ngoại suy về dòng 0, cắt ở mức sạc 4,35 V: scripts/khop_dien_ap_pin.py → ket_qua/khop_dien_ap_pin.txt
-OCV_LIHV = (3.300, 3.561, 3.710, 3.726, 3.736, 3.745, 3.757, 3.773, 3.792, 3.817, 3.846, 3.879, 3.916, 3.957, 4.001, 4.051, 4.105, 4.163, 4.223, 4.282, 4.344)
+# 🟢 Điện áp hở mạch mỗi cell LiHV theo SOC 0; 0,05; …; 1: đường xả 0,1C ở 26 °C của cell Melasta SLPBA842124HV (LCO/graphite dạng túi 6,5 Ah,
+# sạc 4,35 V, [Me25] doi:10.5281/zenodo.15553919), cộng lại sụt áp I·R 4 mV. Đối chiếu với cell LCO 4,4 V của CALCE: ket_qua/khop_dien_ap_pin.txt
+OCV_LIHV = (3.000, 3.637, 3.689, 3.715, 3.739, 3.757, 3.770, 3.780, 3.793, 3.809, 3.829, 3.856, 3.894, 3.933, 3.964, 4.000, 4.071, 4.110, 4.162, 4.221, 4.332)
 
 
 def v_oc_cell(soc, loai="LiHV"):

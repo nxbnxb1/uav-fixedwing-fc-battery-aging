@@ -93,8 +93,8 @@ class Battery:
     n_series: int = 6
     Q0: float = 32.0            # Ah, 🟢 Q25 §2.6
     SOC0: float = 1.0           # 🟢 Q25 Table 5
-    R0: float = 0.015           # Ω, 🔵 0,010–0,023, [DN23], [Ho24]
-    ocv: str = "LiHV"           # "LiHV": đo trên cell LCO 4,4 V của [Di18], cắt ở 4,35 V (v1.0); "CR06": đường LiPo tối đa 4,10 V, chỉ để tái tạo Q25
+    R0: float = 0.012           # Ω ở 25 °C, 🔵 0,007–0,023: 7 mΩ chỉ riêng cell LiHV cùng loại ([Me25], xung 10 s), 10 ([DN23]) và 23 ([Ho24]) đo cả pack; danh nghĩa = trung bình nhân
+    ocv: str = "LiHV"           # "LiHV": đo trên cell LiHV 4,35 V [Me25] (v1.0); "CR06": đường LiPo tối đa 4,10 V, chỉ để tái tạo Q25
     SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
     SOC_max: float = 0.90       # 🟢 G23 (khi sạc từ FC trong lúc bay)
     eta_charge: float = 0.95    # 🟢 Q25 Eq. 6
@@ -274,7 +274,7 @@ HYPER = {
     "fc.k_purge": (0.0, 0.056, "lin"),
     "fc.gamma_alt": (1.0, 2.0, "lin"),
     "fc.k_amb": (0.97, 1.02, "lin"),
-    "bat.R0": (0.010, 0.023, "lin"),
+    "bat.R0": (0.007, 0.023, "lin"),
     "bat.SOC_min": (0.30, 0.40, "lin"),
     "fca.v_ss": (0.164, 13.79, "log"),
     "fca.v_mid": (1.0, 6.0, "lin"),

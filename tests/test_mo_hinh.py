@@ -74,8 +74,8 @@ def test_fc_aging_kw_mode_is_about_650x_smaller():                            # 
 
 
 def test_battery_ocv_and_current():
-    """OCV LiHV tối đa 4,34 V; I·V(I) = P; dòng nhỏ thì sụt áp về R·I; quá công suất đỉnh thì báo không khả thi."""
-    assert v_oc_cell(1.0) == pytest.approx(4.34, abs=0.01) and v_oc_cell(1.0, "CR06") == pytest.approx(4.10, abs=0.01)
+    """OCV LiHV tối đa 4,33 V; I·V(I) = P; dòng nhỏ thì sụt áp về R·I; quá công suất đỉnh thì báo không khả thi."""
+    assert v_oc_cell(1.0) == pytest.approx(4.33, abs=0.01) and v_oc_cell(1.0, "CR06") == pytest.approx(4.10, abs=0.01)
     assert all(np.diff([v_oc_cell(x) for x in np.linspace(0, 1, 101)]) > 0)
     for T in (268.15, 288.15, 308.15):
         b = BatteryPack(P, T_amb=T)

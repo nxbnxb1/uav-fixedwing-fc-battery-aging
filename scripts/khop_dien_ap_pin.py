@@ -1,8 +1,9 @@
 """Khớp đường OCV và dạng sụt áp của pin từ số đo trên cell LCO dạng túi 4,4 V ([Di18], CALCE), mo_hinh §5.2–5.3.
 
-Đầu vào: ket_qua/dien_ap_pin_calce.csv (scripts/rut_dien_ap_pin.py calce). Trả lời hai câu hỏi:
+Đầu vào: ket_qua/dien_ap_pin_calce.csv và dien_ap_pin_lihv.csv (scripts/rut_dien_ap_pin.py). Trả lời ba câu hỏi:
  1. Phần chuyển điện tích có tỉ lệ thuận với dòng như code trước v1.0 không, hay theo Butler–Volmer?
- 2. OCV của cell LiHV theo SOC, khi sạc tới 4,35 V.
+ 2. OCV của cell LCO sạc tới 4,35 V, suy từ cell 4,4 V.
+ 3. OCV và điện trở của cell LiHV cùng loại với pin máy bay, đo trực tiếp.
 Kết quả: ket_qua/khop_dien_ap_pin.txt
 """
 import csv
@@ -77,8 +78,22 @@ v = np.interp(q, np.append(xAh, Qd), np.append(yV, 3.30))         # cuối dải
 ra(f"   sạc 4,40 V nghỉ còn {yV[0]:.3f} V; sạc 4,35 V ước còn {V_day:.3f} V, ứng với {Ah0:.2f} Ah dưới mức đầy 4,40 V; dung lượng tới 3,0 V {Qd:.2f} Ah")
 ra("   SOC : " + " ".join(f"{x:.2f}" for x in S))
 ra("   OCV : " + " ".join(f"{x:.3f}" for x in v))
-ra("   dán vào battery.OCV_LIHV: (" + ", ".join(f"{x:.3f}" for x in v) + ")")
 ra(f"   điện áp trung bình SOC 0,3–1: {np.trapezoid(v[6:], S[6:]) / 0.7:.3f} V (đường [CR06] trước v1.0: 3,884 V; tối đa 4,10 V)")
 from uavsim.battery import OCV_LIHV  # noqa: E402
-ra(f"   lệch lớn nhất so với bảng đang dùng trong code (SOC ≥ 0,1): {1e3 * np.max(np.abs(np.array(OCV_LIHV)[2:] - v[2:])):.1f} mV")
+OD = np.array(OCV_LIHV)
+ra(f"   lệch so với đường OCV đang dùng ([Me25], mục C), SOC 0,1–1: trung bình {1e3 * np.mean(v[2:] - OD[2:]):+.0f} mV, lớn nhất {1e3 * np.max(np.abs(v[2:] - OD[2:])):.0f} mV")
+
+ra("\nC. CELL LiHV CÙNG LOẠI VỚI PIN MÁY BAY: Melasta SLPBA842124HV, LCO/graphite dạng túi 6,5 Ah, 4,35 V, xả 0,1C–9C, buồng khoảng 26 °C, cell mới ([Me25])")
+r = list(csv.reader(open(os.path.join(KQ, "dien_ap_pin_lihv.csv"))))
+M = np.array([[float(x) if x else np.nan for x in y[:11]] for y in r[1:]])
+ra("   OCV theo SOC 0; 0,05; …; 1 (đường xả 0,1C): " + " ".join(f"{x:.3f}" for x in OD))
+doc = (OD[-1] - OD[-3]) / 0.10 / 7.28                              # V mỗi Ah ở gần đầy
+Ix, V0x, V10 = M[1:, 0], M[1:, 2], M[1:, 7]
+R10 = (V0x - V10) / Ix - doc * 10 / 3600                           # trừ phần OCV giảm do xả 10 s
+ra("   điện trở sau 10 s xả từ đầy, đã trừ phần OCV giảm: " + ", ".join(f"{i / 6.5:.1f}C {1e3 * x:.2f} mΩ" for i, x in zip(Ix, R10)))
+ra(f"   quy về cell 32 Ah theo tỉ lệ dung lượng rồi nhân 6: {6e3 * R10[0] * 6.5 / 32:.1f} mΩ ở 1C, {6e3 * R10[-1] * 6.5 / 32:.1f} mΩ ở 9C, chưa kể dây, mối hàn, đầu nối")
+for n in (1, 2, 4):
+    vt = n * 2 * R_GAS * 299.5 / FA
+    m = least_squares(lambda p: 1e3 * (p[0] + vt / Ix * np.arcsinh(Ix * p[1] / vt) - R10), [3e-3, 3e-3], bounds=(0, 0.02), x_scale=1e-3)
+    ra(f"   Butler–Volmer n = {n}: R_s {1e3 * m.x[0]:.2f} mΩ, R_ct {1e3 * m.x[1]:.2f} mΩ, tỉ phần chuyển điện tích f_ct = {m.x[1] / m.x.sum():.2f}, lệch lớn nhất {np.max(np.abs(m.fun)):.2f} mΩ (ở 9C pin đã ấm lên một ít nên f_ct thật nhỏ hơn)")
 open(os.path.join(KQ, "khop_dien_ap_pin.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")

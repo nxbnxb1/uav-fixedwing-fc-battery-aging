@@ -75,7 +75,7 @@ def main():
                 ra(f"   {b:22s} " + "  ".join(f"{so(kq[((), T, b, V0, None)]):>6s}" for T in TT))
     elif phan == "2":
         from scipy.stats import qmc, spearmanr
-        K = {"bat.R0": (0.010, 0.023), "batt.f_ct": (0.25, 0.80), "batt.n_bv": (1.0, 4.0), "bata.he_so_r": (1.0, 2.4), "batt.h": (8.0, 18.0), "batt.E_s": (5000.0, 8000.0)}
+        K = {"bat.R0": (0.007, 0.023), "batt.f_ct": (0.25, 0.80), "batt.n_bv": (1.0, 4.0), "bata.he_so_r": (1.0, 2.4), "batt.h": (8.0, 18.0), "batt.E_s": (5000.0, 8000.0)}
         N = int(sys.argv[2]) if len(sys.argv) > 2 else 200
         X = qmc.scale(qmc.LatinHypercube(len(K), seed=1).random(N), *zip(*K.values()))
         ra(f"{N} bộ hệ số (siêu khối Latin): " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in K.items()))
