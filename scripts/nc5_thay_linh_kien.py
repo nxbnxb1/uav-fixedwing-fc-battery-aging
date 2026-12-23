@@ -12,7 +12,7 @@ Phần:
 Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 """
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import numpy as np
 from chung import GIA_FC, GIA_H2, GIA_PIN, Ghi, P_max_fc, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, r_Q, run_mission
 from uavsim.battery import LCODegradation
@@ -113,8 +113,8 @@ class BaiToan:
         V = np.zeros((nx, nb))
         for k in range(6000):
             Q = c + gam * ((1 - u) * V[i, b2] + u * V[i + 1, b2])           # bay một kỳ từ trạng thái này
-            L = {"giu": Q, "pin": g.PIN + g.cong + Q[:, :1].repeat(nb, 1), "fc": g.FC + g.cong + Q[:1, :].repeat(nx, 0), "ca": g.PIN + g.FC + g.cong + Q[0, 0]}
-            A = np.stack([L[h] if h in hd else np.full((nx, nb), 1e12) for h in ("giu", "pin", "fc", "ca")] if True else [])
+            L = {"giu": Q, "pin": g.PIN + g.cong + Q[:, :1].repeat(nb, 1), "fc": g.FC + g.cong + Q[:1, :].repeat(nx, 0), "ca": np.full((nx, nb), g.PIN + g.FC + g.cong + Q[0, 0])}
+            A = np.stack([L[h] if h in hd else np.full((nx, nb), 1e12) for h in ("giu", "pin", "fc", "ca")])
             W = A.min(0)
             if np.max(np.abs(W - V)) < 1e-3:
                 break
@@ -137,7 +137,7 @@ class BaiToan:
                 return np.inf, lan
             tien += ck[i, b]
             x, b, t = x + self.dx[i, b], min(b + 1, len(self.S) - 1), t + KY
-        return (tien + g.FC * 0 + 0) / nam, lan
+        return tien / nam, lan
 
     def P_mat(self, x):
         """% công suất lớn nhất đã mất và % điện áp sụt ở dòng định mức khi FC ở mức x."""
