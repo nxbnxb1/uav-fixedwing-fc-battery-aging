@@ -1,0 +1,16 @@
+300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
+Hụt = mức chừa 0,35 trừ SOC thật lúc bắt đầu hạ cánh (dương là bay lố). Chỉ các chuyến công thức cho bay.
+  gió                 cho bay  hụt trung bình  phân vị 95%  phân vị 99%  lớn nhất   đạt
+  gió đo thật         300/300   -0.013          -0.007       -0.002       +0.010   300/300 (99–100%)
+  Dryden u20 10 kt    300/300   -0.014          -0.005       +0.000       +0.004   300/300 (99–100%)
+  Dryden u20 15 kt    300/300   -0.013          -0.001       +0.007       +0.012   300/300 (99–100%)
+  Dryden u20 20 kt    300/300   -0.012          +0.004       +0.014       +0.021   300/300 (99–100%)
+  Dryden u20 30 kt    300/300   -0.008          +0.016       +0.029       +0.035   300/300 (99–100%)
+
+  Theo độ mạnh gió đứng σ_w (gộp mọi nguồn gió): phân vị 95% của phần hụt
+    σ_w 0.0–0.3 m/s: n =   53, trung bình -0.014, 95% -0.009, 99% -0.003
+    σ_w 0.3–0.5 m/s: n =   68, trung bình -0.014, 95% -0.008, 99% -0.007
+    σ_w 0.5–0.7 m/s: n =  353, trung bình -0.014, 95% -0.006, 99% -0.000
+    σ_w 0.7–0.9 m/s: n =  377, trung bình -0.013, 95% -0.001, 99% +0.007
+    σ_w 0.9–1.2 m/s: n =  349, trung bình -0.012, 95% +0.004, 99% +0.014
+    σ_w 1.2–2.0 m/s: n =  300, trung bình -0.008, 95% +0.016, 99% +0.029

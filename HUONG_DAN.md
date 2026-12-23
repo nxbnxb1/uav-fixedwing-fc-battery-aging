@@ -66,7 +66,8 @@ Nghiên cứu thì phần lớn giả thuyết sẽ sai hoặc cho kết quả x
 2. **Chạy bằng GitHub Actions**, không chỉ chạy trên máy riêng, để ai cũng xem lại được kết quả và chạy lại được:
    - Tab **Actions → "Chạy thí nghiệm" → Run workflow**: điền nhánh, tên script, tham số. Kết quả (thư mục `ket_qua/`) được đính kèm vào lần chạy.
    - Workflow **"Kiểm tra mô hình"** tự chạy mỗi lần đẩy code. Nhánh phải qua kiểm tra này trước khi gộp vào `main`.
-3. **Chạy nhiều**: quét tham số, nhiều kịch bản, nhiều hạt giống ngẫu nhiên. Một lần chạy đẹp chưa nói lên điều gì.
+   - Đổi bất cứ thứ gì trong `uavsim/` thì phải chạy **"Tái lập toàn bộ kết quả"**: phần nào đỏ là số đã đổi, phải xem lại kết luận tương ứng trong `mo_hinh.md` §8 rồi mới gộp.
+3. **Chạy nhiều**: quét tham số, nhiều kịch bản, nhiều hạt giống ngẫu nhiên. Một lần chạy đẹp chưa nói lên điều gì. Luôn so với **cách đơn giản nhất** và với một mốc tốt nhất có thể; kết quả nằm ở mép của lưới quét thì chưa phải là tối ưu.
 4. **Giả thuyết sai hoặc kết quả xấu: không xoá, chuyển vào `_rac/`.**
    - Mỗi lần thử một thư mục: `_rac/<năm-tháng-ngày>_<tên-ngắn>/`, gồm script, kết quả, và file `GHI_CHU.md` vài dòng: giả thuyết gì, kết quả ra sao, vì sao cho là sai, link lần chạy Actions.
    - Lý do giữ lại: để người sau không thử lại đúng cái đã sai, và để khi viết bài có số liệu so sánh.

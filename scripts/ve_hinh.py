@@ -119,7 +119,7 @@ def hinh2():
         t = o["t"] / 60
         ax[k].plot(t, p.fc.eta_dc * o["P_fc"], color=mau, lw=0.5)
         ax[k].set(ylim=(0, 700), yticks=(0, 200, 400, 600))
-        ax[k].text(0.015, 0.09, f"({'abc'[k]}) {ten}", transform=ax[k].transAxes)
+        ax[k].text(0.05, 0.09, f"({'abc'[k]}) {ten}", transform=ax[k].transAxes)
         ax[3].plot(t, 100 * o["soc"], color=mau, ls=net, label=ten[0].upper() + ten[1:])
         print("   ", c, {q: round(float(r[q]), 2) for q in ("H2_g", "SOC_ha", "V_bat_min", "fc_dV_uV")})
     ha = float(h["t"][np.argmax(h["phase"] == "chuyen_ve")]) / 60
@@ -234,7 +234,7 @@ def hinh6():
             ax[k].plot(T[:n], y[:n], d, color=mau, ms=4)
         ax[k].set(xlim=(-11, 36), ylim=(0, 41), xticks=range(-10, 36, 10), yticks=range(0, 41, 10), xlabel="Nhiệt độ ngoài trời (°C)")
         ax[k].set_title(f"({'ab'[k]}) giữ ≥ {so(v0)} V/cell", fontsize=9, pad=4)
-    ax[0].text(34.5, 21.2, "ngoài vùng có số đo lão hoá", fontsize=7.5, ha="right")
+    ax[0].text(34.8, 21.0, "ngoài vùng có\nsố đo lão hoá", fontsize=7.5, ha="right", linespacing=1.1)
     for t in (-5, 5, 15):                                    # khoảng 10–90% khi hệ số điện trở chạy trong khoảng của chúng
         v = re.search(r"bay luôn\s+-?\d+ °C:\s+(\S+(?: 40)?) /\s+(\S+(?: 40)?) /\s+(\S+(?: 40)?) \|", doc(f"nc4_cat_ha_canh_2_{t}C.txt"))
         a, g, b = (40.0 if x.startswith("≥") else 0.0 if x == "không" else float(x) for x in v.groups())

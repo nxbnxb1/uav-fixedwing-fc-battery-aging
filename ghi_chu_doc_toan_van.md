@@ -433,7 +433,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **DN23:** pack 4S 10 Ah: R = 20,48 / 21,24 / 20,46 / 20,51 mΩ, trung bình 20,68 mΩ (Table 2).
 - **Sa25:** pack 6S 16 Ah. R_i dao động ≤ 9%. Khuyến nghị "Model 2.1": OCV(SOC) + R hằng số. Bài không cho số.
 - **Ho24:** pack 6S2P: R_s = 0,015 Ω (Table 6); R0 = 1,727·10⁻² Ω (Table 8); q_max = 1,5644·10⁵ C ≈ 43 Ah. Table 5 có lỗi nhãn.
-- **Ku18:** ngưỡng hạ cánh SOC 30%; khi lão hoá chỉ cập nhật q_max và R_s.
+- **Ku18** (đọc trọn 9 trang ngày 23/12/2026): UAV cánh bằng Edge 540 (tỉ lệ 33%, hai động cơ, pack LiPo), NASA. SOC 30% là mức lúc **bắt đầu** trình tự hạ cánh, chọn sao cho còn đủ ít nhất hai lần bay lại mà không quá dòng, quá nhiệt; dựa trên thử dưới đất và phán đoán của bộ phận an toàn bay (tr. 2). Yêu cầu: báo trước 2 phút, sai số SOC dưới 5% ở ít nhất 90% số lần thử, thử ít nhất 20 lần (tr. 7). Khi pin đổi theo tuổi chỉ cập nhật q_max và R_s (tr. 4). Bài hứa phân tích khoảng 10 chuyến bay nhưng phần kết quả (mục VII, VIII) để trống, nên không có số về độ chính xác. Hạn chế khi dùng: Edge 540 không hạ cánh thẳng đứng
 - **ZZL19:** R0 tăng khi nhiệt độ giảm; R0 phẳng khi SOC > 20%; OCV ít phụ thuộc nhiệt độ. Chỉ có hình.
 - **TD09:** V = E0 − R·i − K·Q/(Q − it)·(it + i*) + A·exp(−B·it); tham số rút từ 3 điểm trên datasheet (Eq. 6–8).
 - **Sm17:** Q = min(Q_Li, Q_neg, Q_pos), Eq. 1–18; cần hàm U₋(SOC). Văn bản trích xuất bị vỡ phương trình, khi dùng phải đối chiếu PDF.
@@ -659,7 +659,7 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Không cập nhật mức già, không có gió đo thật, một hồ sơ bay duy nhất cho cả huấn luyện và đánh giá (tác giả tự nêu).
 - Lưu ý: giới hạn pin ±1200 W trên pin 2,5 Ah là khoảng 20C; bài không bàn.
 
-### 28 [De26] Deng et al. 2026, *Green Energy and Intelligent Transportation* (bản trước khi in) — đọc trọn
+### 28 [De26] Deng et al. 2026, *Green Energy and Intelligent Transportation* (bản trước khi in) — đọc trọn; **cùng bài với số 5**, ghi chú ở đây đầy đủ hơn
 - UAV bốn cánh quạt, tải hành trình khoảng 8 kW (Sec. 4.1 ghi leo khoảng 10 kW, nhưng Fig. 4(d) chỉ lên khoảng 8 kW), đỉnh ngắn khoảng 12 kW chỉ có ở bản thử có nhiễu; FC 9 kW + pin 48 V 40 Ah + siêu tụ, chuyến 360 s. Tách tải thành ba dải tần (0,06 và 0,35 Hz): FC, pin, siêu tụ; SAC chỉnh ±10%.
 - "Suy giảm FC" là **chỉ số phạt** (đổi công suất và tải cao), tác giả nói rõ không phải mô hình lão hoá. Không có hao mòn pin, siêu tụ.
 - So với DP, ECMS, MPC, SAC. Tác giả nói kết quả gần DP, nhưng theo Fig. 8(b) (không nhiễu, đọc từ hình) H₂ khoảng 20,5 g so với khoảng 33 g của DP-Fine và 35,5 g của DP-Coarse, tức thấp hơn khoảng 40% (suy ra từ hình). Phần lớn hình có đơn vị vật lý (W, g) hoặc SOC, chỉ Fig. 13 chuẩn hoá; không có bảng số kết quả.
@@ -671,3 +671,29 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - **Có kịch bản "đổi tải + nguồn già"** (Table 3): tổng chi phí MPC 72,75, theo luật 100,55, DP bù bằng pin 43,43 USD (nhưng SOC cuối bằng 0). Bài không nêu mức già là bao nhiêu.
 - Chỗ không khớp trong bài: lời văn nói MPC giảm hơn một phần ba tổng chi phí so với kịch bản chỉ đổi tải, nhưng Table 3 cho thấy tăng từ 65,66 lên 72,75.
 - Không xét: còn bay được không, mức pin chừa lại, già khi cất kho, khi nào thay.
+
+## Nguồn thêm ngày 23/12/2026 (v1.0)
+
+### [Me25] Clark, Guldahl, Tolchard (SINTEF) 2025, dữ liệu "Melasta SLPBA842124HV (ICP42/127/10) Lithium-Polymer Battery", Zenodo, doi:10.5281/zenodo.15553919 (CC BY 4.0)
+- Bộ dữ liệu, không phải bài báo: một file parquet, một cell ICP4212710-1; đọc hết phần mô tả và toàn bộ số đo.
+- Cell LCO–graphite dạng túi, 3,8 V danh định, 6500 mAh; sạc tới 4,35 V (đọc từ dữ liệu). Xả ở năm mức dòng 0,65 / 6,5 / 13 / 33 / 59 A, buồng khoảng 26 °C.
+- **Dùng:** đường OCV (từ đường xả 0,1C) và điện trở 10 s theo dòng: 5,75 / 5,69 / 5,43 / 5,07 mΩ ở 1 / 2 / 5 / 9C (rút bằng `scripts/rut_dien_ap_pin.py lihv`).
+- **Hạn chế:** một cell, còn mới, một nhiệt độ. Ở 9C cell nóng từ 26 lên 53 °C nên điện trở đo ở dòng lớn đã gồm phần ấm lên.
+
+### [HP25] Khan et al. 2025, "High-power lithium-ion battery characterization dataset for stochastic battery modeling", *Scientific Data* 12:1506, [doi:10.1038/s41597-025-05725-y](https://doi.org/10.1038/s41597-025-05725-y) — đọc trọn (bản toàn văn trên PubMed Central)
+- Theo PubMed: 12 cell Molicel INR-21700-P42A (NMC, graphite–silic, 4,2 Ah), còn mới; xả hằng C/20–C/3, xung 12 s từ C/2 tới 8C ở nhiều mức sạc, EIS; 5, 25, 40 °C.
+- **Dùng làm bằng chứng cho dạng Butler–Volmer:** điện trở xung giảm khi dòng tăng và cao nhất ở 5 °C (Fig. 7). Không lấy số vì khác hoá học và khác kiểu cell.
+- Lưu ý của tác giả: khoảng 20% phép đo EIS ở "5 °C" thật ra ở 8–10 °C; điện trở xung tính từ hai mẫu cách nhau 0,01 s nên nhạy với thiết bị.
+
+### [Vic] Victron Energy, datasheet Orion XS 12/12-50A, XS 1400, XS 12/12-70A — đọc trọn
+- XS 1400: hệ 12 và 24 V, 1400 W liên tục tới 40 °C, hiệu suất tối đa 98,5%, 0,520 kg, IP65. Chỉ một chiều. Dùng làm mức khối lượng và đầu trên của hiệu suất DC/DC cho siêu tụ.
+
+### [Tu09] Tulpule, Marano, Rizzoni 2009, "Effects of Different PHEV Control Strategies on Vehicle Performance", *American Control Conference*, tr. 3950–3955, doi:10.1109/ACC.2009.5160595 — đọc trọn
+- Xe hybrid sạc ngoài, so hai cách: dùng hết pin trước rồi giữ mức (EV mode), và trải đều (blended). Cách trải đều cho SOC tham chiếu **giảm tuyến tính theo quãng đường** (Eq. 12), ECMS bám theo; chỉ cần biết trước độ dài chuyến.
+- Trải đều tiết kiệm nhiên liệu hơn; tác giả nói mức hơn này còn nhỏ vì đường SOC chưa tối ưu (tr. 3954), và chưa so với quy hoạch động.
+- **Dùng:** nguồn cho ý trải đều phần pin tới cuối chuyến. Đây là ý đã có, không phải đóng góp của đề tài.
+
+### [DS20] Doff-Sotta, Cannon, Bacic 2020, "Optimal energy management for hybrid electric aircraft", *IFAC-PapersOnLine* (doi:10.1016/j.ifacol.2020.12.1672; bản mở arXiv:2004.02582) — đọc trọn bản arXiv
+- Máy bay 100 chỗ lai tuabin khí + pin, điều khiển dự báo có dạng lồi, 1 giờ bay. Lời giải tối ưu giữ **công suất điện gần như không đổi suốt chuyến** vì khối lượng đổi ít (dưới 5%).
+- Tốn ít nhiên liệu hơn cách dùng hết pin trước **3,2%** (1799 so với 1858 kg).
+- **Dùng:** cho thấy trải đều pin gần tối ưu cũng đã biết ở máy bay hybrid. Bài không có fuel cell, không có lão hoá, bỏ qua gió.
