@@ -156,9 +156,10 @@ class AECMS(ChiaTai):
     duong_H2: tuple = None
     phat: float = 0.0
     gia_H2: float = 35.47e-3
-    s0: float = 0.055               # g H2 cho mỗi Wh pin (điểm đầu; hiệu suất FC khoảng 50% cho 0,06)
-    kp: float = 0.3                 # g/Wh cho mỗi đơn vị lệch SOC
+    s0: float = 0.07                # g H2 cho mỗi Wh pin: điểm đầu, đặt bằng độ dốc đường H2 ở công suất FC dự kiến
+    kp: float = 0.5                 # g/Wh cho mỗi đơn vị lệch SOC
     ki: float = 1.0                 # g/Wh/h
+    chan_troi: float = 300.0        # s: phạt đổi tải chia cho khoảng thời gian này, vì lợi H2 cộng theo từng giây còn hao mòn do đổi tải chỉ tính một lần
     name: str = "aecms"
 
     def reset(self):
@@ -176,7 +177,7 @@ class AECMS(ChiaTai):
         self._tich += e * dt / 3600
         s = max(self.s0 + self.kp * e + self.ki * self._tich, 0.0)
         P, h = self.duong_H2
-        J = self.gia_H2 * h * dt + self.gia_H2 * s * (P_load - eta_dc * P) * dt / 3600 + self.phat * np.abs(P - P_prev)
+        J = self.gia_H2 * h * dt + self.gia_H2 * s * (P_load - eta_dc * P) * dt / 3600 + self.phat * dt / self.chan_troi * np.abs(P - P_prev)
         return self._gioi_han(float(P[int(np.argmin(J))]), P_prev, dt, P_rated_total)
 
 

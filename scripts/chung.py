@@ -14,7 +14,7 @@ from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
 from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, du_tru  # noqa: E402
-from uavsim.fuelcell import FuelCellStack  # noqa: E402
+from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
 from uavsim.sim import dat_nhiem_vu  # noqa: E402
 
@@ -80,7 +80,8 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
     if ten == "ECMS":
         P, h2 = duong_H2(p, y)
-        return ems.AECMS(duong_H2=(P, h2), phat=usd_moi_W(p), gia_H2=GIA_H2, **k), bay
+        doc = float(np.interp((tb - Pp) / p.fc.eta_dc, P, np.gradient(h2, P))) * 3600 / p.fc.eta_dc      # g H2 mỗi Wh trên bus quanh điểm dự kiến
+        return ems.AECMS(duong_H2=(P, h2), phat=usd_moi_W(p), gia_H2=GIA_H2, s0=doc, **k), bay
     raise ValueError(ten)
 
 
@@ -114,7 +115,8 @@ class DP(ems.LoadFollowing):
         T = float(np.mean([isa(z, h["dT"])[0] for z in h["z_msl"][::600]])) - 273.15
         k = a.k_env * a.k_dung * (1 + a.k_T * max(T - 20.0, 0.0)) * GIA_FC / (1.2 * a.dV_EoL)
         r = self.Pg / (self.Pg[-1] if a.vung == "P_max" else f.n_stack * f.P_rated)
-        v = np.where(r < a.low_frac, a.v_low, np.where(r >= a.high_frac, a.v_high, a.v_mid))
+        cao = np.array([phan_tai_cao(a, x) for x in r])
+        v = np.where(r < a.low_frac, a.v_low, cao * a.v_high + (1 - cao) * a.v_mid)
         self.gio = h2 * GIA_H2 + v / 3600 * k                                               # USD mỗi giây khi FC ở mức này
         self.doi = usd_moi_W(p, T) * np.abs(self.Pg[:, None] - self.Pg[None, :])            # [trước, mới]
         b = BatteryPack(p, isa(0.0, h["dT"])[0])
@@ -172,8 +174,11 @@ def bay_dp(p, tt, h, san=0.35, **k):
 
 
 def quy_soc(p, r, san=0.35):
-    """USD cộng thêm để so ở cùng SOC lúc hạ cánh: mỗi Wh pin dùng quá mức chừa đổi thành H2 (0,075 g/Wh, độ dốc đường H2 ở tải hành trình)."""
-    return (san - r["SOC_ha"]) * p.bat.Q0 * 6 * 3.8 * 0.075 * GIA_H2
+    """USD cộng thêm cho cách dùng pin quá mức chừa chung: đổi phần dùng lố thành H2 (0,075 g/Wh, độ dốc đường H2 ở tải hành trình).
+
+    Còn dư pin thì không được cộng điểm: pin dư chỉ bớt được lần sạc dưới đất, phần đó đã tính trong điện và hao mòn pin.
+    """
+    return max(san - r["SOC_ha"], 0.0) * p.bat.Q0 * 6 * 3.8 * 0.075 * GIA_H2
 
 
 def chay_song_song(f, viec, chunk=2):

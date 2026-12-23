@@ -132,6 +132,7 @@ class FCAging:
     low_frac: float = 0.2       # 🟢 [Hu20] Table II
     high_frac: float = 0.8      # 🟢 [Hu20] Table II
     vung: str = "P_max"         # mốc của hai ngưỡng trên: "P_max" = công suất lớn nhất hiện tại của stack ([Hu20], v1.0); "P_dm" = 300 W cố định như trước
+    be_rong: float = 0.0        # 🔵 0–0,15: nửa bề rộng vùng chuyển dần từ tốc độ già "tải trung bình" sang "tải cao"; 0 = nhảy bậc như [Hu20]
     m_chg: float = 1.0          # 🔵 1–2: hại của một lần đổi tải ∝ (biên độ / P định mức)^m; [7], [8] chỉ thử biên độ đầy đủ
     v_ss_tho: float = 0.0       # µV mỗi lần tắt không kiểm soát, cộng thẳng, không nhân k_dung; 82–123 theo [Yo24] (V_SS_KHONG_KIEM_SOAT)
     k_env: float = 1.0          # 🔵 1,0–1,72, [8] §3.2, [7] Eq. 5

@@ -65,6 +65,11 @@ class FuelCellStack:
         return (1 + self.p.k_purge) * self.p.n_cell * I * G_PER_AS
 
 
+def phan_tai_cao(a, r):
+    """Phần thời gian tính theo tốc độ già "tải cao" khi công suất bằng r lần mốc: nhảy bậc ở high_frac, hoặc chuyển dần trong ± be_rong."""
+    return float(r >= a.high_frac) if a.be_rong <= 0 else min(max((r - a.high_frac + a.be_rong) / (2 * a.be_rong), 0.0), 1.0)
+
+
 class FCDegradation:
     """§6.1: ΔV_cell = k·(v_ss·N_ss + v_low·t_low + v_mid·t_mid + v_high·t_high + đổi tải) + v_ss_tho·N_ss, k = k_env·k_dung·f_T.
 
@@ -96,10 +101,10 @@ class FCDegradation:
         h = dt / 3600
         if r < self.a.low_frac:
             self.t_low += h
-        elif r >= self.a.high_frac:
-            self.t_high += h
         else:
-            self.t_mid += h
+            c = phan_tai_cao(self.a, r)
+            self.t_high += h * c
+            self.t_mid += h * (1 - c)
         self.sum_dP += abs(dP_stack)
         if self.a.m_chg != 1.0:
             if dP_stack * self._doan < 0:

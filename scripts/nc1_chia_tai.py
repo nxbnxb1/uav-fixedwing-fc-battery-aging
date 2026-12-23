@@ -2,7 +2,7 @@
 
 Phần (tham số dòng lệnh):
  1 = bảng chính: 3 mức già × 6 chuyến gió đo thật, quy luật hại do đổi tải danh nghĩa;
- 2 = như trên với quy luật hại do đổi tải khác: gần bằng 0 (theo kW), gấp đôi, theo bình phương biên độ;
+ 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại gấp đôi, hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
  3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
  4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ.
 Kết quả: ket_qua/nc1_chia_tai_<n>.txt
@@ -10,6 +10,7 @@ Kết quả: ket_qua/nc1_chia_tai_<n>.txt
 import sys
 import numpy as np
 from chung import (GIA_FC, TT, Ghi, Params, bay_dp, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
+from uavsim.params import FC_SETS
 
 GIO = (3, 4, 8, 11, 17, 23)                                        # hạt giống: 6 chuyến gió đo khác nhau
 CACH = ("A", "A60", "B", "E", "E*", "E*v", "HS", "NT", "ECMS", "DP")
@@ -46,13 +47,15 @@ def bang(ra, kq, khoa, cach=CACH, goc="DP"):
 def main():
     phan = sys.argv[1] if len(sys.argv) > 1 else "1"
     ra = Ghi(f"nc1_chia_tai_{phan}")
-    ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, quy về cùng SOC 0,35 lúc hạ cánh; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
+    ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
     ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay ở 120%.")
     if phan == "1":
         nhom = [("", (), 2.0, ())]
     elif phan == "2":
         nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), ("đổi tải hại gấp đôi", (("fca.v_chg", 0.837),), 2.0, ()),
-                ("hại theo bình phương biên độ (m = 2)", (("fca.m_chg", 2.0),), 2.0, ())]
+                ("hại theo bình phương biên độ (m = 2)", (("fca.m_chg", 2.0),), 2.0, ()),
+                ("tốc độ già chuyển dần từ tải trung bình sang tải cao (±0,1 quanh 0,8)", (("fca.be_rong", 0.1),), 2.0, ()),
+                ("phần khi chạy già nhanh hơn (k_dung 0,84)", tuple(FC_SETS["chay_gia_nhanh"].items()), 2.0, ())]
     elif phan == "3":
         nhom = [(f"giới hạn đổi công suất FC × {k:g}", (), 2.0, (("toc_do", k / 30),)) for k in (0.1, 0.3, 3.0, 10.0)] + [(f"hằng số lọc {t:.0f} s", (), 2.0, (("tau", t),)) for t in (10.0, 30.0, 120.0, 300.0, 600.0)]
     else:
