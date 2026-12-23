@@ -2,10 +2,11 @@
 
 Tiêu chí: điện áp pin ≥ 3,0 V/cell ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Bay êm, cách bay HS chừa 35%, FC đã già (x = 1,2).
 Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), đỡ phần dòng pin vượt giới hạn C đặt trước.
+Mọi dòng "siêu tụ" dùng giới hạn C TỐT NHẤT cho đúng điều kiện đó (dò trong LUOI_C), tức là cận trên của lợi ích, không phải một ngưỡng đặt tay.
 Phần:
  1 = điện áp thấp nhất lúc cất và lúc hạ cánh theo nhiệt độ ngoài trời × mức mất dung lượng, và mức mất lớn nhất còn cho phép với từng biện pháp;
  2 = khoảng bất định của mức mất cho phép khi các hệ số điện trở và OCV chạy trong khoảng của chúng (200 bộ ngẫu nhiên), và hệ số nào quyết định;
- 3 = giới hạn dòng đặt cho siêu tụ, khối lượng DC/DC và mức già của siêu tụ.
+ 3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ.
 Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
 import sys
@@ -16,6 +17,7 @@ from uavsim import with_supercap
 
 BP = ("bay luôn", "sấy tới 25 °C", "sấy + bọc cách nhiệt", "siêu tụ")
 KHONG = 40.0
+LUOI_C = (3.5, 3.75, 4.0, 4.25, 4.5, 5.0)
 
 
 def V(v):
@@ -38,7 +40,11 @@ def V(v):
 def cho_phep(v):
     """% dung lượng mất lớn nhất mà điện áp vẫn ≥ V0 ở mọi pha; −1 nếu pin mới cũng không đạt; 40 nghĩa là ≥ 40."""
     kw, T, bp, V0, sc = v
-    ok = lambda s: min(V((kw, T, s, bp, 2.0, sc))[:2]) >= V0
+    if bp == "siêu tụ":
+        m, soa, n = sc or (0.52, 1.0, 2)
+        ok = lambda s: any(min(V((kw, T, s, bp, 2.0, (C, m, soa, n)))[:2]) >= V0 for C in LUOI_C)
+    else:
+        ok = lambda s: min(V((kw, T, s, bp, 2.0, None))[:2]) >= V0
     if not ok(0.0):
         return -1.0
     a, b = 0.0, KHONG
@@ -60,8 +66,13 @@ def main():
     TT = (-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 25.0, 35.0)
     if phan == "1":
         S = (0.0, 10.0, 20.0, 30.0)
-        viec = [((), T, s, b, 2.0, None) for b in BP for s in S for T in TT]
+        viec = [((), T, s, b, 2.0, None) for b in BP[:3] for s in S for T in TT]
         kq = dict(zip(viec, chay_song_song(V, viec, 4)))
+        vs = [((), T, s, BP[3], 2.0, (C, 0.52, 1.0, 2)) for s in S for T in TT for C in LUOI_C]
+        ks = dict(zip(vs, chay_song_song(V, vs, 6)))
+        for s in S:
+            for T in TT:
+                kq[((), T, s, BP[3], 2.0, None)] = max((ks[((), T, s, BP[3], 2.0, (C, 0.52, 1.0, 2))] for C in LUOI_C), key=lambda x: min(x[:2]))
         ra("V/cell thấp nhất lúc cất cánh / lúc hạ cánh, chuyến 2 giờ. Cột: nhiệt độ ngoài trời " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
         for b in BP:
             ra(f" {b}")
@@ -80,7 +91,9 @@ def main():
         X = qmc.scale(qmc.LatinHypercube(len(K), seed=1).random(N), *zip(*K.values()))
         ra(f"{N} bộ hệ số (siêu khối Latin): " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in K.items()))
         ra("% dung lượng mất lớn nhất còn giữ ≥ 3,0 V/cell: phân vị 10 / 50 / 90%, và tỉ lệ bộ hệ số mà pin mới cũng không đạt")
-        Ts = (-5.0, 5.0, 15.0)
+        Ts = tuple(float(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 else (-5.0, 5.0, 15.0)
+        if len(sys.argv) > 3:
+            ra.ten += f"_{Ts[0]:.0f}C"
         viec = [(tuple(zip(K, map(float, x))), T, b, 3.0, None) for x in X for T in Ts for b in ("bay luôn", "sấy tới 25 °C", "siêu tụ")]
         kq = dict(zip(viec, chay_song_song(cho_phep, viec, 3)))
         for b in ("bay luôn", "sấy tới 25 °C", "siêu tụ"):
@@ -90,13 +103,13 @@ def main():
                 q = np.quantile(z, (0.1, 0.5, 0.9))
                 ra(f"   {b:16s} {T:4.0f} °C: {so(q[0]):>6s} / {so(q[1]):>6s} / {so(q[2]):>6s} | pin mới không đạt {100 * (z < 0).mean():3.0f}% | quyết định nhất: " + ", ".join(f"{k} ({r:+.2f})" for _, r, k in rk[:3]))
     else:
-        ra("Siêu tụ 10S: % dung lượng pin mất lớn nhất còn giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT[:6]) + " °C")
+        ra("Siêu tụ 10S, giới hạn dòng tốt nhất cho từng ô (dò " + ", ".join(f"{c:g}" for c in LUOI_C) + "C): % dung lượng pin mất lớn nhất còn giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT[:6]) + " °C")
         ra("   bay luôn, không siêu tụ                         " + "  ".join(f"{so(x):>6s}" for x in chay_song_song(cho_phep, [((), T, "bay luôn", 3.0, None) for T in TT[:6]])))
-        cau = [(C, m, soa, n) for n in (1, 2, 3) for C in (2.5, 2.75, 3.0, 3.25, 3.5) for m, soa in ((0.0, 0.0), (0.52, 1.0))]
+        cau = [(m, soa, n) for n in (1, 2, 3, 4) for m, soa in ((0.0, 0.0), (0.52, 0.0), (0.52, 1.0))]
         viec = [((), T, "siêu tụ", 3.0, c) for c in cau for T in TT[:6]]
-        kq = dict(zip(viec, chay_song_song(cho_phep, viec, 3)))
+        kq = dict(zip(viec, chay_song_song(cho_phep, viec, 1)))
         for c in cau:
-            ra(f"   {c[3]}P, đỡ phần trên {c[0]:.2f}C, DC/DC {c[1]:.2f} kg, {'mới' if c[2] == 0 else 'già hết mức'}: ".ljust(52) + "  ".join(f"{so(kq[((), T, 'siêu tụ', 3.0, c)]):>6s}" for T in TT[:6]))
+            ra(f"   {c[2]}P, DC/DC {c[0]:.2f} kg, {'mới' if c[1] == 0 else 'già hết mức'}: ".ljust(52) + "  ".join(f"{so(kq[((), T, 'siêu tụ', 3.0, c)]):>6s}" for T in TT[:6]))
     ra.luu()
 
 
