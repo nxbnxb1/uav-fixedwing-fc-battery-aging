@@ -112,7 +112,7 @@ def hinh2():
     from chung import TT, Params, dieu_khien, he, ho_so, run_mission
     p = Params()
     h, ke, y = ho_so(p, 3, 2.0), ho_so(p, None, 2.0), he(p, "già")
-    CB = [("A", "bám tải", DEN, "-"), ("E", "pin gánh 220 W, lọc 60 s", DO, (0, (5, 1.5))), ("HS", "công suất không đổi, chỉnh lại mỗi 10 phút", XANH, "-")]
+    CB = [("A", "bám tải", DEN, "-"), ("E", "pin gánh 220 W, lọc 60 s", DO, (0, (5, 1.5))), ("HS", "công suất không đổi, chỉnh lại mỗi 30 phút", XANH, "-")]
     fig, ax = plt.subplots(4, 1, figsize=(5.6, 5.8), sharex=True, gridspec_kw={"height_ratios": [1, 1, 1, 1.9], "hspace": 0.09})
     for k, (c, ten, mau, net) in enumerate(CB):
         o, r = run_mission(he(p, "già"), h, dieu_khien(c, p, ke, y)[0])
@@ -141,7 +141,7 @@ def hinh3():
         elif m := re.match(r"\s+(\S+)\s+.*?([\d.]+) USD \(\s*([+-]\d+)%\).*đạt (\d+)/(\d+)", l):
             kq[ca][m[1]] = (float(m[3]), m[4] == m[5])
     CB = [("A", "A: bám tải"), ("A60", "A60: bám tải, lọc 60 s"), ("B", "B: pin gánh 220 W"), ("E", "E: pin gánh 220 W, lọc 60 s"),
-          ("E*v", "E*v: như E, tính theo chuyến"), ("ECMS", "ECMS thích nghi"), ("HS", "HS: công suất không đổi")]
+          ("E*v", "E*v: như E, tính lại khi bay"), ("ECMS", "ECMS thích nghi"), ("HS", "HS: công suất không đổi")]
     fig, ax = plt.subplots(figsize=(5.6, 2.9))
     for j, (ten, mau, d) in enumerate(GIA):
         for i, (c, _) in enumerate(CB):
@@ -177,15 +177,17 @@ def hinh4():
             V, y, dat = zip(*[q for q in kq[(ten, c)] if q[0] <= 22])
             ax[0].plot(V, y, color=mau, ls=net, lw=1.0)
             ax[0].plot(V, y, d, color=mau, mfc=mau if day else "white", ms=4, mew=0.8)
+            ax[0].plot([v for v, t in zip(V, dat) if not t], [z for z, t in zip(y, dat) if not t], "x", color=DO, ms=6.5, mew=1.2, zorder=5)
             ax[1].plot((18, 19, 20, 21), dai[(ten, c)], color=mau, ls=net, lw=1.0)
             ax[1].plot((18, 19, 20, 21), dai[(ten, c)], d, color=mau, mfc=mau if day else "white", ms=4, mew=0.8)
         ax[0].plot([], [], d, color=mau, ms=4, label=f"Nguồn {ten}")
     ax[0].plot([], [], color="black", lw=1.0, label="HS (đặc)"); ax[0].plot([], [], color="black", lw=1.0, ls=(0, (4, 2)), label="Bám tải (rỗng)")
+    ax[0].plot([], [], "x", color=DO, ms=6, mew=1.2, ls="", label="Có chuyến hết H₂")
     ax[0].set(xlabel="Tốc độ bay (m/s)", ylabel="Chi phí chuyến 2 giờ (USD)", xlim=(16.6, 22.4), ylim=(2, 7), xticks=range(17, 23), yticks=range(2, 8))
     ax[1].set(xlabel="Tốc độ bay (m/s)", ylabel="Hành trình dài nhất (giờ)", xlim=(17.7, 21.3), ylim=(1.8, 3.8), xticks=(18, 19, 20, 21), yticks=(2.0, 2.5, 3.0, 3.5))
     ax[1].set_yticklabels(["2,0", "2,5", "3,0", "3,5"])
     ax[0].set_title("(a)", fontsize=9, pad=4); ax[1].set_title("(b)", fontsize=9, pad=4)
-    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.1), handletextpad=0.4, columnspacing=1.2, fontsize=7.5)
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.1), handletextpad=0.4, columnspacing=1.2, fontsize=7.5)
     luu(fig, "hinh_4_toc_do_bay.png")
 
 
@@ -193,7 +195,7 @@ def hinh5():
     CB = [("không đo, coi như mới", "Không đo, coi như còn mới"), ("chỉ đo FC", "Chỉ đo fuel cell"), ("không đo, coi như già nhất", "Không đo, coi như già nhất"),
           ("Hall, không chỉnh 0", "Đo cả hai, Hall không chỉnh 0"), ("Hall, chỉnh 0 trước bay", "Đo cả hai, Hall có chỉnh 0"), ("chỉ đo pin", "Chỉ đo pin (shunt)"),
           ("đo cả hai (shunt)", "Đo cả hai (shunt)"), ("biết đúng", "Biết đúng mức già")]
-    fig, tat = plt.subplots(2, 2, figsize=(6.8, 4.9), sharey="row", gridspec_kw={"wspace": 0.12, "hspace": 0.42, "height_ratios": [8, 4.4]})
+    fig, tat = plt.subplots(2, 2, figsize=(6.8, 5.2), sharey="row", gridspec_kw={"wspace": 0.12, "hspace": 0.42, "height_ratios": [8, 5.3]})
     ax = tat[0]
 
     def thanh(a, i, cho, dat):
@@ -213,23 +215,21 @@ def hinh5():
         ax[k].set_title(f"({'ab'[k]}) hành trình {so(gio)} giờ, 15 °C", fontsize=9, pad=4)
         ax[k].tick_params(axis="y", length=0)
     ax[0].set_yticks(range(len(CB)), [t for _, t in CB])
-    CD = [("bỏ qua, coi pin như mới", "Bỏ qua điện trở"), ("suy từ dung lượng, 23% mỗi 1%", "Suy từ dung lượng, luật xấu nhất"), ("suy từ dung lượng, 7,9% mỗi 1%", "Suy từ dung lượng, luật danh nghĩa"), ("đo điện trở (±10%)", "Đo điện trở (±10%)")]
-    O, T = {}, None
-    for l in doc("nc3_chua_pin_5.txt").split("\n"):
-        if m := re.match(r"(-?\d+) °C: pin đạt", l):
-            T = int(m[1])
-        elif m := re.match(r"\s+(.+?)\s+\|\s+(\d+)/300 \|\s+(\d+)/(\d+) =", l):
-            O[(T, m[1].strip())] = (int(m[2]), int(m[3]))
+    CD = [((0, 3.10), "Không đo điện trở pin"), ((1, 3.03), "Đo ở 25 °C, ngưỡng 3,03 V"), ((1, 3.10), "Đo ở 25 °C, ngưỡng 3,10 V"),
+          ((1, 3.20), "Đo ở 25 °C, ngưỡng 3,20 V"), ((2, 3.10), "Kiểm lại lúc cất cánh, 3,10 V")]
     for k, T in enumerate((5, -5)):
-        a = tat[1][k]
+        a, O = tat[1][k], {}
+        for l in doc(f"nc3_chua_pin_6_{T}C.txt").split("\n"):
+            if m := re.match(r"\s+cách (\d), ([\d.]+)\s+\|\s+(\d+)/300 \|\s+(\d+)/300\s+\| (\d+)/(\d+) =", l):
+                O[(int(m[1]), float(m[2]))] = (int(m[4]), int(m[5]))
         for i, (c, _) in enumerate(CD):
-            thanh(a, i, *O[(T, c)])
+            thanh(a, i, *O[c])
         a.set(xlim=(0, 100), ylim=(-0.6, len(CD) - 0.4), xticks=range(0, 101, 25), xlabel="Phần trong 300 chuyến (%)")
         a.set_title(f"({'cd'[k]}) điện trở pin, 2 giờ, {T} °C".replace("-", "−"), fontsize=9, pad=4)
         a.tick_params(axis="y", length=0)
     tat[1][0].set_yticks(range(len(CD)), [t for _, t in CD])
     from matplotlib.patches import Patch
-    fig.legend(handles=[Patch(fc=XANH, ec="black", lw=0.5, label="Đạt"), Patch(fc="#d9d9d9", ec="black", lw=0.5, label="Từ chối bay"),
+    fig.legend(handles=[Patch(fc=XANH, ec="black", lw=0.5, label="Đạt"), Patch(fc="#d9d9d9", ec="black", lw=0.5, label="Không bay, hoặc quay xuống ngay"),
                         Patch(fc="#e3c4b8", ec="black", lw=0.5, hatch="/////", label="Bay nhưng không đạt")], loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.05), fontsize=7.5)
     luu(fig, "hinh_5_can_do_gi.png")
 
@@ -247,7 +247,7 @@ def hinh6():
             RM[(V0, m[1])] = [doi(x) for x in re.findall(r"≥ \d+|không|\d+", m[2])]
         elif khoi == "Q" and (m := re.match(r"\s+(bay luôn|sấy tới 25 °C|sấy \+ bọc cách nhiệt|siêu tụ)\s+([\d.]+)% mỗi 1% .*?((?:> 40|không|\d+)(?:\s+(?:> 40|không|\d+)){7})$", l)):
             QD[(V0, m[1], float(m[2]))] = [doi(x) for x in re.findall(r"> 40|không|\d+", m[3])]
-    assert len(RM) == 8 and len(QD) == 32 and all(len(v) == 8 for v in (*RM.values(), *QD.values())), (len(RM), len(QD))
+    assert len(RM) == 12 and len(QD) == 48 and all(len(v) == 8 for v in (*RM.values(), *QD.values())), (len(RM), len(QD))
     m = re.search(r"bay luôn\s+h =  8 W/m²K, ΔT = 10 °C .*?:\s+(.*)$", doc("nc4_cat_ha_canh_4.txt"), re.M)
     RM[(3.0, "giữ ấm")] = [doi(x) for x in m[1].split()]
     CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("giữ ấm", "Giữ ấm bằng khí thải fuel cell", "#6f9bc4", "-", "^"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("bay luôn", "Bay luôn", DEN, "-", "o")]
@@ -269,7 +269,7 @@ def hinh6():
     a.set_title("(a) giữ ≥ 3,0 V/cell", fontsize=9, pad=4)
     b = ax[1]
     b.axhspan(20, 45, color="#efefef", lw=0)
-    for g, ten, mau, d, cho in ((3.3, "3,3%", "#7a9fc2", "^", (0.2, 36.0, "right")), (7.9, "7,9%\n(danh nghĩa)", XANH, "D", (15.4, 35.0, "right")), (13.0, "13%", "#c98a76", "s", (29.2, 34.5, "right")), (23.0, "23%", DO, "o", (28.5, 19.6, "right"))):
+    for g, ten, mau, d, cho in ((3.3, "3,3%", "#7a9fc2", "^", (0.2, 36.0, "right")), (9.2, "9,2%\n(danh nghĩa)", XANH, "D", (15.4, 35.0, "right")), (13.0, "13%", "#c98a76", "s", (29.2, 34.5, "right")), (23.0, "23%", DO, "o", (28.5, 19.6, "right"))):
         y = QD[(3.0, "bay luôn", g)]
         n = next((i for i, z in enumerate(y) if z >= 45), len(y))
         b.plot(T[:n + 1], y[:n + 1], color=mau, lw=1.1)

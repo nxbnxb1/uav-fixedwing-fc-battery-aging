@@ -2,7 +2,7 @@
 
 Trước v1.0 dùng ngưỡng cố định và luật "thay pin trước", nên ngưỡng tìm được chỉ là mép của lưới quét. Ở đây giải bằng quy hoạch động:
  - trạng thái: mức già FC x (theo 59,5 mV ở tải trung bình) và tuổi pin (ngày đã lắp); mỗi kỳ 10 ngày;
- - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; không được bay ở trạng thái mà nhiệm vụ không đạt (mô phỏng trong gió đo thật, chừa thêm biên);
+ - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; không được bay ở trạng thái mà nhiệm vụ không đạt, hoặc điện áp pin thấp nhất dưới ngưỡng cho bay V_CHO_BAY = 3,10 V/cell (mô phỏng trong gió đo thật, chừa thêm biên);
  - chi phí: H2, điện, tiền linh kiện, tiền công mỗi lần thay; chiết khấu 5% mỗi năm; giải lặp giá trị rồi chạy lại từ lúc mới. Báo cáo chi phí quy đều hằng năm
    (tổng đã chiết khấu của 150 năm, gồm cả bộ đầu tiên, nhân hệ số quy đều), cùng thước đo với hàm mục tiêu; tuổi thọ là khoảng cách trung bình giữa hai lần thay.
  - fuel cell già theo giờ chạy, đổi tải (bảng mô phỏng) và theo ngày cất kho; pin già theo mô hình LCO với đúng độ sâu xả, số Ah và mức sạc khi cất của cách bay đó.
@@ -16,7 +16,7 @@ Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 import sys
 from dataclasses import dataclass
 import numpy as np
-from chung import GIA_FC, GIA_H2, GIA_PIN, Ghi, P_max_fc, Params, R_pack, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, r_Q, run_mission
+from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, Ghi, P_max_fc, Params, R_pack, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, r_Q, run_mission
 from uavsim.battery import LCODegradation
 from uavsim.chi_phi import GIA_DIEN, GIA_SC
 from uavsim.fuelcell import FuelCellStack
@@ -58,6 +58,8 @@ def nut(v):
     e, cho = dieu_khien(cb.cach, p, ke, y, bien=cb.bien)
     r = run_mission(y, h, e, record=False)[1]
     loi = dat_nhiem_vu(p, r)
+    if "V" not in loi and r["V_bat_min"] / p.bat.n_series < V_CHO_BAY:
+        loi = loi + ["V < 3,1"]
     if cb.hong_stack and g == GIO[0]:
         h1 = dict(h, su_co=(float(h["t"][h["phase"] == "hanh_trinh"][0]) + 3600.0, 2))
         q = run_mission(he(p, (x, w, s)), h1, dieu_khien(cb.cach, p, ke, y, bien=cb.bien)[0], record=False)[1]
@@ -186,7 +188,7 @@ def main():
     phan = sys.argv[1] if len(sys.argv) > 1 else "1"
     ra = Ghi(f"nc5_thay_linh_kien_{phan}")
     g0 = Gia()
-    ra(f"FC {g0.FC:.0f} USD (3 stack), pin {g0.PIN:.0f} USD, H2 {1e3 * g0.H2:.1f} USD/kg, {g0.cong:.0f} USD mỗi lần dừng thay, chiết khấu {100 * g0.lai:.0f}%/năm; nhiệm vụ 2 giờ; bay ở 15 °C, cất ở 25 °C trừ khi ghi khác. Tính cả bộ đầu tiên.")
+    ra(f"FC {g0.FC:.0f} USD (3 stack), pin {g0.PIN:.0f} USD, H2 {1e3 * g0.H2:.1f} USD/kg, {g0.cong:.0f} USD mỗi lần dừng thay, chiết khấu {100 * g0.lai:.0f}%/năm; nhiệm vụ 2 giờ, pin phải giữ từ {V_CHO_BAY:.2f} V/cell; bay ở 15 °C, cất ở 25 °C trừ khi ghi khác. Tính cả bộ đầu tiên.")
     TS = ((1.0, "1 chuyến/ngày"), (0.25, "4 chuyến/ngày"), (7.0, "1 chuyến/tuần"))
     if phan == "1":
         for ngay, tn in TS:

@@ -113,6 +113,15 @@ def R_tu_cat_canh(ke, Q, P_max, V, deu):
     return 0.5 * (a + b)
 
 
+def kiem_lai(i, y, ke, h, b, e, r, ng):
+    """Sau khi cất cánh: suy điện trở từ điện áp thấp nhất vừa đo, tính lại điện áp hạ cánh. Trả (V hạ dự kiến khi FC phát hết sức, kết quả chuyến bay: FC phát hết sức lúc hạ nếu giữ đều thì dưới ngưỡng)."""
+    Rc = R_tu_cat_canh(ke, b[0], b[1], r["V_cat_min"] / 6 + np.random.default_rng(13000 + i).uniform(-1, 1) * SAI_V, e.deu_ca_vtol)
+    if e.deu_ca_vtol and V_du_kien(P, ke, b[0], Rc, b[1], deu_ca_vtol=True)[1] < ng:
+        e.het_suc_ha = True
+        r = run_mission(y, h, e, record=False)[1]
+    return V_du_kien(P, ke, b[0], Rc, b[1])[1], r
+
+
 def mot6(v):
     """Một chuyến mà pin thật có dạng sụt áp riêng. Trả (lỗi, có cho cất cánh không, có bay tiếp không, V cất thật, V hạ thật, V hạ dự kiến, V hạ nếu quay xuống ngay)."""
     i, T_kk, cach, ng = v
@@ -128,12 +137,8 @@ def mot6(v):
     r = run_mission(y, h, e, record=False)[1]
     tiep, V_ngay = cat, np.nan
     if cach == 2:
-        Rc = R_tu_cat_canh(ke, b[0], b[1], r["V_cat_min"] / 6 + np.random.default_rng(13000 + i).uniform(-1, 1) * SAI_V, e.deu_ca_vtol)
-        Vh = V_du_kien(P, ke, b[0], Rc, b[1])[1]                 # FC phát hết sức lúc hạ
+        Vh, r = kiem_lai(i, y, ke, h, b, e, r, ng)
         tiep = cat and Vh >= ng
-        if e.deu_ca_vtol and V_du_kien(P, ke, b[0], Rc, b[1], deu_ca_vtol=True)[1] < ng:
-            e.het_suc_ha = True
-            r = run_mission(y, h, e, record=False)[1]
         if cat and not tiep:                                     # quay xuống ngay: hành trình 72 s, FC phát hết sức
             n = ho_so(P, None, 0.02, T_kk - 15.0)
             V_ngay = run_mission(y, n, dieu_khien("HS", P, n, y, biet=b, lech=lech, deu_ca_vtol=False)[0], record=False)[1]["V_ha_min"] / 6
@@ -163,7 +168,7 @@ def phan6(ra, N):
            f" | {N - len(t)}, {sum(not x[0] for x in q if not x[2])} | " + " / ".join(f"{np.quantile(d, z):+.3f}" for z in (.01, .05, .5, .95)) + them)
 
 
-DO7 = {"đo cả ba": (1, 1, 1), "bỏ dung lượng pin": (0, 1, 1), "bỏ điện trở pin": (1, 0, 1), "bỏ công suất fuel cell": (1, 1, 0), "không đo gì": (0, 0, 0)}
+DO7 = {"đo cả ba, kiểm lại lúc cất cánh": (1, 1, 1), "đo cả ba": (1, 1, 1), "bỏ dung lượng pin": (0, 1, 1), "bỏ điện trở pin": (1, 0, 1), "bỏ công suất fuel cell": (1, 1, 0), "không đo gì": (0, 0, 0)}
 
 
 def mot7(v):
@@ -177,9 +182,11 @@ def mot7(v):
         Q, sQ, lI = P.bat.Q0, sQ * P.bat.Q0 / Q, lI * Q / P.bat.Q0
     b = (Q, Pm if dP else P_max_fc(P, 0.0, 0.0), Rd if dR else P.bat.R0)
     e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=(sQ, lI))
-    cho = bool(cho and du_H2(ke, b) and min(V_du_kien(P, ke, b[0], b[2], b[1])) >= V_DU)
+    Vc, Vh = V_du_kien(P, ke, b[0], b[2], b[1])
     r = run_mission(y, h, e, record=False)[1]
-    return tuple(dat_nhiem_vu(P, r)), cho
+    if "kiểm lại" in k:                                          # trước chuyến chỉ xét lúc cất; lúc hạ thì tính lại sau khi cất cánh, không đủ thì quay xuống ngay
+        Vh, r = kiem_lai(i, y, ke, h, b, e, r, V_DU)
+    return tuple(dat_nhiem_vu(P, r)), bool(cho and du_H2(ke, b) and min(Vc, Vh) >= V_DU)
 
 
 def phan7(ra, N):
@@ -187,12 +194,12 @@ def phan7(ra, N):
     viec = [(i, T, gio, k) for i in range(N) for k in DO7]
     kq = dict(zip(viec, chay_song_song(mot7, viec, 5)))
     ra(f"{T:.0f} °C, chuyến {gio:g} giờ, gió đo thật, ngưỡng {V_DU:.2f} V/cell; mỗi pin một luật tăng điện trở và một dạng sụt áp riêng. Phép đo nào bị bỏ thì coi linh kiện đó còn mới.")
-    ra(f"  phép đo                  | cho bay | trong đó ĐẠT               hỏng vì (một chuyến có thể hỏng nhiều kiểu) | không cho bay, trong đó thật ra bay được")
+    ra(f"  phép đo                         | bay hết | trong đó ĐẠT               hỏng vì (một chuyến có thể hỏng nhiều kiểu) | không bay hoặc quay xuống ngay, trong đó thật ra bay được")
     for k in DO7:
         q = [kq[(i, T, gio, k)] for i in range(N)]
         c = [x for x in q if x[1]]
         dat = sum(not x[0] for x in c); lo, hi = khoang(dat, max(len(c), 1)); loi = [z for x in c for z in x[0]]
-        ra(f"  {k:24s} | {len(c):4d}/{N} | {dat}/{len(c)} = {100 * dat / max(len(c), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {' '.join(f'{z} {loi.count(z)}' for z in sorted(set(loi))):24s} | {N - len(c)}, {sum(not x[0] for x in q if not x[1])}")
+        ra(f"  {k:31s} | {len(c):4d}/{N} | {dat}/{len(c)} = {100 * dat / max(len(c), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {' '.join(f'{z} {loi.count(z)}' for z in sorted(set(loi))):24s} | {N - len(c)}, {sum(not x[0] for x in q if not x[1])}")
 
 
 def phan5(ra, N):

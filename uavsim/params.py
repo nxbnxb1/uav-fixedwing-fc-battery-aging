@@ -169,7 +169,7 @@ class BatAging:
     q_knee: float = 10.0        # %, 🔵 8–20: mức mất dung lượng bắt đầu sụt nhanh; [DOE], [Tor]
     m_knee: float = 8.0         # 🔵 4–17: sau điểm gãy nhanh gấp mấy lần; [DOE]
     r_Q: tuple = (1.1, 3.3, 5.2, 7.0)            # % tăng điện trở cho mỗi 1% mất dung lượng ở T_cyc; 🟡 khớp [DOE], cận dưới
-    # 🔵 1–7: nhân r_Q, áp cho phần cell. 1 = [DOE] (3,3 ở 25 °C, đo sau 120 s, cận dưới); 2,8 = cell LiPo LCO 22 Ah [Tor] (trung vị 9,2; tứ phân vị 7,2–17; khop_lao_hoa_pin.txt mục E), danh nghĩa vì cùng loại và cùng cỡ pin;
+    # 🔵 1–7: nhân r_Q, áp cho phần cell. 1 = [DOE] (3,3 ở 25 °C, đo sau 120 s, cận dưới); 2,8 = cell LiPo LCO 22 Ah [Tor] (trung vị 9,2; tứ phân vị 7,8–11,5; khop_lao_hoa_pin.txt mục E), danh nghĩa vì cùng loại và cùng cỡ pin;
     # 4 và 7 = cell NMC 40 Ah đã già của [Wg13] (13 và 23)
     he_so_r: float = 2.8
     gay_o: str = "tong"         # điểm gãy áp cho "tong" (cất + sạc xả) hoặc "chu_ky" (chỉ phần sạc xả); số đo chỉ có điểm gãy khi sạc xả

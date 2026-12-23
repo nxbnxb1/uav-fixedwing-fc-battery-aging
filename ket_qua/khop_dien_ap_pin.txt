@@ -34,15 +34,17 @@ C. CELL LiHV CÙNG LOẠI VỚI PIN MÁY BAY: Melasta SLPBA842124HV, LCO/graphit
    Butler–Volmer n = 3  , trừ phần cell tự ấm lên: R_s 2.71 mΩ, R_ct 3.03 mΩ, tỉ phần chuyển điện tích 0.53, lệch lớn nhất 0.03 mΩ
    Butler–Volmer n = 4.5, trừ phần cell tự ấm lên: R_s 2.19 mΩ, R_ct 3.54 mΩ, tỉ phần chuyển điện tích 0.62, lệch lớn nhất 0.04 mΩ
    Butler–Volmer n = 6  , trừ phần cell tự ấm lên: R_s 1.81 mΩ, R_ct 3.92 mΩ, tỉ phần chuyển điện tích 0.68, lệch lớn nhất 0.05 mΩ
-   xả liên tục 1C, SOC 30–40%, cell khoảng 28–30 °C: 7.60 mΩ, tức 9.3 mΩ cho sáu cell 32 Ah
-   xả liên tục 2C, SOC 30–40%, cell khoảng 30–33 °C: 6.40 mΩ, tức 7.8 mΩ cho sáu cell 32 Ah
+   xả liên tục 1C, SOC 30–40%, cell khoảng 28–30 °C: 7.60 mΩ, tức 9.3 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: 10.7 mΩ
+   xả liên tục 2C, SOC 30–40%, cell khoảng 30–33 °C: 6.40 mΩ, tức 7.8 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: 10.1 mΩ
 
 D. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)
    DCR của bài kéo điện áp về đầu xung nên không gồm khuếch tán. R_ct và E_ct khớp lại cho từng cell; n danh nghĩa của mô hình chọn một phần theo chính bài này.
    năng lượng kích hoạt, −10…25 °C, R_s (r0, 50% SOC) : A 5, B 9, C 15 kJ/mol
    năng lượng kích hoạt, −10…25 °C, R_ct (70% SOC)    : A 68, B 60, C 56 kJ/mol
    năng lượng kích hoạt, −10…25 °C, R_ct (10% SOC)    : A 66, B 63, C 61 kJ/mol
-   điện trở dòng nhỏ so với 25 °C, cell A, −10 / 0 / 10 °C: đo 13.0 / 4.8 / 2.1; R(T) của mô hình với E_s, E_ct đo trên cell LiPo khác ([Tr14]): 11.7 / 4.4 / 2.1
+   điện trở dòng nhỏ so với 25 °C, cell A, −10 / 0 / 10 °C: đo 13.0 / 4.8 / 2.1; R(T) của mô hình (E_s 9.7, E_ct 65.5 kJ/mol của [Tr14], tỉ phần 0.32 của cell này): 11.8 / 4.5 / 2.1
+   điện trở dòng nhỏ so với 25 °C, cell B, −10 / 0 / 10 °C: đo 8.9 / 3.7 / 1.9; R(T) của mô hình (E_s 9.7, E_ct 65.5 kJ/mol của [Tr14], tỉ phần 0.31 của cell này): 11.5 / 4.4 / 2.1
+   điện trở dòng nhỏ so với 25 °C, cell C, −10 / 0 / 10 °C: đo 12.0 / 5.1 / 2.4; R(T) của mô hình (E_s 9.7, E_ct 65.5 kJ/mol của [Tr14], tỉ phần 0.54 của cell này): 18.8 / 6.7 / 2.7
    cell A (mới), 50% SOC, 0 / 10 / 25 °C, xả 0,25–4,25C, 30 điểm; R_s lấy từ EIS, khớp R_ct ở 25 °C và E_ct:
       n = 1           : lệch RMS 24.8%, ở dòng lớn nhất lúc 0 °C  -46% | R_ct 0.46 mΩ, E_ct 89 kJ/mol, tỉ phần chuyển điện tích 0.42
       n = 2           : lệch RMS 13.5%, ở dòng lớn nhất lúc 0 °C  -29% | R_ct 0.47 mΩ, E_ct 78 kJ/mol, tỉ phần chuyển điện tích 0.42
@@ -73,9 +75,9 @@ D. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B c
    điện trở tăng theo tuổi, 25 °C, cho mỗi 1% dung lượng mất (so với cell A; bài không cho điện trở lúc mới của B và C, nên gồm cả chênh lệch giữa các cell):
       cell B, mất 5.7%: R_s gấp 1.78 (14% mỗi 1%); R_ct gấp 1.69 (12% mỗi 1%); tổng, dòng nhỏ gấp 1.75 (13% mỗi 1%)
       cell C, mất 10.4%: R_s gấp 2.32 (13% mỗi 1%); R_ct gấp 5.74 (46% mỗi 1%); tổng, dòng nhỏ gấp 3.43 (23% mỗi 1%); xung, SOC 50%, xả 0.75C gấp 3.06 (20% mỗi 1%); xung, SOC 50%, xả 4.25C gấp 2.72 (17% mỗi 1%)
-      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] khoảng 8% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt
-   R_ct ở 100% SOC so với 50%: A 25 °C -2%, A -10 °C +17%, B 25 °C +30%, B -10 °C +59%, C 25 °C +37%, C -10 °C +86%; công thức với k_SOC = 0,18: +0%
-   R_ct ở 90% SOC so với 50%: A 25 °C -12%, A -10 °C +3%, B 25 °C +10%, B -10 °C +22%, C 25 °C +26%, C -10 °C +46%; công thức với k_SOC = 0,18: +0%
-   R_ct ở 20% SOC so với 50%: A 25 °C +37%, A -10 °C +31%, B 25 °C +48%, B -10 °C +60%, C 25 °C +24%, C -10 °C +44%; công thức với k_SOC = 0,18: +27%
-   R_ct ở 10% SOC so với 50%: A 25 °C +66%, A -10 °C +62%, B 25 °C +83%, B -10 °C +112%, C 25 °C +47%, C -10 °C +77%; công thức với k_SOC = 0,18: +36%
+      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] trung vị 9,2% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt mục E
+   R_ct ở 100% SOC so với 50%: A 25 °C -2%, A -10 °C +17%, B 25 °C +30%, B -10 °C +59%, C 25 °C +37%, C -10 °C +86%; mô hình: +38%
+   R_ct ở 90% SOC so với 50%: A 25 °C -12%, A -10 °C +3%, B 25 °C +10%, B -10 °C +22%, C 25 °C +26%, C -10 °C +46%; mô hình: +17%
+   R_ct ở 20% SOC so với 50%: A 25 °C +37%, A -10 °C +31%, B 25 °C +48%, B -10 °C +60%, C 25 °C +24%, C -10 °C +44%; mô hình: +40%
+   R_ct ở 10% SOC so với 50%: A 25 °C +66%, A -10 °C +62%, B 25 °C +83%, B -10 °C +112%, C 25 °C +47%, C -10 °C +77%; mô hình: +72%
    R_ct ở 30% SOC so với 50%: A 25 °C +19%, A -10 °C +13%, B 25 °C +19%, B -10 °C +27%, C 25 °C +10%, C -10 °C +19%; trung bình +18%

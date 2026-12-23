@@ -317,7 +317,7 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 ## C25: Çinar, Ignatyev, Zolotas 2025, *Aeronautical J.* 129:1468
 
-- Chỉ 4 nghiên cứu kết hợp EMS với lập đường bay: Tian 2022 (IJHE), Yao 2023 (Energy), Tian 2024 (IJHE), Tian 2024 (AST). Các bài này **chưa đọc**; nếu cần sẽ nhờ tải.
+- Chỉ 4 nghiên cứu kết hợp EMS với lập đường bay: Tian 2022 (IJHE), Yao 2023 (Energy), Tian 2024 (IJHE), Tian 2024 (AST). Tian 2024 (AST) là bài 30 [Ti24], đã đọc trọn 23/12/2026. Ba bài kia **chưa đọc**; phải đọc trước khi nhận ý "dùng tốc độ bay để bù cho nguồn đã già" là mới.
 - Chưa có nghiên cứu thực nghiệm nào về lập đường bay theo năng lượng cho UAV hydro (Table 6).
 
 ## K26: Kayaoğlu et al. 2026, *Materials* 19(12):2548. Dùng thận trọng
@@ -508,7 +508,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 
 # Đợt đọc 21/12/2026: lão hoá đúng linh kiện, giá (rà lại 22/12/2026)
 
-**Rà soát 22/12/2026:** đợt này ban đầu có một số bài do tác tử phụ đọc giúp hoặc mới đọc một phần. Theo nguyên tắc *đọc hiểu toàn văn mới được dùng*, các bài chưa tự đọc trọn đã được **gỡ khỏi repo**: Werner 2020 và 2021, Juarez-Robles 2020, Nelson 2018, Liu 2024, Birkl 2017, Do 2026, Knights 2011, Alcicek 2014, Abbou 2015, Matsuura 2013, Macauley 2018, Borup 2020, Edge 2021, Pameté 2023, Bills 2020, báo cáo HEET-08. Không bài nào trong số này cấp hệ số cho mô hình. Muốn dùng lại thì phải đọc trọn trước.
+**Rà soát 22/12/2026:** đợt này ban đầu có một số bài do tác tử phụ đọc giúp hoặc mới đọc một phần. Theo nguyên tắc *đọc hiểu toàn văn mới được dùng*, các bài chưa tự đọc trọn đã được **gỡ khỏi repo**: Werner 2020 và 2021, Juarez-Robles 2020 (sau đó đã đọc trọn ngày 23/12/2026, xem [JR20]), Nelson 2018, Liu 2024, Birkl 2017, Do 2026, Knights 2011, Alcicek 2014, Abbou 2015, Matsuura 2013, Macauley 2018, Borup 2020, Edge 2021, Pameté 2023, Bills 2020, báo cáo HEET-08. Không bài nào trong số này cấp hệ số cho mô hình. Muốn dùng lại thì phải đọc trọn trước.
 
 ### [Di19] Diao, Saxena, Han, Pecht 2019, *Energies* 12(15):2910, doi:10.3390/en12152910 (CC BY)
 - Cell graphite/LiCoO₂ dạng túi 3,36 Ah, **3,0–4,4 V** (cell thiết kế cho điện áp cao, gần LiHV nhất trong các nguồn mở), xả 0,7C, 10/25/45/60 °C (bộ dữ liệu mở CALCE, 192 cell).
