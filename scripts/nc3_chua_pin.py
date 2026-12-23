@@ -20,7 +20,7 @@ from uavsim.gio import gio_ngau_nhien
 
 P = Params()
 H2_MAX = 0.97 * P.fc.H2_mass
-V_DU = 3.05                     # V/cell: ngưỡng 3,0 cộng biên cho sai số của điện áp dự kiến (phần 5 in sai số này)
+V_DU = 3.03                     # V/cell: ngưỡng 3,0 cộng biên cho sai số đo điện trở (±10%); bản thân công thức dự kiến thiên về an toàn (phần 5 in sai số này)
 
 
 def boc(i):

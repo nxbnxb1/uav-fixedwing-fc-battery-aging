@@ -697,3 +697,41 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Máy bay 100 chỗ lai tuabin khí + pin, điều khiển dự báo có dạng lồi, 1 giờ bay. Lời giải tối ưu giữ **công suất điện gần như không đổi suốt chuyến** vì khối lượng đổi ít (dưới 5%).
 - Tốn ít nhiên liệu hơn cách dùng hết pin trước **3,2%** (1799 so với 1858 kg).
 - **Dùng:** cho thấy trải đều pin gần tối ưu cũng đã biết ở máy bay hybrid. Bài không có fuel cell, không có lão hoá, bỏ qua gió.
+
+# Đợt đọc 23/12/2026 (bài 30–33): tính mới, hại do đổi tải, điện trở pin khi già
+
+### 30 [Ti24] Tian, Liu, Zhang, Shao, Ge 2024, *Aerosp. Sci. Technol.* 146:108938 — đọc trọn (11 trang)
+- UAV cánh bằng lai fuel cell + pin 25 kg, sải 6,15 m, cánh 2,76 m². Table 1: **C_D0 = 0,05, hiệu suất hệ đẩy 0,6** (không nêu nguồn). Pin 22,2 V 6 Ah, 0,04 Ω; SOC đầu 95%; bộ DC/DC 0,9 (Table 2).
+- Chiến lược phân tầng: tầng ngoài tối ưu lồi trước cho cả nhiệm vụ, cho ra **đường SOC tham chiếu** và công suất cần; tầng trong là MPC bám theo, tầm dự báo do mạng nơ-ron mờ chỉnh. Mục tiêu: H₂ cộng H₂ quy đổi từ pin.
+- **Đường SOC tham chiếu giảm gần như đều** từ 95% xuống 61,4% (Fig. 4a). Nhiệm vụ khoảng 8 km, 11 phút.
+- Mô phỏng: H₂ 5,2 g so với 6,5 (MPC phi tuyến) và 8,4 g (luật mờ). Nhưng SOC cuối khác nhau (62,5 / 68,6 / 72,6%), nên một phần mức tiết kiệm là do dùng pin nhiều hơn; bài không quy đổi. Thử phần cứng trong vòng lặp dùng nguồn điện giả lập, không có stack hay pin thật.
+- **Không có:** lão hoá (chữ "quản lý sức khoẻ pin" chỉ là giới hạn SOC), gió, mức pin chừa cho hạ cánh, đo mức già, thay linh kiện; OCV và điện trở pin không đổi.
+- **Dùng:** (1) trải đều phần pin trên UAV cánh bằng fuel cell + pin đã có người làm, không phải đóng góp của đề tài; (2) C_D0 và hiệu suất đẩy trùng với giá trị suy ra độc lập ở mo_hinh §3 (0,049 và 0,60).
+
+### 31 [Ph19] Pahon, Jemei, Yousfi Steiner, Hissel 2019, *IEEE VPPC*, doi:10.1109/VPPC46532.2019.8952418 — đọc trọn (4 trang)
+- Ba stack 5 cell, 100 cm², làm mát bằng nước, khí ẩm 100%, 60–65 °C. Mỗi kiểu tải chỉ một stack.
+  - Kiểu 1: 0,15 / 0,25 / 0,35 A/cm², **1 chu kỳ mỗi ngày**, 2155 h: 14,3 µV/cell/h (đo ở 0,25 A/cm²).
+  - Kiểu 2: cùng mức tải, **10 chu kỳ mỗi ngày**, 1630 h: cell 1–3 trung bình 28,8 µV/h; cell 4 và 5 (gần cửa vào khí và nước) 109 và 132 µV/h.
+  - Kiểu 3: biên độ gấp đôi (0,3 / 0,5 / 0,7), 10 chu kỳ mỗi ngày, 570 h: ở 0,3 A/cm² cell 1–3 chỉ 0–21 µV/h, cell 4–5 là 75–116; ở 0,7 A/cm² cell 4–5 tới 459 µV/h.
+- Kết luận của tác giả: số chu kỳ nhiều gấp 10 làm tốc độ già **tăng gấp đôi** (chỉ tính cell 1–3); tăng biên độ không làm hại thêm.
+- **Tự tính (🟡):** một chu kỳ của họ đi qua tổng 0,8 A/cm², bằng 0,6 chu kỳ đầy đủ (0 ↔ 0,66 A/cm² danh định). Phần già thêm 14,5 µV/h của cell 1–3 do 9 chu kỳ thêm mỗi ngày, tức **khoảng 39 µV mỗi chu kỳ, 64 µV mỗi chu kỳ đầy đủ**, gấp 150 lần hệ số của [7]. Tính cả năm cell thì gấp hơn 500 lần.
+- **Hạn chế:** mỗi kiểu một stack, chênh lệch giữa các cell trong cùng stack (6 lần) lớn hơn chênh lệch giữa các kiểu tải; chu kỳ rất chậm (2,4 h), khác xa dao động do gió giật; khác loại stack. Vì vậy chỉ dùng làm **đầu bi quan** khi thử độ chắc của kết luận.
+
+### 32 [Gu24] Guo, Tian, Gong và cs. 2024, *Int. J. Hydrogen Energy* 57:601–615 — đọc trọn (15 trang)
+- Stack hở catốt làm mát bằng quạt, **40 cell** (cùng số cell với stack của ta), 51 cm², 860 W ở 40 A, anode kín có xả định kỳ, 75 cặp nhiệt điện, phòng 16–25 °C.
+- **Tăng tải đột ngột** 10→40 A: điện áp tụt thấp hơn mức ổn định 5,09 V (Fig. 8a: khoảng 18 V so với 23 V, tức 22%), 20→40 A: 2,71 V, 30→40 A: 1,18 V. Thời gian về mức ổn định đọc ở Fig. 10: khoảng 62 / 38 / 30 s khi tăng, 92 / 79 / 67 s khi giảm (tóm tắt ghi 11,23 s, không khớp với hình). Nhiệt độ stack cần 100–200 s mới ổn định.
+- **Stack nguội mà tăng tải mạnh thì hỏng cục bộ:** 20→40 A khi quạt chạy 60%, một cell tụt dưới 0,2 V vì nước đọng; hạ quạt còn 40% trước khi tăng tải thì hết. Quạt 100% làm stack ngập nước ngay ở 10 A; quạt 40% ở 30 A thì quá 60 °C.
+- Cùng dòng, lúc giảm tải điện áp cao hơn lúc tăng tải (tới 1,5 V ở 8 A) vì màng ẩm hơn. Ở 40 A, các lần thử khác nhau cho 21,5–23,0 V, tức ±3,4%.
+- **Dùng:** (1) giới hạn đổi công suất 3,3% định mức mỗi giây (30 s cho cả dải) cùng cỡ với thời gian điện áp ổn định của stack cùng loại; (2) khi đo công suất lớn nhất trước chuyến phải giữ tải ít nhất 1–2 phút; (3) sai số ±3,6% đang dùng cho phép đo đó là hợp lý.
+- **Hạn chế:** không đo lão hoá; một stack; lực tăng tải do tải điện tử áp đặt.
+
+### 33 [Wg13] Waag, Käbitz, Sauer 2013, *Appl. Energy* 102:885–897 — đọc trọn (13 trang)
+- Ba cell dạng túi Kokam 40 Ah, NMC/graphite: **A** mới (42,5 Ah); **B** còn 40,0 trên 42,4 Ah, 200 chu kỳ và 18 tháng cất ở 25–50 °C; **C** còn 38,0 Ah, 1900 chu kỳ và 18 tháng cất. EIS ở −10…40 °C; xung 10 s từ 0,25C tới 4,25C ở 0, 10, 25 °C, SOC 10–100%.
+- **Điện trở tăng nhanh hơn dung lượng mất rất nhiều** (25 °C, SOC 70%): cell B mất 5,7% dung lượng, điện trở gấp 1,7; cell C mất 10,4%, điện trở gấp 3,4 (gấp 2,7 khi xả 4,25C). Riêng phần chuyển điện tích của cell C gấp 5,7.
+- Nhiệt độ: phần chuyển điện tích tăng 2,4–2,7 lần khi lạnh đi 10 °C, năng lượng kích hoạt 50–60 kJ/mol theo tác giả (tự khớp trên −10…25 °C được 56–68). Dạng phụ thuộc nhiệt độ gần như không đổi khi cell già.
+- Dòng: điện trở giảm khi dòng tăng, rõ khi lạnh (0 °C: 6,6 mΩ ở 0,25C còn 3,7 mΩ ở 4,25C); cell già có hiện tượng này cả ở 25 °C.
+- Mức sạc: thấp nhất ở SOC 30–90% (mới) và 50–70% (già); tăng nhanh dưới 30%. Chỉ riêng thời gian nghỉ khác nhau đã làm điện trở lệch 5% (mới) tới 10% (già) (§3.2).
+- **Dùng:** kiểm chứng độc lập công thức sụt áp (mo_hinh §5.3, `ket_qua/khop_dien_ap_pin.txt` mục D): n = 4–5 khớp trong 2–5%, n = 2 của v1.0 đoán thiếu tới 21–35% khi lạnh; khoảng của E_ct, E_s; hệ số tăng theo SOC; đầu trên của luật tăng điện trở; sai số ±10% khi đo điện trở trước bay.
+- Số đo lấy từ hình vector trong PDF bằng `scripts/rut_dien_tro_wg13.py`, đúng toạ độ từng điểm.
+- **Hạn chế:** NMC chứ không phải LCO điện áp cao; mỗi mức già chỉ một cell; lịch sử già gồm cả cất ở 50 °C.
+

@@ -146,8 +146,9 @@ def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
         dich = P if ph[i] in VTOL else P_deu
         P_fc = min(max(dich, P_fc - doc * dt), P_fc + doc * dt, P_max)
         I, ok = b.current_for(P - P_fc)
-        pha = "ha" if ve else "cat"
-        V[pha] = min(V[pha], b.V_term(I) if ok else 0.0)
+        if ph[i] in VTOL:                                      # leo và hạ độ cao tải nhẹ, không phải chỗ nguy hiểm
+            pha = "ha" if ve else "cat"
+            V[pha] = min(V[pha], b.V_term(I) if ok else 0.0)
         b.step(I, dt); b.step_thermal(I, T_kk, dt)
         i += 1
     return V["cat"] / p.bat.n_series, V["ha"] / p.bat.n_series
