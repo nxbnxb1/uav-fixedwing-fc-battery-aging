@@ -1,0 +1,221 @@
+"""NC5. Khi nào thay fuel cell, khi nào thay pin, để tổng chi phí thấp nhất mà lúc nào cũng còn bay được nhiệm vụ?
+
+Trước v1.0 dùng ngưỡng cố định và luật "thay pin trước", nên ngưỡng tìm được chỉ là mép của lưới quét. Ở đây giải bằng quy hoạch động:
+ - trạng thái: mức già FC x (theo 59,5 mV ở tải trung bình) và tuổi pin (ngày đã lắp); mỗi kỳ 10 ngày;
+ - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; không được bay ở trạng thái mà nhiệm vụ không đạt (mô phỏng trong gió đo thật, chừa thêm biên);
+ - chi phí: H2, điện, tiền linh kiện, tiền công mỗi lần thay; chiết khấu 5% mỗi năm; giải lặp giá trị rồi chạy lại đời máy 20 năm từ lúc mới.
+ - fuel cell già theo giờ chạy, đổi tải (bảng mô phỏng) và theo ngày cất kho; pin già theo mô hình LCO với đúng độ sâu xả, số Ah và mức sạc khi cất của cách bay đó.
+Phần:
+ 1 = bản đồ quyết định và lịch thay cho cách bay HS, E, A; 1 và 4 chuyến mỗi ngày, 1 chuyến mỗi tuần;
+ 2 = độ nhạy: giá, tiền công mỗi lần thay, bộ hệ số lão hoá FC, tuổi thọ pin bi quan, nhiệt độ, biên an toàn, tốc độ bay;
+ 3 = so các chính sách: tối ưu, thay cùng lúc, theo ngưỡng thông dụng (sụt 10% điện áp ở dòng định mức, pin mất 20%).
+Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
+"""
+import sys
+from dataclasses import dataclass, field
+import numpy as np
+from chung import GIA_FC, GIA_H2, GIA_PIN, Ghi, P_max_fc, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, r_Q, run_mission
+from uavsim.battery import LCODegradation
+from uavsim.chi_phi import GIA_DIEN, GIA_SC
+from uavsim.fuelcell import FuelCellStack
+from uavsim.params import FC_SETS
+
+GIO = (3, 11, 17)
+XN, SN = (0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1), (0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0)
+KY = 10.0                                             # ngày mỗi kỳ
+
+
+@dataclass(frozen=True)
+class CanhBay:
+    cach: str = "HS"
+    ngay: float = 1.0                                 # ngày mỗi chuyến
+    kw: tuple = ()                                    # tham số mô hình khác danh nghĩa
+    dT: float = 0.0                                   # K so với ngày chuẩn 15 °C
+    V: float = None
+    bien: float = 0.05
+    T_kho: float = 25.0
+    pin_kem: float = 1.0                              # nhân hệ số chu kỳ của pin (bi quan)
+
+
+@dataclass(frozen=True)
+class Gia:
+    FC: float = GIA_FC
+    PIN: float = GIA_PIN
+    H2: float = GIA_H2
+    cong: float = 100.0                               # USD mỗi lần dừng máy để thay (công, thử lại), ⚪ giả thiết, 🔵 0–1000
+    lai: float = 0.05
+
+
+def nut(v):
+    cb, w, x, s, g = v
+    p = Params().with_(**dict(cb.kw))
+    y, h, ke = he(p, (x, w, s)), ho_so(p, g, 2.0, cb.dT, cb.V), ho_so(p, None, 2.0, cb.dT, cb.V)
+    e, cho = dieu_khien(cb.cach, p, ke, y, bien=cb.bien)
+    r = run_mission(y, h, e, record=False)[1]
+    loi = dat_nhiem_vu(p, r)
+    return r["H2_g"], r["fc_dV_uV"], r["Ah_throughput"] + r["Ah_nap"], r["SOC_min"], r["T_eq_S_K"], r["SOC_end"], r["Ah_nap"], float(not loi and cho), "+".join(loi) or ("" if cho else "công thức")
+
+
+def bang(cb, w):
+    """Bảng [x, s, đại lượng] trung bình các chuyến gió; cột cuối = 1 nếu đạt ở mọi chuyến."""
+    viec = [(cb, w, x, s, g) for x in XN for s in SN for g in GIO]
+    kq = chay_song_song(nut, viec, len(GIO))
+    B = np.array([k[:8] for k in kq], float).reshape(len(XN), len(SN), len(GIO), 8)
+    LD = np.array([k[8] for k in kq], object).reshape(len(XN), len(SN), len(GIO))
+    M = B.mean(2); M[:, :, 7] = B[:, :, :, 7].min(2)
+    return M, LD
+
+
+def noi(M, x, s, j):
+    """Nội suy song tuyến tính đại lượng j theo (x, s), mảng."""
+    a = np.clip(np.searchsorted(XN, x, "right") - 1, 0, len(XN) - 2); b = np.clip(np.searchsorted(SN, s, "right") - 1, 0, len(SN) - 2)
+    XA, SA = np.array(XN), np.array(SN)
+    u = np.clip((x - XA[a]) / (XA[a + 1] - XA[a]), 0, 1); v = np.clip((s - SA[b]) / (SA[b + 1] - SA[b]), 0, 1)
+    return (1 - u) * (1 - v) * M[a, b, j] + u * (1 - v) * M[a + 1, b, j] + (1 - u) * v * M[a, b + 1, j] + u * v * M[a + 1, b + 1, j]
+
+
+class BaiToan:
+    def __init__(self, cb):
+        p = self.p = Params().with_(**{**dict(cb.kw), "bata.ngay_moi_chuyen": cb.ngay, "bata.T_store": cb.T_kho,
+                                       **({"bata.k_cyc": tuple(cb.pin_kem * k for k in Params().bata.k_cyc)} if cb.pin_kem != 1 else {})})
+        self.cb, w = cb, 0.8
+        for _ in range(2):                                      # phần già do cất tự khớp với tần suất bay
+            self.M, self.LD = bang(cb, round(w, 2))
+            chay = noi(self.M, np.array([0.6]), np.array([8.0]), 1)[0]
+            w = p.fca.v_ngay * cb.ngay / (p.fca.v_ngay * cb.ngay + chay)
+        self.w = w
+        m = [noi(self.M, np.array([0.6]), np.array([8.0]), j)[0] for j in range(7)]
+        d, self.S = LCODegradation(p), [0.0]                    # dung lượng mất theo tuổi pin với đúng cách dùng này
+        n = KY / cb.ngay
+        while self.S[-1] < SN[-1] and len(self.S) < 900:
+            d.apply_mission(n * (m[2] - m[6]), m[3], 1, 0, T=m[4], n=n, Ah_nap=n * m[6], SOC_end=m[5])
+            self.S.append(min(d.S_loss, SN[-1]))
+        self.S = np.array(self.S)
+        self.X = np.linspace(0, XN[-1], 85)
+        X, S = np.meshgrid(self.X, self.S, indexing="ij")
+        self.h2, self.nap = noi(self.M, X, S, 0), noi(self.M, X, S, 6)
+        self.dx = n * (noi(self.M, X, S, 1) + p.fca.v_ngay * cb.ngay) / p.fca.dV_EoL
+        self.ok = noi(self.M, X, S, 7) > 0.999                  # mọi nút quanh đó đều đạt
+        self.ok[-1, :] = False; self.ok[:, -1] = False          # hết vùng bảng
+        self.n = n
+
+    def chay_ky(self, g):
+        return self.n * (self.h2 * g.H2 + self.nap * 22.8 / 0.9 / 1000 * GIA_DIEN)
+
+    def giai(self, g=Gia(), hd=("giu", "pin", "fc", "ca")):
+        """Lặp giá trị. Trả (V, hành động tốt nhất [x, b])."""
+        gam = np.exp(-g.lai * KY / 365)
+        nx, nb = len(self.X), len(self.S)
+        c = np.where(self.ok, self.chay_ky(g), 1e6)
+        x2 = np.clip(self.X[:, None] + self.dx, 0, self.X[-1])
+        i = np.clip((x2 / (self.X[1] - self.X[0])).astype(int), 0, nx - 2); u = x2 / (self.X[1] - self.X[0]) - i
+        b2 = np.minimum(np.arange(nb) + 1, nb - 1)[None, :].repeat(nx, 0)
+        V = np.zeros((nx, nb))
+        for k in range(6000):
+            Q = c + gam * ((1 - u) * V[i, b2] + u * V[i + 1, b2])           # bay một kỳ từ trạng thái này
+            L = {"giu": Q, "pin": g.PIN + g.cong + Q[:, :1].repeat(nb, 1), "fc": g.FC + g.cong + Q[:1, :].repeat(nx, 0), "ca": g.PIN + g.FC + g.cong + Q[0, 0]}
+            A = np.stack([L[h] if h in hd else np.full((nx, nb), 1e12) for h in ("giu", "pin", "fc", "ca")] if True else [])
+            W = A.min(0)
+            if np.max(np.abs(W - V)) < 1e-3:
+                break
+            V = W
+        return W, A.argmin(0), Q[0, 0]
+
+    def doi_may(self, D, g=Gia(), nam=20.0):
+        """Chạy đời máy từ lúc mới theo bản đồ quyết định D. Trả (USD/năm không chiết khấu, các lần thay)."""
+        x, b, t, tien, lan = 0.0, 0, 0.0, 0.0, []
+        ck = self.chay_ky(g)
+        while t < nam * 365:
+            i = int(round(x / (self.X[1] - self.X[0])))
+            a = int(D[i, b])
+            if a:
+                lan.append((t / 365, ("", "pin", "FC", "cả hai")[a], x, self.S[b]))
+                tien += g.cong + (g.PIN if a in (1, 3) else 0) + (g.FC if a in (2, 3) else 0)
+                b, x = (0 if a in (1, 3) else b), (0.0 if a in (2, 3) else x)
+                i = int(round(x / (self.X[1] - self.X[0])))
+            if not self.ok[i, b]:
+                return np.inf, lan
+            tien += ck[i, b]
+            x, b, t = x + self.dx[i, b], min(b + 1, len(self.S) - 1), t + KY
+        return (tien + g.FC * 0 + 0) / nam, lan
+
+    def P_mat(self, x):
+        """% công suất lớn nhất đã mất và % điện áp sụt ở dòng định mức khi FC ở mức x."""
+        p = self.p; y = he(p, (x, self.w, 0.0))
+        s = FuelCellStack(p)
+        return 100 * (1 - P_max_fc(p, y.fc_dV, y.fc_kho) / P_max_fc(p, 0, 0)), 100 * y.dV_dinh_muc * 1e-6 / (float(s.V0(p.fc.I_max)) / p.fc.n_cell)
+
+
+def ta(bt, D, g, ra, le="   "):
+    c, lan = bt.doi_may(D, g)
+    if not np.isfinite(c):
+        ra(le + "không bay được dù linh kiện còn mới"); return c
+    von = (g.FC + g.PIN) / 20                                         # bộ đầu tiên
+    F, B = [z for z in lan if z[1] in ("FC", "cả hai")], [z for z in lan if z[1] in ("pin", "cả hai")]
+    tb = lambda z, k: float(np.mean([q[k] for q in z])) if z else np.nan
+    Pm, dV = bt.P_mat(tb(F, 2)) if F else (np.nan, np.nan)
+    ra(le + f"{c + von:6.0f} USD/năm ({(c + von) / 365 * bt.cb.ngay:.2f} USD/chuyến) | FC dùng {20 / (len(F) + 1):.1f} năm, thay khi mất {Pm:.0f}% công suất lớn nhất (x = {tb(F, 2):.2f}, sụt {dV:.0f}% điện áp ở dòng định mức)"
+       f" | pin dùng {20 / (len(B) + 1):.1f} năm, thay khi mất {tb(B, 3):.0f}% dung lượng, điện trở +{r_Q(bt.p) * tb(B, 3):.0f}% | thay cùng lúc {sum(z[1] == 'cả hai' for z in lan)}/{len(lan)} lần")
+    return c + von
+
+
+def ban_do(bt, D, ra):
+    KH = "·BFX"
+    b = [int(np.argmin(np.abs(bt.S - s))) for s in (0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28)]
+    ra("      bản đồ quyết định (· giữ, B thay pin, F thay FC, X thay cả hai); hàng: FC mất % công suất lớn nhất; cột: pin mất " + " ".join(f"{bt.S[k]:.0f}" for k in b) + " %")
+    for x in np.arange(0, 2.01, 0.2):
+        i = int(round(x / (bt.X[1] - bt.X[0])))
+        ra(f"      {bt.P_mat(x)[0]:4.0f}%  " + "  ".join(KH[int(D[i, k])] for k in b))
+
+
+def main():
+    phan = sys.argv[1] if len(sys.argv) > 1 else "1"
+    ra = Ghi(f"nc5_thay_linh_kien_{phan}")
+    g0 = Gia()
+    ra(f"FC {g0.FC:.0f} USD (3 stack), pin {g0.PIN:.0f} USD, H2 {1e3 * g0.H2:.1f} USD/kg, {g0.cong:.0f} USD mỗi lần dừng thay, chiết khấu {100 * g0.lai:.0f}%/năm; nhiệm vụ 2 giờ; bay ở 15 °C, cất ở 25 °C trừ khi ghi khác. Tính cả bộ đầu tiên.")
+    TS = ((1.0, "1 chuyến/ngày"), (0.25, "4 chuyến/ngày"), (7.0, "1 chuyến/tuần"))
+    if phan == "1":
+        for ngay, tn in TS:
+            ra(f"\n{tn}")
+            for cach, V in (("HS", None), ("HS", 19.0), ("E", None), ("A", None), ("A", 19.0)):
+                bt = BaiToan(CanhBay(cach, ngay, V=V)); W, D, _ = bt.giai(g0)
+                ra(f"  {cach}{f', bay {V:.0f} m/s' if V else ', bay 21 m/s'} (phần FC già do cất kho {100 * bt.w:.0f}%)")
+                ta(bt, D, g0, ra)
+                if cach in ("HS", "A") and ngay == 1.0:
+                    ban_do(bt, D, ra)
+                    ra("      không bay được vì: " + "; ".join(f"FC x={x} pin −{s:.0f}%: {'/'.join(sorted(set(filter(None, bt.LD[i, j]))))}" for i, x in enumerate(XN) for j, s in enumerate(SN) if x in (0.0, 0.9, 1.5, 2.1) and s in (0.0, 15.0, 25.0) and any(bt.LD[i, j])))
+        ra(f"\nSiêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§6.4), tức {GIA_SC / 22:.0f}–{GIA_SC / 5.8:.0f} USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.")
+    elif phan == "2":
+        bt = BaiToan(CanhBay()); 
+        ra("\nHS, 1 chuyến/ngày, 21 m/s. Chỉ đổi giá (không phải mô phỏng lại):")
+        for ten, g in [("danh nghĩa", g0)] + [(f"FC {k:.0f} USD", Gia(FC=k)) for k in (1500.0, 3000.0, 8745.0)] + [(f"pin {k:.0f} USD", Gia(PIN=k)) for k in (400.0, 1000.0)] + \
+                      [(f"H2 {k:.0f} USD/kg", Gia(H2=k / 1e3)) for k in (10.0, 100.0, 200.0)] + [(f"mỗi lần dừng thay {k:.0f} USD", Gia(cong=k)) for k in (0.0, 300.0, 1000.0)] + [("không chiết khấu", Gia(lai=1e-3))]:
+            ra(f"  {ten}"); ta(bt, bt.giai(g)[1], g, ra)
+        ra("\nĐổi mô hình hoặc điều kiện bay (mô phỏng lại bảng), HS và A:")
+        for ten, k in [("FC: hệ số bi quan, vừa lấy ra khỏi kho", dict(kw=tuple(FC_SETS["vua_ra_kho"].items()))), ("FC: phần khi chạy già nhanh hơn", dict(kw=tuple(FC_SETS["chay_gia_nhanh"].items()))),
+                       ("FC: không già khi cất kho (trái số đo)", dict(kw=tuple(FC_SETS["khong_cat_giu"].items()))), ("đổi tải gần như không hại FC", dict(kw=(("fca.chg_mode", "kW"),))),
+                       ("pin già do sạc xả nhanh gấp 2,5", dict(pin_kem=2.5)), ("điểm gãy của pin chỉ tính phần sạc xả", dict(kw=(("bata.gay_o", "chu_ky"),))),
+                       ("ngày lạnh 5 °C", dict(dT=-10.0)), ("ngày nóng 30 °C, cất 35 °C", dict(dT=15.0, T_kho=35.0)), ("biên chừa pin 10%", dict(bien=0.10))]:
+            ra(f"  {ten}")
+            for c in ("HS", "A"):
+                q = BaiToan(CanhBay(c, 1.0, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")
+    else:
+        for ngay, tn in TS:
+            bt = BaiToan(CanhBay("HS", ngay))
+            ra(f"\nHS, {tn}")
+            for cg in (0.0, 100.0, 300.0, 1000.0):
+                g = Gia(cong=cg)
+                ra(f"  mỗi lần dừng thay {cg:.0f} USD")
+                ta(bt, bt.giai(g)[1], g, ra, "   tối ưu, thay lệch nhau    ")
+                ta(bt, bt.giai(g, ("giu", "ca"))[1], g, ra, "   luôn thay cả hai một lượt ")
+            D = np.zeros_like(bt.giai(g0)[1])
+            x10 = np.interp(10.0, [bt.P_mat(x)[1] for x in np.linspace(0, 2.1, 43)], np.linspace(0, 2.1, 43))
+            fc, pin = bt.X[:, None] >= x10, bt.S[None, :] >= 20.0
+            D = np.where(fc & pin, 3, np.where(fc, 2, np.where(pin, 1, 0)))
+            D = np.where(~bt.ok & (D == 0), np.where(bt.ok[:, :1].repeat(len(bt.S), 1), 1, 2), D)
+            ra(f"  ngưỡng thông dụng: FC sụt 10% điện áp ở dòng định mức (x = {x10:.2f}), pin mất 20%, hoặc khi hết bay được"); ta(bt, D, g0, ra)
+    ra.luu()
+
+
+if __name__ == "__main__":
+    main()
