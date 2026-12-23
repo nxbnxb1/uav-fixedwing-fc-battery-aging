@@ -4,7 +4,7 @@
  1. Phần chuyển điện tích có tỉ lệ thuận với dòng như code trước v1.0 không, hay theo Butler–Volmer, và với n bằng bao nhiêu?
  2. OCV của cell LCO sạc tới 4,35 V, suy từ cell 4,4 V.
  3. OCV và điện trở của cell LiHV cùng loại với pin máy bay, đo trực tiếp.
- 4. Công thức đó có đúng ở 0–10 °C, tới 4,25C, trên cell mới và cell đã già không ([Wg13], không dùng để dựng công thức)?
+ 4. Công thức đó có đúng ở 0–10 °C, tới 4,25C, trên cell mới và cell đã già không ([Wg13]; dạng công thức có từ trước, n thì chọn một phần theo bài này)?
  5. Pin già thì điện trở tăng bao nhiêu cho mỗi 1% dung lượng mất, và tăng thế nào khi pin gần cạn?
 Kết quả: ket_qua/khop_dien_ap_pin.txt
 """
@@ -115,7 +115,8 @@ for i in (1, 2):                                                  # xả liên t
     g = (s_ > 0.29) & (s_ < 0.41) & np.isfinite(Vq[i])
     Rl = np.median((np.interp(s_[g], np.linspace(0, 1, 21), OD) - Vq[i][g]) / M[i, 0])
     ra(f"   xả liên tục {M[i, 0] / 6.5:.0f}C, SOC 30–40%, cell khoảng {0.5 * (M[i, 3] + M[i, 4]):.0f}–{M[i, 4]:.0f} °C: {1e3 * Rl:.2f} mΩ, tức {6e3 * Rl * 6.5 / 32:.1f} mΩ cho sáu cell 32 Ah")
-ra("\nD. KIỂM TRA ĐỘC LẬP: cell Kokam dạng túi 40 Ah, NMC/graphite, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)")
+ra("\nD. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)")
+ra("   DCR của bài kéo điện áp về đầu xung nên không gồm khuếch tán. R_ct và E_ct khớp lại cho từng cell; n danh nghĩa của mô hình chọn một phần theo chính bài này.")
 W = [z for z in csv.DictReader(open(os.path.join(KQ, "dien_tro_pin_wg13.csv"), encoding="utf-8"))]
 
 
@@ -153,27 +154,28 @@ for c, h, ten in (("A", "17", "mới"), ("C", "18", "già")):
         m = least_squares(f, [0.6 if c == "A" else 2.0, 60.0] + ([] if n else [4.0]), bounds=([0.01, 10] + ([] if n else [0.5]), [20, 150] + ([] if n else [20])))
         dT0 = Td == 0
         ra(f"      n = {f'{n:g}' if n else f'{m.x[2]:.1f} (tự do)':12s}: lệch RMS {100 * np.sqrt(np.mean(m.fun ** 2)):4.1f}%, ở dòng lớn nhất lúc 0 °C {100 * m.fun[dT0][np.argmax(Id[dT0])]:+4.0f}% | R_ct {m.x[0]:.2f} mΩ, E_ct {m.x[1]:.0f} kJ/mol, tỉ phần chuyển điện tích {m.x[0] / (m.x[0] + r0[25.0]):.2f}")
-    for n in (2, 4.5):                                              # chỉ biết điện trở ở dòng nhỏ nhất rồi ngoại suy lên dòng lớn nhất, như khi dùng số EIS
+    for n in (2, 4, 4.5):                                           # chỉ biết điện trở ở dòng nhỏ nhất rồi ngoại suy lên dòng lớn nhất, như khi dùng số EIS
         o = []
         for t in (0.0, 10.0, 25.0):
             k = Td == t; a, b = np.argmin(Id[k]), np.argmax(Id[k])
             rc = least_squares(lambda q: bv(Id[k][a], r0[t], q[0], n, t) - Rd[k][a], [1.0], bounds=(0, 100)).x[0]
             o.append(f"{t:.0f} °C {Id[k][b] / 40:.2f}C {100 * (bv(Id[k][b], r0[t], rc, n, t) / Rd[k][b] - 1):+.0f}%")
         ra(f"      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = {n:g}: " + "; ".join(o))
-ra("   thử ngoài mẫu, 10 °C, SOC 100 / 70 / 30 / 10%: từ 0,25C đoán ở dòng lớn nhất, lệch với n = 2 và n = 4,5")
+ra("   thử ngoài mẫu, 10 °C, SOC 100 / 70 / 30 / 10%: từ 0,25C đoán ở dòng lớn nhất, lệch với n = 2 / 4 / 4,5")
 for c, h in (("A", "19"), ("C", "20")):
     o = []
     for soc in (100.0, 70.0, 30.0, 10.0):
         z = lay(h, c, SOC=soc); z = z[z[:, 2] > 0]
         a, b = np.argmin(z[:, 2]), np.argmax(z[:, 2]); r0 = lay("8", c, SOC=50, T=10.0)[0, 3]
-        q = [least_squares(lambda q: bv(z[a, 2], r0, q[0], n, 10.0) - z[a, 3], [1.0], bounds=(0, 100)).x[0] for n in (2, 4.5)]
-        o.append(f"{z[b, 2] / 40:.2f}C " + " / ".join(f"{100 * (bv(z[b, 2], r0, rc, n, 10.0) / z[b, 3] - 1):+.0f}%" for n, rc in zip((2, 4.5), q)))
+        q = [least_squares(lambda q: bv(z[a, 2], r0, q[0], n, 10.0) - z[a, 3], [1.0], bounds=(0, 100)).x[0] for n in (2, 4, 4.5)]
+        o.append(f"{z[b, 2] / 40:.2f}C " + " / ".join(f"{100 * (bv(z[b, 2], r0, rc, n, 10.0) / z[b, 3] - 1):+.0f}%" for n, rc in zip((2, 4, 4.5), q)))
     ra(f"      cell {c}: " + "; ".join(o))
-ra("   điện trở tăng theo tuổi, 25 °C, cho mỗi 1% dung lượng mất:")
+ra("   điện trở tăng theo tuổi, 25 °C, cho mỗi 1% dung lượng mất (so với cell A; bài không cho điện trở lúc mới của B và C, nên gồm cả chênh lệch giữa các cell):")
 for c, mat in (("B", 100 * (1 - 40 / 42.4)), ("C", 100 * (1 - 38 / 42.4))):
     x = {k: lay(h, c, SOC=s, T=25.0)[0, 3] / lay(h, "A", SOC=s, T=25.0)[0, 3] for k, h, s in (("R_s", "8", 50), ("R_ct", "10", 70), ("tổng, dòng nhỏ", "9", 70))}
     if c == "C":
-        x["tổng, xả 4,25C"] = lay("18", "C", T=25.0)[:, 3][np.argmax(lay("18", "C", T=25.0)[:, 2])] / lay("17", "A", T=25.0)[:, 3][np.argmax(lay("17", "A", T=25.0)[:, 2])]
+        y, z = (dict(lay(h, c_, T=25.0)[:, 2:4]) for h, c_ in (("18", "C"), ("17", "A")))
+        x.update({f"xung, SOC 50%, xả {i / 40:g}C": y[i] / z[i] for i in (30.0, 170.0)})
     ra(f"      cell {c}, mất {mat:.1f}%: " + "; ".join(f"{k} gấp {v:.2f} ({100 * (v - 1) / mat:.0f}% mỗi 1%)" for k, v in x.items()))
 ra("      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] khoảng 8% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt")
 o = []
@@ -182,5 +184,12 @@ for c in "ABC":
         z = lay("11", c, T=t); rd50 = lay("9", c, SOC=70, T=t)[0, 3] / z[z[:, 1] == 70, 3][0]
         r0 = lay("8", c, SOC=50, T=t)[0, 3]
         o.append((rd50 * z[z[:, 1] == 30, 3][0] - r0) / (rd50 - r0) - 1)
+for soc in (100, 90, 20, 10):                                     # công thức chỉ dùng tỉ số ở 30%; các mức khác để biết nó sai tới đâu
+    q = []
+    for c in "ABC":
+        for t in (25.0, -10.0):
+            z = dict(lay("11", c, T=t)[:, [1, 3]]); r0 = lay("8", c, SOC=50, T=t)[0, 3]; rd50 = lay("9", c, SOC=70, T=t)[0, 3] / z[70.0]
+            q.append(f"{c} {t:.0f} °C {100 * ((rd50 * z[float(soc)] - r0) / (rd50 - r0) - 1):+.0f}%")
+    ra(f"   R_ct ở {soc}% SOC so với 50%: " + ", ".join(q) + f"; công thức với k_SOC = 0,18: {18 * max(0.5 - soc / 100, 0) / 0.2:+.0f}%")
 ra("   R_ct ở 30% SOC so với 50%: " + ", ".join(f"{c} {t} °C {100 * x:+.0f}%" for (c, t), x in zip([(c, t) for c in "ABC" for t in (25, -10)], o)) + f"; trung bình {100 * np.mean(o):+.0f}%")
 open(os.path.join(KQ, "khop_dien_ap_pin.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
