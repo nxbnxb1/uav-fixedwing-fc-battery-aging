@@ -704,33 +704,34 @@ Trên 20% là ngoài vùng có số đo lão hoá. Nếu muốn giữ từ 3,2 V
 
 ### 8.7 Khi nào thay linh kiện nào (`scripts/nc5_thay_linh_kien.py`)
 
-**Cách tính:** trạng thái là mức già của fuel cell và pin; mỗi đợt chọn giữ, thay pin, thay fuel cell hoặc thay cả hai, sao cho tổng chi phí (linh kiện, H₂, mỗi lần dừng thay 100 USD, chiết khấu 5%/năm) nhỏ nhất **và chuyến 2 giờ luôn bay được**. Giải bằng quy hoạch động. "Chỉ trong vùng có số đo" nghĩa là không cho fuel cell già quá x = 1,7 (mất khoảng 29–30% công suất, mức lớn nhất [Zh14] đã đo) và pin quá 20%.
+**Cách tính:** trạng thái là mức già của fuel cell và pin; cứ 10 ngày chọn giữ, thay pin, thay fuel cell hoặc thay cả hai, sao cho tổng chi phí (linh kiện, H₂, mỗi lần dừng thay 100 USD, chiết khấu 5%/năm) nhỏ nhất **và chuyến 2 giờ luôn bay được** trong gió đo thật. Giải bằng quy hoạch động. Số báo cáo là chi phí quy đều mỗi năm, gồm cả bộ đầu tiên. "Trong vùng có số đo" nghĩa là không cho fuel cell già quá x = 1,7 (mất khoảng 30% công suất, mức lớn nhất [Zh14] đã đo) và pin quá 20%.
 
-HS, 21 m/s, USD mỗi năm:
+HS, 21 m/s, trong vùng có số đo, USD mỗi năm:
 
 | Tần suất | Thay lệch nhau, tối ưu | Luôn thay cả hai một lượt | Ngưỡng thông dụng (FC sụt 10% điện áp ở dòng định mức, pin mất 20%) |
 |---|---|---|---|
-| 1 chuyến/tuần | **1.799** | 1.815 (+1%) | 6.364 (gấp 3,5) |
-| 1 chuyến/ngày | **2.993** | 2.965 (−1%, trong sai số rời rạc hoá) | 7.501 (gấp 2,5) |
-| 4 chuyến/ngày | **6.917** | 7.422 (+7%) | 11.879 (gấp 1,7) |
+| 1 chuyến/tuần | **1.824** | 1.841 (+1%) | 6.433 (gấp 3,5) |
+| 1 chuyến/ngày | **2.985** | 2.997 (+0,4%) | 7.434 (gấp 2,5) |
+| 4 chuyến/ngày | **6.853** | 7.347 (+7%) | 11.765 (gấp 1,7) |
 
-Lịch thay tối ưu, chỉ trong vùng có số đo:
+Lịch thay tối ưu:
 
 | Tần suất | Fuel cell | Pin |
 |---|---|---|
-| 1 chuyến/tuần | sau 4,0 năm, khi mất 31% công suất lớn nhất | sau 5,0 năm, khi mất 20% |
-| 1 chuyến/ngày | sau 3,3 năm, khi mất 30% | sau 3,3 năm, khi mất 20% |
-| 4 chuyến/ngày | sau 2,2 năm, khi mất 28% | sau 1,8 năm, khi mất 20% |
+| 1 chuyến/tuần | sau 4,4 năm, khi mất 31% công suất lớn nhất | sau 5,6 năm, khi mất 20% dung lượng |
+| 1 chuyến/ngày | sau 3,7 năm, khi mất 30% | sau 3,6 năm, khi mất 20% |
+| 4 chuyến/ngày | sau 2,4 năm, khi mất 28% | sau 1,8 năm, khi mất 17% |
 
-- **Ngưỡng "sụt 10% điện áp" bắt thay fuel cell quá sớm**: lúc đó stack mới mất khoảng 10–11% công suất lớn nhất và máy bay vẫn bay được nhiệm vụ. Thay theo khả năng bay được rẻ hơn 1,7–3,5 lần.
-- **Điểm dừng hiện nay là giới hạn của số đo, không phải của máy bay.** Lời giải luôn chạm trần x = 1,7 (và pin 20%) đặt sẵn theo số đo. Bỏ trần, ngoại suy tới khi không bay được nữa, thì fuel cell dùng tới mất 34–36% công suất ở 21 m/s (45–48% ở 19 m/s) và chi phí giảm thêm 5–15% (11–36% ở 19 m/s); nhưng chưa có số đo nào cho stack già hơn mức đó.
-- **Thay lệch nhau hay cùng lúc không quan trọng** (chênh từ −1% đến +7%). Đừng coi đây là điểm mạnh.
-- **Fuel cell già chủ yếu vì nằm kho:** 97% nếu bay mỗi tuần một chuyến, 84% mỗi ngày một chuyến, 56% mỗi ngày bốn chuyến. Bay ít không giữ được fuel cell.
-- **Bay ở 19 m/s** thêm một lần lợi: 2.804 USD mỗi năm (−6%) ở mức một chuyến mỗi ngày.
-- **Bám tải ở 21 m/s**, một chuyến mỗi ngày, 15 °C: hết H₂ khi fuel cell mới già vừa, nên phải thay sau 0,7 năm (9.917 USD mỗi năm). Con số này rất mong manh vì chuyến 2 giờ nằm sát 104 g H₂: ngày lạnh 5 °C chỉ còn 3.569 USD, một chuyến mỗi tuần chỉ 1.876 USD (đắt hơn HS 4%). Ở 19 m/s, một chuyến mỗi ngày, bám tải tốn 3.399 USD, đắt hơn HS cùng tốc độ 21%.
-- **Độ nhạy** (một chuyến mỗi ngày): giá H₂ 10–200 USD/kg cho 2.336–7.237 USD mỗi năm; giá fuel cell 1.500–8.745 USD cho 1.615–3.817; nếu fuel cell không già khi cất kho thì 1.753. Các yếu tố khác đổi không quá khoảng 20%. Trong mọi trường hợp (trừ khi fuel cell không già khi cất) fuel cell vẫn được dùng tới trần của vùng có số đo; đây **chưa phải** bằng chứng rằng 30% là ngưỡng tối ưu. Pin được thay khi mất 15–20%.
+- **Ngưỡng "sụt 10% điện áp" bắt thay fuel cell quá sớm**: lúc đó stack mới mất khoảng 10–11% công suất lớn nhất và máy bay vẫn bay được nhiệm vụ. Thay theo khả năng bay được rẻ hơn 1,7–3,5 lần tuỳ tần suất bay, ở giá 6.000 USD mỗi bộ. Nếu một bộ chỉ 1.500 USD thì còn 1,2–2,8 lần; nếu 8.745 USD thì 1,9–3,7 lần.
+- **Điểm dừng hiện nay là giới hạn của số đo, không phải của máy bay.** Lời giải luôn chạm trần x = 1,7 đặt sẵn theo số đo, nên 30% **chưa phải** ngưỡng tối ưu đã chứng minh. Bỏ trần, ngoại suy tới khi không bay được nữa, thì fuel cell dùng tới mất 34–36% công suất ở 21 m/s (45–48% ở 19 m/s) và chi phí giảm thêm 6–11% (13–31% ở 19 m/s); nhưng chưa có số đo nào cho stack già hơn mức đó.
+- **Đòi máy bay chịu được hỏng một stack ở giữa chuyến** (phút 60, về được với SOC > 0,10 và ≥ 3,0 V/cell, ở 15 °C): chi phí gần như không đổi (2.987; 6.863; 1.833 USD mỗi năm), pin phải thay sớm hơn một chút (khi mất 17–19%). Nhưng **không được để fuel cell và pin cùng già một lúc**: khi đó thay cả hai một lượt đắt hơn thay lệch nhau 7% (một chuyến mỗi ngày), vì phải thay sớm hơn. Bay 19 m/s thì phần đắt hơn này chỉ còn 2%.
+- **Ngoài trường hợp trên, thay lệch nhau hay cùng lúc không quan trọng** (0–7%). Đừng coi đây là điểm mạnh chính.
+- **Fuel cell già chủ yếu vì nằm kho:** 97% nếu bay mỗi tuần một chuyến, 83% mỗi ngày một chuyến, 56% mỗi ngày bốn chuyến. Bay ít không giữ được fuel cell.
+- **Bay ở 19 m/s** rẻ thêm 2% (một chuyến mỗi tuần), 8% (mỗi ngày) và 13% (bốn chuyến mỗi ngày).
+- **Bám tải ở 21 m/s** hết H₂ khi fuel cell mới mất khoảng 9–11% công suất, nên phải thay sau 0,5–1,0 năm: 6.340 / 9.771 / 16.744 USD mỗi năm. Đây là hệ quả của việc chuyến 2 giờ nằm sát 104 g H₂ mang theo; bình lớn hơn thì khác. Ở 19 m/s, nơi H₂ không còn là giới hạn, bám tải đắt hơn HS cùng tốc độ 7 / 26 / 50%.
+- **Độ nhạy** (HS, một chuyến mỗi ngày): giá H₂ 10–200 USD/kg cho 2.327–7.213 USD mỗi năm; giá fuel cell 1.500–8.745 USD cho 1.628–3.802; nếu fuel cell không già khi cất kho thì 1.743 và dùng được khoảng 14 năm; bộ hệ số bi quan 3.694 (+24%). Các yếu tố khác đổi không quá 15%.
 - **Siêu tụ (nếu lắp)** thay theo thời gian cất, không theo số chuyến: 5,8–22 năm khi giữ 2,52 V ở 25 °C, tuỳ dùng số đo của [Ko10] hay luật [Kv15], khoảng 10–37 USD tiền cell mỗi năm; ở 40 °C chỉ còn 1,9–5,8 năm.
-- **Chưa tính:** hỏng đột ngột (thủng màng, đảo cực một cell), nguy cơ này tăng theo tuổi mà chưa có số liệu; công kiểm tra; giá trị còn lại của linh kiện cũ.
+- **Chưa tính:** hỏng đột ngột (thủng màng, đảo cực một cell), nguy cơ này tăng theo tuổi mà chưa có số liệu; công kiểm tra; giá trị còn lại của linh kiện cũ. Lưới mức già bước 0,2 nên các mốc x của bám tải chỉ đúng tới cỡ đó.
 
 Hình: [ket_qua/hinh_7_thay_linh_kien.png](ket_qua/hinh_7_thay_linh_kien.png).
 
@@ -811,7 +812,7 @@ Trong ngoặc: phân vị 5 và 95%.
 | 1 | Điện trở của pack Tattu 6S 32 Ah theo nhiệt độ, và ở dòng 4–6C khi lạnh | Quyết định pin già tới đâu thì không hạ cánh được (§8.6) | Đo xung 10 s ở vài nhiệt độ và mức sạc trên pack thật |
 | 2 | Hại do đổi tải của stack hở catốt | Quyết định HS hơn bám tải bao nhiêu tiền (§8.10) | Bài đo có tách riêng số lần đổi tải; hiện chỉ có [7], [8] trên stack 10 kW và [Yo24] không tách được |
 | 3 | Fuel cell già hơn mức mất 30% công suất | Lịch thay dừng ở đây vì hết số đo, không phải vì máy bay (§8.7) | Số đo dài hơn 4,5 năm hoặc 5000 h |
-| 4 | Fuel cell vừa bay vừa cất: hai phần già có cộng được không, có hồi lại không | Bộ hệ số `chuan` và `chay_gia_nhanh` cho chi phí khác nhau 11% | Số đo giữa kỳ trên stack dùng đều |
+| 4 | Fuel cell vừa bay vừa cất: hai phần già có cộng được không, có hồi lại không | Bộ hệ số `chuan` và `chay_gia_nhanh` cho chi phí khác nhau 5%, `vua_ra_kho` khác 24% | Số đo giữa kỳ trên stack dùng đều |
 | 5 | Hỏng đột ngột của stack già (thủng màng, đảo cực) | Dùng fuel cell lâu hơn thì nguy cơ này tăng, chi phí chưa tính (§8.7) | Số liệu độ tin cậy theo tuổi |
 | 6 | Lão hoá pin LiHV: điểm gãy, dòng 4–6C, cất giữ trên 8 tháng | Tuổi thọ pin là ngoại suy (§6.3) | Số đo trên đúng cell |
 | 7 | Giá stack thay riêng, giá H₂ đóng bình | Hai số ảnh hưởng lớn nhất tới chi phí mỗi năm (§8.7) | Báo giá |

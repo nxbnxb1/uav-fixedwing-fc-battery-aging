@@ -193,7 +193,7 @@ def hinh5():
     CB = [("không đo, coi như mới", "Không đo, coi như còn mới"), ("chỉ đo FC", "Chỉ đo fuel cell"), ("không đo, coi như già nhất", "Không đo, coi như già nhất"),
           ("Hall, không chỉnh 0", "Đo cả hai, Hall không chỉnh 0"), ("Hall, chỉnh 0 trước bay", "Đo cả hai, Hall có chỉnh 0"), ("chỉ đo pin", "Chỉ đo pin (shunt)"),
           ("đo cả hai (shunt)", "Đo cả hai (shunt)"), ("biết đúng", "Biết đúng mức già")]
-    fig, ax = plt.subplots(1, 2, figsize=(6.8, 2.9), sharey=True, gridspec_kw={"wspace": 0.06})
+    fig, ax = plt.subplots(1, 2, figsize=(6.8, 2.9), sharey=True, gridspec_kw={"wspace": 0.12})
     for k, (tep, gio) in enumerate((("nc3_chua_pin_2.txt", 2.0), ("nc3_chua_pin_3.txt", 2.5))):
         O = {}
         for l in doc(tep).split("\n"):
