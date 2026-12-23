@@ -96,8 +96,9 @@ class ChiaTai(LoadFollowing):
 
 @dataclass
 class HangSo(ChiaTai):
-    """FC giữ công suất không đổi khi hành trình, chỉnh lại mỗi chu_ky giây từ tải trung bình vừa bay, SOC và thời gian còn lại."""
+    """FC giữ công suất không đổi khi hành trình, chỉnh lại mỗi chu_ky giây từ tải trung bình vừa bay, SOC và thời gian còn lại; lần cuối khi còn `cuoi` giây."""
     chu_ky: float = 1800.0
+    cuoi: float = 600.0         # s; 0 = không có lần chỉnh cuối này
     P_tb: float = 700.0         # W, tải hành trình dự kiến dùng cho chu kỳ đầu
     # True: giữ mức đó cả khi cất và hạ cánh, pin gánh hết đỉnh tải: ít đổi tải nhất nhưng điện áp pin thấp hơn. Nếu tới lúc hạ cánh mà pin hụt hơn 2 điểm % so với kế hoạch thì FC vẫn phát hết sức
     deu_ca_vtol: bool = False
@@ -121,11 +122,18 @@ class HangSo(ChiaTai):
         self._tong += P_load
         self._n += 1
         T_het, E, tran = self.ke_hoach
-        # sắp hết hành trình (còn dưới 1/4 chu kỳ) thì thôi chỉnh: không còn thời gian để sửa SOC, chỉ thêm một lần đổi tải ngay trước khi hạ cánh
-        if self._dat is None or self._t >= self._ke and T_het - self._t > 0.25 * self.chu_ky / 3600:
-            tb = self.P_tb if self._n * dt < 0.5 * self.chu_ky else self._tong / self._n
+        con = 3600 * (T_het - self._t)                                         # s còn lại theo kế hoạch
+        # còn dưới 1 phút thì thôi chỉnh (chỉ thêm một lần đổi tải ngay trước khi hạ cánh); quá giờ mà vẫn đang hành trình thì phải chỉnh tiếp, nếu không pin cạn quá mức chừa
+        if self._dat is None or self._t >= self._ke and (con > 60 or con < -60 and pha in (None, "hanh_trinh")):
+            tb = self.P_tb if self._n * dt < 0.5 * min(self.chu_ky, 1800.0) else self._tong / self._n
             P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 0.1), -self.P_hoi), tran)
-            self._dat, self._ke, self._tong, self._n = max(tb - P_b, 0.0) / eta_dc, self._t + self.chu_ky / 3600, 0.0, 0
+            self._dat, self._tong, self._n = max(tb - P_b, 0.0) / eta_dc, 0.0, 0
+            if con > self.cuoi + 60 and self.cuoi > 0:
+                self._ke = min(self._t + self.chu_ky / 3600, T_het - self.cuoi / 3600)
+            elif con > 60:
+                self._ke = min(self._t + self.chu_ky / 3600, T_het + 1 / 60)
+            else:                                                              # quá giờ: chỉnh mỗi 10 phút
+                self._ke = self._t + 1 / 6
         return self._gioi_han(self._dat, P_prev, dt, P_rated_total)
 
 

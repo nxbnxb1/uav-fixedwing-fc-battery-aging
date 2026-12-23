@@ -659,3 +659,17 @@ def test_giu_deu_ca_vtol():
     assert o["deu"][1]["V_ha_min"] <= o["het"][1]["V_ha_min"] and o["deu"][1]["V_cat_min"] < o["het"][1]["V_cat_min"]
     e = ems.HangSo(**{**k, "SOC_giu": 0.99}, deu_ca_vtol=True)          # đặt mức chừa cao hơn SOC lúc hạ: coi như pin hụt so với kế hoạch
     assert float(run_mission(System(P), h, e)[0]["P_fc"][ha].max()) == pytest.approx(P_ha["het"], rel=0.01)
+
+
+def test_hs_chuyen_keo_dai():
+    """Hành trình dài hơn dự kiến 30% (gió ngược, phải chờ): HS phải chỉnh tiếp để pin không cạn quá mức chừa; lần chỉnh cuối khi còn 10 phút giữ SOC lúc hạ sát kế hoạch."""
+    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen
+    ke = build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0))
+    ht = ke["phase"] == "hanh_trinh"
+    Pp, L, _, E = P_pin_theo_chuyen(P, ke, P.bat.Q0, P_max_fc(P, 0.0, 0.0), R=P.bat.R0)
+    tb = float(ke["P_load"][ht].mean())
+    for k in (1.0, 1.3):
+        for ck, cuoi, hut in ((1800.0, 600.0, 0.01), (1e9, 0.0, 0.03)):               # đặt một lần thì SOC lúc hạ kém chính xác hơn
+            e = ems.HangSo(P_tb=tb, SOC_giu=L, ke_hoach=(ke["t"][ht][-1] / 3600, E, 0.6 * tb), chu_ky=ck, cuoi=cuoi, deu_ca_vtol=True)
+            r = run_mission(System(P), build_profile(P, Scenario(t_cruise=k * 3600, h_cruise=100.0)), e, record=False)[1]
+            assert L - hut < r["SOC_ha"] < L + 0.06

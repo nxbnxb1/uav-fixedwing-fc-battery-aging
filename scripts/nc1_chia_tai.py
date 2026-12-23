@@ -67,7 +67,7 @@ def mot5(v):
     tt, g, cach, ck, deu = v
     p = Params()
     y, h, ke = he(p, tt), ho_so(p, g, 2.0), ho_so(p, None, 2.0)
-    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck, deu_ca_vtol=deu)
+    e, _ = dieu_khien(cach, p, ke, y, chu_ky=ck, cuoi=600.0 if ck < 1e6 else 0.0, deu_ca_vtol=deu)
     o, r = run_mission(y, h, e, record=True)
     c, Pd = chi_phi_chuyen(p, r), p.fc.n_stack * p.fc.P_rated
     return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["SOC_ha"], r["H2_g"], float(not dat_nhiem_vu(p, r)), r["V_ha_min"] / 6, r["fc_breakdown_uV"]["chuyen_tai"],
@@ -77,6 +77,7 @@ def mot5(v):
 def phan5(ra):
     usd = GIA_FC / (X_THAY * Params().fca.dV_EoL)                               # USD cho mỗi µV/cell già thêm
     ra(f"Danh nghĩa: đổi tải hại {V0_CHG:.2f} µV mỗi chu kỳ đầy đủ. Hai cột sau: tính lại phần này với " + " và ".join(f"{v:g} µV ({b}, gấp {v / V0_CHG:.0f} lần)" for b, v in V_CAO) + ", cùng chuyến bay (ECMS không được chỉnh lại theo mức hại mới).")
+    ra("Mọi bản HS trừ bản đặt một lần đều có thêm một lần chỉnh cuối khi còn 10 phút.")
     ra("Số lần đổi: công suất cả cụm FC đi một chiều ít nhất 2 / 5 / 15% công suất định mức, trung bình mỗi chuyến 2 giờ. Biên độ nhỏ nhất đã thử trong các bài đo: 15% ([Ph19]).")
     CAU = [("HS", ck, False, f"HS, chỉnh mỗi {ck / 60:.0f} phút" if ck < 1e6 else "HS, đặt một lần cho cả hành trình") for ck in (300.0, 600.0, 1200.0, 1800.0, 3600.0, 1e9)] + \
           [("HS", 1800.0, True, "HS 30 phút, đều cả khi cất, hạ"), ("HS", 1e9, True, "HS một lần, đều cả khi cất, hạ")] + [(c, 1800.0, False, c) for c in ("ECMS", "E", "A60", "B", "A")]

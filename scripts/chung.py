@@ -77,11 +77,11 @@ def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
 
 
-def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=1800.0, deu_ca_vtol=None, V_can=V_CHO_BAY):
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=1800.0, cuoi=600.0, deu_ca_vtol=None, V_can=V_CHO_BAY):
     """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
 
     A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
-    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (30 phút); deu_ca_vtol = None: giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến khi làm vậy vẫn từ V_can trở lên,
+    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (30 phút) và lần cuối khi còn `cuoi` giây (10 phút); deu_ca_vtol = None: giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến khi làm vậy vẫn từ V_can trở lên,
     không thì FC phát hết sức ở các pha đó. NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
     """
     Q, Pm, R = biet or (y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())
@@ -104,7 +104,7 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
     if ten == "HS":
         if deu_ca_vtol is None:
             deu_ca_vtol = min(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True)) >= V_can
-        return ems.HangSo(P_tb=tb, chu_ky=chu_ky, deu_ca_vtol=deu_ca_vtol, **k), bay
+        return ems.HangSo(P_tb=tb, chu_ky=chu_ky, cuoi=cuoi, deu_ca_vtol=deu_ca_vtol, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
     if ten == "ECMS":
