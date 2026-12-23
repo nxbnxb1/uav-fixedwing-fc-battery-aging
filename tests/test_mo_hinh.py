@@ -619,7 +619,7 @@ def test_dien_ap_du_kien():
     """Công thức đoán điện áp cất và hạ cánh khớp mô phỏng đầy đủ khi bay êm; giới hạn điện trở chặt dần khi trời lạnh."""
     from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien
     gh = []
-    for T, x, s, tang, sai in ((15.0, 0.0, 0.0, 0.0, 0.012), (15.0, 1.2, 15.0, 120.0, 0.012), (-5.0, 1.2, 10.0, 40.0, 0.015), (-10.0, 1.2, 10.0, 60.0, 0.03)):
+    for T, x, s, tang, sai in ((15.0, 0.0, 0.0, 0.0, 0.005), (15.0, 1.2, 15.0, 120.0, 0.005), (-5.0, 1.2, 10.0, 40.0, 0.012), (-10.0, 1.2, 10.0, 60.0, 0.02)):
         h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0))
         y = System(P)
         y.fc_dV = x * P.fca.dV_EoL

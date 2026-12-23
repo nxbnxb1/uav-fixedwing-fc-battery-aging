@@ -120,9 +120,10 @@ class HangSo(ChiaTai):
             return self._gioi_han(truoc if self._dat is None else self._dat, P_prev, dt, P_rated_total)
         self._tong += P_load
         self._n += 1
-        if self._dat is None or self._t >= self._ke:
+        T_het, E, tran = self.ke_hoach
+        # sắp hết hành trình (còn dưới 1/4 chu kỳ) thì thôi chỉnh: không còn thời gian để sửa SOC, chỉ thêm một lần đổi tải ngay trước khi hạ cánh
+        if self._dat is None or self._t >= self._ke and T_het - self._t > 0.25 * self.chu_ky / 3600:
             tb = self.P_tb if self._n * dt < 0.5 * self.chu_ky else self._tong / self._n
-            T_het, E, tran = self.ke_hoach
             P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 0.1), -self.P_hoi), tran)
             self._dat, self._ke, self._tong, self._n = max(tb - P_b, 0.0) / eta_dc, self._t + self.chu_ky / 3600, 0.0, 0
         return self._gioi_han(self._dat, P_prev, dt, P_rated_total)

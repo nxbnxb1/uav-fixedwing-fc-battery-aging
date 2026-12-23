@@ -120,6 +120,8 @@ def mot6(v):
     y = he(that, tt, R=R)
     ke, h = ho_so(P, None, 2.0, T_kk - 15.0), ho_so(P, i, 2.0, T_kk - 15.0)
     b, lech = biet("đo cả hai (shunt)", y, i)
+    if cach == 0:                                                # không xét điện trở: coi pin như mới
+        b = (b[0], b[1], P.bat.R0)
     e, cho = dieu_khien("HS", P, ke, y, biet=b, lech=lech, V_can=ng)
     Vc, Vh = V_du_kien(P, ke, b[0], b[2], b[1])
     cat = bool(cho and du_H2(ke, b) and (Vc if cach == 2 else min(Vc, Vh)) >= ng)
@@ -141,11 +143,11 @@ def mot6(v):
 def phan6(ra, N):
     T = float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
     ra.ten += f"_{T:.0f}C"
-    CA = [(1, 3.03), (1, 3.10), (1, 3.20), (2, 3.03), (2, 3.10), (2, 3.20)]
+    CA = [(0, 3.10), (1, 3.03), (1, 3.10), (1, 3.20), (2, 3.03), (2, 3.10), (2, 3.20)]
     viec = [(i, T, c, n) for c, n in CA for i in range(N)]
     kq = dict(zip(viec, chay_song_song(mot6, viec, 6)))
     ra(f"{T:.0f} °C, chuyến 2 giờ, gió đo thật; đo dung lượng pin, công suất fuel cell như phần 5. Pin thật khác công thức ở: " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in {**KHOANG_V, "batt.h": (8.0, 18.0), **KHOANG_R}.items() if k != "R_cell"))
-    ra("Cách 1: đo điện trở ở 25 °C (±10%) trước chuyến, cho bay khi điện áp dự kiến lúc cất và hạ cánh đều từ ngưỡng trở lên.")
+    ra("Cách 0: không đo điện trở, coi pin như mới. Cách 1: đo điện trở ở 25 °C (±10%) trước chuyến, cho bay khi điện áp dự kiến lúc cất và hạ cánh đều từ ngưỡng trở lên.")
     ra(f"Cách 2: cất cánh nếu điện áp cất dự kiến từ ngưỡng trở lên; rồi suy điện trở từ điện áp thấp nhất đo được lúc cất (±{1e3 * SAI_V:.0f} mV/cell); điện áp hạ cánh dự kiến dưới ngưỡng thì quay xuống ngay.")
     ra("  cách, ngưỡng V/cell | cất cánh | bay hết chuyến | trong đó ĐẠT               hỏng vì            | không bay hết vì quy tắc, trong đó thật ra bay được | điện áp hạ thật trừ dự kiến, phân vị 1 / 5 / 50 / 95%")
     for c, n in CA:
@@ -159,8 +161,6 @@ def phan6(ra, N):
             them = f" | quay xuống ngay {len(xuong)}, trong đó hạ dưới 3,0 V/cell {sum(x[6] < 3.0 for x in xuong)}; cất cánh dưới 3,0 V/cell {sum(x[1] and x[3] < 3.0 for x in q)}"
         ra(f"  cách {c}, {n:.2f}        | {sum(x[1] for x in q):4d}/{N} | {len(t):4d}/{N}       | {dat}/{len(t)} = {100 * dat / max(len(t), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {' '.join(f'{z} {loi.count(z)}' for z in sorted(set(loi))):14s}"
            f" | {N - len(t)}, {sum(not x[0] for x in q if not x[2])} | " + " / ".join(f"{np.quantile(d, z):+.3f}" for z in (.01, .05, .5, .95)) + them)
-    q = [kq[(i, T, 1, 3.03)] for i in range(N)]
-    ra(f"  nếu cứ bay hết: đạt {sum(not x[0] for x in q)}/{N}")
 
 
 DO7 = {"đo cả ba": (1, 1, 1), "bỏ dung lượng pin": (0, 1, 1), "bỏ điện trở pin": (1, 0, 1), "bỏ công suất fuel cell": (1, 1, 0), "không đo gì": (0, 0, 0)}
