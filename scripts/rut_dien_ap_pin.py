@@ -169,6 +169,8 @@ def lihv():
     print(d.shape, list(d.columns)); print(d.head(3).to_string())
     tim = lambda *n: next(c for c in d.columns if any(x in c.lower() for x in n))
     t, V, I = (d[tim(*k)].to_numpy(float) for k in (("test time", "test_time", "time"), ("voltage",), ("current",)))
+    if "millisecond" in tim("test time", "test_time", "time"):
+        t = t / 1000.0
     nhiet = [c for c in d.columns if "temperature" in c.lower()]
     T = d[nhiet].mean(axis=1).to_numpy(float) if nhiet else np.full(len(t), np.nan)
     if np.median(I[np.abs(I) > 0.05]) > 0 and V[np.argmax(np.abs(I))] < 4.0:
@@ -183,11 +185,11 @@ def lihv():
         Ah = np.concatenate([[0], np.cumsum(0.5 * (c[1:] + c[:-1]) * np.diff(x) / 3600)])
         q = lambda s: float(np.interp(s, x, v)) if s < x[-1] else np.nan
         print(f"xả {np.median(c):.2f} A, {x[-1]:.0f} s, {Ah[-1]:.3f} Ah, V trước {V[max(a - 1, 0)]:.4f}, sau 1/5/10/30/60/120 s " + " ".join(f"{q(s):.4f}" for s in (1, 5, 10, 30, 60, 120)) + f", T {T[a]:.1f} → {T[b - 1]:.1f}")
-        g = np.arange(0, 1.0001, 0.02) * 6.5
+        g = np.arange(0, 1.0001, 0.02) * 7.2
         rows.append([f"{np.median(c):.3f}", f"{Ah[-1]:.4f}", f"{V[max(a - 1, 0)]:.4f}", f"{T[a]:.1f}", f"{T[b - 1]:.1f}"] + [f"{q(s):.4f}" for s in (1, 5, 10, 30, 60, 120)] + [f"{np.interp(y, Ah, v):.4f}" if y <= Ah[-1] else "" for y in g])
     with open(os.path.join(OUT, "dien_ap_pin_lihv.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["I_A", "Q_Ah", "V_truoc", "T_dau", "T_cuoi", "V_1s", "V_5s", "V_10s", "V_30s", "V_60s", "V_120s"] + [f"V_Ah_{y:.2f}" for y in np.arange(0, 1.0001, 0.02) * 6.5])
+        w.writerow(["I_A", "Q_Ah", "V_truoc", "T_dau", "T_cuoi", "V_1s", "V_5s", "V_10s", "V_30s", "V_60s", "V_120s"] + [f"V_Ah_{y:.2f}" for y in np.arange(0, 1.0001, 0.02) * 7.2])
         w.writerows(rows)
 
 
