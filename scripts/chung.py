@@ -1,0 +1,201 @@
+"""Phần dùng chung cho các nghiên cứu nc*.py: trạng thái già, gió, các cách chia tải, mốc tối ưu, chạy song song.
+
+Mỗi chuyến: cất cánh thẳng đứng, leo, hành trình ở 100 m, hạ độ cao, hạ cánh thẳng đứng thật (uavsim/mission.py).
+Đạt nhiệm vụ: còn H2, SOC lúc bắt đầu hạ cánh ≥ 0,30 ([Ku18]), điện áp pin ≥ 3,0 V/cell ở mọi pha.
+"""
+import functools
+import os
+import sys
+from concurrent.futures import ProcessPoolExecutor
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import numpy as np  # noqa: E402
+from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # noqa: E402
+from uavsim.atmosphere import isa  # noqa: E402
+from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
+from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
+from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, du_tru  # noqa: E402
+from uavsim.fuelcell import FuelCellStack  # noqa: E402
+from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
+from uavsim.sim import dat_nhiem_vu  # noqa: E402
+
+KQ = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
+KT = 0.5144
+# (mức già FC theo dV_EoL ở tải trung bình, phần do cất kho, pin mất % dung lượng). Trong vùng có số đo: FC tới −29% công suất ([Zh14]), pin tới 20%
+TT = {"mới": (0.0, 0.0, 0.0), "già vừa": (0.6, 0.8, 8.0), "già": (1.2, 0.8, 15.0)}
+
+
+def r_Q(p):
+    """% tăng điện trở pin cho mỗi 1% mất dung lượng ở 25 °C."""
+    return p.bata.he_so_r * float(np.interp(25.0, p.bata.T_cyc, p.bata.r_Q))
+
+
+def he(p, tt, soa=0.0):
+    """Hệ nguồn ở mức già tt = tên trong TT hoặc (x FC, phần do cất, % pin mất)."""
+    x, w, s = TT[tt] if isinstance(tt, str) else tt
+    y = System(p)
+    y.fc_dV = x * p.fca.dV_EoL
+    y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc, y.sc_SoA = w * y.fc_dV, s, r_Q(p) * s, soa
+    return y
+
+
+@functools.lru_cache(maxsize=24)
+def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
+    """Hồ sơ tải. gio: None = êm; số nguyên = hạt giống chọn ngẫu nhiên một chuyến đo thật; ("Dryden", u20 kt, hạt giống)."""
+    n = int(gio_bay * 36000) + 10
+    if gio is None:
+        g = None
+    elif isinstance(gio, tuple):
+        g = chuoi_dryden(100.0, gio[1] * KT, 21.0, n, seed=gio[2])
+    else:
+        g = gio_ngau_nhien(gio, int(n * (V or 21.0) / 21.0) + 20)[0]
+    return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
+
+
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0)):
+    """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
+
+    A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
+    HS công suất không đổi, chỉnh lại mỗi 10 phút; NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
+    """
+    Q, Pm, R = biet or (y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())
+    k = dict(toc_do=toc_do, sai_Q=lech[0], lech_I=lech[1])
+    ht = ke["phase"] == "hanh_trinh"
+    het, tb = ke["t"][ht][-1] / 3600, float(ke["P_load"][ht].mean())
+    if ten == "A":
+        return ems.ChiaTai(P_pin=0.0, SOC_giu=0.0, **k), True
+    if ten == "A60":
+        return ems.ChiaTai(P_pin=0.0, SOC_giu=0.0, tau=tau, **k), True
+    if ten in ("B", "E"):
+        S, bay = du_tru(p, ke, Q, Pm, P_pin=P_co_dinh, bien=bien, R=R)
+        return ems.ChiaTai(P_pin=P_co_dinh, tau=tau if ten == "E" else 0.0, hoi=True, SOC_giu=S, **k), bay
+    Pp, L, bay, E = P_pin_theo_chuyen(p, ke, Q, Pm, bien=bien, R=R)
+    if ten == "E*":
+        return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, SOC_giu=L, **k), bay
+    k.update(SOC_giu=L, ke_hoach=(het, E, 0.6 * tb))
+    if ten == "E*v":
+        return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
+    if ten == "HS":
+        return ems.HangSo(P_tb=tb, **k), bay
+    if ten == "NT":
+        return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
+    if ten == "ECMS":
+        P, h2 = duong_H2(p, y)
+        return ems.AECMS(duong_H2=(P, h2), phat=usd_moi_W(p), gia_H2=GIA_H2, **k), bay
+    raise ValueError(ten)
+
+
+def duong_H2(p, y, n=61):
+    """(công suất net của cả cụm W, H2 g/s) ở mức già hiện tại, độ cao 100 m."""
+    s = FuelCellStack(p)
+    s.dV_cell_uV, s.dV_kho_uV = y.fc_dV, y.fc_kho
+    P = np.linspace(0.0, p.fc.n_stack * s.build_table(isa(100.0)[1]), n)
+    return P, np.array([p.fc.n_stack * s.h2_rate(s.current_for(x / p.fc.n_stack)) for x in P])
+
+
+def usd_moi_W(p, T_C=15.0):
+    """USD cho mỗi W đổi công suất của cả cụm FC (hao mòn do đổi tải, m = 1)."""
+    a = p.fca
+    k = a.k_env * a.k_dung * (1 + a.k_T * max(T_C - 20.0, 0.0)) * GIA_FC / (1.2 * a.dV_EoL)
+    v = a.v_chg / (2 * p.fc.P_rated) if a.chg_mode == "tuong_doi" else a.v_chg_kW / (1000 * p.fc.n_cell)
+    return v * k / p.fc.n_stack
+
+
+class DP(ems.LoadFollowing):
+    """Mốc tối ưu: quy hoạch động biết trước toàn bộ tải, giải lùi rồi bay lại trong cùng mô phỏng. Trạng thái: SOC và công suất FC.
+
+    Cùng hàm chi phí, cùng mức chừa lúc bắt đầu hạ cánh và cùng giới hạn tốc độ đổi công suất như các cách khác.
+    """
+
+    def __init__(self, p, y, h, san=0.35, usd_Ah=0.0, nS=241, nP=61, buoc=10):
+        super().__init__()
+        self.p, self.buoc, self.soc0 = p, buoc, 0.20
+        f, a = p.fc, p.fca
+        self.Pg, h2 = duong_H2(p, y, nP)
+        T = float(np.mean([isa(z, h["dT"])[0] for z in h["z_msl"][::600]])) - 273.15
+        k = a.k_env * a.k_dung * (1 + a.k_T * max(T - 20.0, 0.0)) * GIA_FC / (1.2 * a.dV_EoL)
+        r = self.Pg / (self.Pg[-1] if a.vung == "P_max" else f.n_stack * f.P_rated)
+        v = np.where(r < a.low_frac, a.v_low, np.where(r >= a.high_frac, a.v_high, a.v_mid))
+        self.gio = h2 * GIA_H2 + v / 3600 * k                                               # USD mỗi giây khi FC ở mức này
+        self.doi = usd_moi_W(p, T) * np.abs(self.Pg[:, None] - self.Pg[None, :])            # [trước, mới]
+        b = BatteryPack(p, isa(0.0, h["dT"])[0])
+        b.Q, b.R25 = y.bat_aging.Q(), y.bat_aging.R()
+        b.T += 3.0                                                                          # pin ấm lên vài độ khi bay
+        self.Rb, self.Q, self.usd_Ah = b.sut_ap(15.0) / 15.0, b.Q, usd_Ah
+        self.S = np.linspace(self.soc0, 1.0, nS)
+        n = int(np.ceil(len(h["P_load"]) / buoc))
+        self.L = np.resize(h["P_load"], n * buoc).reshape(n, buoc)
+        self.L[-1] = h["P_load"][-1]
+        ha = int(np.argmax(np.isin(h["phase"], ("chuyen_ve", "ha_canh")))) // buoc
+        self.san = np.where(np.arange(n) < ha, san, 0.05)
+        self.V = np.zeros((n + 1, nS, nP), dtype=np.float32)
+        self.V0 = p.bat.n_series * v_oc_cell(self.S, p.bat.ocv)
+        for i in range(n - 1, -1, -1):
+            W = self._W(i, self.S, self.V0)
+            self.V[i] = np.min(W[:, None, :] + self.doi[None], axis=2)
+        self.reset()
+
+    def reset(self):
+        self.t, self.gan = 0, 0
+
+    def _W(self, i, soc, V0):
+        """[soc, công suất FC]: chi phí từ bước i tới hết, chưa kể phần đổi tải ở đầu bước i. Tải trung bình trong bước, bình phương dòng tính cả dao động."""
+        p, V0 = self.p, V0[:, None, None]
+        Pb = self.L[i][None, None, :] - p.fc.eta_dc * self.Pg[None, :, None]
+        D = np.maximum(V0 ** 2 - 4 * self.Rb * Pb, 0.0)
+        Ib = (V0 - np.sqrt(D)) / (2 * self.Rb)
+        ds = np.where(Ib >= 0, Ib, p.bat.eta_charge * Ib).sum(axis=2) / (3600 * self.Q)
+        s2 = soc[:, None] - ds
+        c = self.gio[None] * self.buoc + np.abs(Ib).sum(axis=2) / 3600 * self.usd_Ah
+        c = c + 200.0 * np.maximum(self.san[i] - s2, 0) + 200.0 * np.maximum(s2 - np.maximum(soc[:, None], p.bat.SOC_max), 0)
+        j = np.clip((s2 - self.soc0) / (self.S[1] - self.S[0]), 0, len(self.S) - 1.001)
+        k = j.astype(int); u = j - k
+        a = np.arange(len(self.Pg))[None]
+        return c + (1 - u) * self.V[i + 1][k, a] + u * self.V[i + 1][k + 1, a]
+
+    def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc, pha=None, P_max=None):
+        if self.t % self.buoc == 0:
+            i = min(self.t // self.buoc, len(self.L) - 1)
+            s = np.array([soc])
+            self.gan = int(np.argmin(self._W(i, s, self.p.bat.n_series * v_oc_cell(s, self.p.bat.ocv))[0] + self.doi[self.gan]))
+        self.t += 1
+        return self._gioi_han(self.Pg[self.gan], P_prev, dt, P_rated_total)
+
+
+def bay_dp(p, tt, h, san=0.35, **k):
+    """Bay theo mốc tối ưu; thử ba mức giá cho mỗi Ah quay vòng của pin, giữ lời giải rẻ nhất còn đạt."""
+    y = he(p, tt)
+    r0 = run_mission(y, h, ems.ChiaTai(P_pin=200.0, tau=60.0, hoi=True, SOC_giu=san), record=False)[1]
+    c0 = pin_gia(p, r0) / q_tho(p.bata) * GIA_PIN / max(r0["Ah_throughput"], 1.0)
+    kq = [run_mission(y, h, DP(p, y, h, san, m * c0, **k), record=False)[1] for m in (0.5, 1.5)]
+    dat = [r for r in kq if r["SOC_ha"] >= san - 0.006] or kq
+    return min(dat, key=lambda r: chi_phi_chuyen(p, r)["tong"])
+
+
+def quy_soc(p, r, san=0.35):
+    """USD cộng thêm để so ở cùng SOC lúc hạ cánh: mỗi Wh pin dùng quá mức chừa đổi thành H2 (0,075 g/Wh, độ dốc đường H2 ở tải hành trình)."""
+    return (san - r["SOC_ha"]) * p.bat.Q0 * 6 * 3.8 * 0.075 * GIA_H2
+
+
+def chay_song_song(f, viec, chunk=2):
+    with ProcessPoolExecutor() as ex:
+        return list(ex.map(f, viec, chunksize=chunk))
+
+
+class Ghi:
+    """In ra màn hình và gom lại để lưu vào ket_qua/<tên>.txt."""
+
+    def __init__(self, ten):
+        self.ten, self.L = ten, []
+
+    def __call__(self, s=""):
+        print(s, flush=True); self.L.append(s)
+
+    def luu(self):
+        open(os.path.join(KQ, self.ten + ".txt"), "w", encoding="utf-8").write("\n".join(self.L).rstrip() + "\n")
+
+
+def khoang(k, n, tin=0.95):
+    """Khoảng tin cậy Clopper–Pearson của tỉ lệ k/n."""
+    from scipy.stats import beta
+    a = (1 - tin) / 2
+    return (0.0 if k == 0 else float(beta.ppf(a, k, n - k + 1)), 1.0 if k == n else float(beta.ppf(1 - a, k + 1, n - k)))
