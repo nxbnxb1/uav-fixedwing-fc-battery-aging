@@ -1,0 +1,104 @@
+Mỗi ô: điện áp thấp nhất (V/cell) | SOC lúc bắt đầu hạ cánh | dòng đỉnh (C) | H2 g | USD mỗi chuyến, gió đo thật; và khi hỏng một stack ở phút 60 (bay êm): V/cell | SOC. Siêu tụ đã già hết mức.
+Pack Tattu cho phép xả liên tục 10C. ĐẠT: ≥ 3,0 V/cell, SOC ≥ 0,30 lúc bắt đầu hạ cánh, còn H2, ≤ 10C
+
+5 °C, mới
+   pin 32 Ah              22.00 kg: 3.46 | 0.36 |  4.2 |  62.9 | 3.46  ĐẠT    hỏng stack: 3.41 | +0.36 về được
+   pin 32 Ah + siêu tụ 1P 23.12 kg: 3.46 | 0.36 |  4.7 |  66.4 | 3.57  ĐẠT    hỏng stack: 3.41 | +0.35 về được
+   pin 32 Ah + siêu tụ 2P 23.72 kg: 3.47 | 0.36 |  4.7 |  68.3 | 3.63  ĐẠT    hỏng stack: 3.41 | +0.35 về được
+   pin 24 Ah              21.14 kg: 3.42 | 0.36 |  5.4 |  68.6 | 3.59  ĐẠT    hỏng stack: 3.35 | +0.35 về được
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.42 | 0.36 |  6.0 |  72.0 | 3.69  ĐẠT    hỏng stack: 3.33 | +0.30 về được
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.43 | 0.36 |  5.6 |  74.0 | 3.81  ĐẠT    hỏng stack: 3.35 | +0.28 về được
+   pin 20 Ah              20.72 kg: 3.39 | 0.36 |  6.3 |  71.5 | 3.65  ĐẠT    hỏng stack: 3.29 | +0.30 về được
+   pin 20 Ah + siêu tụ 1P 21.84 kg: 3.38 | 0.37 |  7.0 |  75.0 | 3.82  ĐẠT    hỏng stack: 3.27 | +0.25 về được
+   pin 20 Ah + siêu tụ 2P 22.44 kg: 3.42 | 0.37 |  7.0 |  77.0 | 3.89  ĐẠT    hỏng stack: 3.29 | +0.22 về được
+   pin 16 Ah              20.29 kg: 3.34 | 0.37 |  7.8 |  74.6 | 3.74  ĐẠT    hỏng stack: 3.20 | +0.22 về được
+   pin 16 Ah + siêu tụ 1P 21.41 kg: 3.33 | 0.37 |  8.7 |  78.1 | 3.91  ĐẠT    hỏng stack: 3.17 | +0.16 về được
+   pin 16 Ah + siêu tụ 2P 22.01 kg: 3.37 | 0.37 |  8.3 |  80.1 | 3.98  ĐẠT    hỏng stack: 3.18 | +0.12 về được
+   pin 12 Ah              19.86 kg: 3.27 | 0.37 | 10.3 |  77.8 | 3.88  hỏng   hỏng stack: 2.72 | +0.10 KHÔNG
+   pin 12 Ah + siêu tụ 1P 20.98 kg: 3.29 | 0.37 | 11.7 |  81.3 | 4.01  hỏng   hỏng stack: 2.25 | +0.01 KHÔNG
+   pin 12 Ah + siêu tụ 2P 21.58 kg: 3.29 | 0.37 | 10.6 |  83.3 | 4.13  hỏng   hỏng stack: 2.26 | -0.05 KHÔNG
+
+5 °C, FC già, pin mất 10%
+   pin 32 Ah              22.00 kg: 3.33 | 0.35 |  5.3 |  76.8 | 4.48  ĐẠT    hỏng stack: 3.23 | +0.16 về được
+   pin 32 Ah + siêu tụ 1P 23.12 kg: 3.33 | 0.35 |  5.8 |  81.8 | 4.64  ĐẠT    hỏng stack: 3.20 | +0.12 về được
+   pin 32 Ah + siêu tụ 2P 23.72 kg: 3.33 | 0.35 |  5.5 |  84.6 | 4.74  ĐẠT    hỏng stack: 3.18 | +0.09 KHÔNG
+   pin 24 Ah              21.14 kg: 3.26 | 0.36 |  6.8 |  84.1 | 4.68  ĐẠT    hỏng stack: 2.30 | +0.01 KHÔNG
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.24 | 0.35 |  7.5 |  89.5 | 4.88  ĐẠT    hỏng stack: 2.32 | -0.06 KHÔNG
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.28 | 0.35 |  7.3 |  92.9 | 5.00  ĐẠT    hỏng stack: 2.33 | -0.10 KHÔNG
+   pin 20 Ah              20.72 kg: 3.20 | 0.36 |  8.0 |  88.2 | 4.81  ĐẠT    hỏng stack: 2.22 | -0.13 KHÔNG
+   pin 20 Ah + siêu tụ 1P 21.84 kg: 3.21 | 0.35 |  9.0 |  94.2 | 5.02  ĐẠT    hỏng stack: 2.26 | -0.22 KHÔNG
+   pin 20 Ah + siêu tụ 2P 22.44 kg: 3.21 | 0.33 |  8.3 |  96.8 | 5.13  ĐẠT    hỏng stack: 2.32 | -0.29 KHÔNG
+   pin 16 Ah              20.29 kg: 3.12 | 0.36 | 10.1 |  92.9 | 4.96  hỏng   hỏng stack: 2.11 | -0.36 KHÔNG
+   pin 16 Ah + siêu tụ 1P 21.41 kg: 3.12 | 0.31 | 11.4 |  97.4 | 5.15  hỏng   hỏng stack: 2.20 | -0.51 KHÔNG
+   pin 16 Ah + siêu tụ 2P 22.01 kg: 3.11 | 0.23 |  9.9 |  97.5 | 5.22  hỏng   hỏng stack: 2.24 | -0.62 KHÔNG
+   pin 12 Ah              19.86 kg: 2.98 | 0.32 | 14.3 |  97.2 | 5.12  hỏng   hỏng stack: 1.91 | -0.78 KHÔNG
+   pin 12 Ah + siêu tụ 1P 20.98 kg: 2.91 | 0.13 | 16.1 |  97.5 | 5.30  hỏng   hỏng stack: 2.09 | -1.03 KHÔNG
+   pin 12 Ah + siêu tụ 2P 21.58 kg: 2.10 | 0.02 | 12.0 |  97.5 | 5.40  hỏng   hỏng stack: 2.12 | -1.17 KHÔNG
+
+5 °C, FC già, pin mất 20%
+   pin 32 Ah              22.00 kg: 3.22 | 0.35 |  6.2 |  81.8 | 4.62  ĐẠT    hỏng stack: 3.01 | +0.09 KHÔNG
+   pin 32 Ah + siêu tụ 1P 23.12 kg: 3.20 | 0.35 |  6.9 |  87.2 | 4.82  ĐẠT    hỏng stack: 2.25 | +0.04 KHÔNG
+   pin 32 Ah + siêu tụ 2P 23.72 kg: 3.24 | 0.35 |  6.8 |  90.4 | 4.93  ĐẠT    hỏng stack: 2.23 | +0.00 KHÔNG
+   pin 24 Ah              21.14 kg: 3.12 | 0.35 |  8.1 |  88.4 | 4.82  ĐẠT    hỏng stack: 2.08 | -0.11 KHÔNG
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.12 | 0.35 |  9.1 |  94.5 | 5.04  ĐẠT    hỏng stack: 2.14 | -0.19 KHÔNG
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.16 | 0.33 |  9.1 |  97.0 | 5.15  ĐẠT    hỏng stack: 2.19 | -0.26 KHÔNG
+   pin 20 Ah              20.72 kg: 3.05 | 0.35 |  9.8 |  92.3 | 4.95  ĐẠT    hỏng stack: 1.96 | -0.27 KHÔNG
+   pin 20 Ah + siêu tụ 1P 21.84 kg: 3.04 | 0.32 | 11.1 |  97.3 | 5.15  hỏng   hỏng stack: 2.07 | -0.41 KHÔNG
+   pin 20 Ah + siêu tụ 2P 22.44 kg: 3.08 | 0.25 | 10.8 |  97.5 | 5.21  hỏng   hỏng stack: 2.11 | -0.51 KHÔNG
+   pin 16 Ah              20.29 kg: 2.92 | 0.34 | 12.8 |  96.1 | 5.08  hỏng   hỏng stack: 1.72 | -0.54 KHÔNG
+   pin 16 Ah + siêu tụ 1P 21.41 kg: 2.83 | 0.20 | 14.4 |  97.5 | 5.25  hỏng   hỏng stack: 1.96 | -0.76 KHÔNG
+   pin 16 Ah + siêu tụ 2P 22.01 kg: 2.84 | 0.11 | 13.8 |  97.5 | 5.34  hỏng   hỏng stack: 2.00 | -0.88 KHÔNG
+   pin 12 Ah              19.86 kg: 2.24 | 0.22 | 21.4 |  97.5 | 5.22  hỏng   hỏng stack: 0.00 | -1.07 KHÔNG
+   pin 12 Ah + siêu tụ 1P 20.98 kg: 1.65 | -0.01 | 18.9 |  97.5 | 5.41  hỏng   hỏng stack: 0.00 | -1.35 KHÔNG
+   pin 12 Ah + siêu tụ 2P 21.58 kg: 1.80 | -0.17 | 15.1 |  97.5 | 5.47  hỏng   hỏng stack: 1.69 | -1.51 KHÔNG
+
+15 °C, mới
+   pin 32 Ah              22.00 kg: 3.54 | 0.36 |  4.2 |  61.6 | 3.43  ĐẠT    hỏng stack: 3.50 | +0.36 về được
+   pin 32 Ah + siêu tụ 1P 23.12 kg: 3.54 | 0.36 |  4.7 |  65.1 | 3.54  ĐẠT    hỏng stack: 3.49 | +0.36 về được
+   pin 32 Ah + siêu tụ 2P 23.72 kg: 3.54 | 0.36 |  4.4 |  67.1 | 3.62  ĐẠT    hỏng stack: 3.50 | +0.35 về được
+   pin 24 Ah              21.14 kg: 3.50 | 0.36 |  5.3 |  67.1 | 3.55  ĐẠT    hỏng stack: 3.44 | +0.36 về được
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.50 | 0.36 |  5.9 |  70.6 | 3.67  ĐẠT    hỏng stack: 3.42 | +0.32 về được
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.50 | 0.36 |  5.6 |  72.6 | 3.79  ĐẠT    hỏng stack: 3.44 | +0.30 về được
+   pin 20 Ah              20.72 kg: 3.46 | 0.37 |  6.3 |  70.0 | 3.62  ĐẠT    hỏng stack: 3.39 | +0.32 về được
+   pin 20 Ah + siêu tụ 1P 21.84 kg: 3.46 | 0.37 |  7.0 |  73.6 | 3.74  ĐẠT    hỏng stack: 3.36 | +0.27 về được
+   pin 20 Ah + siêu tụ 2P 22.44 kg: 3.46 | 0.37 |  6.1 |  75.6 | 3.86  ĐẠT    hỏng stack: 3.38 | +0.24 về được
+   pin 16 Ah              20.29 kg: 3.42 | 0.37 |  7.7 |  73.1 | 3.70  ĐẠT    hỏng stack: 3.31 | +0.26 về được
+   pin 16 Ah + siêu tụ 1P 21.41 kg: 3.40 | 0.37 |  8.6 |  76.6 | 3.88  ĐẠT    hỏng stack: 3.27 | +0.19 về được
+   pin 16 Ah + siêu tụ 2P 22.01 kg: 3.44 | 0.37 |  8.4 |  78.6 | 3.95  ĐẠT    hỏng stack: 3.28 | +0.15 về được
+   pin 12 Ah              19.86 kg: 3.35 | 0.37 | 10.2 |  76.2 | 3.79  hỏng   hỏng stack: 3.15 | +0.14 về được
+   pin 12 Ah + siêu tụ 1P 20.98 kg: 3.34 | 0.37 | 11.5 |  79.8 | 3.97  hỏng   hỏng stack: 2.39 | +0.05 KHÔNG
+   pin 12 Ah + siêu tụ 2P 21.58 kg: 3.37 | 0.37 | 10.7 |  81.8 | 4.04  hỏng   hỏng stack: 2.34 | -0.00 KHÔNG
+
+15 °C, FC già, pin mất 10%
+   pin 32 Ah              22.00 kg: 3.41 | 0.36 |  5.2 |  74.9 | 4.34  ĐẠT    hỏng stack: 3.32 | +0.18 về được
+   pin 32 Ah + siêu tụ 1P 23.12 kg: 3.41 | 0.35 |  5.7 |  79.9 | 4.60  ĐẠT    hỏng stack: 3.29 | +0.14 về được
+   pin 32 Ah + siêu tụ 2P 23.72 kg: 3.41 | 0.35 |  5.5 |  82.7 | 4.70  ĐẠT    hỏng stack: 3.27 | +0.11 về được
+   pin 24 Ah              21.14 kg: 3.34 | 0.36 |  6.7 |  81.9 | 4.62  ĐẠT    hỏng stack: 2.43 | +0.05 KHÔNG
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.32 | 0.35 |  7.4 |  87.2 | 4.82  ĐẠT    hỏng stack: 2.40 | -0.02 KHÔNG
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.36 | 0.35 |  7.2 |  90.5 | 4.93  ĐẠT    hỏng stack: 2.40 | -0.07 KHÔNG
+   pin 20 Ah              20.72 kg: 3.29 | 0.36 |  7.9 |  85.8 | 4.74  ĐẠT    hỏng stack: 2.31 | -0.09 KHÔNG
+   pin 20 Ah + siêu tụ 1P 21.84 kg: 3.30 | 0.36 |  8.8 |  91.6 | 4.95  ĐẠT    hỏng stack: 2.34 | -0.18 KHÔNG
+   pin 20 Ah + siêu tụ 2P 22.44 kg: 3.30 | 0.35 |  8.2 |  95.1 | 5.08  ĐẠT    hỏng stack: 2.38 | -0.23 KHÔNG
+   pin 16 Ah              20.29 kg: 3.21 | 0.36 |  9.9 |  90.2 | 4.88  ĐẠT    hỏng stack: 2.20 | -0.30 KHÔNG
+   pin 16 Ah + siêu tụ 1P 21.41 kg: 3.21 | 0.35 | 11.1 |  96.1 | 5.10  hỏng   hỏng stack: 2.26 | -0.42 KHÔNG
+   pin 16 Ah + siêu tụ 2P 22.01 kg: 3.21 | 0.29 |  9.7 |  97.5 | 5.19  hỏng   hỏng stack: 2.30 | -0.53 KHÔNG
+   pin 12 Ah              19.86 kg: 3.09 | 0.36 | 13.7 |  95.1 | 5.05  hỏng   hỏng stack: 2.00 | -0.66 KHÔNG
+   pin 12 Ah + siêu tụ 1P 20.98 kg: 3.06 | 0.22 | 15.5 |  97.5 | 5.25  hỏng   hỏng stack: 2.14 | -0.91 KHÔNG
+   pin 12 Ah + siêu tụ 2P 21.58 kg: 2.83 | 0.11 | 12.8 |  97.5 | 5.39  hỏng   hỏng stack: 2.18 | -1.05 KHÔNG
+
+15 °C, FC già, pin mất 20%
+   pin 32 Ah              22.00 kg: 3.31 | 0.36 |  6.1 |  79.7 | 4.57  ĐẠT    hỏng stack: 3.17 | +0.11 về được
+   pin 32 Ah + siêu tụ 1P 23.12 kg: 3.29 | 0.35 |  6.7 |  85.1 | 4.77  ĐẠT    hỏng stack: 2.62 | +0.06 KHÔNG
+   pin 32 Ah + siêu tụ 2P 23.72 kg: 3.32 | 0.35 |  6.7 |  88.2 | 4.88  ĐẠT    hỏng stack: 2.41 | +0.03 KHÔNG
+   pin 24 Ah              21.14 kg: 3.22 | 0.36 |  7.9 |  86.0 | 4.76  ĐẠT    hỏng stack: 2.18 | -0.06 KHÔNG
+   pin 24 Ah + siêu tụ 1P 22.27 kg: 3.21 | 0.35 |  8.9 |  91.9 | 4.97  ĐẠT    hỏng stack: 2.22 | -0.15 KHÔNG
+   pin 24 Ah + siêu tụ 2P 22.86 kg: 3.24 | 0.35 |  8.9 |  95.4 | 5.10  ĐẠT    hỏng stack: 2.27 | -0.20 KHÔNG
+   pin 20 Ah              20.72 kg: 3.15 | 0.36 |  9.5 |  89.6 | 4.87  ĐẠT    hỏng stack: 2.07 | -0.22 KHÔNG
+   pin 20 Ah + siêu tụ 1P 21.84 kg: 3.13 | 0.35 | 10.7 |  95.6 | 5.09  hỏng   hỏng stack: 2.15 | -0.33 KHÔNG
+   pin 20 Ah + siêu tụ 2P 22.44 kg: 3.18 | 0.30 | 10.5 |  97.5 | 5.19  hỏng   hỏng stack: 2.18 | -0.43 KHÔNG
+   pin 16 Ah              20.29 kg: 3.04 | 0.36 | 12.2 |  93.6 | 5.00  hỏng   hỏng stack: 1.86 | -0.46 KHÔNG
+   pin 16 Ah + siêu tụ 1P 21.41 kg: 3.01 | 0.28 | 13.9 |  97.5 | 5.20  hỏng   hỏng stack: 2.03 | -0.66 KHÔNG
+   pin 16 Ah + siêu tụ 2P 22.01 kg: 3.04 | 0.18 | 13.2 |  97.5 | 5.30  hỏng   hỏng stack: 2.07 | -0.78 KHÔNG
+   pin 12 Ah              19.86 kg: 2.65 | 0.32 | 18.4 |  97.2 | 5.17  hỏng   hỏng stack: 0.00 | -0.92 KHÔNG
+   pin 12 Ah + siêu tụ 1P 20.98 kg: 2.12 | 0.10 | 20.6 |  97.5 | 5.48  hỏng   hỏng stack: 1.72 | -1.21 KHÔNG
+   pin 12 Ah + siêu tụ 2P 21.58 kg: 1.88 | -0.05 | 15.1 |  97.5 | 5.57  hỏng   hỏng stack: 1.79 | -1.38 KHÔNG
