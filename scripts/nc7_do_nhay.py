@@ -1,6 +1,6 @@
 """NC7. Kết luận chính có đứng vững khi mọi siêu tham số cùng chạy trong khoảng của chúng không?
 
-Siêu khối Latin N bộ, 22 siêu tham số cùng đổi. Mỗi bộ: chuyến 2 giờ trong gió đo thật, nguồn mới / già vừa / già, so HS (FC công suất không đổi) với A (bám tải),
+Siêu khối Latin N bộ, 23 siêu tham số cùng đổi. Mỗi bộ: chuyến 2 giờ trong gió đo thật, nguồn mới / già vừa / già, so HS (FC công suất không đổi) với A (bám tải),
 và HS ở 21 so với 19 m/s. Báo cáo: tỉ lệ bộ mà HS rẻ hơn, khoảng chênh lệch, tỉ lệ còn bay được, siêu tham số nào chi phối (tương quan hạng Spearman).
 Tham số: [số bộ]. Kết quả: ket_qua/nc7_do_nhay.txt
 """
@@ -47,6 +47,9 @@ def main():
             q = np.quantile(t, (0.05, 0.5, 0.95))
             rk = sorted(((abs(spearmanr(X[:, k], t)[0]), spearmanr(X[:, k], t)[0], n) for k, n in enumerate(K)), reverse=True)[:4]
             ra(f"\n  nguồn {tt.upper()}, {ten}: rẻ hơn ở {100 * (t < 0).mean():.0f}% số bộ; chênh lệch 5 / 50 / 95%: {q[0]:+.0f} / {q[1]:+.0f} / {q[2]:+.0f}%")
+            ok = (u[:, 1] > 0) & (w[:, 1] > 0)                      # chuyến hết H2 có tiền H2 bị chặn ở 104 g, nên tính riêng các bộ mà cả hai cùng hoàn thành
+            q = np.quantile(t[ok], (0.05, 0.5, 0.95))
+            ra(f"     chỉ các bộ cả hai cùng hoàn thành ({100 * ok.mean():.0f}% số bộ): rẻ hơn ở {100 * (t[ok] < 0).mean():.0f}%; {q[0]:+.0f} / {q[1]:+.0f} / {q[2]:+.0f}%")
             ra("     chi phối: " + ", ".join(f"{n} ({r:+.2f})" for _, r, n in rk))
         ra(f"     còn bay được nhiệm vụ 2 giờ: bám tải {100 * a[:, 1].mean():.0f}%, HS 21 m/s {100 * h[:, 1].mean():.0f}%, HS 19 m/s {100 * c[:, 1].mean():.0f}% số bộ")
         k0 = spearmanr(X, h[:, 1])[0][:-1, -1] if 0 < h[:, 1].mean() < 1 else None
