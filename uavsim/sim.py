@@ -144,7 +144,7 @@ def run_mission(sys_, profile, ems, record=True):
             V_pha[pha[k]] = V_k
         bat.step(I_bat, dt)
         w_Ah[k], T_hist[k] = abs(I_bat) * dt, bat.T
-        bat.step_thermal(I_bat, T_kk[k], dt)
+        bat.step_thermal(I_bat, T_kk[k] + (p.batt.dT_quanh if fc_on else 0.0), dt)
         soc_min = min(soc_min, bat.soc)
         Ah += abs(I_bat) * dt / 3600
         if I_bat > 0:

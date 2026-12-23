@@ -133,7 +133,7 @@ def V_du_kien(p, ke, Q, R25, P_max, bien=0.05):
     doc, P_fc, V, ve = RATE_FRAC * p.fc.n_stack * p.fc.P_rated * p.fc.eta_dc, 0.0, {"cat": np.inf, "ha": np.inf}, False
     i = 0
     while i < n:
-        P, T_kk = float(ke["P_load"][i]), khi[ke["z_msl"][i]]
+        P, T_kk = float(ke["P_load"][i]), khi[ke["z_msl"][i]] + p.batt.dT_quanh
         if ph[i] == "hanh_trinh":
             k = min(int(round(60 / dt)), n - i)
             k = k if ph[i + k - 1] == "hanh_trinh" else int(np.argmax(ph[i:i + k] != "hanh_trinh"))

@@ -35,6 +35,7 @@ jobs:
           - nc4_cat_ha_canh 2 100 5
           - nc4_cat_ha_canh 2 100 15
           - nc4_cat_ha_canh 3
+          - nc4_cat_ha_canh 4
           - nc5_thay_linh_kien 1
           - nc5_thay_linh_kien 2
           - nc5_thay_linh_kien 3

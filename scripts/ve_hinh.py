@@ -6,9 +6,9 @@ Hình 2: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, g
 Hình 3: chi phí mỗi chuyến vượt mốc tối ưu bao nhiêu % theo cách bay và mức già (nc1_chia_tai_1.txt).
 Hình 4: chi phí và thời gian bay dài nhất theo tốc độ bay (nc2_toc_do_bay_1.txt, _2.txt).
 Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt, _3.txt).
-Hình 6: mức mất dung lượng pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt).
+Hình 6: điện trở pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt), và mức mất dung lượng tương ứng.
 Hình 7: chi phí mỗi năm theo cách thay linh kiện, và độ nhạy (nc5_thay_linh_kien_3.txt, _2.txt).
-Hình 8: mô hình so với số đo: fuel cell cất kho, sụt áp pin, dung lượng pin, siêu tụ.
+Hình 8: mô hình so với số đo: fuel cell cất kho, điện trở pin theo dòng và nhiệt độ (dien_tro_pin_wg13.csv), dung lượng pin, siêu tụ.
 """
 import os
 import re
@@ -217,35 +217,46 @@ def hinh5():
 
 def hinh6():
     T = (-10, -5, 0, 5, 10, 15, 25, 35)
-    O, V0 = {}, None
+    doi = lambda x: {"không": 0.0}.get(x, None) if x == "không" else (100.0 if x.startswith("≥") else 45.0 if x.startswith(">") else float(x))
+    RM, QD, V0, khoi = {}, {}, None, ""
     for l in doc("nc4_cat_ha_canh_1.txt").split("\n"):
-        if m := re.search(r"còn giữ ≥ ([\d.]+) V/cell", l):
-            V0 = float(m[1])
-        elif V0 and (m := re.match(r"\s+(bay luôn|sấy tới 25 °C|sấy \+ bọc cách nhiệt|siêu tụ)\s+(.*)$", l)):
-            v = [40.0 if x.startswith("≥") else 0.0 if x == "không" else float(x) for x in re.findall(r"≥ 40|không|\d+", m[2])]
-            assert len(v) == len(T), (l, v)
-            O[(V0, m[1])] = v
-    CB = [("bay luôn", "Bay luôn", DEN, "-", "o"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("sấy tới 25 °C", "Sấy pin tới 25 °C", "#6f9bc4", "-", "^"),
-          ("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D")]
-    fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.9), sharey=True, gridspec_kw={"wspace": 0.08})
-    for k, v0 in enumerate((3.0, 3.2)):
-        ax[k].axhspan(20, 45, color="#efefef", lw=0)
-        for c, ten, mau, net, d in CB:
-            y = O[(v0, c)]
-            n = next((i for i, a in enumerate(y) if a >= 40), len(y))              # từ đây trở đi ≥ 40: ngoài lưới dò
-            ax[k].plot(T[:n + 1], y[:n + 1], color=mau, ls=net, lw=1.1, label=ten)
-            ax[k].plot(T[:n], y[:n], d, color=mau, ms=4)
-        ax[k].set(xlim=(-11, 36), ylim=(0, 41), xticks=range(-10, 36, 10), yticks=range(0, 41, 10), xlabel="Nhiệt độ ngoài trời (°C)")
-        ax[k].set_title(f"({'ab'[k]}) giữ ≥ {so(v0)} V/cell", fontsize=9, pad=4)
-    ax[0].text(34.8, 21.0, "ngoài vùng có\nsố đo lão hoá", fontsize=7.5, ha="right", linespacing=1.1)
-    for t in (-5, 5, 15):                                    # khoảng 10–90% khi hệ số điện trở chạy trong khoảng của chúng
-        v = re.search(r"bay luôn\s+-?\d+ °C:\s+(\S+(?: 40)?) /\s+(\S+(?: 40)?) /\s+(\S+(?: 40)?) \|", doc(f"nc4_cat_ha_canh_2_{t}C.txt"))
-        a, g, b = (40.0 if x.startswith("≥") else 0.0 if x == "không" else float(x) for x in v.groups())
-        ax[0].plot([t + 0.9] * 2, [a, b], color=DEN, lw=0.8)
-        ax[0].plot([t + 0.3, t + 1.5], [a, a], color=DEN, lw=0.8)
-        ax[0].plot(t + 0.9, g, "_", color=DEN, ms=7, mew=1.6)
-    ax[0].set_ylabel("Dung lượng pin đã mất\nlớn nhất còn cho phép (%)")
-    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.1), handletextpad=0.5, columnspacing=1.4, fontsize=7.5)
+        if m := re.search(r"Điện trở lớn nhất của cả pack .*≥ ([\d.]+) V/cell", l):
+            V0, khoi = float(m[1]), "R"
+        elif m := re.search(r"Quy ra % dung lượng mất .*≥ ([\d.]+) V/cell", l):
+            V0, khoi = float(m[1]), "Q"
+        elif khoi == "R" and (m := re.match(r"\s+(bay luôn|sấy tới 25 °C|sấy \+ bọc cách nhiệt|siêu tụ)\s+((?:≥ \d+|không|\d+)(?:\s+(?:≥ \d+|không|\d+)){7})$", l)):
+            RM[(V0, m[1])] = [doi(x) for x in re.findall(r"≥ \d+|không|\d+", m[2])]
+        elif khoi == "Q" and (m := re.match(r"\s+(bay luôn|sấy tới 25 °C|sấy \+ bọc cách nhiệt|siêu tụ)\s+([\d.]+)% mỗi 1% .*?((?:> 40|không|\d+)(?:\s+(?:> 40|không|\d+)){7})$", l)):
+            QD[(V0, m[1], float(m[2]))] = [doi(x) for x in re.findall(r"> 40|không|\d+", m[3])]
+    assert len(RM) == 8 and len(QD) == 32 and all(len(v) == 8 for v in (*RM.values(), *QD.values())), (len(RM), len(QD))
+    CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("sấy tới 25 °C", "Sấy pin tới 25 °C", "#6f9bc4", "-", "^"), ("bay luôn", "Bay luôn", DEN, "-", "o")]
+    fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.0), gridspec_kw={"wspace": 0.3})
+    a = ax[0]
+    for c, ten, mau, net, d in CB:
+        a.plot(T, RM[(3.0, c)], color=mau, ls=net, marker=d, ms=3.8, lw=1.1, label=ten)
+    a.axhline(12, color="black", lw=0.6, ls=":")
+    a.text(34.5, 12.7, "pack mới (danh nghĩa)", fontsize=7.5, ha="right")
+    for t in (-5, 5, 15):                                    # khoảng 10–90% của đường "bay luôn" khi các hệ số chạy trong khoảng của chúng
+        v = re.search(r"bay luôn\s+: điện trở pack cho phép.*?: (\S+(?: 100)?) / (\S+(?: 100)?) / (\S+(?: 100)?) mΩ", doc(f"nc4_cat_ha_canh_2_{t}C.txt"))
+        x, g, y = (doi(z) for z in v.groups())
+        a.plot([t + 1.0] * 2, [x, y], color=DEN, lw=0.8)
+        for z in (x, y):
+            a.plot([t + 0.4, t + 1.6], [z, z], color=DEN, lw=0.8)
+        a.plot(t + 1.0, g, "_", color=DEN, ms=7, mew=1.6)
+    a.set(xlim=(-11, 36), ylim=(0, 70), xticks=range(-10, 36, 10), yticks=range(0, 71, 10), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Điện trở pack lớn nhất cho phép (mΩ)")
+    a.legend(loc="upper left", fontsize=7.2, handletextpad=0.5, borderaxespad=0.3)
+    a.set_title("(a) giữ ≥ 3,0 V/cell", fontsize=9, pad=4)
+    b = ax[1]
+    b.axhspan(20, 45, color="#efefef", lw=0)
+    for g, ten, mau, d in ((3.3, "3,3% mỗi 1%", "#8fb0cf", "^"), (7.9, "7,9% (danh nghĩa)", XANH, "D"), (13.0, "13%", "#c98a76", "s"), (23.0, "23%", DO, "o")):
+        y = QD[(3.0, "bay luôn", g)]
+        n = next((i for i, z in enumerate(y) if z >= 45), len(y))
+        b.plot(T[:n + 1], y[:n + 1], color=mau, lw=1.1)
+        b.plot(T[:n], y[:n], ls="", marker=d, color=mau, ms=3.8)
+        b.plot([], [], color=mau, marker=d, ms=3.8, lw=1.1, label=ten)
+    b.set(xlim=(-11, 36), ylim=(0, 41), xticks=range(-10, 36, 10), yticks=range(0, 41, 10), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Dung lượng đã mất khi chạm giới hạn (%)")
+    b.legend(loc="lower right", fontsize=7.2, handletextpad=0.5, borderaxespad=0.3, title="Điện trở cell tăng", title_fontsize=7.2)
+    b.set_title("(b) bay luôn, quy ra dung lượng", fontsize=9, pad=4)
     luu(fig, "hinh_6_ha_canh_khi_pin_gia.png")
 
 
@@ -316,21 +327,23 @@ def hinh8():
     a.set_xticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0,25", "0,5", "0,75", "1"])
     a.legend(loc="upper left", fontsize=7, handletextpad=0.4, borderaxespad=0.2, bbox_to_anchor=(0.0, 0.9))
     a.set_title("(a) fuel cell khi cất kho", fontsize=9, pad=4)
-    b = ax[0, 1]                                             # pin: sụt áp theo dòng, nhiệt độ
-    d = {}
-    for l in doc("khop_dien_ap_pin.txt").split("\n"):
-        for khoa in ("đo  ", "tỉ lệ thuận với dòng", "Butler–Volmer n = 2"):
-            if l.strip().startswith(khoa.strip()) and ":" in l and khoa.strip() not in d:
-                q = [float(z) for z in re.findall(r"(?<![\d.])\d+(?![\d.])", l.split(":", 1)[1].split("|")[0])]
-                if len(q) == 12:
-                    d[khoa.strip()] = q
-    do_ = d["đo"]
-    b.plot([100, 900], [100, 900], color="black", lw=0.6)
-    b.plot(do_, d["tỉ lệ thuận với dòng"], "s", color=DO, mfc="white", ms=4, mew=0.9, label="tỉ lệ thuận với dòng")
-    b.plot(do_, d["Butler–Volmer n = 2"], "o", color=XANH, ms=4, label="Butler–Volmer")
-    b.set(xlabel="Sụt áp đo (mV)", ylabel="Sụt áp mô hình (mV)", xlim=(100, 900), ylim=(100, 900), xticks=range(100, 901, 200), yticks=range(100, 901, 200))
-    b.legend(loc="upper left", fontsize=7.5)
-    b.set_title("(b) sụt áp pin, 10–60 °C, 0,7–2C", fontsize=9, pad=4)
+    b = ax[0, 1]                                             # pin: điện trở theo dòng, nhiệt độ, tuổi; cell 40 Ah của [Wg13]
+    from uavsim.params import R_GAS
+    W = [(z["hinh"], float(z["T_C"]), float(z["I_A"] or 0) / 40, float(z["gia_tri"]), z["cell"], float(z["SOC"])) for z in csv.DictReader(open(os.path.join(G, "dien_tro_pin_wg13.csv"), encoding="utf-8"))]
+    for cell, hinh, E_s, R_ct, E_ct, dac in (("A", "17", 4.1, 0.47, 70.0, True), ("C", "18", 14.9, 1.89, 59.0, False)):
+        r0 = next(z[3] for z in W if z[0] == "8" and z[4] == cell and z[1] == 25 and z[5] == 50)
+        for t, mau in ((0.0, XANH), (10.0, "#6f9bc4"), (25.0, DO)):
+            do_ = [z for z in W if z[0] == hinh and z[1] == t and z[2] > 0]
+            b.plot([z[2] for z in do_], [z[3] for z in do_], "o" if dac else "s", color=mau, mfc=mau if dac else "white", ms=3.6, mew=0.8)
+            x, c_ = np.linspace(0.2, max(z[2] for z in do_), 60), 1 / (t + 273.15) - 1 / 298.15
+            v = 4 * 2 * R_GAS * (t + 273.15) / 96485 * 1e3
+            b.plot(x, r0 * np.exp(E_s * 1e3 / R_GAS * c_) + v / (40 * x) * np.arcsinh(40 * x * R_ct * np.exp(E_ct * 1e3 / R_GAS * c_) / v), color=mau, lw=0.9)
+            b.text(4.45, do_[0][3] if do_[0][2] > do_[-1][2] else do_[-1][3], f"{t:.0f} °C", color=mau, fontsize=7.5, va="center") if hinh == "17" or t != 0 else b.text(2.95, 8.7, "0 °C", color=mau, fontsize=7.5, va="center")
+    b.plot([], [], "o", color="black", ms=3.6, label="cell mới"); b.plot([], [], "s", color="black", mfc="white", ms=3.6, mew=0.8, label="cell đã mất 10% dung lượng"); b.plot([], [], color="black", lw=0.9, label="mô hình, n = 4")
+    b.set(yscale="log", xlabel="Dòng xả (C)", ylabel="Điện trở sau 10 s (mΩ)", xlim=(0, 5.4), ylim=(0.8, 60), xticks=range(0, 6))
+    b.set_yticks([1, 2, 5, 10, 20, 50], ["1", "2", "5", "10", "20", "50"]); b.minorticks_off()
+    b.legend(loc="upper right", fontsize=7, handletextpad=0.4, borderaxespad=0.3)
+    b.set_title("(b) điện trở pin theo dòng", fontsize=9, pad=4)
     c = ax[1, 0]                                             # pin: dung lượng, kiểm tra độc lập
     cyA = ([10, 20, 30, 52, 73] + list(range(100, 1126, 25)))[:47]
     qa = {}

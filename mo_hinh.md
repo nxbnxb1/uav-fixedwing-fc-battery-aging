@@ -105,6 +105,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 
 - **Kiểm chứng độc lập:** C_D0 ≈ 0,045–0,055. Đây là dải nhóm chọn quanh [We24] và UAV 1 của [11], không phải khoảng do [11] đưa ra.
   - [We24] Table 2: C_D0 = 0,050 đo trong hầm gió cho UAV cánh bằng 5,5 kg.
+  - [Ti24] Table 1: UAV cánh bằng lai fuel cell + pin 25 kg, AR 13,67, dùng C_D0 = 0,05 và hiệu suất hệ đẩy 0,6 (bài không nêu nguồn). Hai số này trùng với cặp danh nghĩa ở đây.
   - [Re22] Table 4.3: khung VTOL (boom + rotor dừng) cộng thêm ΔC_D ≈ 0,005–0,01 so với máy bay sạch.
   - [11] Table 3 (CFD toàn cấu hình, 10 UAV cánh bằng 25–630 kg, có càng và turret): C_D0 = 0,030–0,062, trung bình khoảng 0,043. UAV 1 có cỡ gần nhất (25 kg, S = 1 m², AR 10,9, Re 0,5·10⁶): **C_D0 = 0,052–0,053**. Càng và turret chiếm 36–60% lực cản ký sinh trong [11] (trung bình 47%); chưa rõ EV-350 có mang hai bộ phận này không, nên đây chỉ là đối chiếu về bậc độ lớn. Bài không có cấu hình VTOL và không cho e hay η, nên hai siêu tham số giữ nguyên.
   - Các ô có η_tot = 0,70 và ô η_tot = 0,65, e = 0,77 vượt dải đã chọn. Do đó η_tot gần 0,60–0,65 nhất quán hơn với [We24] và UAV 1. Riêng [11] không loại được η_tot = 0,70, vì 0,058 và 0,062 vẫn nằm trong khoảng 0,030–0,062 của bài.
@@ -237,10 +238,11 @@ V_bat = 6·v_OC(SOC) − ΔV(I_bat, T)                       (ΔV: §5.3; dòng 
   - Lấy từ đường xả 0,1C ở khoảng 26 °C của cell Melasta SLPBA842124HV: LCO/graphite dạng túi, 6,5 Ah, sạc 4,35 V. Cộng lại sụt áp I·R 4 mV. Đây là cell **cùng hoá học, cùng kiểu vỏ, cùng điện áp sạc** với pack Tattu, khác hãng và khác cỡ.
   - Đối chiếu: đường ngoại suy về dòng 0 từ cell LCO 4,4 V của CALCE lệch trung bình +21 mV, lớn nhất 61 mV ở SOC 0,1–1 (`ket_qua/khop_dien_ap_pin.txt`).
   - Trước v1.0 dùng [CR06] Eq. 2 (LiPo thường, tối đa 4,10 V): thấp hơn trung bình 0,08 V/cell ở SOC 0,3–1 và 0,23 V khi đầy. Chỉ còn dùng để tái tạo Q25 (`bat.ocv = "CR06"`).
-- **R_pack** ở 25 °C, dòng nhỏ (🔵 7–23 mΩ, danh nghĩa 12 mΩ, gần trung bình nhân 12,7 của hai đầu):
-  - **7 mΩ**: chỉ riêng sáu cell LiHV. [Me25]: xung 10 s từ trạng thái đầy cho 5,75 mΩ ở 1C mỗi cell 6,5 Ah; quy về 32 Ah theo tỉ lệ 1/Q rồi nhân 6. Chưa có dây, mối hàn, đầu nối, nên là cận dưới.
+- **R_pack** của pack mới ở 25 °C, dòng nhỏ (🔵 9–26 mΩ, danh nghĩa 12 mΩ = 9,3 của cell + khoảng 2,7 của dây, mối hàn, đầu nối; sửa ở v1.1):
+  - **9,3 mΩ**: chỉ riêng sáu cell LiHV, gần trạng thái ổn định. [Me25]: xả liên tục 1C ở SOC 30–40% cho 7,6 mΩ mỗi cell 6,5 Ah; quy về 32 Ah theo tỉ lệ 1/Q rồi nhân 6. Xung 10 s từ trạng thái đầy cho 5,75 mΩ, tức 7,0 mΩ, nhưng lúc hạ cánh pin ở SOC 30–35% và dòng kéo dài trên 30 s nên không dùng số này làm cận dưới nữa.
   - **10 mΩ**: pack 4S 10 Ah đo được 20,7 mΩ ([DN23] Table 2), tức 5,2 mΩ/cell; quy về 32 Ah như trên.
   - **23 mΩ**: pack 6S2P khoảng 43 Ah có R0 = 17,3 mΩ ([Ho24] Table 8); quy về 32 Ah theo tỉ lệ 43/32.
+  - **26 mΩ**: cell LiPo 22 Ah của [Tor] có 6,4 mΩ (xung 9 s); quy về 32 Ah rồi nhân 6.
   - Quy đổi theo 1/Q là giả thiết, nên để ở dạng siêu tham số.
   - Hình dạng R tăng mạnh khi SOC < 20% ([CR06] Eq. 3; [ZZL19] Fig. 5) nằm ngoài vùng vận hành SOC ≥ 30%, nên bỏ qua.
 - **Giới hạn SOC_min** (🔵 0,30–0,40):
@@ -271,21 +273,39 @@ m·c_p·dT/dt = I·ΔV(I, T) − I·T·n_s·(dU/dT) − h·A·(T − T_amb)     
 | h khi có luồng gió cưỡng bức | ≈ 48 W/(m²·K) | 🟢 [Al18] §7.2 (có quạt). Dùng nếu pack đặt ở chỗ có luồng gió cánh quạt. Vị trí pin trên Mugin là **tham số kịch bản** |
 | dU/dT mỗi cell | 🔵 −1,0 đến +0,3 mV/K theo SOC | 🟢 [Sp23] §4.1, Fig. 4 (cell pouch LCO 6,55 Ah): âm mạnh ở SOC thấp, khoảng 0 quanh 60%, dương ở 70–80% |
 | ΔV(I, T), sụt áp | công thức Butler–Volmer bên dưới bảng; T_ref = 298,15 K | R0 là điện trở pack ở 25 °C của §5.2 |
-| E_ct (điện trở chuyển điện tích) | 65,47 kJ/mol | 🟢 [Tr14] Eq. 1, §4.1: fit Arrhenius R² = 0,999, cell pouch LiPo Kokam 4,8 Ah, 50% SOC, −13 đến 55 °C |
-| E_s (điện trở nối tiếp) | 🔵 5–8 kJ/mol, danh nghĩa 6 | 🟡 [Tr14] không in E_s. Đọc từ Fig. 9: R_s ≈ 2,83 mΩ ở −13 °C, 1,60 ở 25 °C, 1,33 ở 55 °C. Fit hai đoạn cho 7,9 (−13→55 °C) và 5,0 kJ/mol (25→55 °C). Ảnh hưởng nhỏ vì phần này yếu theo nhiệt độ |
-| f_ct (tỉ phần R_ct trong R0 ở 25 °C) | 🔵 0,25–0,8, danh nghĩa 0,36 | 🟡 Đầu trên: [Tr14] Fig. 9 ở 25 °C có R_ct ≈ 6 mΩ, R_s ≈ 1,6 mΩ, nên R_ct/(R_s + R_ct) ≈ 0,79 cho riêng cell (chưa tính R_SEI vì hình không vẽ); [Me25] khớp ra 0,36 / 0,51 / 0,75 với n = 1 / 2 / 4, cũng cho riêng cell. Đầu dưới và danh nghĩa: R0 của pack gồm cả dây nối, mối hàn, BMS, gần như không phụ thuộc nhiệt độ, nên tỉ phần nhỏ hơn: 0,51 × 7/12 ≈ 0,30; 0,75 × 7/12 ≈ 0,44; danh nghĩa 0,36 nằm giữa |
-| n (Butler–Volmer) | 🔵 1–4, danh nghĩa 2 | 🟡 v_T = n·2RT/F. n = 2: hai điện cực nối tiếp, hệ số chuyển điện tích 0,5 mỗi điện cực. Số đo chưa phân biệt được: n = 1, 2, 4 khớp gần như nhau (xem dưới) |
+| E_ct (điện trở chuyển điện tích) | 65,47 kJ/mol, 🔵 56–69 | 🟢 [Tr14] Eq. 1, §4.1: fit Arrhenius R² = 0,999, cell pouch LiPo Kokam 4,8 Ah, 50% SOC, −13 đến 55 °C. [Wg13] trên cell 40 Ah: 68 (mới), 60 và 56 (đã già) khi khớp −10…25 °C |
+| E_s (điện trở nối tiếp) | 🔵 5–15 kJ/mol, danh nghĩa 6 | 🟡 [Tr14] không in E_s. Đọc từ Fig. 9: R_s ≈ 2,83 mΩ ở −13 °C, 1,60 ở 25 °C, 1,33 ở 55 °C, tức 5–8 kJ/mol. [Wg13] Fig. 8: 5 (cell mới), 9 và 15 (cell già). Ảnh hưởng nhỏ vì phần này yếu theo nhiệt độ |
+| f_dây (phần dây, mối hàn, đầu nối trong R0 của pack mới) | 🔵 0–0,4, danh nghĩa 0,22 | 🟡 2,7 / 12 (§5.2). Phần này không già và coi như không đổi theo nhiệt độ |
+| f_ct (tỉ phần R_ct trong điện trở **cell** ở 25 °C) | 🔵 0,37–0,79, danh nghĩa 0,50 | 🟡 Số đo trên bốn cell, với n = 4: [Wg13] 0,42 (mới) và 0,55 (già); [Di18] 0,37; [Me25] 0,59 sau khi trừ phần cell tự ấm lên; [Tr14] Fig. 9: 0,79 |
+| n (Butler–Volmer) | 🔵 3–5,5, danh nghĩa 4 (v1.0: 2) | 🟡 v_T = n·2RT/F, khớp số đo: [Wg13] 4,6 (cell mới) và 5,2 (cell già); [Di18] khoảng 3 khi đặt E_ct = 65 kJ/mol. Hai điện cực nối tiếp với hệ số chuyển 0,5 cho n = 2; n lớn hơn vì một phần của "R_ct" là lớp bề mặt điện cực, có phụ thuộc nhiệt độ nhưng tỉ lệ thuận với dòng |
+| k_SOC (R_ct tăng khi pin gần cạn) | 🔵 0,10–0,27, danh nghĩa 0,18 | 🟡 [Wg13] Fig. 8, 9, 11: R_ct ở SOC 30% cao hơn ở 50% từ 10 tới 27%. Trên 50% coi như không đổi (cell già ở SOC trên 90% và trời lạnh thì cũng tăng, nhưng lúc đó điện áp hở mạch cao nên không phải chỗ nguy hiểm) |
 | T_amb | từ khí quyển §7 (+ dT ngày nóng/lạnh) | 🟢 [US76] |
 
-**Sụt áp theo dòng và nhiệt độ (sửa ở v1.0):**
+**Sụt áp theo dòng, nhiệt độ, mức sạc và tuổi (sửa ở v1.0, kiểm và chỉnh lại ở v1.1):**
 ```
-ΔV(I, T) = I·R_s(T) + 6·v_T·asinh( I·R_ct(T) / (6·v_T) ),      v_T = n·2RT/F
-R_s(T)  = R0·(1 − f_ct)·e^{(E_s/R_g)(1/T − 1/T_ref)},   R_ct(T) = R0·f_ct·e^{(E_ct/R_g)(1/T − 1/T_ref)}
+ΔV(I, T) = I·[R_dây + R_s(T)] + 6·v_T·asinh( I·R_ct(T, SOC) / (6·v_T) ),      v_T = n·2RT/F
+R_dây    = f_dây·R0                                            không già
+R_cell   = (1 − f_dây)·R0·(1 + ΔR/100)                         ΔR: % điện trở cell tăng theo tuổi (§6.3)
+R_s(T)   = (1 − f_ct)·R_cell·e^{(E_s/R_g)(1/T − 1/T_ref)}
+R_ct     = f_ct·R_cell·e^{(E_ct/R_g)(1/T − 1/T_ref)}·[1 + k_SOC·max(0,5 − SOC; 0)/0,2]
 ```
-- **Vì sao sửa:** trước v1.0, phần chuyển điện tích tỉ lệ thuận với dòng (I·R_ct). [Tr14] đo R_ct bằng EIS không tải, tức ở dòng gần 0; ở 4–6C phản ứng điện cực đã vào vùng Tafel, sụt áp chỉ tăng theo logarit của dòng. Dùng tỉ lệ thuận phóng đại sụt áp nhiều lần khi trời lạnh.
-- **Bằng chứng** (`ket_qua/khop_dien_ap_pin.txt`): 12 điều kiện của CALCE (cell LCO 4,4 V, 10–60 °C, 0,7–2C, sụt áp sau 120 s): dạng tỉ lệ thuận lệch RMS **30,6 mV**, Butler–Volmer **9–10 mV** (n = 1, 2, 4 đều vậy). Trên cell LiHV [Me25], điện trở 10 s giảm đều từ 5,75 mΩ (1C) xuống 5,07 mΩ (9C); Butler–Volmer khớp trong 0,03 mΩ.
+- **Vì sao không tỉ lệ thuận với dòng:** [Tr14] đo R_ct bằng EIS không tải, tức ở dòng gần 0; ở 4–6C sụt áp chỉ tăng theo logarit của dòng. Dùng tỉ lệ thuận phóng đại sụt áp nhiều lần khi trời lạnh.
+- **Kiểm chứng độc lập (v1.1):** [Wg13] đo xung 10 s tới 4,25C ở 0, 10, 25 °C trên cell túi 40 Ah, một cell mới và một cell đã già (mất 10% dung lượng, điện trở gấp 3,4). Không số nào của bài này được dùng khi dựng công thức. Kết quả (`ket_qua/khop_dien_ap_pin.txt` mục D):
+
+| | Cell mới | Cell già |
+|---|---|---|
+| Lệch RMS trên mọi điểm, n = 4 | 2,8% | 5,2% |
+| Lệch RMS, n = 2 (v1.0) | 14% | 16% |
+| Biết điện trở ở 0,25C, đoán ở dòng lớn nhất lúc 0 °C: n = 2 | −33% | −35% |
+| ... với n = 4,5 | −3% | −13% |
+| Điện trở dòng nhỏ ở −10 / 0 / 10 °C so với 25 °C: đo | 12,8 / 4,7 / 2,1 lần | |
+| ... mô hình, với E_s, E_ct đo trên cell LiPo khác [Tr14] | 11,7 / 4,4 / 2,1 lần | |
+
+  Tức **v1.0 đoán thiếu sụt áp khoảng một phần ba khi trời lạnh**, và mọi giới hạn hạ cánh khi lạnh của v1.0 đều quá lạc quan (§8.6, §8.11).
+- **Trên cell LCO:** 12 điều kiện của CALCE (cell 4,4 V, 10–60 °C, 0,7–2C, sụt áp sau 120 s): dạng tỉ lệ thuận lệch RMS **30,6 mV**, Butler–Volmer **9–10 mV** dù n bằng bao nhiêu, miễn E_ct được tự do. Nhưng với n = 1 và 2 thì E_ct phải là 143 và 88 kJ/mol, trái với số đo bằng EIS (56–68); đặt E_ct = 65 thì n = 3 khớp tốt nhất (9,0 mV; n = 2: 15,2; n = 4,5: 13,8).
+- **Trên cell LiHV** [Me25]: điện trở 10 s giảm đều từ 5,75 mΩ (1C) xuống 5,07 mΩ (9C). n từ 1 tới 6 đều khớp trong 0,05 mΩ nên cell này không giúp chọn n, chỉ giúp chọn R0 và f_ct.
 - [HP25] đo xung C/2–8C ở 5, 25, 40 °C trên 12 cell công suất cao (Molicel P42A, NMC, hình trụ) cũng thấy điện trở xung giảm khi dòng tăng, và cao nhất ở 5 °C (Fig. 7). Chỉ dùng làm bằng chứng cho dạng, không lấy số.
-- **Còn thiếu:** chưa có số đo 4–6C ở dưới 20 °C trên đúng cell LiHV. Vì vậy R0, f_ct, n, E_s đều là siêu tham số khi tính điện áp hạ cánh (§8.6, phần 2). [Tr14] chỉ đo ở 50% SOC; R_ct tăng khi SOC giảm (Fig. 7) nhưng chưa có số để đưa vào.
+- **Còn thiếu:** số đo ở dòng cao khi lạnh trên đúng cell LiHV; [Wg13] là NMC. Vì vậy R0, f_dây, f_ct, n, E_ct, E_s, k_SOC đều là siêu tham số khi tính giới hạn hạ cánh (§8.6, phần 2).
 
 **Độ lớn** (🟡): hằng số thời gian m·c_p/(h·A) ≈ 4900 s, nên các pha thẳng đứng gần như **đoạn nhiệt**, còn trong 2 h hành trình pin nguội dần về nhiệt độ không khí. Vì vậy sấy pin trước khi cất cánh giúp lúc cất cánh nhưng mất dần tác dụng lúc hạ cánh, trừ khi bọc cách nhiệt (§8.6).
 
@@ -376,12 +396,19 @@ Chung cho mọi cách: trong các pha thẳng đứng FC phát hết sức; tố
 L     = 0,30 + biên                          SOC lúc bắt đầu hạ cánh ([Ku18]), biên mặc định 0,05
 E     = Q · ∫ V(SOC) dSOC, từ S1 xuống L     năng lượng pin dùng cho hành trình; S1 = SOC sau cất cánh
 P_pin = min(E / T, 60% tải hành trình)       T: thời gian hành trình
-Cho bay khi   P_tải − P_max,FC ≤ P_pin   và   H₂ dự kiến ≤ 97% bình
-              (H₂ dự kiến: đường H₂ của FC ở mức già suy từ P_max,FC, công suất đều từ lúc leo)
+Cho bay khi   P_tải − P_max,FC ≤ P_pin   và   H₂ dự kiến ≤ 97% bình   và   điện áp dự kiến lúc cất và hạ cánh ≥ 3,03 V/cell
+              (H₂ dự kiến: đường H₂ của FC ở mức già suy từ P_max,FC, công suất đều từ lúc leo;
+               điện áp dự kiến: §5.3 với điện trở pin đo được, nhiệt độ pin tính theo cả chuyến bay êm)
 HS:   P_FC = tải trung bình 10 phút vừa qua − (SOC − L)·E/(S1 − L)/(thời gian còn lại)
 ```
-- **Mức già đi vào qua hai số đo được trước chuyến:** dung lượng pin Q (điện lượng đã xả của chuyến trước chia cho độ giảm SOC đọc từ điện áp nghỉ) và công suất lớn nhất của FC P_max,FC (chạy tải cao dưới đất), từ đó suy ra mức già của FC và lượng H₂ sẽ tốn. Sai số cảm biến: [ACS758], [INA226]; xem `CAM_BIEN` trong code.
-- **Phần không mới:** trải đều phần pin tới cuối hành trình đã có ở xe hybrid sạc ngoài: [Tu09] cho SOC giảm tuyến tính theo quãng đường (Eq. 12) và tốt hơn cách dùng hết pin trước. Ở máy bay hybrid, [DS20] giải tối ưu lồi và thấy công suất điện gần như không đổi suốt chuyến, tốn ít nhiên liệu hơn cách dùng hết pin trước 3,2%. Cho FC chạy êm bằng cách tách tần số cũng đã có ([5]).
+- **Mức già đi vào qua ba số đo được trước chuyến:**
+  - dung lượng pin Q: điện lượng đã xả của chuyến trước chia cho độ giảm SOC đọc từ điện áp nghỉ;
+  - điện trở pin (v1.1): sụt áp chia cho dòng của một xung khoảng 10 s, quy về 25 °C. Sai số lấy ±10%: chỉ riêng thời gian nghỉ khác nhau đã làm điện trở lệch 5% (cell mới) tới 10% (cell già) ([Wg13] §3.2);
+  - công suất lớn nhất của FC P_max,FC: chạy tải cao dưới đất, từ đó suy ra mức già của FC và lượng H₂ sẽ tốn. **Phải giữ tải ít nhất 1–2 phút:** sau khi tăng tải đột ngột, stack hở catốt 40 cell của [Gu24] cần 30–62 s để điện áp ổn định, lúc đầu thấp hơn tới 22%; đo sớm sẽ tưởng stack già hơn thực tế. Sai số ±3,6% đang dùng khớp với độ lệch ±3,4% giữa các lần thử của cùng bài.
+  - Sai số cảm biến: [ACS758], [INA226]; xem `CAM_BIEN` trong code.
+- **Điện áp dự kiến** (`V_du_kien`) khớp mô phỏng đầy đủ trong 0,01 V/cell khi bay êm (có test), và thấp hơn điện áp thật trung bình khoảng 0,05 V/cell trong gió giật, vì gió làm pin nóng thêm: thiên về an toàn.
+- **Giới hạn đổi công suất FC 3,33% định mức mỗi giây** (30 s cho cả dải) cùng cỡ với thời gian điện áp ổn định sau một bậc tải của stack cùng loại (30–62 s, [Gu24] Fig. 10). Cùng bài cho thấy tăng tải đột ngột khi stack còn nguội làm một cell tụt dưới 0,2 V, nên giới hạn này không nên bỏ.
+- **Phần không mới:** trải đều phần pin tới cuối hành trình đã có ở xe hybrid sạc ngoài: [Tu09] cho SOC giảm tuyến tính theo quãng đường (Eq. 12) và tốt hơn cách dùng hết pin trước. Ở máy bay hybrid, [DS20] giải tối ưu lồi và thấy công suất điện gần như không đổi suốt chuyến, tốn ít nhiên liệu hơn cách dùng hết pin trước 3,2%. **Trên UAV cánh bằng fuel cell + pin,** [Ti24] tối ưu trước cho cả nhiệm vụ và thu được đường SOC tham chiếu giảm gần như đều từ 95% xuống 61% (Fig. 4a), rồi dùng MPC bám theo; bài không xét lão hoá, gió hay mức chừa cho hạ cánh. Cho FC chạy êm bằng cách tách tần số cũng đã có ([5]).
 - **Phần của đề tài:** đưa mức già đo được vào phép tính trên để biết còn bay được không; so với mốc tối ưu có tính cả hao mòn của hai nguồn ở nhiều mức già; và từ đó tính khi nào thay (§8.7).
 
 ## 6. Lão hoá
@@ -428,7 +455,12 @@ Trong đó ΔV_cell là mức sụt ở **tải trung bình** (3/7–5/7 dòng l
   - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (667 lần nếu dùng 0,04185 của [Hu20]; code dùng giá trị này vì truy được về [7]) (🟡 tính từ hai công thức trên).
   - Nhận xét (🟡): stack của [7] có công suất 100 W/cell, nên một chu kỳ của [7] ứng với 0,2 kW mỗi cell, tức khoảng 2,1 µV cho mỗi kW/cell. Hệ số của [Hu20] nhỏ hơn mức này khoảng 50 lần, nên cách quy đổi theo kW **không nhất quán** với chính [7]. Con số 50 chỉ là cỡ độ lớn (khoảng 36–71 lần), vì định mức in trong [7] §2 không khớp nhau: 10 kW ở 100 A với 100 cell cần 1,0 V/cell, trong khi Fig. 3 cho khoảng 0,7 V/cell và Fig. 1 cho dòng tải cao khoảng 200 A, tức khoảng 70–140 W/cell.
   - Vì hai đầu khoảng chênh nhau gần 3 bậc độ lớn, phải quét **theo thang logarit**.
-- [Yo24] cho thấy chuyển tải kiểu bay drone (36 lần mỗi chu kỳ) làm số lần bật/tắt tới khi mất 40% hiệu năng giảm từ 1800 xuống 1000, tức chuyển tải **có** hại rõ ở stack hở catốt. Bài không đủ số để tách riêng µV mỗi lần chuyển tải.
+- **Đầu trên, đo trên stack hở catốt với tải kiểu drone** (🟡 tự tính từ [Yo24] Fig. 1): **khoảng 5–8 µV cho mỗi chu kỳ đầy đủ**, gấp 12–20 lần [7].
+  - Hai stack Horizon 12 W cùng bật/tắt; một stack chạy tải không đổi, một stack đổi tải 36 lần (18 chu kỳ 0,71 ↔ 0,56 V/cell, giữ mỗi mức 2 s) trong mỗi lần bật. Từ lần 200 tới lần 1000, ở 0,18 A/cm², stack đầu mất khoảng 30 µV/cell mỗi lần bật/tắt, stack sau khoảng 93.
+  - Phần chênh 63 µV chia cho 18 chu kỳ là 3,5 µV; mỗi chu kỳ đổi khoảng 10 W khi mới và 6 W khi già, trên 12 W định mức, nên quy ra 5 µV cho một chu kỳ đầy đủ. Tính theo số lần tới khi mất 40% hiệu năng (1800 so với 1000) thì được 5–8 µV.
+  - Giả thiết: phần già do bật/tắt ở hai stack bằng nhau. Mỗi kiểu chỉ một stack.
+- **Đầu bi quan, chu kỳ chậm** (🟡 tự tính từ [Ph19]): **khoảng 64 µV cho mỗi chu kỳ đầy đủ**, gấp 150 lần [7]. Stack 5 cell làm mát bằng nước, chu kỳ 2,4 giờ; tăng từ 1 lên 10 chu kỳ mỗi ngày làm tốc độ già gấp đôi ở ba cell tốt. Cùng bài: tăng biên độ gấp đôi **không** làm hại thêm, tức hại có thể tính theo số lần đổi chứ không theo biên độ. Mỗi kiểu tải một stack, và hai cell gần cửa vào khí già nhanh gấp 4–5 lần ba cell còn lại, nên số này rất thô.
+- **Vì sao danh nghĩa vẫn là 0,4185:** đây là số duy nhất được bài gốc đo và in thẳng ra cho phép đổi tải, và là số nhỏ, tức **bất lợi cho kết luận của đề tài** (đổi tải càng hại thì cách giữ công suất không đổi càng hơn bám tải). Ba mức 0 / ×20 / ×150 được thử riêng ở §8.4.
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
 
 **Bổ sung cho stack hở catốt (hiệu chỉnh lại ở v1.0), từ các bài 20, 21, 22, 23, 25 đã đọc toàn văn:**
@@ -531,8 +563,8 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 | z_cyc | 0,63 | 🟡 [DOE] |
 | n (độ sâu xả) | 2, khoảng 1–3 | 🔵 suy từ [PL]: sau khi trừ phần cất giữ, xả trong dải 40–60% gần như không gây thêm mất dung lượng |
 | q_k; m | 10% (8–20); 8 lần (4–17) | 🔵 [Tor] gãy ở khoảng 10%; [DOE] gãy sau khi mất 4,5–20% (trung vị 14%) ở 45–60 °C. Số đo chỉ có điểm gãy khi sạc xả liên tục; mặc định áp cho tổng (cất + sạc xả), thử cả trường hợp chỉ áp cho phần sạc xả (`gay_o`) |
-| r(T) ở 10 / 25 / 45 / 60 °C | 1,1 / 3,3 / 5,2 / 7,0% điện trở cho mỗi 1% dung lượng | 🟡 [DOE], điện trở đo sau khoảng 120 s xả nên là cận dưới |
-| c_r | 1,5 (1–2,4) | 🔵 1 = [DOE]; 2,4 = pack LiPo 22 Ah [Tor] (khoảng 8% mỗi 1%, xung 9 s) |
+| r(T) ở 10 / 25 / 45 / 60 °C | 1,1 / 3,3 / 5,2 / 7,0% điện trở **cell** cho mỗi 1% dung lượng | 🟡 [DOE], điện trở đo sau khoảng 120 s xả nên là cận dưới |
+| c_r | **2,4** (1–7); v1.0 dùng 1,5 (1–2,4) | 🔵 Bốn số đo ở khoảng 25 °C, % điện trở tăng cho mỗi 1% dung lượng mất: **3,3** ([DOE], LCO, 120 s); **khoảng 8** ([Tor], cell LiPo LCO 22 Ah, xung 9 s); **13** và **23** ([Wg13], hai cell NMC 40 Ah đã già cả do cất ở 25–50 °C). Danh nghĩa theo [Tor]: đúng loại pin, đúng cỡ và cùng cỡ thời gian với lúc hạ cánh |
 
 **Cách đếm khi bay (v1.0):**
 - Số chu kỳ tương đương = (điện lượng sạc và xả trong lúc bay **+ lần sạc lại dưới đất**) / (2 × 32 Ah). Trước v1.0 bỏ sót lần sạc dưới đất.
@@ -546,7 +578,8 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 - Dòng xả thử cao nhất là 2C; pack của mình lên tới 4–6C trong khoảng 10 s lúc cất cánh. Chưa có số đo cho vùng này.
 - Phần chu kỳ đã gồm sẵn thời gian của phép thử, nên cộng thêm phần cất giữ là hơi tính trùng (thiên về an toàn).
 - Dung lượng ban đầu của [PLN] lệch khoảng 1,2% so với các lần đo sau (cell để ở SOC 0% còn "tăng" 1,2%); phép khớp có số hạng bù cho độ lệch này.
-- Tỉ lệ điện trở lấy từ phép thử chu kỳ, áp cho cả phần cất giữ là giả thiết: trở kháng của [PLN] nhiễu quá, không dùng được.
+- **Quan hệ giữa điện trở và dung lượng chênh nhau tới 7 lần giữa các loại cell**, nên biết pin mất bao nhiêu dung lượng không đủ để biết nó còn hạ cánh được không. Vì vậy giới hạn hạ cánh ở §8.6 tính theo **điện trở đo được**, còn mức mất dung lượng chỉ là số quy đổi.
+- Tỉ lệ điện trở của [DOE] và [Tor] lấy từ phép thử chu kỳ, áp cho cả phần cất giữ là giả thiết: trở kháng của [PLN] nhiễu quá, không dùng được. [Wg13] cell B già chủ yếu do cất (200 chu kỳ, 18 tháng ở 25–50 °C) có tỉ lệ 13%, tức cất kho cũng làm điện trở tăng.
 
 ## 7. Môi trường
 
@@ -809,8 +842,8 @@ Trong ngoặc: phân vị 5 và 95%.
 
 | # | Mục | Vì sao quan trọng | Cách giải quyết |
 |---|---|---|---|
-| 1 | Điện trở của pack Tattu 6S 32 Ah theo nhiệt độ, và ở dòng 4–6C khi lạnh | Quyết định pin già tới đâu thì không hạ cánh được (§8.6) | Đo xung 10 s ở vài nhiệt độ và mức sạc trên pack thật |
-| 2 | Hại do đổi tải của stack hở catốt | Quyết định HS hơn bám tải bao nhiêu tiền (§8.10) | Bài đo có tách riêng số lần đổi tải; hiện chỉ có [7], [8] trên stack 10 kW và [Yo24] không tách được |
+| 1 | Điện trở của pack Tattu 6S 32 Ah lúc mới và khi già | Quyết định pin còn hạ cánh được không và bao lâu phải thay (§8.6, §8.7). Dạng phụ thuộc dòng và nhiệt độ đã kiểm được bằng [Wg13]; còn thiếu trị số của chính pack này và tốc độ tăng theo tuổi | Đo xung 10 s dưới đất khi mới và vài tháng một lần; hoặc đọc điện áp và dòng lúc hạ cánh trong log bay |
+| 2 | Hại do đổi tải của stack hở catốt | Quyết định HS hơn bám tải bao nhiêu tiền (§8.4, §8.10). Ba phép đo cho 0,42 / 5–8 / 64 µV mỗi chu kỳ đầy đủ ([7], [Yo24], [Ph19]), chênh 150 lần | Thử nhiều stack hở catốt với biên độ và tốc độ như gió giật thật |
 | 3 | Fuel cell già hơn mức mất 30% công suất | Lịch thay dừng ở đây vì hết số đo, không phải vì máy bay (§8.7) | Số đo dài hơn 4,5 năm hoặc 5000 h |
 | 4 | Fuel cell vừa bay vừa cất: hai phần già có cộng được không, có hồi lại không | Bộ hệ số `chuan` và `chay_gia_nhanh` cho chi phí khác nhau 5%, `vua_ra_kho` khác 24% | Số đo giữa kỳ trên stack dùng đều |
 | 5 | Hỏng đột ngột của stack già (thủng màng, đảo cực) | Dùng fuel cell lâu hơn thì nguy cơ này tăng, chi phí chưa tính (§8.7) | Số liệu độ tin cậy theo tuổi |

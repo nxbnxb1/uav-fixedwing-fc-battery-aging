@@ -630,3 +630,15 @@ def test_dien_ap_du_kien():
         assert min(V_du_kien(P, h, Q, gh[-1], Pm)) == pytest.approx(3.0, abs=0.01)
     assert gh[2] < 0.8 * gh[1]
 
+
+def test_giu_am_pin_bang_khi_thai():
+    """Không khí quanh pin ấm hơn thì pin nóng hơn lúc hạ cánh và sụt áp ít hơn; dự đoán trước bay cũng thấy điều đó."""
+    from uavsim.do_muc_gia import V_du_kien
+    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=-20.0))
+    e = ems.ChiaTai(P_pin=200.0, tau=60.0, hoi=True, SOC_giu=0.35)
+    q = P.with_(**{"batt.dT_quanh": 20.0})
+    a, b = (run_mission(System(x), h, e, record=False)[1] for x in (P, q))
+    assert b["T_bat_end_K"] > a["T_bat_end_K"] + 8 and b["V_ha_min"] > a["V_ha_min"] + 0.3
+    assert b["V_cat_min"] == pytest.approx(a["V_cat_min"], abs=0.05)              # lúc cất cánh pin chưa kịp ấm
+    assert V_du_kien(q, h, 30.0, 0.02, 700.0)[1] > V_du_kien(P, h, 30.0, 0.02, 700.0)[1] + 0.05
+

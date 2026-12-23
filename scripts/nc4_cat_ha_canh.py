@@ -7,7 +7,8 @@ Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), g
 Phần:
  1 = điện áp thấp nhất lúc cất và lúc hạ cánh; điện trở pack lớn nhất cho phép theo nhiệt độ ngoài trời với từng biện pháp, và mức mất dung lượng tương ứng;
  2 = khoảng bất định của điện trở cho phép khi các hệ số chạy trong khoảng của chúng, hệ số nào quyết định; tham số: 2 <số bộ> <nhiệt độ>;
- 3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ.
+ 3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ;
+ 4 = giữ ấm pin bằng khí thải của fuel cell: không khí quanh pin ấm hơn ngoài trời 10–30 °C trong suốt chuyến.
 Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
 import sys
@@ -117,6 +118,21 @@ def main():
             ra(f"   {'':16s}  quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): {pt(q[0])} / {pt(q[1])} / {pt(q[2])}% | pack mới đã không đạt ở {100 * (m < 0).mean():.0f}% số bộ, chạm giới hạn trước khi mất 20% ở {100 * (m < 20).mean():.0f}%")
         d = 1e3 * (Z["siêu tụ"] - Z["bay luôn"])
         ra(f"   siêu tụ so với bay luôn, cùng bộ hệ số: điện trở cho phép thêm {np.quantile(d, .1):+.1f} / {np.median(d):+.1f} / {np.quantile(d, .9):+.1f} mΩ (phân vị 10 / 50 / 90%); cao hơn từ 1 mΩ ở {100 * (d > 1).mean():.0f}% số bộ, thấp hơn từ 1 mΩ ở {100 * (d < -1).mean():.0f}%")
+    elif phan == "4":
+        TT = TT[:6]
+        ra("Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) để giữ ≥ 3,0 V/cell khi không khí quanh pin ấm hơn ngoài trời ΔT suốt lúc fuel cell chạy; lúc cất cánh pin vẫn lạnh bằng ngoài trời, trừ dòng có sấy. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
+        viec = [(tuple({"batt.dT_quanh": d, "batt.h": h}.items()), T, b, 3.0, None, 15.0) for h in (8.0, 18.0) for b in BP[:2] for d in (0.0, 10.0, 20.0, 30.0) for T in TT]
+        kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
+        for h in (8.0, 18.0):
+            for b in BP[:2]:
+                for d in (0.0, 10.0, 20.0, 30.0):
+                    q = [kq[(tuple({"batt.dT_quanh": d, "batt.h": h}.items()), T, b, 3.0, None, 15.0)] for T in TT]
+                    ra(f"   {b:14s} h = {h:2.0f} W/m²K, ΔT = {d:2.0f} °C (cần {h * p0.batt.A * d:3.0f} W nhiệt): " + "  ".join(f"{mO(x):>5s}" for x in q))
+        ke = ho_so(p0, None, 2.0)
+        r = run_mission(he(p0, (1.2, 0.8, 15.0)), ke, dieu_khien("HS", p0, ke, he(p0, (1.2, 0.8, 15.0)))[0])[0]
+        ht = ke["phase"] == "hanh_trinh"
+        h2 = np.diff(r["h2"][ht]).mean()                                                      # g/s
+        ra(f"   nhiệt thải của cả ba stack khi hành trình: H2 {60 * h2:.2f} g/phút × 120 kJ/g (nhiệt trị thấp) − {r['P_fc'][ht].mean():.0f} W điện = khoảng {120e3 * h2 - r['P_fc'][ht].mean():.0f} W")
     else:
         TT = TT[:6]
         ra("Siêu tụ 10S, giới hạn dòng tốt nhất cho từng ô (dò " + ", ".join(f"{c:g}" for c in LUOI_C) + "C): điện trở pack lớn nhất cho phép, mΩ ở 25 °C, để giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
