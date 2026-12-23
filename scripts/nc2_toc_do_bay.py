@@ -4,7 +4,7 @@ Tốc độ bay là thứ người vận hành đổi được dễ nhất. Tron
 Phần:
  1 = quét tốc độ 17–24 m/s cho chuyến 2 giờ (giữ thời gian) và chuyến 151 km (giữ quãng đường), 3 mức già, 4 chuyến gió đo thật;
  2 = thời gian hành trình dài nhất còn đạt nhiệm vụ, theo mức già × cách chia tải × tốc độ, gió thật;
- 3 = như phần 1 với e và hiệu suất đẩy ở hai đầu khoảng, vì kết quả khi lệch điểm thiết kế phụ thuộc hai số này.
+ 3 = như phần 1 (cùng 2 giờ) với e và hiệu suất đẩy ở hai đầu khoảng, vì kết quả khi lệch điểm thiết kế phụ thuộc hai số này, và với luật hao mòn FC không nhảy bậc.
 Kết quả: ket_qua/nc2_toc_do_bay_<n>.txt
 """
 import sys
@@ -56,7 +56,7 @@ def main():
         ra.luu()
         return
     VS = (17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 24.0)
-    bien = [("danh nghĩa (e 0,7; η 0,60)", ())] if phan == "1" else [("e = 0,60", (("aero.e", 0.60),)), ("e = 0,77", (("aero.e", 0.77),)), ("η = 0,70", (("aero.eta_cr", 0.70),))]
+    bien = [("danh nghĩa (e 0,7; η 0,60)", ())] if phan == "1" else [("e = 0,60", (("aero.e", 0.60),)), ("e = 0,77", (("aero.e", 0.77),)), ("η = 0,70", (("aero.eta_cr", 0.70),)), ("luật hao mòn FC chuyển dần (±0,1 quanh 0,8 công suất lớn nhất) thay cho nhảy bậc", (("fca.be_rong", 0.10),))]
     ra(f"Tốc độ thất tốc {P.plat.V_stall:.0f} m/s. USD mỗi chuyến | H2 | FC già thêm | SOC lúc hạ cánh thấp nhất | điện áp thấp nhất | số chuyến đạt trên {len(GIO)}. Cách bay HS; A = bám tải.")
     KIEU = ("cùng 2 giờ", "cùng 151 km") if phan == "1" else ("cùng 2 giờ",)
     viec = [(kw, tt, g, c, 2.0 if k == "cùng 2 giờ" else round(151.2 / 3.6 / V, 3), V) for _, kw in bien for k in KIEU for tt in TT for c in ("HS", "A") for V in VS for g in GIO]

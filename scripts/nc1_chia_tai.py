@@ -9,7 +9,7 @@ Kết quả: ket_qua/nc1_chia_tai_<n>.txt
 """
 import sys
 import numpy as np
-from chung import (GIA_FC, TT, Ghi, Params, bay_dp, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
+from chung import X_THAY, (GIA_FC, TT, Ghi, Params, bay_dp, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
 from uavsim.params import FC_SETS
 
 GIO = (3, 4, 8, 11, 17, 23)                                        # hạt giống: 6 chuyến gió đo khác nhau
@@ -48,7 +48,7 @@ def main():
     phan = sys.argv[1] if len(sys.argv) > 1 else "1"
     ra = Ghi(f"nc1_chia_tai_{phan}")
     ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
-    ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay ở 120%.")
+    ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay khi x = {X_THAY:g}.")
     if phan == "1":
         nhom = [("", (), 2.0, ())]
     elif phan == "2":

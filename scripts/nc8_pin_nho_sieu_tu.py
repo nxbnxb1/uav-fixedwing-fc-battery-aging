@@ -1,7 +1,7 @@
 """NC8. Siêu tụ có cho phép mang pin nhỏ hơn không, và cái giá là gì khi nguồn già hoặc hỏng một stack.
 
 Pin Q Ah: khối lượng, giá và điện trở co theo Q (3,42 kg, 12 mΩ ở 32 Ah; 🟡 cùng loại cell, cùng năng lượng riêng), diện tích toả nhiệt theo Q^(2/3).
-Siêu tụ 10SnP kèm DC/DC 0,52 kg, giới hạn dòng tốt nhất cho từng ô (cận trên của lợi ích). Chuyến 2 giờ, 21 m/s, cách bay HS, FC và pin ở ba mức già.
+Siêu tụ 10SnP kèm DC/DC 0,52 kg, giới hạn dòng tốt nhất cho từng ô, nạp đầy lại trong hành trình. Chuyến 2 giờ, 21 m/s, cách bay HS, FC và pin ở ba mức già.
 Kết quả: ket_qua/nc8_pin_nho_sieu_tu.txt
 """
 import sys
@@ -36,10 +36,14 @@ def bay(v):
     return V, r["SOC_ha"], r["H2_g"], c["tong"], r["I_bat_peak_C"], cho, r["t_h2_empty_s"] is None
 
 
+def dat(x):
+    return x[0] >= 3.0 and x[1] >= 0.30 and x[6] and x[4] <= 10.0
+
+
 def tot(kq, v):
-    """Ô không có siêu tụ, hoặc ô siêu tụ với giới hạn dòng cho điện áp cao nhất."""
+    """Ô không có siêu tụ, hoặc ô siêu tụ với giới hạn dòng tốt nhất: ưu tiên phương án đạt, rồi tới điện áp cao nhất."""
     Q, nP, _, *k = v
-    return kq[(Q, 0, None, *k)] if not nP else max((kq[(Q, nP, I, *k)] for I in LUOI_I), key=lambda x: x[0])
+    return kq[(Q, 0, None, *k)] if not nP else max((kq[(Q, nP, I, *k)] for I in LUOI_I), key=lambda x: (dat(x), x[0]))
 
 
 def main():
@@ -58,7 +62,6 @@ def main():
                 for n, soa in CAU:
                     a, b = tot(kq, (Q, n, None, tt, T, False, soa)), tot(kq, (Q, n, None, tt, T, True, soa))
                     p = may_bay(Q, n, 100.0)
-                    dat = lambda x: x[0] >= 3.0 and x[1] >= 0.30 and x[6] and x[4] <= 10.0
                     ra(f"   pin {Q:.0f} Ah{'' if not n else f' + siêu tụ {n}P'}".ljust(26) + f"{p.plat.m_tot:5.2f} kg: {a[0]:.2f} | {a[1]:.2f} | {a[4]:4.1f} | {a[2]:5.1f} | {a[3]:.2f}  {'ĐẠT ' if dat(a) else 'hỏng'}   hỏng stack: {b[0]:.2f} | {b[1]:+.2f} {'về được' if b[0] >= 3.0 and b[1] > 0.10 and b[6] else 'KHÔNG'}")
     ra.luu()
 

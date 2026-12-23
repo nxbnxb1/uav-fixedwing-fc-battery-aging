@@ -517,6 +517,10 @@ def test_lich_thay_dung_het_linh_kien_khi_khong_co_loi_gi_khac():
     fc = [z[2] for z in lan if z[1] in ("FC", "cả hai")]
     pin = [z[3] for z in lan if z[1] in ("pin", "cả hai")]
     assert min(fc) > 0.95 and min(pin) > 19.0                             # không thay sớm
+    ca_hai, _ = b.doi_may(b.giai(hd=("giu", "ca"))[1])
+    assert c <= ca_hai * 1.002                                            # cùng thước đo với hàm mục tiêu nên cách ít lựa chọn hơn không được rẻ hơn
+    kem, _ = b.doi_may(np.where(b.X[:, None] >= 0.5, 3, 0) * np.ones_like(D))
+    assert kem > 1.3 * c                                                  # thay ở nửa đời thì đắt hơn nhiều
     assert W[0, 0] <= b.giai(hd=("giu", "ca"))[0][0, 0] + 1e-2            # ít lựa chọn hơn thì không thể rẻ hơn
 
 
@@ -549,3 +553,29 @@ def test_moc_toi_uu_khong_dat_hon_cach_khac():
     r = c.bay_dp(p, "mới", h, nS=121, nP=41, buoc=20)
     usd["DP"] = c.chi_phi_chuyen(p, r)["tong"] + c.quy_soc(p, r)
     assert usd["DP"] < 1.02 * usd["HS"] < usd["A"], usd
+
+
+def test_du_bao_h2_va_suy_muc_gia_fc():
+    """Suy mức già FC từ công suất lớn nhất rồi dự báo H2: khớp mô phỏng bay êm, và nguồn già tốn hơn nguồn mới."""
+    import chung as c
+    p = c.Params()
+    y = c.he(p, (1.0, 0.8, 5.0))
+    x = c.x_tu_P_max(p, c.P_max_fc(p, y.fc_dV, y.fc_kho))
+    assert abs(x - 1.0) < 0.03
+    ke = c.ho_so(p, None, 1.0)
+    e, _ = c.dieu_khien("HS", p, ke, y)
+    r = run_mission(y, ke, e, record=False)[1]
+    Pp = c.P_pin_theo_chuyen(p, ke, y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho), R=y.bat_aging.R())[0]
+    assert c.H2_du_kien(p, ke, Pp, (x, 0.8)) == pytest.approx(r["H2_g"], rel=0.05)
+    assert c.H2_du_kien(p, ke, Pp, (0.0, 0.8)) < r["H2_g"]
+
+
+def test_sieu_tu_duoc_nap_lai_khi_fc_gia():
+    """FC già không dư công suất thì pin nạp lại siêu tụ trong hành trình, để siêu tụ đầy lúc hạ cánh."""
+    import chung as c
+    p = with_supercap(c.Params(), 2, C_lim=3.5)
+    y = c.he(p, "già", soa=1.0)
+    h = c.ho_so(p, None, 0.5)
+    o, r = run_mission(y, h, c.dieu_khien("HS", p, h, y)[0])
+    k = int(np.argmax(h["phase"] == "chuyen_ve"))
+    assert o["V_sc"][k - 1] > 0.99 * p.sc.V_hold * p.sc.n_s

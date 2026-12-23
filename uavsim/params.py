@@ -184,7 +184,7 @@ class Supercap:
     """§5.4. Siêu tụ Maxwell BCAP0350 qua DC/DC. Mặc định tắt: Q25 không có siêu tụ. [DS] = datasheet Maxwell BC 1017105.4."""
     on: bool = False
     n_s: int = 10               # 🟡 2,52 V/cell ở bus 25,2 V
-    n_p: int = 2                # 🔵 1–3, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §8.6)
+    n_p: int = 2                # 🔵 1–4, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §5.4, §8.6)
     C_cell: float = 350.0       # F, 🟢 [DS]
     ESR_cell: float = 3.2e-3    # Ω, 🟢 [DS] (giá trị tối đa ban đầu)
     m_cell: float = 0.060       # kg, 🟢 [DS]
@@ -197,7 +197,7 @@ class Supercap:
     m_dcdc: float = 0.52        # kg, 🔵 0–1; [Vic]: 0,520 kg cho bộ 1400 W có vỏ IP65 (bộ này chỉ chạy một chiều, bộ hai chiều cùng cỡ chưa có datasheet ghi khối lượng)
     P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
     C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
-    # Lão hoá, 🟢 [Kv15] Table II
+    # Lão hoá, 🟢 [Kv15] Table II (cất giữ) và Table III (k_rms, tau_rms)
     T_ref_life: float = 1470.0  # h ở 2,7 V, 65 °C
     theta_ref: float = 65.0     # °C
     theta0: float = 7.7         # K, 🔵 7,7–13,1; đo trên đúng BCAP0350: 7,9–13,1 ([Hahn])
@@ -243,7 +243,8 @@ CAL_SETS = {z: {"bata.z_cal": z, "bata.kc": k, "bata.Ea_cal": e, "bata.b_soc": b
 
 
 # Bốn bộ hệ số lão hoá FC (v1.0, cách tính ở mo_hinh §6.1, kiểm trong scripts/kiem_lao_hoa_fc_sieu_tu.py).
-# Mỗi bộ đều cho đúng hai số đo của [Vi20]: tổng 67 mV sau 5165 h (1000 h ở 30 °C) và tốc độ ở 30 °C gấp 1,75 lần ở 20 °C.
+# chuan, vua_ra_kho, khong_cat_giu cho [Vi20] 63–67 mV (đo 67 mV sau 5165 h, 1000 h ở 30 °C) và tốc độ ở 30 °C gấp 1,75 lần ở 20 °C.
+# chay_gia_nhanh chỉ khớp 67 mV nếu bỏ phần cất trong lúc [Vi20] chạy; mô phỏng vẫn cộng phần cất nên bộ này cho 87 mV: đầu bi quan.
 _G_MOI = (98, 126, 198, 198, 228, 296, 459, 871)      # [Zh14] Table 1, µV/h của cả stack ở 0–7 A, vừa lấy ra khỏi kho
 _G_HOI = (68, 48, 110, 123, 168, 193, 228, 419)       # như trên, sau 6 tuần chạy phục hồi
 FC_SETS = {
@@ -265,7 +266,7 @@ Q25_SET = {"batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": 
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)
 
 
-# Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.10). "log" = quét thang logarit.
+# Khoảng của các siêu tham số 🔵, để tham khảo (chưa đầy đủ). Bộ 23 hệ số thật sự quét ở mo_hinh.md §8.10 là bảng K trong scripts/nc7_do_nhay.py.
 HYPER = {
     "aero.e": (0.60, 0.77, "lin"),
     "aero.eta_cr": (0.60, 0.70, "lin"),

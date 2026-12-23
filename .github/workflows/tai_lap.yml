@@ -36,6 +36,7 @@ jobs:
           - nc5_thay_linh_kien 1
           - nc5_thay_linh_kien 2
           - nc5_thay_linh_kien 3
+          - nc5_thay_linh_kien 4
           - nc6_su_co
           - nc7_do_nhay 300
           - nc8_pin_nho_sieu_tu

@@ -2,10 +2,10 @@
 
 Tiêu chí: điện áp pin ≥ 3,0 V/cell ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Bay êm, cách bay HS chừa 35%, FC đã già (x = 1,2).
 Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), đỡ phần dòng pin vượt giới hạn C đặt trước.
-Mọi dòng "siêu tụ" dùng giới hạn C TỐT NHẤT cho đúng điều kiện đó (dò trong LUOI_C), tức là cận trên của lợi ích, không phải một ngưỡng đặt tay.
+Mọi dòng "siêu tụ" dùng giới hạn C TỐT NHẤT cho đúng điều kiện đó (dò trong LUOI_C), không phải một ngưỡng đặt tay; siêu tụ được nạp đầy lại trong hành trình.
 Phần:
  1 = điện áp thấp nhất lúc cất và lúc hạ cánh theo nhiệt độ ngoài trời × mức mất dung lượng, và mức mất lớn nhất còn cho phép với từng biện pháp;
- 2 = khoảng bất định của mức mất cho phép khi các hệ số điện trở và OCV chạy trong khoảng của chúng (200 bộ ngẫu nhiên), và hệ số nào quyết định;
+ 2 = khoảng bất định của mức mất cho phép khi các hệ số điện trở và toả nhiệt chạy trong khoảng của chúng, và hệ số nào quyết định; tham số: 2 <số bộ> <nhiệt độ>;
  3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ.
 Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
@@ -24,8 +24,8 @@ def V(v):
     """(V/cell thấp nhất lúc cất, lúc hạ, SOC lúc hạ, công thức có cho bay)."""
     kw, T, s, bp, T_h, sc = v
     p = Params().with_(**dict(kw))
-    if bp.startswith("sấy") and T < 25:
-        p = p.with_(**{"batt.dT0": 25.0 - T, **({"batt.h": 2.0} if "bọc" in bp else {})})
+    if bp.startswith("sấy"):
+        p = p.with_(**{"batt.dT0": max(25.0 - T, 0.0), **({"batt.h": 2.0} if "bọc" in bp else {})})
     if bp == "siêu tụ":
         C, m, soa, n = sc or (3.0, 0.52, 1.0, 2)
         p = with_supercap(p.with_(**{"sc.m_dcdc": m}), n, C_lim=C)

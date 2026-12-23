@@ -97,9 +97,9 @@ def run_mission(sys_, profile, ems, record=True):
             fc_on = fc_on and n_st > 0
         P_chg = 0.0
         loc = bool(sc) and p.sc.tau_loc > 0 and pha[k] == "hanh_trinh"
-        if sc and not loc and fc_on and sc.V < 0.999 * p.sc.V_hold * p.sc.n_s \
-                and P_load + p.sc.P_chg <= f.eta_dc * n_st * Pmax_stack:
-            P_chg = p.sc.P_chg               # FC còn dư công suất: nạp lại siêu tụ
+        if sc and not loc and sc.V < 0.999 * p.sc.V_hold * p.sc.n_s and (pha[k] in ("leo", "hanh_trinh", "ha_do_cao")
+                                                                         or fc_on and P_load + p.sc.P_chg <= f.eta_dc * n_st * Pmax_stack):
+            P_chg = p.sc.P_chg               # nạp lại siêu tụ: khi bay bằng thì luôn nạp (FC già không dư công suất thì pin nạp), pha thẳng đứng chỉ nạp khi FC còn dư
         P_dem = P_load + P_chg
         if fc_on:
             P_fc = ems(P_dem, bat.soc, P_prev, dt, P_rated_tot, f.eta_dc, pha=pha[k], P_max=n_st * Pmax_stack)
@@ -185,7 +185,7 @@ def run_mission(sys_, profile, ems, record=True):
         # Nhiệt độ tương đương Arrhenius cho hai cơ chế lão hoá của [CA15] (🟡 §5.3)
         "T_eq_S_K": arrhenius_T_eq(w_Ah, T_hist, p.bata.Ea_S) if p.batt.on else b.T_cell,
         "T_eq_R_K": arrhenius_T_eq(w_Ah, T_hist, p.bata.Ea_R) if p.batt.on else b.T_cell,
-        "I_bat_peak_C": float(np.max(out["I_bat"]) / bat.Q) if record else None,
+        "I_bat_peak_C": float(np.max(out["I_bat"]) / b.Q0) if record else None,          # theo dung lượng danh định, như datasheet
     }
     if sc:
         summary.update({"sc_E_Wh": sc_E, "t_sc_short_s": t_sc_short, "sc_dSoA": sc.dSoA,

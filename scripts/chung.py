@@ -12,7 +12,7 @@ import numpy as np  # noqa: E402
 from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # noqa: E402
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
-from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
+from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
 from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
@@ -93,10 +93,30 @@ def duong_H2(p, y, n=61):
     return P, np.array([p.fc.n_stack * s.h2_rate(s.current_for(x / p.fc.n_stack)) for x in P])
 
 
+def H2_du_kien(p, ke, P_pin, tt):
+    """Gam H2 dự kiến cho cả chuyến (bay êm) nếu FC ở mức già tt = (x, phần do cất) và pin gánh đều P_pin khi hành trình. Dùng để quyết định có bay hay không."""
+    P, h2 = duong_H2(p, he(p, (*tt, 0.0)))
+    ht = ke["phase"] == "hanh_trinh"
+    x = np.where(ht, ke["P_load"][ht].mean() - P_pin, ke["P_load"]) / p.fc.eta_dc
+    return float(np.interp(np.clip(x, 0.0, P[-1]), P, h2).sum() * ke["dt"])
+
+
+@functools.lru_cache(maxsize=8)
+def _bang_P_max(p, w):
+    X = np.linspace(0.0, 2.4, 25)
+    return X, np.array([P_max_fc(p, x * p.fca.dV_EoL, w * x * p.fca.dV_EoL) for x in X])
+
+
+def x_tu_P_max(p, P_max, w=0.8):
+    """Suy mức già FC từ công suất lớn nhất đo được dưới đất, coi phần do cất chiếm w."""
+    X, Y = _bang_P_max(p, w)
+    return float(np.interp(-P_max, -Y, X))
+
+
 def usd_moi_W(p, T_C=15.0):
     """USD cho mỗi W đổi công suất của cả cụm FC (hao mòn do đổi tải, m = 1)."""
     a = p.fca
-    k = a.k_env * a.k_dung * (1 + a.k_T * max(T_C - 20.0, 0.0)) * GIA_FC / (1.2 * a.dV_EoL)
+    k = a.k_env * a.k_dung * (1 + a.k_T * max(T_C - 20.0, 0.0)) * GIA_FC / (X_THAY * a.dV_EoL)
     v = a.v_chg / (2 * p.fc.P_rated) if a.chg_mode == "tuong_doi" else a.v_chg_kW / (1000 * p.fc.n_cell)
     return v * k / p.fc.n_stack
 
@@ -113,7 +133,7 @@ class DP(ems.LoadFollowing):
         f, a = p.fc, p.fca
         self.Pg, h2 = duong_H2(p, y, nP)
         T = float(np.mean([isa(z, h["dT"])[0] for z in h["z_msl"][::600]])) - 273.15
-        k = a.k_env * a.k_dung * (1 + a.k_T * max(T - 20.0, 0.0)) * GIA_FC / (1.2 * a.dV_EoL)
+        k = a.k_env * a.k_dung * (1 + a.k_T * max(T - 20.0, 0.0)) * GIA_FC / (X_THAY * a.dV_EoL)
         r = self.Pg / (self.Pg[-1] if a.vung == "P_max" else f.n_stack * f.P_rated)
         cao = np.array([phan_tai_cao(a, x) for x in r])
         v = np.where(r < a.low_frac, a.v_low, cao * a.v_high + (1 - cao) * a.v_mid)
@@ -168,7 +188,7 @@ def bay_dp(p, tt, h, san=0.35, **k):
     y = he(p, tt)
     r0 = run_mission(y, h, ems.ChiaTai(P_pin=200.0, tau=60.0, hoi=True, SOC_giu=san), record=False)[1]
     c0 = pin_gia(p, r0) / q_tho(p.bata) * GIA_PIN / max(r0["Ah_throughput"], 1.0)
-    kq = [run_mission(y, h, DP(p, y, h, san, m * c0, **k), record=False)[1] for m in (0.5, 1.5)]
+    kq = [run_mission(y, h, DP(p, y, h, san, m * c0, **k), record=False)[1] for m in (0.5, 1.0, 1.5)]
     dat = [r for r in kq if r["SOC_ha"] >= san - 0.006] or kq
     return min(dat, key=lambda r: chi_phi_chuyen(p, r)["tong"])
 
