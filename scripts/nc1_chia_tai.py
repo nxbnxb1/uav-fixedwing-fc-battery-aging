@@ -1,0 +1,78 @@
+"""NC1. Khi nguồn đã già thì chia tải giữa fuel cell và pin thế nào? So chín cách, kể cả các cách chuẩn, với mốc tối ưu biết trước tải.
+
+Phần (tham số dòng lệnh):
+ 1 = bảng chính: 3 mức già × 6 chuyến gió đo thật, quy luật hại do đổi tải danh nghĩa;
+ 2 = như trên với quy luật già khác: đổi tải gần như không hại (theo kW), hại gấp đôi, hại theo bình phương biên độ, vùng tải cao chuyển dần, phần khi chạy già nhanh hơn;
+ 3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
+ 4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ.
+Kết quả: ket_qua/nc1_chia_tai_<n>.txt
+"""
+import sys
+import numpy as np
+from chung import (X_THAY, GIA_FC, TT, Ghi, Params, bay_dp, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
+from uavsim.params import FC_SETS
+
+GIO = (3, 4, 8, 11, 17, 23)                                        # hạt giống: 6 chuyến gió đo khác nhau
+CACH = ("A", "A60", "B", "E", "E*", "E*v", "HS", "NT", "ECMS", "DP")
+MO = {"A": "bám tải", "A60": "bám tải có lọc 60 s", "B": "pin gánh đều 220 W", "E": "gánh 220 W + lọc", "E*": "gánh theo chuyến + lọc", "E*v": "như E*, tính lại khi bay",
+      "HS": "FC công suất không đổi", "NT": "hai mức có trễ", "ECMS": "ECMS thích nghi", "DP": "tối ưu, biết trước tải"}
+
+
+def mot(v):
+    kw, tt, g, cach, T, them = v
+    p = Params().with_(**dict(kw))
+    y, h, ke = he(p, tt), ho_so(p, g, T), ho_so(p, None, T)
+    if cach == "DP":
+        r, bay = bay_dp(p, tt, h), True
+    else:
+        e, bay = dieu_khien(cach, p, ke, y, **dict(them))
+        r = run_mission(y, h, e, record=False)[1]
+    c = chi_phi_chuyen(p, r)
+    return (c["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["H2_g"], r["fc_dV_uV"], r["fc_breakdown_uV"]["chuyen_tai"], r["SOC_ha"], r["V_bat_min"] / 6,
+            c["pin"] + c["dien"], dat_nhiem_vu(p, r), bay)
+
+
+def bang(ra, kq, khoa, cach=CACH, goc="DP"):
+    """khoa(cach) → danh sách kết quả của các chuyến."""
+    d = np.mean([q[0] for q in khoa(goc)]) if goc in cach else None
+    for c in cach:
+        q = khoa(c)
+        m = lambda i: float(np.mean([x[i] for x in q]))
+        hong = [n for x in q for n in x[7]]
+        ra(f"   {c:4s} {MO[c]:26s} {m(0):5.2f} USD" + (f" ({100 * (m(0) / d - 1):+4.0f}%)" if d else "") + f" | H2 {m(1):5.1f} g | FC già {m(2):4.1f} µV (đổi tải {m(3):4.1f}) | pin, điện {m(6):4.2f} USD"
+           f" | SOC hạ cánh thấp nhất {min(x[4] for x in q):.2f} | {min(x[5] for x in q):.2f} V/cell | đạt {sum(not x[7] for x in q)}/{len(q)}"
+           + (f" ({', '.join(f'{n} {hong.count(n)}' for n in sorted(set(hong)))})" if hong else "") + ("" if all(x[8] for x in q) else " [công thức không cho bay]"))
+
+
+def main():
+    phan = sys.argv[1] if len(sys.argv) > 1 else "1"
+    ra = Ghi(f"nc1_chia_tai_{phan}")
+    ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; trung bình 6 chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
+    ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay khi x = {X_THAY:g}.")
+    if phan == "1":
+        nhom = [("", (), 2.0, ())]
+    elif phan == "2":
+        nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), ("đổi tải hại gấp đôi", (("fca.v_chg", 0.837),), 2.0, ()),
+                ("hại theo bình phương biên độ (m = 2)", (("fca.m_chg", 2.0),), 2.0, ()),
+                ("tốc độ già chuyển dần từ tải trung bình sang tải cao (±0,1 quanh 0,8)", (("fca.be_rong", 0.1),), 2.0, ()),
+                ("phần khi chạy già nhanh hơn (k_dung 0,84)", tuple(FC_SETS["chay_gia_nhanh"].items()), 2.0, ())]
+    elif phan == "3":
+        nhom = [(f"giới hạn đổi công suất FC × {k:g}", (), 2.0, (("toc_do", k / 30),)) for k in (0.1, 0.3, 3.0, 10.0)] + [(f"hằng số lọc {t:.0f} s", (), 2.0, (("tau", t),)) for t in (10.0, 30.0, 120.0, 300.0, 600.0)]
+    else:
+        nhom = [(f"hành trình {T:g} giờ", (), T, ()) for T in (1.0, 1.5, 2.5, 3.0)]
+    cach = CACH if phan in ("1", "4") else ("A", "A60", "B", "E", "E*v", "HS", "ECMS") + (("DP",) if phan == "2" else ())
+    tts = tuple(TT) if phan in ("1", "4") else ("mới", "già")
+    viec = [(kw, tt, g, c, T, th) for _, kw, T, th in nhom for tt in tts for g in (GIO if phan != "4" else GIO[:3]) for c in cach]
+    if phan == "2":                                               # DP chỉ đúng khi hại tuyến tính theo biên độ
+        viec = [v for v in viec if not (v[3] == "DP" and dict(v[0]).get("fca.m_chg"))]
+    kq = dict(zip(viec, chay_song_song(mot, viec, 4)))
+    for ten, kw, T, th in nhom:
+        for tt in tts:
+            ra(f"\n{ten + ', ' if ten else ''}nguồn {tt.upper()}")
+            cc = tuple(c for c in cach if not (c == "DP" and dict(kw).get("fca.m_chg")))
+            bang(ra, kq, lambda c: [kq[(kw, tt, g, c, T, th)] for g in (GIO if phan != "4" else GIO[:3])], cc)
+    ra.luu()
+
+
+if __name__ == "__main__":
+    main()

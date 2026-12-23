@@ -1,7 +1,8 @@
 """Kiểm chứng mô hình theo mo_hinh.md §8: tái tạo Q25 Fig. 5, kiểm tra H₂, chạy nhiệm vụ chuẩn.
 
-Chạy: python scripts/kiem_chung_q25.py   (vẽ hình vào ket_qua/)
+Chạy: python scripts/kiem_chung_q25.py   (ghi ket_qua/kiem_chung_q25.txt và .png)
 """
+import builtins
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -10,8 +11,18 @@ from uavsim import Params, Scenario, build_profile, System, run_mission, ems, ae
 from uavsim.fuelcell import FuelCellStack, G_PER_AS
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
-from uavsim.params import FC_SETS  # noqa: E402
-p = Params().with_(**{"batt.on": False, "bata.model": "CA15", **FC_SETS["cu"]})   # Q25 giả thiết pin đẳng nhiệt 25 °C
+_L = []
+
+
+def print(*a):
+    """In ra màn hình và gom lại để lưu."""
+    s = " ".join(map(str, a))
+    builtins.print(s)
+    _L.append(s)
+
+
+from uavsim.params import Q25_SET  # noqa: E402
+p = Params().with_(**Q25_SET)   # Q25 giả thiết pin đẳng nhiệt 25 °C
 
 print("== 1. Tái tạo Q25 Fig. 5 (công suất đẩy, chưa cộng điện tử) ==")
 fig5 = {"khoi_dong": (0.75, 1850), "cat_canh": (1.25, 4240), "hover": (1.0, 2850), "ha_canh": (0.6, 1380)}
@@ -21,7 +32,7 @@ for k, (tw, ref) in fig5.items():
 print(f"  hanh_trinh 21 m/s   Fig.5 ≈   690 W  mô hình {aero.P_cruise(p)[0]:6.0f} W (ràng buộc hiệu chỉnh C_D0)")
 print(f"  C_D0 = {aero.CD0_from_cruise(p):.4f}, FM·η = {aero.FM_eta(p):.3f}, C_L,max = {p.plat.CL_max:.2f}")
 
-print("\n== 2. Kiểm tra H₂ (§8.2) ==")
+print("\n== 2. Kiểm tra H₂ (§8.1) ==")
 fc = FuelCellStack(p.with_(**{"fc.P_aux": 0.0}))
 fc.build_table()
 I = fc.current_for(690 / p.fc.eta_dc / 3)
@@ -36,7 +47,7 @@ cases = {
 }
 res = {}
 for name, pp in cases.items():
-    prof = build_profile(pp, Scenario())
+    prof = build_profile(pp, Scenario(ha_canh="Q25"))
     out, s = run_mission(System(pp), prof, ems.LoadFollowing())
     res[name] = out
     he = s["t_h2_empty_s"]
@@ -71,3 +82,4 @@ try:
     print("\nĐã vẽ ket_qua/kiem_chung_q25.png")
 except ImportError:
     print("(không có matplotlib, bỏ qua vẽ hình)")
+open(os.path.join(OUT, "kiem_chung_q25.txt"), "w", encoding="utf-8").write("\n".join(_L).strip() + "\n")

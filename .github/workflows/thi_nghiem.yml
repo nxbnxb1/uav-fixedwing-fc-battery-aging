@@ -15,6 +15,11 @@ on:
         required: false
         default: ""
 
+# bash có pipefail: script lỗi thì bước chạy phải báo lỗi, không bị "tee" che mất
+defaults:
+  run:
+    shell: bash
+
 jobs:
   thi-nghiem:
     runs-on: ubuntu-latest
@@ -39,14 +44,18 @@ jobs:
             *) echo "Chỉ chạy được file .py trong scripts/ hoặc _rac/"; exit 1 ;;
           esac
           case "$SCRIPT" in *..*) echo "Đường dẫn không hợp lệ"; exit 1 ;; esac
+          echo "commit $(git rev-parse --short HEAD) | $(python -V) | $(pip freeze | grep -iE '^(numpy|scipy|matplotlib)==' | tr '\n' ' ')"
           # shellcheck disable=SC2086
           python "$SCRIPT" $THAM_SO 2>&1 | tee nhat_ky_chay.txt
+      - name: Gom file mới hoặc đã đổi (không trả lại file cũ như thể vừa tính)
+        if: always()
+        run: |
+          mkdir -p ra && cp nhat_ky_chay.txt ra/ 2>/dev/null || true
+          git ls-files -z -m -o --exclude-standard -- ket_qua _rac | xargs -0 -r cp --parents -t ra
+          find ra -type f | sort
       - name: Lưu kết quả
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ket_qua_thi_nghiem
-          path: |
-            ket_qua/
-            _rac/
-            nhat_ky_chay.txt
+          path: ra/

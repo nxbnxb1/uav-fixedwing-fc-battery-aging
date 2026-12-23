@@ -36,7 +36,7 @@ def quasi_static(p, V_a, rho, gamma=0.0, psi_dot=0.0, V_dot=0.0):
 
 
 def P_cruise(p, V_a=None, rho=RHO0, gamma=0.0, psi_dot=0.0, V_dot=0.0):
-    """Công suất điện cho pusher: P = T·V_a/η_tot (🟡 G23 Eq. 9 sửa lỗi in). Trả về (P, C_L, φ)."""
+    """Công suất điện cho pusher: P = T·V_a/η_tot (🟡 G23 Eq. 9, thêm η_ESC vào η_tot). Trả về (P, C_L, φ)."""
     V_a = p.plat.V_cruise if V_a is None else V_a
     T, CL, phi = quasi_static(p, V_a, rho, gamma, psi_dot, V_dot)
     if CL > p.plat.CL_max:

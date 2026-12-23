@@ -1,0 +1,64 @@
+name: Tái lập toàn bộ kết quả
+
+# Chạy tay sau khi đổi lõi uavsim: chạy lại mọi nghiên cứu nc*.py và so với kết quả đã lưu.
+# Phần nào đỏ là phần có số đã đổi: tải file đính kèm, xem lại kết luận, rồi mới cập nhật ket_qua/ và mo_hinh.md §8.
+on:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        viec:
+          - nc1_chia_tai 1
+          - nc1_chia_tai 2
+          - nc1_chia_tai 3
+          - nc1_chia_tai 4
+          - nc2_toc_do_bay 1
+          - nc2_toc_do_bay 2
+          - nc2_toc_do_bay 3
+          - nc3_chua_pin 1 300
+          - nc3_chua_pin 2 300
+          - nc3_chua_pin 3 300
+          - nc3_chua_pin 4 300
+          - nc4_cat_ha_canh 1
+          - nc4_cat_ha_canh 2 100 -5
+          - nc4_cat_ha_canh 2 100 5
+          - nc4_cat_ha_canh 2 100 15
+          - nc4_cat_ha_canh 3
+          - nc5_thay_linh_kien 1
+          - nc5_thay_linh_kien 2
+          - nc5_thay_linh_kien 3
+          - nc5_thay_linh_kien 4
+          - nc6_su_co
+          - nc7_do_nhay 300
+          - nc8_pin_nho_sieu_tu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Chạy
+        run: |
+          set -- ${{ matrix.viec }}
+          s=$1; shift
+          python scripts/$s.py "$@"
+      - name: So với kết quả đã lưu
+        run: git diff --exit-code -- 'ket_qua/*.txt'
+      - name: Đặt tên file đính kèm
+        if: always()
+        run: echo "TEN=$(echo '${{ matrix.viec }}' | tr ' ' '_')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.TEN }}
+          path: ket_qua/*.txt

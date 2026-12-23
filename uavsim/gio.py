@@ -41,6 +41,59 @@ def chuoi_dryden(h_agl, u20, V, n, dt=0.1, seed=0):
     return a[:, 0], a[:, 2]
 
 
+_TV = {}
+
+
+def thu_vien(ten=None):
+    """Các chuyến gió đo thật (scripts/rut_du_lieu_gio.py): {tên chuyến: [(u, v, w) mỗi đoạn liên tục, m/s, mẫu mỗi 2,1 m đường bay]}.
+
+    u: dọc theo hướng gió trung bình (dương = gió mạnh lên), v: ngang, w: đứng (dương = đi lên). ten: "RAAVEN" hoặc "BLUECAT5" để lọc.
+    """
+    import os
+    if not _TV:
+        goc = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
+        for f in ("gio_thu_vien_RAAVEN.npz", "gio_thu_vien_BLUECAT5.npz"):
+            d = np.load(os.path.join(goc, f))
+            for k in d.files:
+                chuyen, doan = k.rsplit("|", 1)
+                _TV.setdefault(chuyen, []).append((int(doan), d[k].astype(float) / 100.0))
+        for k in _TV:
+            _TV[k] = [x for _, x in sorted(_TV[k], key=lambda q: q[0])]
+    return {k: v for k, v in _TV.items() if ten is None or k.startswith(ten)}
+
+
+def ghep_gio(doan, n, rng, psi=0.0, chang=6000, noi=50):
+    """Chuỗi (u dọc đường bay, dương = ngược gió, w) dài n mẫu, ghép ngẫu nhiên các đoạn của MỘT chuyến đo.
+
+    doan: list (3, k); bắt đầu ở điểm ngẫu nhiên; chỗ nối trộn dần trong `noi` mẫu (5 s) nên không có bước nhảy giả.
+    psi: góc (rad) giữa hướng bay và hướng ngược gió ở chặng đầu; cứ `chang` mẫu (10 phút) quay đầu 180° như bay khảo sát qua lại.
+    """
+    ra, dai = np.zeros((3, 0)), 0
+    while dai < n + noi:
+        x = doan[int(rng.integers(len(doan)))]
+        a = int(rng.integers(max(x.shape[1] - 600, 1)))
+        x = x[:, a:]
+        if ra.shape[1] >= noi and x.shape[1] > 2 * noi:
+            r = np.linspace(0, 1, noi)
+            ra[:, -noi:] = ra[:, -noi:] * np.sqrt(1 - r) + x[:, :noi] * np.sqrt(r)
+            x = x[:, noi:]
+        elif ra.shape[1]:
+            continue
+        ra = np.concatenate([ra, x], axis=1)
+        dai = ra.shape[1]
+    u, v, w = ra[:, :n]
+    dau = np.where((np.arange(n) // chang) % 2 == 0, 1.0, -1.0)
+    return dau * (u * math.cos(psi) + v * math.sin(psi)), w
+
+
+def gio_ngau_nhien(seed, n, ten=None):
+    """Một chuyến gió đo thật lấy ngẫu nhiên: chuyến đo, đoạn, điểm bắt đầu, hướng bay. Trả ((u, w), tên chuyến đo)."""
+    rng = np.random.default_rng(seed)
+    tv = thu_vien(ten)
+    k = sorted(tv)[int(rng.integers(len(tv)))]
+    return ghep_gio(tv[k], n, rng, psi=rng.uniform(0, 2 * math.pi)), k
+
+
 def bay_ngang(p, u, w, rho, V=None, dt_gio=0.1, dt=0.05, k=TECS()):
     """Bay ngang trong gió u (gió ngược thêm vào vận tốc không khí, m/s) và w (đi lên dương, m/s), lấy mẫu mỗi dt_gio.
 

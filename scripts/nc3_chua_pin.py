@@ -1,0 +1,122 @@
+"""NC3. Chừa lại bao nhiêu pin, và tự đo mức già trước chuyến bay đáng giá tới đâu? Mô phỏng ngẫu nhiên nhiều chuyến.
+
+Mỗi chuyến i bốc riêng: mức già FC x ~ U(0,2; 1,4), phần do cất ~ U(0,6; 0,9), pin mất s ~ U(0; 18) %, một chuyến gió đo thật (19 chuyến, đoạn và hướng bay ngẫu nhiên),
+sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 10 phút). Cho bay khi: đủ công suất, đủ pin, và lượng H2 dự kiến (bay êm, mức già FC suy từ công suất lớn nhất đo được) không quá 97% bình.
+Tỉ lệ đạt phụ thuộc cách bốc mức già ở trên, nên in thêm mức mất dung lượng pin lớn nhất mà cách đó còn đạt. Chuyến ĐẠT: SOC lúc bắt đầu hạ cánh ≥ 0,30, còn H2, ≥ 3,0 V/cell.
+Phần:
+ 1 = biên chừa pin theo gió: hụt SOC so với mức chừa khi biết đúng mức già, gió đo thật và Dryden mỗi chuyến một hạt giống;
+ 2 = biết hay không biết mức già (2 giờ, biên 5%);
+ 3 = như phần 2 với chuyến 2,5 giờ, khi có chuyến thật sự không bay được: quyết định bay / không bay có đúng không;
+ 4 = chừa thêm bao nhiêu nếu chuyến kéo dài hơn dự kiến 10% và 20% (gió ngược, phải chờ), và nếu không đo gì.
+Tham số: <phần> [số chuyến]. Kết quả: ket_qua/nc3_chua_pin_<phần>.txt
+"""
+import sys
+import numpy as np
+from chung import H2_du_kien, P_max_fc, P_pin_theo_chuyen, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, khoang, run_mission, x_tu_P_max
+from uavsim.do_muc_gia import CAM_BIEN, do_pin
+from uavsim.gio import gio_ngau_nhien
+
+P = Params()
+H2_MAX = 0.97 * P.fc.H2_mass
+
+
+def boc(i):
+    r = np.random.default_rng(1000 + i)
+    return (float(r.uniform(0.2, 1.4)), float(r.uniform(0.6, 0.9)), float(r.uniform(0.0, 18.0)))
+
+
+def biet(kieu, y, i):
+    """(Q, P_max, R) mà bộ điều khiển tin, và (sai_Q, lech_I) của SOC đọc được khi bay."""
+    Q, Pm, R = y.bat_aging.Q(), P_max_fc(P, y.fc_dV, y.fc_kho), y.bat_aging.R()
+    moi = (P.bat.Q0, P_max_fc(P, 0.0, 0.0), P.bat.R0)
+    if kieu == "biết đúng":
+        return (Q, Pm, R), (1.0, 0.0)
+    if kieu == "không đo, coi như mới":
+        return moi, (P.bat.Q0 / Q, 0.0)
+    if kieu == "không đo, coi như già nhất":                     # luôn lập kế hoạch cho pin mất 20%, FC mất 30%: an toàn mà không cần đo, đổi lại bỏ phí phần pin còn tốt
+        z = he(P, (1.7, 0.8, 20.0))
+        return (z.bat_aging.Q(), P_max_fc(P, z.fc_dV, z.fc_kho), z.bat_aging.R()), (z.bat_aging.Q() / Q, 0.0)
+    cb = CAM_BIEN["shunt" if "Hall" not in kieu else kieu]
+    r = np.random.default_rng(5000 + i)
+    Qd, k, lech = do_pin(Q, cb, r)
+    Pd = Pm * (1 + r.uniform(-1, 1) * cb.P_fc)
+    if kieu == "chỉ đo pin":
+        Pd = moi[1]
+    if kieu == "chỉ đo FC":
+        return (P.bat.Q0, Pd, P.bat.R0), (P.bat.Q0 / (k * Q), lech / P.bat.Q0)
+    return (Qd, Pd, R), (Qd / (k * Q), lech / Qd)
+
+
+def mot(v):
+    i, gio, T, bien, kieu, keo = v
+    tt = boc(i)
+    y = he(P, tt)
+    ke, h = ho_so(P, None, T), ho_so(P, gio, round(T * keo, 3))
+    b, lech = biet(kieu, y, i)
+    e, cho = dieu_khien("HS", P, ke, y, bien=bien, biet=b, lech=lech)
+    Pp = P_pin_theo_chuyen(P, ke, b[0], b[1], bien=bien, R=b[2])[0]
+    H2 = H2_du_kien(P, ke, Pp, (x_tu_P_max(P, b[1]), 0.8))
+    cho = cho and H2 <= H2_MAX
+    r = run_mission(y, h, e, record=False)[1]
+    return r["SOC_ha"], r["V_bat_min"] / 6, r["H2_g"], chi_phi_chuyen(P, r)["tong"], tuple(dat_nhiem_vu(P, r)), bool(cho), P_max_fc(P, y.fc_dV, y.fc_kho), H2
+
+
+def main():
+    phan, N = sys.argv[1] if len(sys.argv) > 1 else "1", int(sys.argv[2]) if len(sys.argv) > 2 else 300
+    ra = Ghi(f"nc3_chua_pin_{phan}")
+    ra(f"{N} chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.")
+    if phan == "1":
+        nguon = {"gió đo thật": lambda i: i, **{f"Dryden u20 {k} kt": (lambda k: lambda i: ("Dryden", float(k), i))(k) for k in (10, 15, 20, 30)}}
+        viec = [(i, f(i), 2.0, 0.05, "biết đúng", 1.0) for f in nguon.values() for i in range(N)]
+        kq = dict(zip(viec, chay_song_song(mot, viec, 4)))
+        ra("Hụt = mức chừa 0,35 trừ SOC thật lúc bắt đầu hạ cánh (dương là bay lố). Chỉ các chuyến công thức cho bay.")
+        ra("  gió                 cho bay  hụt trung bình  phân vị 95%  phân vị 99%  lớn nhất   đạt")
+        G, H = [], []
+        for ten, f in nguon.items():
+            q = [kq[(i, f(i), 2.0, 0.05, "biết đúng", 1.0)] for i in range(N)]
+            c = [j for j, x in enumerate(q) if x[5]]
+            hut = np.array([0.35 - q[j][0] for j in c])
+            dat = sum(not q[j][4] for j in c)
+            a, b = khoang(dat, len(c))
+            ra(f"  {ten:18s} {len(c):4d}/{N}   {hut.mean():+.3f}          {np.quantile(hut, .95):+.3f}       {np.quantile(hut, .99):+.3f}       {hut.max():+.3f}   {dat}/{len(c)} ({100 * a:.0f}–{100 * b:.0f}%)")
+            for j in c:
+                g = f(j)
+                w = gio_ngau_nhien(g, 72010)[0][1].std() if not isinstance(g, tuple) else 0.1 * g[1] * 0.5144
+                G.append(w); H.append(0.35 - q[j][0])
+        G, H = np.array(G), np.array(H)
+        ra("\n  Theo độ mạnh gió đứng σ_w (gộp mọi nguồn gió): phân vị 95% của phần hụt")
+        for a, b in ((0, .3), (.3, .5), (.5, .7), (.7, .9), (.9, 1.2), (1.2, 2.0)):
+            m = (G >= a) & (G < b)
+            if m.sum() >= 20:
+                ra(f"    σ_w {a:.1f}–{b:.1f} m/s: n = {m.sum():4d}, trung bình {H[m].mean():+.3f}, 95% {np.quantile(H[m], .95):+.3f}, 99% {np.quantile(H[m], .99):+.3f}")
+    else:
+        T, B = {"2": (2.0, (0.05,)), "3": (2.5, (0.05,)), "4": (2.0, (0.05, 0.10, 0.15))}[phan]
+        K = ("biết đúng", "đo cả hai (shunt)", "chỉ đo pin", "chỉ đo FC", "không đo, coi như mới", "không đo, coi như già nhất", "Hall, chỉnh 0 trước bay", "Hall, không chỉnh 0") if phan != "4" else ("đo cả hai (shunt)", "không đo, coi như mới")
+        KEO = (1.0,) if phan != "4" else (1.0, 1.1, 1.2)
+        viec = [(i, i, T, b, k, m) for i in range(N) for m in KEO for b in B for k in K]
+        kq = dict(zip(viec, chay_song_song(mot, viec, len(KEO) * len(B) * len(K))))
+        ra(f"Hành trình dự kiến {T} giờ, gió đo thật.")
+        ra("  cách biết mức già            biên  kéo dài | cho bay | trong đó ĐẠT              hỏng vì      | SOC hạ cánh p1 / p5 | H2 g  USD (trên các chuyến mọi cách đều cho bay) | không cho bay, trong đó thật ra bay được")
+        # phần tốn kém chỉ so trên các chuyến mà mọi cách (trừ cách luôn coi là già nhất, có thể từ chối hết) đều cho bay
+        chung = [i for i in range(N) if all(kq[(i, i, T, b, k, m)][5] for m in KEO for b in B for k in K if k != "không đo, coi như già nhất")]
+        for k in K:
+            for b in B:
+                for m in KEO:
+                    q = [kq[(i, i, T, b, k, m)] for i in range(N)]
+                    c = [x for x in q if x[5]]
+                    dat = sum(not x[4] for x in c)
+                    lo, hi = khoang(dat, max(len(c), 1))
+                    loi = [n for x in c for n in x[4]]
+                    s = np.array([x[0] for x in c]) if c else np.array([np.nan])
+                    g = [q[i] for i in chung] or [(np.nan,) * 8]
+                    hong = [boc(j)[2] for j, x in enumerate(q) if x[5] and "SOC" in x[4]]
+                    ko = [x for x in q if not x[5]]
+                    ra(f"  {k:28s} {100 * b:3.0f}%  {100 * (m - 1):4.0f}%   | {len(c):4d}/{N} | {dat}/{len(c)} = {100 * dat / max(len(c), 1):5.1f}% ({100 * lo:.1f}–{100 * hi:.1f}) {' '.join(f'{n} {loi.count(n)}' for n in sorted(set(loi))):14s} |"
+                       f" {np.quantile(s, .01):.2f} / {np.quantile(s, .05):.2f} | {np.mean([x[2] for x in g]):5.1f}  {np.mean([x[3] for x in g]):.2f} | {len(ko)}, {sum(not x[4] for x in ko)}" + (f" | hỏng vì SOC từ khi pin mất {min(hong):.0f}%" if hong else ""))
+        d = np.array([q[2] - q[7] for q in (kq[(i, i, T, B[0], "biết đúng" if phan != "4" else "đo cả hai (shunt)", 1.0)] for i in range(N)) if q[2] < 103.9])
+        ra(f"  H2 thật trừ H2 dự kiến khi biết (hoặc đo) đúng, các chuyến chưa hết H2: trung bình {d.mean():+.1f} g, phân vị 5 / 95%: {np.quantile(d, .05):+.1f} / {np.quantile(d, .95):+.1f} g")
+    ra.luu()
+
+
+if __name__ == "__main__":
+    main()

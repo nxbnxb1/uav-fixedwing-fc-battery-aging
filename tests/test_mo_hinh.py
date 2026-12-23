@@ -3,15 +3,16 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import numpy as np
 import pytest
 from uavsim import Params, Scenario, build_profile, System, run_mission, ems, aero
 from uavsim.atmosphere import isa, DrydenGust, dryden_low_alt
 from uavsim.fuelcell import FuelCellStack, FCDegradation, G_PER_AS
 from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, LCODegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
-from uavsim.sim import apply_aging
+from uavsim.sim import apply_aging, dat_nhiem_vu, run_lifetime
 from uavsim import with_supercap
-from uavsim.params import FC_SETS
+from uavsim.params import FC_SETS, Q25_SET
 from uavsim.supercap import SupercapBank, rate_SoA
 
 P = Params()
@@ -47,7 +48,7 @@ def test_polarization_and_h2():
     fc = FuelCellStack(P.with_(**{"fc.P_aux": 0.0}))
     assert abs(fc.build_table() - 289) < 1.5                            # §5.1: P_max ≈ 289 W
     I = fc.current_for(237)
-    assert abs(I - 9.03) < 0.05 and abs(float(fc.V(I)) - 26.25) < 0.05  # §8.2
+    assert abs(I - 9.03) < 0.05 and abs(float(fc.V(I)) - 26.25) < 0.05  # §8.1
     assert abs(G_PER_AS * 60 - 6.27e-4) < 1e-6
     assert abs(3 * 40 * I * G_PER_AS * 60 - 0.68) < 0.01
 
@@ -74,11 +75,19 @@ def test_fc_aging_kw_mode_is_about_650x_smaller():                            # 
 
 
 def test_battery_ocv_and_current():
-    assert abs(v_oc_cell(1.0) - 4.10) < 0.01
-    from uavsim.battery import BatteryPack
-    b = BatteryPack(P)
-    I, ok = b.current_for(1000.0)
-    assert ok and abs(b.V_oc() * I - b.R * I * I - 1000) < 1e-6
+    """OCV LiHV tối đa 4,33 V; I·V(I) = P; dòng nhỏ thì sụt áp về R·I; quá công suất đỉnh thì báo không khả thi."""
+    assert v_oc_cell(1.0) == pytest.approx(4.33, abs=0.01) and v_oc_cell(1.0, "CR06") == pytest.approx(4.10, abs=0.01)
+    assert all(np.diff([v_oc_cell(x) for x in np.linspace(0, 1, 101)]) > 0)
+    for T in (268.15, 288.15, 308.15):
+        b = BatteryPack(P, T_amb=T)
+        for pw in (-400.0, 50.0, 1000.0, 3500.0):
+            I, ok = b.current_for(pw)
+            assert ok and I * b.V_term(I) == pytest.approx(pw, rel=1e-5)
+        assert b.sut_ap(0.1) == pytest.approx(0.1 * b.R, rel=1e-3) and b.sut_ap(200.0) < 200.0 * b.R
+        assert b.current_for(5e4)[1] is False
+    q = BatteryPack(P.with_(**Q25_SET))
+    I, ok = q.current_for(1000.0)
+    assert ok and q.V_oc() * I - q.R * I * I == pytest.approx(1000.0)
 
 
 def test_ca15_magnitude():
@@ -106,10 +115,15 @@ def test_dryden_sigma():
 
 
 def test_mission_energy_balance():
+    """Sổ sách năng lượng kiểm độc lập từ các mảng ghi lại: công suất cực pin = I·V, SOC = ∫I, H2 = Faraday."""
     prof = build_profile(P, Scenario(t_cruise=600))
     out, s = run_mission(System(P), prof, ems.LoadFollowing())
     assert np.allclose(out["P_load"], P.fc.eta_dc * out["P_fc"] + out["P_bat"])
-    assert s["H2_g"] > 0 and 0 < s["SOC_end"] <= 1
+    assert np.allclose(out["I_bat"] * out["V_bat"], out["P_bat"], atol=1e-2)
+    I = out["I_bat"]
+    assert 1 - s["SOC_end"] == pytest.approx(np.where(I > 0, I, I * P.bat.eta_charge).sum() / 3600 / P.bat.Q0, rel=1e-6)
+    assert s["H2_g"] == pytest.approx(3 * 40 * out["I_fc"].sum() * G_PER_AS, rel=1e-3)
+    assert s["Ah_nap"] == pytest.approx((1 - s["SOC_end"]) * P.bat.Q0)
 
 
 # ---- §5.3 mô hình nhiệt pin và R(T) ----
@@ -148,13 +162,14 @@ def test_arrhenius_T_eq():
 
 
 def test_mission_heats_battery_and_ages_faster():
-    prof = build_profile(P, Scenario(t_cruise=1200))
-    _, s_on = run_mission(System(P), prof, ems.LoadFollowing(), record=False)
+    Pon = P.with_(**{"bata.model": "CA15"})
+    prof = build_profile(Pon, Scenario(t_cruise=1200))
+    _, s_on = run_mission(System(Pon), prof, ems.LoadFollowing(), record=False)
     T_amb = isa(prof["z_msl"][0])[0]
     assert s_on["T_bat_max_K"] > T_amb + 0.5
-    Poff = P.with_(**{"batt.on": False, "bat.T_cell": T_amb})
+    Poff = Pon.with_(**{"batt.on": False, "bat.T_cell": T_amb})
     _, s_off = run_mission(System(Poff), prof, ems.LoadFollowing(), record=False)
-    sa, sb = System(P), System(Poff)
+    sa, sb = System(Pon), System(Poff)
     apply_aging(sa, s_on, 100)
     apply_aging(sb, s_off, 100)
     assert sa.bat_aging.R_inc > sb.bat_aging.R_inc     # nóng lên → điện trở tăng nhanh hơn ([CA15])
@@ -169,15 +184,16 @@ def test_ca15_clamp_high_soc_min():
 
 
 def test_aged_fc_uses_more_h2_and_empty_battery_flag():
-    """FC già cần dòng lớn hơn cho cùng công suất nên tốn H2 hơn; pin cạn được báo (mo_hinh §8.8)."""
+    """FC già cần dòng lớn hơn cho cùng công suất nên tốn H2 hơn; pin cạn được báo (mo_hinh §8.4)."""
     prof = build_profile(P, Scenario(t_cruise=1800))
     new, aged = System(P), System(P)
     aged.fc_dV = 0.5 * P.fca.dV_EoL
     _, s_new = run_mission(new, prof, ems.LoadFollowing(), record=False)
     _, s_aged = run_mission(aged, prof, ems.LoadFollowing(), record=False)
-    assert s_aged["H2_g"] > s_new["H2_g"]
-    assert s_new["t_bat_empty_s"] == 0.0
-    assert 0 < s_new["V_bat_min"] < 6 * 4.35
+    assert s_aged["H2_g"] > s_new["H2_g"] and s_new["t_bat_empty_s"] == 0.0 and dat_nhiem_vu(P, s_new) == []
+    it = P.with_(**{"fc.H2_mass": 5.0})                                    # gần như không có H2: pin phải gánh hết và cạn
+    _, c = run_mission(System(it), build_profile(it, Scenario(t_cruise=5400)), ems.LoadFollowing(), record=False)
+    assert c["t_h2_empty_s"] is not None and c["t_bat_empty_s"] > 0 and "H2" in dat_nhiem_vu(it, c) and "SOC" in dat_nhiem_vu(it, c)
     assert v_oc_cell(-0.5) == pytest.approx(v_oc_cell(0.0))
 
 
@@ -212,18 +228,18 @@ def test_supercap_energy_balance_and_aging():
 def test_supercap_off_is_baseline_and_mass_costs_power():
     assert not P.sc.on and P.plat.m_extra == 0.0
     p1 = with_supercap(P, 2)
-    assert p1.plat.m_extra == pytest.approx(1.2)
+    assert p1.plat.m_extra == pytest.approx(1.2 + 0.52)
     assert aero.CD0_from_cruise(p1) == aero.CD0_from_cruise(P)             # thêm khối lượng không đổi C_D0
-    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.2 / 22) ** 1.5)
+    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.72 / 22) ** 1.5)
     assert aero.P_cruise(p1)[0] > aero.P_cruise(P)[0]
 
 
 def test_supercap_limits_battery_current():
     prof = build_profile(P, Scenario(t_cruise=1800))
     _, s0 = run_mission(System(P), prof, ems.LoadFollowing())
-    p = with_supercap(P, 1, add_mass=False, C_lim=4.0)
+    p = with_supercap(P, 2, add_mass=False, C_lim=3.5)
     out, s = run_mission(System(p), prof, ems.LoadFollowing())
-    assert s0["I_bat_peak_C"] > 4.5 and s["I_bat_peak_C"] == pytest.approx(4.0, abs=0.02)
+    assert s0["I_bat_peak_C"] > 4.0 and s["I_bat_peak_C"] == pytest.approx(3.5, abs=0.02)
     assert s["V_bat_min"] > s0["V_bat_min"] and s["t_sc_short_s"] == 0
     assert s["V_sc_end"] == pytest.approx(25.2, rel=2e-3)                  # được nạp lại trong hành trình
     bal = out["P_bat"] + out["P_sc"] + P.fc.eta_dc * out["P_fc"] - out["P_load"]
@@ -261,22 +277,25 @@ def test_lco_state_accumulates_consistently():
 
 # ---- Lão hoá FC hở catốt (§6.1, v0.8) ----
 def test_fc_matches_vichard_and_pahon():
-    """[Vi20]: 13 µV/cell/h sau 5165 h, 1291 chu kỳ 4 h; [Pa21]: 73 mV/cell sau 2 năm cất ở 20 °C."""
-    for ten in ("co_cat_giu", "cat_giu_phuc_hoi", "khong_cat_giu"):
+    """Ba nguồn đo trên stack hở catốt, mỗi nguồn ở đúng mức tải của nó (mo_hinh §6.1)."""
+    for ten in ("chuan", "vua_ra_kho", "chay_gia_nhanh", "khong_cat_giu"):
         p = P.with_(**FC_SETS[ten])
         d = FCDegradation(p)
         d.start()
         for _ in range(4 * 60):
             d.step(300.0, 0.0, 60.0)
-        tong = 1291 * d.dV() + 365 * p.fca.v_ngay
-        assert tong == pytest.approx(13.0 * 5165, rel=0.10)
-    assert 760 * P.fca.v_ngay == pytest.approx(73e3, rel=0.02)
+        d.sum_dP = 600.0                                                   # một lần lên và xuống tải mỗi chu kỳ
+        lanh = d.dV(); d.T_amb_C = 30.0; nong = d.dV()
+        cat = 0.0 if ten in ("khong_cat_giu", "chay_gia_nhanh") else p.fca.v_ngay * 365 / 1291     # [Vi20] chạy 4 lần mỗi ngày, cộng 6 tuần nghỉ
+        tong = 1041 * lanh + 250 * nong + 1291 * cat                       # 1000 h (250 chu kỳ) ở 30 °C
+        assert tong == pytest.approx(13.0 * 5165, rel=0.03)
+        assert (nong + cat) / (lanh + cat) == pytest.approx(9.12 / 5.2, rel=0.04)
+    # [Pa21] sau 3 lần chạy phục hồi: mất 62 W ở 65 A (13 cell, dòng lớn nhất 75 A) sau 2 năm; so ở cùng dòng tương đối
+    s = FuelCellStack(P)
+    assert 745 * P.fca.v_ngay * float(s.g_kho(65 / 75 * P.fc.I_max)) == pytest.approx(62 / 65 / 13 * 1e6, rel=0.10)
     # [Zh14] Table 1, 3–5 A, µV/h của stack 63 cell, hai trạng thái
-    assert P.fca.v_ngay == pytest.approx(np.mean([198, 228, 296]) * 24 / 63, rel=0.06)
-    assert FC_SETS["cat_giu_phuc_hoi"]["fca.v_ngay"] == pytest.approx(np.mean([123, 168, 193]) * 24 / 63, rel=0.02)
-    d.T_amb_C = 30.0
-    nong = d.dV(); d.T_amb_C = 20.0
-    assert nong / d.dV() == pytest.approx(1.75)
+    assert FC_SETS["vua_ra_kho"]["fca.v_ngay"] == pytest.approx(np.mean([198, 228, 296]) * 24 / 63, rel=0.02)
+    assert P.fca.v_ngay == pytest.approx(np.mean([123, 168, 193]) * 24 / 63, rel=0.02)
 
 
 def test_supercap_life_vs_kotz():
@@ -285,19 +304,14 @@ def test_supercap_life_vs_kotz():
         assert 1 / 2.6 < 1 / rate_SoA(P.sc, V, T) / h < 2.6
 
 
-# ---- Pin gánh một phần tải (§8.14) ----
+# ---- Pin gánh một phần tải (§5.5) ----
 def test_pin_ganh_saves_h2_and_keeps_reserve():
     prof = build_profile(P, Scenario(t_cruise=7200))
     _, a = run_mission(System(P), prof, ems.LoadFollowing(), record=False)
     _, a0 = run_mission(System(P), prof, ems.ChiaTai(P_pin=0.0), record=False)
-    assert a0["H2_g"] == a["H2_g"]                                         # P_pin = 0 chính là bám tải
+    assert a0["H2_g"] == pytest.approx(a["H2_g"], rel=1e-9)                # P_pin = 0 chính là bám tải
     _, b = run_mission(System(P), prof, ems.ChiaTai(P_pin=220.0), record=False)
-    assert b["H2_g"] < 0.7 * a["H2_g"] and b["SOC_min"] >= 0.30
-    gia = System(P)
-    gia.fc_dV = P.fca.dV_EoL
-    _, g = run_mission(gia, prof, ems.LoadFollowing(), record=False)
-    _, h = run_mission(gia, prof, ems.ChiaTai(P_pin=220.0), record=False)
-    assert g["t_h2_empty_s"] is not None and h["t_h2_empty_s"] is None     # FC hết đời: bám tải hết H2, pin gánh thì không
+    assert b["H2_g"] < 0.7 * a["H2_g"] and b["SOC_ha"] >= 0.30
 
 
 # ---- Bay trong gió (§7.1) ----
@@ -309,9 +323,9 @@ def test_bay_ngang_calm_and_downdraft():
     r = bay_ngang(P, np.zeros(n), np.zeros(n), rho)
     assert np.allclose(r["P"], P0, rtol=1e-6) and np.abs(r["h"]).max() < 1e-6     # êm: đúng công suất hành trình
     for w in (-0.5, 0.5):                                                         # gió đứng đều: cân bằng năng lượng P = P0 − W·w/η
-        r = bay_ngang(P, np.zeros(30000), np.full(30000, w), rho, k=TECS(he_so=10))
-        assert r["P"][-60:].mean() == pytest.approx(P0 - P.plat.W * w / P.aero.eta_cr, rel=0.06)
-        assert abs(r["h"][-1]) < 3.0
+        for hs, n in ((10, 30000), (1, 90000)):
+            r = bay_ngang(P, np.zeros(n), np.full(n, w), rho, k=TECS(he_so=hs))
+            assert r["P"][-60:].mean() == pytest.approx(P0 - P.plat.W * w / P.aero.eta_cr, rel=0.02)
 
 
 def test_bay_ngang_dryden_is_bounded():
@@ -323,25 +337,38 @@ def test_bay_ngang_dryden_is_bounded():
 
 
 def test_fc_cat_kho_sut_theo_dong():
-    """[Zh14] Table 1: tái tạo mức sụt theo dòng sau 39840 h; công suất cực đại mất gần số đo hơn so với trừ đều."""
-    s = FuelCellStack(P)
-    I = np.arange(8) / 7 * P.fc.I_max
-    assert s.g_kho(I)[3:6].mean() == pytest.approx(1.0)
-    v0 = s.V(I) / P.fc.n_cell
-    s.dV_cell_uV = s.dV_kho_uV = 1660 * np.mean([198, 228, 296]) * 24 / 63
-    mat = (v0 - s.V(I) / P.fc.n_cell) * 1e3
-    assert mat == pytest.approx(np.array([98, 126, 198, 198, 228, 296, 459, 871]) * 39840 / 63e3, rel=1e-6)
-    P1 = s.build_table()
-    s.dV_kho_uV = 0.0
-    assert P1 < s.build_table() < 289                      # trừ đều thì lạc quan hơn
+    """[Zh14] Table 1 và Fig. 4: mức sụt theo dòng sau 39840 h; công suất cực đại đo được mất 42% (vừa lấy ra) và 29% (sau phục hồi)."""
+    for ten, tb, do in (("vua_ra_kho", (98, 126, 198, 198, 228, 296, 459, 871), 0.42), ("chuan", (68, 48, 110, 123, 168, 193, 228, 419), 0.29)):
+        p = P.with_(**{**FC_SETS[ten], "fc.P_aux": 0.0})
+        s = FuelCellStack(p)
+        I = np.arange(8) / 7 * P.fc.I_max
+        v0, P0_ = s.V(I) / P.fc.n_cell, s.build_table()
+        s.dV_cell_uV = s.dV_kho_uV = 1660 * np.mean(tb[3:6]) * 24 / 63
+        assert (v0 - s.V(I) / P.fc.n_cell) * 1e3 == pytest.approx(np.array(tb) * 39840 / 63e3, rel=1e-6)
+        assert 1 - s.build_table() / P0_ == pytest.approx(do, abs=0.04)
 
 
 def test_apply_aging_tach_phan_cat_kho():
     y = System(P)
-    r = {"fc_dV_uV": 10.0, "Ah_throughput": 5.0, "SOC_min": 0.8, "Ratio": 1.0, "CR_eq": 0.0, "T_eq_S_K": 298.15, "T_eq_R_K": 298.15}
+    r = {"fc_dV_uV": 10.0, "Ah_throughput": 5.0, "SOC_min": 0.8, "SOC_end": 0.8, "Ah_nap": 5.0, "Ratio": 1.0, "CR_eq": 0.0, "T_eq_S_K": 298.15, "T_eq_R_K": 298.15}
     apply_aging(y, r, 3)
     assert y.fc_kho == pytest.approx(3 * P.fca.v_ngay * P.bata.ngay_moi_chuyen)
     assert y.fc_dV - y.fc_kho == pytest.approx(30.0)
+    g = float(FuelCellStack(P).g_kho(P.fc.I_max))
+    assert y.dV_dinh_muc == pytest.approx(30.0 + g * y.fc_kho) and 2.4 < g < 2.8
+
+
+def test_chu_ky_pin_tinh_ca_lan_sac_duoi_dat():
+    """Xả 70% rồi sạc lại dưới đất là 0,70 chu kỳ đầy tương đương; sạc xả thêm để cất ở nửa dung lượng cũng được tính."""
+    a, b = LCODegradation(P), LCODegradation(P)
+    p = P.with_(**{"bata.ngay_moi_chuyen": 0.0})
+    a = LCODegradation(p); a.apply_mission(0.7 * 32, 0.3, 1, 0, T=298.15, Ah_nap=0.7 * 32, SOC_end=0.3)
+    b = LCODegradation(p); b.chu_ky(0.70, 0.7, 25.0)
+    assert a.S_loss == pytest.approx(b.S_loss, rel=1e-9)
+    nua = P.with_(**{"bata.ngay_moi_chuyen": 0.0, "bata.SOC_store": 0.5})
+    c = LCODegradation(nua); c.apply_mission(0.06 * 32, 0.94, 1, 0, T=298.15, Ah_nap=0.06 * 32, SOC_end=0.94)
+    d = LCODegradation(nua); d.chu_ky(0.06 + 0.44, 0.5, 25.0)
+    assert c.S_loss == pytest.approx(d.S_loss, rel=1e-9)
 
 
 def test_do_muc_gia():
@@ -352,24 +379,203 @@ def test_do_muc_gia():
     assert abs(do_pin(28.0, CamBien(2.5, 0, 0, 0), r)[0] / 28 - 1) < 2.5 * 2 / (0.65 * 28) + 1e-9
     h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
     R = [du_tru(P, h, 28.0, x)[0] for x in (850, 650, 600)]
-    assert 0.35 <= R[0] < R[1] < R[2] < 1
+    assert R[0] == pytest.approx(0.35) and R[0] < R[1] < R[2] < 1
     assert du_tru(P, h, 28.0, 850)[1] and not du_tru(P, h, 28.0, 300)[1]
 
 
-def test_P_pin_theo_chuyen():
-    """Chuyến êm, nguồn mới: mức gánh tính ra làm SOC cuối chuyến rơi gần mức chừa."""
-    from uavsim.do_muc_gia import P_pin_theo_chuyen, P_max_fc
+def test_cong_thuc_nang_luong_khop_mo_phong():
+    """Bay êm, biết đúng mức già, biên 0: SOC lúc bắt đầu hạ cánh rơi đúng 0,30 (cả E lẫn E*, nguồn mới và nguồn già)."""
+    from uavsim.do_muc_gia import P_pin_theo_chuyen, P_max_fc, du_tru
     h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
-    Pp, R, bay = P_pin_theo_chuyen(P, h, P.bat.Q0, P_max_fc(P, 0.0, 0.0))
-    r = run_mission(System(P), h, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=R), record=False)[1]
-    assert bay and r["SOC_min"] == pytest.approx(R, abs=0.05)
+    for x, s in ((0.0, 0.0), (1.2, 10.0)):
+        y = System(P)
+        y.fc_dV = x * P.fca.dV_EoL
+        y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc = 0.8 * y.fc_dV, s, 5 * s
+        Pm, Q, Rb = P_max_fc(P, y.fc_dV, y.fc_kho), y.bat_aging.Q(), y.bat_aging.R()
+        Pp, L, bay, E = P_pin_theo_chuyen(P, h, Q, Pm, bien=0.0, R=Rb)
+        r = run_mission(y, h, ems.ChiaTai(P_pin=Pp, tau=60.0, hoi=True, SOC_giu=L), record=False)[1]
+        assert bay and r["SOC_ha"] == pytest.approx(0.30, abs=0.025)
+        S, bay = du_tru(P, h, Q, Pm, bien=0.0, R=Rb)
+        r = run_mission(y, h, ems.ChiaTai(P_pin=220.0, tau=60.0, hoi=True, SOC_giu=S), record=False)[1]
+        assert bay and r["SOC_ha"] >= 0.295 and (x == 0 or r["SOC_ha"] < 0.33)      # nguồn mới: 220 W chưa dùng hết phần pin được phép
 
 
 def test_ke_hoach_tinh_lai_khi_bay():
-    """Tính lại mức gánh khi bay: kế hoạch lập sai dung lượng 5% vẫn về gần mức chừa; lúc cất cánh FC phát hết sức nên điện áp cao hơn."""
+    """Tính lại mức gánh khi bay: kế hoạch lập sai dung lượng 5% vẫn về gần mức chừa."""
     h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
     het = h["t"][h["phase"] == "hanh_trinh"][-1] / 3600
     chay = lambda **k: run_mission(System(P), h, ems.ChiaTai(tau=60.0, hoi=True, SOC_giu=0.35, **k), record=False)[1]
-    r = chay(het_suc=True, ke_hoach=(het, 0.95 * P.bat.Q0 * 6 * 3.6, 400.0))
-    assert r["SOC_min"] == pytest.approx(0.35, abs=0.03)
-    assert chay(P_pin=400.0, het_suc=True)["V_bat_min"] > chay(P_pin=400.0)["V_bat_min"]
+    r = chay(ke_hoach=(het, 0.95 * P.bat.Q0 * 6 * 3.85, 400.0))
+    assert r["SOC_ha"] == pytest.approx(0.35, abs=0.03)
+
+
+def test_thu_vien_gio():
+    """Ghép gió đo thật: đủ dài, không có bước nhảy giả ở chỗ nối, cùng hạt giống cho cùng chuỗi, mức rối cùng cỡ với chuyến đo."""
+    from uavsim.gio import gio_ngau_nhien, thu_vien
+    assert len(thu_vien("RAAVEN")) >= 8 and len(thu_vien("BLUECAT5")) >= 3
+    for i in range(6):
+        (u, w), k = gio_ngau_nhien(i, 72010)
+        goc = np.concatenate(thu_vien()[k], axis=1)
+        assert len(u) == len(w) == 72010 and np.array_equal(w, gio_ngau_nhien(i, 72010)[0][1])
+        assert np.abs(np.diff(w)).max() <= np.abs(np.concatenate([np.diff(x[2]) for x in thu_vien()[k]])).max() * 1.5
+        assert w.std() == pytest.approx(goc[2].std(), rel=0.35)
+
+
+def _gio_vuong(n=3600, bien=300.0):
+    """Hành trình có dao động trung bình 0 quanh 700 W, chu kỳ 20 s."""
+    h = build_profile(P, Scenario(t_cruise=n))
+    i = np.flatnonzero(h["phase"] == "hanh_trinh")
+    h["P_load"] = h["P_load"].copy()
+    h["P_load"][i] = 700.0 + np.where((np.arange(len(i)) // 10) % 2 == 0, bien, -bien)
+    return h
+
+
+def test_bo_loc_khong_lam_lech_trung_binh():
+    """Tải dao động trung bình 0 thì pin chỉ gánh đúng P_pin về trung bình (trước v1.0 bộ lọc cắt đầu vào ở 873 W nên FC phát thiếu)."""
+    h = _gio_vuong()
+    out, _ = run_mission(System(P), h, ems.ChiaTai(P_pin=150.0, tau=60.0, SOC_giu=0.1))
+    i = np.flatnonzero(h["phase"] == "hanh_trinh")[600:]
+    assert out["P_bat"][i].mean() == pytest.approx(150.0, abs=6.0)
+
+
+def test_chien_luoc_bat_dau_lai_moi_chuyen():
+    """Dùng lại cùng một đối tượng chiến lược cho hai chuyến phải cho kết quả giống hệt."""
+    h = _gio_vuong(1200)
+    for e in (ems.ChiaTai(P_pin=200.0, tau=60.0, hoi=True, lech_I=0.01, ke_hoach=(0.4, 700.0, 400.0)), ems.HangSo(ke_hoach=(0.4, 700.0, 400.0)),
+              ems.NguongTre(ke_hoach=(0.4, 700.0, 400.0))):
+        a, b = (run_mission(System(P), h, e, record=False)[1] for _ in range(2))
+        assert a["H2_g"] == b["H2_g"] and a["SOC_end"] == b["SOC_end"]
+
+
+def test_fc_gia_chay_het_suc_la_tai_cao():
+    """Stack già chạy ở công suất lớn nhất của nó phải tính là tải cao, không phải tải trung bình."""
+    s = FuelCellStack(P)
+    s.dV_cell_uV = s.dV_kho_uV = 1.5 * P.fca.dV_EoL
+    Pm = s.build_table()
+    assert Pm < 0.8 * 300
+    d = FCDegradation(P); d.step(Pm, 0.0, 3600, P_max=Pm)
+    assert d.t_high == pytest.approx(1.0) and d.t_mid == 0.0
+
+
+def test_doi_tai_m1_trung_cong_thuc_cu():
+    """Quy luật theo biên độ với m = 1 trùng Σ|ΔP|; m = 2 coi nhẹ dao động nhỏ."""
+    x = np.random.default_rng(1).normal(0, 20, 4000).cumsum() % 200 + 50
+    kq = {}
+    for m in (1.0, 1.0000001, 2.0):
+        d = FCDegradation(P.with_(**{"fca.m_chg": m}))
+        for a, b in zip(x[:-1], x[1:]):
+            d.step(b, b - a, 1.0)
+        kq[m] = d.chg_term()
+    assert kq[1.0000001] == pytest.approx(kq[1.0], rel=1e-4) and kq[2.0] < 0.6 * kq[1.0]
+
+
+def test_vong_doi_dung_khi_khong_bay_duoc():
+    """run_lifetime dừng ở lần đầu không bay được nhiệm vụ và ghi lý do, không đếm tiếp các chuyến hỏng."""
+    h = build_profile(P, Scenario(t_cruise=3000))
+    can = run_mission(System(P), h, ems.LoadFollowing(), record=False)[1]["H2_g"]
+    p = P.with_(**{"fc.H2_mass": 1.03 * can})
+    y, hist = run_lifetime(p, h, ems.LoadFollowing(), missions_per_block=50)
+    assert "H2" in hist[-1]["ly_do"] and y.SOH_fc > 0
+
+
+def test_ha_canh_thuc():
+    """Hạ cánh thật: 10 s chuyển về treo rồi khoảng 25 s ở công suất treo; bản Q25 giữ nguyên 0,6W trong 20 s."""
+    h, q = build_profile(P, Scenario(t_cruise=60)), build_profile(P, Scenario(t_cruise=60, ha_canh="Q25"))
+    assert (h["phase"] == "chuyen_ve").sum() == 10 and (h["phase"] == "ha_canh").sum() == 25
+    assert h["P_load"][-1] == pytest.approx(P.aero.P_hover + P.aero.P_avionics, rel=1e-6)
+    assert (q["phase"] == "ha_canh").sum() == 20 and q["P_load"][-1] < 1400
+
+
+def test_chi_phi():
+    """Chi phí tăng theo từng phần; phần hao mòn thô cả đời pin là 10 + 10/8 = 11,25%."""
+    from uavsim.chi_phi import X_THAY, chi_phi_chuyen, q_tho
+    assert q_tho(P.bata) == pytest.approx(11.25)
+    s = {"H2_g": 60.0, "fc_dV_uV": 10.0, "Ah_throughput": 20.0, "Ah_nap": 20.0, "SOC_min": 0.35, "T_eq_S_K": 298.15}
+    c = chi_phi_chuyen(P, s)
+    assert c["H2"] == pytest.approx(60 * 35.47e-3) and c["FC"] == pytest.approx(10 / (X_THAY * 59.5e3) * 6000)
+    assert c["tong"] == pytest.approx(c["H2"] + c["FC"] + c["pin"] + c["dien"]) and 0.02 < c["pin"] < 1.0
+
+# ---- Nghiên cứu v1.0 (scripts/nc*.py) ----
+def _bai_toan_gia(h2=60.0, dx=0.02):
+    """Bài toán thay linh kiện nhỏ, không mô phỏng: H2 không đổi theo mức già, FC già dx mỗi kỳ, pin mất 0,5% mỗi kỳ; được bay khi x ≤ 1,0 và pin mất ≤ 20%."""
+    import nc5_thay_linh_kien as nc5
+    b = nc5.BaiToan.__new__(nc5.BaiToan)
+    b.cb, b.n = nc5.CanhBay(), 10.0
+    b.X, b.S = np.linspace(0, 1.28, 65), np.arange(0.0, 30.0, 0.5)
+    hinh = (len(b.X), len(b.S))
+    b.h2, b.nap, b.dx = np.full(hinh, h2), np.full(hinh, 20.0), np.full(hinh, dx)
+    b.ok = (b.X[:, None] <= 1.0 + 1e-9) & (b.S[None, :] <= 20.0)
+    return nc5, b
+
+
+def test_lich_thay_dung_het_linh_kien_khi_khong_co_loi_gi_khac():
+    """Già đi không làm tốn thêm gì thì cách rẻ nhất là dùng tới đúng giới hạn còn bay được, và không rẻ hơn khi bị ép thay cùng lúc."""
+    nc5, b = _bai_toan_gia()
+    W, D, _ = b.giai()
+    c, lan = b.doi_may(D)
+    assert np.isfinite(c)
+    fc = [z[2] for z in lan if z[1] in ("FC", "cả hai")]
+    pin = [z[3] for z in lan if z[1] in ("pin", "cả hai")]
+    assert min(fc) > 0.95 and min(pin) > 19.0                             # không thay sớm
+    ca_hai, _ = b.doi_may(b.giai(hd=("giu", "ca"))[1])
+    assert c <= ca_hai * 1.002                                            # cùng thước đo với hàm mục tiêu nên cách ít lựa chọn hơn không được rẻ hơn
+    kem, _ = b.doi_may(np.where(b.X[:, None] >= 0.5, 3, 0) * np.ones_like(D))
+    assert kem > 1.3 * c                                                  # thay ở nửa đời thì đắt hơn nhiều
+    assert W[0, 0] <= b.giai(hd=("giu", "ca"))[0][0, 0] + 1e-2            # ít lựa chọn hơn thì không thể rẻ hơn
+
+
+def test_lich_thay_som_hon_khi_gia_lam_ton_h2():
+    """Càng già càng tốn H2 thì phải thay FC sớm hơn giới hạn bay được."""
+    nc5, b = _bai_toan_gia()
+    b.h2 = 60.0 + 3000.0 * np.maximum(b.X[:, None] - 0.4, 0) * np.ones_like(b.h2)
+    c, lan = b.doi_may(b.giai()[1])
+    assert max(z[2] for z in lan if z[1] in ("FC", "cả hai")) < 0.95
+
+
+def test_do_muc_mat_dung_luong_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
+    """Lỗi đã sửa: tên biến trùng làm khối lượng DC/DC bị ghi đè trong lúc dò."""
+    import nc4_cat_ha_canh as nc4
+    goi = []
+    monkeypatch.setattr(nc4, "V", lambda v: goi.append(v[5]) or ((3.5, 3.5) if v[2] <= 17.0 else (2.0, 2.0)))
+    assert abs(nc4.cho_phep(((), 5.0, "siêu tụ", 3.0, None)) - 17.0) < 1.5
+    assert {g[1:] for g in goi} == {(0.52, 1.0, 2)}
+
+
+def test_moc_toi_uu_khong_dat_hon_cach_khac():
+    """Quy hoạch động biết trước tải thì không được đắt hơn HS quá sai số rời rạc, và HS phải rẻ hơn bám tải khi nguồn còn mới."""
+    import chung as c
+    p = c.Params()
+    h, ke = c.ho_so(p, 3, 1.0), c.ho_so(p, None, 1.0)
+    usd = {}
+    for t in ("A", "HS"):
+        r = run_mission(c.he(p, "mới"), h, c.dieu_khien(t, p, ke, c.he(p, "mới"))[0], record=False)[1]
+        usd[t] = c.chi_phi_chuyen(p, r)["tong"] + c.quy_soc(p, r)
+    r = c.bay_dp(p, "mới", h, nS=121, nP=41, buoc=20)
+    usd["DP"] = c.chi_phi_chuyen(p, r)["tong"] + c.quy_soc(p, r)
+    assert usd["DP"] < 1.02 * usd["HS"] < usd["A"], usd
+
+
+def test_du_bao_h2_va_suy_muc_gia_fc():
+    """Suy mức già FC từ công suất lớn nhất rồi dự báo H2: khớp mô phỏng bay êm, và nguồn già tốn hơn nguồn mới."""
+    import chung as c
+    p = c.Params()
+    y = c.he(p, (1.0, 0.8, 5.0))
+    x = c.x_tu_P_max(p, c.P_max_fc(p, y.fc_dV, y.fc_kho))
+    assert abs(x - 1.0) < 0.03
+    ke = c.ho_so(p, None, 1.0)
+    e, _ = c.dieu_khien("HS", p, ke, y)
+    r = run_mission(y, ke, e, record=False)[1]
+    Pp = c.P_pin_theo_chuyen(p, ke, y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho), R=y.bat_aging.R())[0]
+    assert c.H2_du_kien(p, ke, Pp, (x, 0.8)) == pytest.approx(r["H2_g"], rel=0.05)
+    assert c.H2_du_kien(p, ke, Pp, (0.0, 0.8)) < r["H2_g"]
+
+
+def test_sieu_tu_duoc_nap_lai_khi_fc_gia():
+    """FC già không dư công suất thì pin nạp lại siêu tụ trong hành trình, để siêu tụ đầy lúc hạ cánh."""
+    import chung as c
+    p = with_supercap(c.Params(), 2, C_lim=3.5)
+    y = c.he(p, "già", soa=1.0)
+    h = c.ho_so(p, None, 0.5)
+    o, r = run_mission(y, h, c.dieu_khien("HS", p, h, y)[0])
+    k = int(np.argmax(h["phase"] == "chuyen_ve"))
+    assert o["V_sc"][k - 1] > 0.99 * p.sc.V_hold * p.sc.n_s

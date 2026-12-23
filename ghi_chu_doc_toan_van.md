@@ -13,7 +13,7 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Mô hình FC dựng từ efficiency map đo trên bench, sai số ≤ ±1,89%. Mô hình pin R-int, sai số ≤ ±2,01%.
 - **Mô hình lão hoá FC** (Eq. 5, Table 1, lấy từ Chen, Pei, Song 2015 [34]):
   - ΔVfc = k1·n1 + k2·n2 + k3·t3 + k4·t4
-  - Tải quá độ 0,4815 µV/(kW/s); start-stop 13,79 µV; idling 8,622 µV/h; công suất cao 10,00 µV/h.
+  - Tải quá độ 0,4815 µV(kW/s) (đơn vị in nguyên văn, thiếu dấu chia; hiểu là µV/(kW/s)); start-stop 13,79 µV; idling 8,622 µV/h; công suất cao 10,00 µV/h.
   - Hết tuổi thọ (EoL) khi điện áp giảm 10%.
 - **Mô hình lão hoá pin** (Eq. 7–8, Table 2, lấy từ Wang 2011 [37]):
   - ΔQ = M(c)·exp(−Ea/RT)·A^z, với z = 0,55.
@@ -32,43 +32,50 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - **Huấn luyện** (Sec. 5.1): 3 profile bay, mỗi profile 300 s. Gió Dryden. Tải nhiệm vụ 3–4 kW trong 50 s, bật tại giây thứ 150. SoC ban đầu ngẫu nhiên.
 - **Kiểm chứng** (Sec. 5.3): mô phỏng trên quỹ đạo tứ giác chưa xuất hiện khi huấn luyện, so với DP (cận trên) và ECMS (cận dưới).
 - **Kết quả** (Table 4, đã tự kiểm tra lại phép tính):
-  - Chi phí chuyến bay: DP 0,4534; ECMS 0,5526; SDRL 0,4718 (SDRL đạt 96,1% so với DP).
+  - Chi phí chuyến bay kiểm chứng (USD, theo trục Fig. 16): DP 0,4534; ECMS 0,5526; SDRL 0,4718 (SDRL đạt 96,1% so với DP).
   - SDRL so với ECMS: chi phí H₂ −15,3%, chi phí suy giảm FC −18,5%, tổng chi phí −14,6%. Chi phí suy giảm pin lại **tăng** (0,0095 → 0,0181).
   - Tỷ lệ điểm làm việc FC nằm trong vùng bình thường: DP 99,5%, SDRL 93,05%, ECMS 65,7%.
   - Stress σ: DP 0,107, SDRL 0,129, ECMS 0,140.
   - Không vi phạm ràng buộc SoC trong cả huấn luyện lẫn triển khai (Fig. 9).
 - **Hạn chế**:
   - Chỉ mô phỏng. Dữ liệu không được chia sẻ.
-  - Nhiệm vụ chỉ dài 300 s, nên chi phí lão hoá là chi phí **trong một chuyến**.
+  - Chi phí lão hoá là chi phí **trong một chuyến** ngắn: 3 profile huấn luyện dài 300 s (Sec. 5.1); chuyến kiểm chứng cho Table 4 dài khoảng 460 s (🟡 đọc từ trục thời gian Fig. 11–13, bài không ghi số).
   - **SOH không có trong state**, nên chính sách không thích nghi khi FC hoặc pin đã lão hoá tích luỹ. Đây chính là khoảng trống mà đề tài có thể nhắm vào.
 - ⚠️ **Cảnh báo**:
   - (1) Abstract ghi "giảm 15,3% suy giảm FC", nhưng Table 4 cho thấy 15,3% là mức giảm chi phí H₂; suy giảm FC giảm 18,5%.
   - (2) Eq. 5 gọi ΔV là "phần trăm" nhưng hệ số lại có đơn vị µV.
-  - (3) Hệ số của Gao **khác Q25**: tải quá độ 0,4815 µV/(kW/s) so với 0,0441 µV/ΔkW; idling 8,622 so với 8,662 µV/h; Ea 307,3 so với 370,3. Cần đọc **Chen 2015** và **Wang 2011** gốc để biết bên nào đúng trước khi dùng các hệ số này.
+  - (3) Hệ số của Gao **khác Q25**: tải quá độ 0,4815 µV(kW/s) (nguyên văn) so với 0,0441 µV/ΔkW; idling 8,622 so với 8,662 µV/h; Ea 307,3 so với 370,3. Cần đọc **Chen 2015** và **Wang 2011** gốc để biết bên nào đúng trước khi dùng các hệ số này.
 - **Liên quan: CAO.** Đây là bài duy nhất đã đọc có UAV cánh bằng + FC + pin, với chi phí lão hoá của **cả hai** nguồn nằm trong hàm mục tiêu của EMS.
+- **Giới hạn khi dùng lại số liệu:**
+  - Khoảng SoC [0,4; 0,9] (Table 3; Sec. 4.2) là ràng buộc tự đặt, bài không nêu lý do hay thử nghiệm cho hai đầu khoảng.
+  - Điện trở pin phụ thuộc SoC và khác nhau giữa sạc và xả (Eq. 6, Fig. 5b, cho một cell); R hằng số không phải của G23.
+  - Bài không nêu giá trị nhiệt độ pin T_c dùng trong Eq. 7 và không có mô hình nhiệt pin.
+  - Eq. 9 in đúng là phép chia T·V/(η_prop·η_motor); dấu gạch phân số chỉ bị mất khi trích chữ từ PDF.
 
 ## [8] Pei, Chang, Tang 2008, *IJHE* 33:3829 (đã đọc toàn văn)
-- **Eq. 3:** T_f = ΔP / [k_p(P′₁n₁ + P′₂n₂ + P′₃t₁ + P′₄t₂)]. ΔP = 10%: cell giảm 10% điện áp tại dòng giới hạn (dòng ứng với 0,7 V/cell lúc mới), §3.2.
+- **Eq. 3:** T_f = ΔP / [k_p(P′₁n₁ + P′₂n₂ + P′₃t₁ + P′₄t₂)]. ΔP = 10%: cell giảm 10% điện áp tại dòng giới hạn (dòng ứng với 0,7 V/cell lúc mới), §3.2. Suy ra ngưỡng của bài là 70 mV/cell; mô hình của mình giữ nguyên tốc độ µV nhưng dùng ngưỡng 59,5 mV (10% của 0,595 V), nên với cùng tốc độ thì tuổi thọ ngắn hơn 15% so với cách tính của bài.
 - **Xe buýt pin nhiên liệu:** 43000 km; 5 stack, mỗi stack 100 cell × 280 cm² (Chen 2015 ghi 274 cm²). Hết tuổi thọ sau khoảng 1100 h.
 - **Phổ tải của xe:** 56 lần chuyển tải/h, start-stop 0,99/h, idle 13 min/h, công suất cao 14 min/h (§3.1). Bài in nhầm "n1 = 0,99"; phải là n₂.
-- **k_p = 1,72** (§3.2): tỉ số giữa suy giảm khi xe chạy thực tế và khi chạy cùng chu trình trong phòng thí nghiệm (0,00534 %/h).
+- **k_p = 1,72** (§3.2): tỉ số giữa suy giảm khi xe chạy thực tế và khi chạy cùng chu trình trong phòng thí nghiệm (0,00534 %/h). Fig. 2 không tự khớp: nhãn 0,00917 %/h cho 1,72, còn đường khớp in trên hình (6,875·10⁻⁵ V/h trên 0,7 V) cho 0,0098 %/h, suy ra k_p ≈ 1,84. Giá trị này chỉ dựa trên một xe buýt và một lần thử 100 h trên một stack.
 - **Start-stop** (§3.3.1): khởi động → idle 1 phút ở 10 mA/cm² → dừng → purge H₂ bằng N₂ → chờ điện áp về 0. Kết quả **0,00196 %/chu kỳ**.
-- **Idle** (§3.3.2): 10 mA/cm², ≤ 0,9 V/cell, ≤ 60 °C, tỉ lượng không khí 2,5, H₂ 1,2. Kết quả **0,00126 %/h** sau khi trừ ảnh hưởng start-stop.
-- **Chuyển tải** (§3.3.3): idle ↔ công suất định mức, 2000 chu kỳ/ngày. Đo được 0,0000606 %/chu kỳ, còn **0,0000593 %/chu kỳ** sau khi trừ ảnh hưởng idle và start-stop.
+- **Idle** (§3.3.2): 10 mA/cm², ≤ 0,9 V/cell, ≤ 60 °C, tỉ lượng không khí 2,5, H₂ 1,2. Kết quả **0,00126 %/h** sau khi trừ ảnh hưởng start-stop. Đây chỉ là phần không hồi phục: trong mỗi ngày thử 5 h điện áp còn sụt khoảng 25–30 mV rồi hồi gần hết ở lần chạy sau (Fig. 6, đọc từ hình).
+- **Chuyển tải** (§3.3.3): idle ↔ công suất định mức, 2000 chu kỳ/ngày. Đo được 0,0000606 %/chu kỳ, còn **0,0000593 %/chu kỳ** sau khi trừ ảnh hưởng idle và start-stop. Bài nói tốc độ đổi tải làm thay đổi tuổi thọ (§3.3) nhưng không ghi tốc độ đã thử (Fig. 7 không có thang đo), nên hệ số chỉ ứng với tốc độ không rõ đó.
 - **Công suất cao** (§3.3.4): công suất định mức ở điện áp giới hạn. Đo được 0,00199%, còn **0,00147 %/h** sau hiệu chỉnh.
 - **Kiểm chứng:** tính ra T_f ≈ 1000 h, so với 1100 h thực tế (§3.4). Đóng góp vào suy giảm: chuyển tải 56%, start-stop khoảng 1/3 (Fig. 10).
 - **Xả điện áp hở mạch nhanh sau khi dừng:** start-stop chỉ còn 0,0000234 %/chu kỳ, tuổi thọ khoảng 1500 h (§4, Fig. 12). Không xả thì điện áp hở mạch còn > 0,8 V/cell khoảng 5 phút (Fig. 11).
+- **Độ chính xác:** các hệ số lấy từ thử nghiệm ngắn (khoảng 25–80 h mỗi chế độ; start-stop khoảng 160 và 250 chu kỳ), tổng sụt áp suy ra từ các đường khớp chỉ khoảng 0,04–7 mV, cùng cỡ hoặc nhỏ hơn độ tản của điểm đo (đọc từ hình), và bài không cho sai số.
 
 ## [7] Chen, Pei, Song 2015, *Applied Energy* 142:154 (đã đọc toàn văn)
-- **Stack** (§2): 10 kW, 100 A, 100 cell × 274 cm², 60 °C, áp suất khí quyển; dùng trên xe buýt Olympic 2008.
+- **Stack** (§2): 10 kW, 100 A, 100 cell × 274 cm², 60 °C, áp suất khí quyển; dùng trên xe buýt Olympic 2008. Các số định mức không khớp nhau: 10 kW ở 100 A với 100 cell cần 1,0 V/cell, trong khi Fig. 3 cho khoảng 0,7 V/cell và Fig. 1 cho dòng tải cao khoảng 200 A (đọc từ hình).
 - **Table 1** (µV mỗi cell): start-stop 13,79/chu kỳ; idling 8,662/h; chuyển tải **0,4185/chu kỳ**; công suất cao 10,00/h; cả chu trình lái 42,16/h.
 - **Eq. 3:** phổ tải × Table 1 = 41,44 µV/h, lệch 1,7% so với đo. Kiểm tra lại cho kết quả đúng, nên đơn vị "mỗi chu kỳ" là chắc chắn.
 - **Eq. 5:** T_f = ΔV/[k·(n̄₁V′₁ + t̄₁U′₁ + n̄₂V′₂ + t̄₂U′₂)], k ≈ 1,72. Eq. 7–8 là dạng tổng quát cho mọi ứng dụng, với điều kiện suy giảm tuyến tính.
-- **Table 2:** hai xe buýt, tuổi thọ dự báo 2600 h và 1900 h. EoL = giảm 10% điện áp tại dòng định mức.
+- **Table 2:** hai xe buýt, tuổi thọ dự báo 2600 h và 1900 h. EoL = giảm 10% điện áp tại dòng định mức. Tốc độ in trong bảng là 26,6 và 36,5 µV/h, không khớp với k = 1,72: tự tính từ Table 1 và phổ tải được 32,8 và 34,9 µV/h với k = 1, 56,4 và 60,0 với k = 1,72.
 - **§3:** dự báo tuổi thọ còn lại trực tuyến (Eq. 9–23). Cập nhật k hằng tuần và các tốc độ suy giảm mỗi 4 tuần theo điện áp đo. **Có thể dùng làm khung ước lượng SOH_fc trong EMS.**
-- **§4:** tuổi thọ kinh tế (Eq. 24–40). Table 4: 50 $/kW, 88 kW, k = 1,5, 6 µV/h; kết quả 5581 h.
-- **Lỗi trong bài:** Table 4 dùng k = 1,5 thay vì 1,72; Eq. 17 bị chèn lệch trang; §4.1 trỏ sai số phương trình.
-- **Không có** giá trị 0,4815 µV/(kW/s) hay 8,622 µV/h. Hai giá trị này trong G23 Table 1 là lỗi chép.
+- **§4:** tuổi thọ kinh tế (Eq. 24–40). Table 4: 50 $/kW, 88 kW, λ = 1,5 (tỉ lượng H₂), α = 6 µV/h, H₂ 6,5 $/kg, V₀ = 0,7 V, η = 0,95; kết quả 5581 h (72,051 $/h).
+- **Lỗi trong bài:** §4.1 trỏ sai số phương trình.
+- **Không có** giá trị 0,4815 µV(kW/s) hay 8,622 µV/h. Hai giá trị này trong G23 Table 1 là lỗi chép.
+- **Giới hạn** (§2): mỗi tốc độ ở Table 1 chỉ thử gần 50 h (tổng khoảng 200 h), và bài ghi kết quả start-stop dễ bị nhiều yếu tố làm nhiễu; dùng cho hàng nghìn giờ là ngoại suy tuyến tính.
 
 ## [9] Wang J. et al. 2011, *J. Power Sources* 196:3942 (đã đọc toàn văn)
 - **Cell:** A123 26650 LiFePO₄/graphite, 2,2 Ah, hạ định mức xuống 2 Ah.
@@ -76,14 +83,15 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - Ở C/2, DOD gần như không ảnh hưởng khi vẽ theo thời gian (Fig. 3–4).
 - **Eq. 5 (C/2):** Q_loss = 30330·exp(−31500/(8,314T))·Ah^0,552. **Table 1:** mô hình riêng cho từng C-rate.
 - **Eq. 7, mô hình tổng quát:** Q_loss = B·exp[(−31700 + 370,3·C)/(RT)]·Ah^0,55.
-- **Table 3:** B = 31630 (C/2), 21681 (2C), 12934 (6C), 15512 (10C). Ah = số chu kỳ × DOD × 2, tức chỉ tính throughput xả.
+- **Table 3:** B = 31630 (C/2), 21681 (2C), 12934 (6C), 15512 (10C). Ah = số chu kỳ × DOD × 2, tức chỉ tính throughput xả. B chỉ có tại bốn C-rate này và không đơn điệu (10C cao hơn 6C); tác giả nói khó mô tả quan hệ B–C bằng một tương quan toán học đơn giản (§3.3), nên B ở C-rate trung gian không có trong bài.
 - **Nhiệt độ:** fit ở 15–60 °C; số liệu 0 °C bị loại (§3.1). Ở C-rate cao, dùng nhiệt độ bề mặt cell (Table 2).
 - **Kết luận:** Q25 ghi 370,3 là đúng; G23 ghi 307,3 là sai. Tác giả cho rằng mô hình áp được cho Li-ion khác "nếu cơ chế lão hoá tương tự" (§4).
+- **Giới hạn khi áp cho UAV:** C trong Eq. 7 là C-rate xả không đổi của phép thử chu kỳ (1C = 2 A), dòng sạc cố định C/2 (khi xả C/2) hoặc 2C (khi xả nhanh hơn) (§2.1, §3); bài không nói cách chọn C cho profile có dòng thay đổi, nên C-rate đưa vào là lựa chọn của mình (🟡).
 
 ## [5] Deng et al. 2026, *GEIT* 100465, bản pre-proof (đã đọc toàn văn) → liên quan TRUNG BÌNH
 - **Nền tảng:** UAV **quadrotor**, không ghi khối lượng. Ba nguồn: PEMFC 9 kW + pin 48 V 40 Ah + siêu tụ, mỗi nguồn có DC/DC riêng (Table A1).
 - **Nhiệm vụ:** profile tổng hợp 360 s; bản thử có nhiễu, gió giật và bước tải khẩn cấp.
-- **EMS:** chia tần số bằng hai bộ lọc EMA có tần số cắt thích nghi theo SOC (Eq. 26–32) + baseline luật vật lý cho FC (Eq. 33–44) + SAC hiệu chỉnh ±10% (Eq. 46–48).
+- **EMS:** chia tần số bằng hai bộ lọc EMA (Eq. 26–32): tần số cắt thấp f1 thích nghi theo SOC của pin (Eq. 28–30, danh nghĩa 0,06 Hz), ranh giới trung/cao f2 cố định 0,35 Hz (Table A1) + baseline luật vật lý cho FC (Eq. 33–44) + SAC hiệu chỉnh ±10% (Eq. 46–48).
 - **Hàm mục tiêu:** H₂ + ứng suất FC + vi phạm SOC + vi phạm siêu tụ + làm mát (Eq. 23). Các trọng số không công bố.
 - **Suy giảm FC:** chỉ là đại lượng thay thế (proxy), không phải mô hình suy giảm điện áp: α_fc tích luỹ |ΔP| và phần công suất vượt ngưỡng (Eq. 22). Không có start-stop, idle hay đơn vị µV.
 - **Pin:** không có mô hình lão hoá, chỉ có chỉ số C-rate.
@@ -95,12 +103,13 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Số phương trình trỏ lệch; còn sót mẫu "Nuclear Physics B".
   - Cân bằng năng lượng đáng ngờ (ước tính của agent, chưa kiểm chứng).
 - **Ý nghĩa cho khoảng trống nghiên cứu:** không mâu thuẫn, nhưng buộc câu chữ phải chính xác: đây là bài đã đưa một đại lượng ứng suất FC tích luỹ (trong một chuyến) vào state của EMS.
+- **Giới hạn của lần đọc:** bài dẫn tới Supplementary material (kiểm tra dòng pin khi gió giật và độ độc lập lưới của DP, cuối Sec. 4.3) nhưng repo chưa có tài liệu này; các nhận xét "không công bố", "thiếu tham số" ở trên chỉ đúng cho bài chính và phụ lục (Table A1).
 
 ## [6] Boukoberine, Donateo, Benbouzid 2022, *IEEE TEC* 37(3):2080 (đã đọc toàn văn; các bảng là ảnh) → liên quan THẤP
-- **Nền tảng:** multirotor DJI M100 + module FC Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của hexacopter Y6, lặp 5 lần (khoảng 1000 s).
+- **Nền tảng:** multirotor DJI M100 + module FC Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của hexacopter Y6, lặp 5 lần (khoảng 1000 s). Khi mô phỏng, tác giả thêm hai pin để tăng dung lượng và chỉnh lại profile tải theo khối lượng cất cánh, P_prop = K·m^(3/2) (Sec. V, Eq. 6), nên các số H₂ bên dưới thuộc cấu hình đã sửa này.
 - **EMS:** chia tần số + luật (FSRB). Tham số tối ưu offline bằng thuật toán di truyền đa mục tiêu: H₂ và độ lệch SOC theo các chế độ CS/CD/CI (Eq. 5).
 - **Lão hoá:** **không** mô hình hoá cho cả FC lẫn pin.
-- **Kết quả:** chiến lược CS tốn 10,76 g H₂ so với 11,35 g của RB-EMS (−5,2%; bài ghi 5,1%). Phép so sánh không công bằng vì RB-EMS sạc pin từ 70% lên 79%.
+- **Kết quả:** chiến lược CS tốn 10,76 g H₂ so với 11,35 g của RB-EMS (−5,2%; bài ghi 5,1%). Phép so sánh không công bằng vì RB-EMS sạc pin từ 70% lên 79%. So với chuẩn thứ hai là RBFL-EMS (logic mờ), CS lại tốn nhiều H₂ hơn (10,76 g so với 10,31 g), do RBFL-EMS xả pin xuống còn 59%; SOC cuối ở phép so sánh này cũng không bằng nhau.
 - **Lỗi:**
   - FC "cấp 800 W" trong khi định mức 650 W.
   - Eq. 7 thiếu khối lượng mol và hệ số 2 trong công thức H₂.
@@ -109,9 +118,9 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 ## [4] Yue, Jemei, Gouriveau, Zerhouni 2018, IEEE VPPC (đã đọc toàn văn) → TRUNG BÌNH
 - **Nền tảng:** xe điện Tazzari Zero, 698 kg. FC 16 kW làm bộ kéo dài tầm hoạt động; pin LiFePO₄ 80 V 40 Ah nằm trên bus là nguồn chính (Table I). Chỉ mô phỏng, chu trình WLTC Class 2.
 - **Dự báo RUL:** particle filter với mô hình hai hàm mũ (Eq. 3; hệ số a, b, c, d không công bố), huấn luyện trên dữ liệu một cell của NASA. EoL pin = mất 30% dung lượng; EoL FC = suy giảm 10% (chỉ định nghĩa, không dùng).
-- **EMS:** mờ Mamdani, đầu vào P_dem, SOC, RUL_bat (0–1500 h); 36 luật (Table II). RUL ngắn thì tăng dòng FC thêm một bậc. RUL chỉ đưa vào **một lần**, tại giờ thứ 200. Sức khoẻ FC không vào EMS.
+- **EMS:** mờ Mamdani, đầu vào P_dem, SOC, RUL_bat (0–1500 h); 36 luật (Table II). Mỗi khi RUL tụt một mức (dài → trung bình → ngắn) thì tập mờ dòng FC tăng một bậc (ví dụ low → low1 → low2), tức RUL ngắn cao hơn RUL dài hai bậc; riêng khi SOC cao thì FC luôn tắt, bất kể RUL. RUL chỉ đưa vào **một lần**, tại giờ thứ 200. Sức khoẻ FC không vào EMS.
 - **Mô hình hao mòn pin dùng để đánh giá** (Eq. 5–7): Ah có trọng số, F(SOC) = 1 + 3,25(1 − SOC)², G(i) = 1 + 0,45 hoặc 0,55·|i|/i_nom.
-- **Kết quả:** hao mòn pin giảm 4,75% (Fig. 10). Không có số liệu H₂ hay lão hoá FC.
+- **Kết quả:** hao mòn pin giảm 4,75% (Fig. 10; mức giảm tương đối của chỉ số D_bat tính theo Eq. 5–7, suy ra từ thang trục Fig. 10, không phải dung lượng đo được). Cửa sổ mô phỏng chỉ 200 h (giờ 150–350); chính tác giả ghi cần mô phỏng khoảng thời gian dài hơn để có kết quả rõ rệt hơn. Không có số liệu H₂ hay lão hoá FC.
 - **Lỗi:**
   - Sai số RUL ghi 6,8% không khớp số liệu (tính lại được 7,5–11,9%).
   - Tên tập mờ giữa Fig. 7 và Table II không khớp nhau.
@@ -120,20 +129,21 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 ## [10] de Hoog et al. 2017, *Applied Energy* 200:47 (đã đọc toàn văn) → không dùng làm mô hình chính
 - **Cell:** pouch NMC/graphite EIG 20 Ah, 3,65 V, tối đa 5C (Table 1). 146 cell, 36 điều kiện chu kỳ và 30 cell lưu kho, khoảng 2,5 năm thử.
-- **Phần chu kỳ** (Eq. 1): mặt đa thức RCD(FEC, DoD) ở 25/35/45 °C. **Không công bố hệ số.** Ảnh hưởng của SOC trung bình chỉ đo ở 35 °C. Bỏ qua C-rate vì chênh lệch nhỏ trong khoảng C/3–2C (Table 4: độ dốc 0,0090 / 0,0089 / 0,0102).
-- **Phần lưu kho** (Eq. 4–5, Table 5): f = a·t^b·SOC^c + d·t·SOC. In ra không tái tạo được: không ghi đơn vị, và d3 viết là "001928".
+- **Phần chu kỳ** (Eq. 1): mặt đa thức RCD(FEC, DoD) ở 25/35/45 °C. **Không công bố hệ số.** Ảnh hưởng của SOC trung bình chỉ đo ở 35 °C. Bỏ qua C-rate vì chênh lệch nhỏ trong khoảng C/3–2C (Table 4, dòng sạc: độ dốc 0,0090 / 0,0089 / 0,0102). Kết luận này chỉ cho riêng cell này ở nhiệt độ không đổi (§3.1.2), và tác giả nói ma trận thử không có đủ điều kiện dòng khắc nghiệt (§2.1), nên không dùng được cho dòng trên 2C hay khi nhiệt độ cell thay đổi.
+- **Phần lưu kho** (Eq. 4–5, Table 5): f = a·t^b·SOC^c + d·t·SOC. In ra không tái tạo được: t tính bằng ngày, nhưng không ghi đơn vị của T và SOC trong Eq. 4–5, và d3 viết là "001928".
 - **Cách cộng:** lão hoá tổng = chu kỳ + lưu kho (cộng chồng). Không có mô hình tăng điện trở.
-- **Kiểm chứng:** với chu trình WLTC "normal", dự báo 6,36% so với đo 3,32% sau 17 tháng (lệch khoảng 2 lần, Table 7).
+- **Kiểm chứng:** với chu trình WLTC "normal", dự báo 6,36% so với đo 3,32% sau 17 tháng (lệch khoảng 1,9 lần, Table 7). Theo tác giả, một nguyên nhân có thể là 50% nhiệt độ kiểm chứng (16–35 °C) nằm dưới 25 °C, ngoài miền thử 25–45 °C, và một nguyên nhân khác có thể là khác biệt về thời gian lưu kho giữa bản "normal" và bản tăng tốc (§5.2.4).
 - **Lỗi khác:** cột "RMSE" không khớp số liệu; Eq. 1 không có số hạng chéo; khoảng hợp lệ ghi khác nhau giữa abstract và thân bài.
 
 ## [11] Götten et al. 2021, *CEAS Aeronaut. J.* 12:589 (đã đọc toàn văn, CC BY)
-- **Phương pháp:** CFD URANS (StarCCM+, k-ω SST, chảy rối hoàn toàn) cho 10 UAV giám sát cánh bằng, 25–630 kg, dựng lại hình học bằng OpenVSP. Cánh dùng NACA 0015 ở góc 0°, nên chỉ có lực cản ở lực nâng bằng 0; hiệu chỉnh sang NACA 4415 bằng ×1,08 cho cánh. Không mô hình hoá hệ đẩy.
+- **Phương pháp:** CFD URANS (StarCCM+, Menter SST + EARSM, cường độ rối đầu vào 0,5%; bài không nhắc đến mô hình chuyển tiếp) cho 10 UAV giám sát cánh bằng, 25–630 kg, dựng lại hình học bằng OpenVSP. Cánh dùng NACA 0015 ở góc 0°, nên chỉ có lực cản ở lực nâng bằng 0; hiệu chỉnh sang NACA 4415 bằng ×1,08 cho cánh (hệ số này bài ghi là giả thiết chảy rối hoàn toàn). Không mô hình hoá hệ đẩy.
 - **Eq. 1:** C_D,min = C_feq·S_wet/S_ref.
 - **Table 3:** C_D0 = 0,030–0,062; C_feq trung bình 0,01084 (0,01115 sau hiệu chỉnh). UAV 1 (25 kg, S = 1 m², S_wet = 4 m²): C_D0 = 0,0516 / 0,0528.
 - **Fig. 11, tỉ trọng lực cản trung bình:** càng 28%, turret 19%, cánh 27%, thân 17%, đuôi 5%. Lực cản áp suất chiếm 57–73%.
 - **Kiểm chứng:** so với hầm gió Pioneer, sai lệch trong 5% đến khoảng 8° góc tấn.
 - **Lỗi:** C_feq trung bình in thành 0,1084; hiệu chỉnh của UAV 5 là +7,5% trong khi bài ghi < 3%; tỉ trọng 53% trong text không khớp 49% trong Fig. 11.
 - **Không có** cấu hình VTOL, không có e, không có η.
+- **Giới hạn khi đối chiếu:** càng và turret chiếm 36–60% lực cản ký sinh (trung bình 47%), nên C_D0 ở Table 3 là của cấu hình có đủ hai bộ phận này, không so thẳng được với máy bay không mang chúng.
 
 ## [12] Mus et al. 2025, *J. Power Sources* 660:238467 (đã đọc toàn văn)
 - **Stack:** H3 Dynamics HES A250: 250 W net ở 8,9 A, 37 cell, open-cathode, một quạt vừa cấp O₂ vừa làm mát. Purge kèm ngắn mạch 50–100 ms mỗi 10 s.
@@ -141,29 +151,32 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - **Eq. 3, quạt:** P_fan = 0,41453 + 28,2302·PWM^2,391 W (R² = 0,9945).
 - **Table 3:** ở 35 °C, khô (RH 9%) kém ẩm (RH 75%) 1,36 W tại 1 A và 13,03 W tại 9 A (4,1–5,3%).
 - **Table 5:** chênh lệch công suất thô lớn nhất 15,69 W (6,2%) tại 9 A.
-- **Fig. 7a:** quạt < 2 W ở ≤ 25 °C; ở 35 °C và 9 A tốn 12–15,2 W.
+- **Fig. 7a:** quạt < 2 W ở 0 °C và 12 °C; ở 25 °C < 5 W (khoảng 3,6 W tại 9 A, đọc từ hình); ở 35 °C và 9 A tốn 12–15,2 W.
 - **Fig. 8:** nhiệt độ stack 40–45 °C ở tải cao.
 - **Không có** công thức hiệu chỉnh theo môi trường và không nghiên cứu lão hoá.
+- **Hạn chế khi dùng cho k_amb:** mức chênh công suất net đã gồm công suất quạt; điều kiện net thấp nhất (35 °C, RH 9%) lại đứng thứ hai về công suất thô vì quạt tốn 15,16 W (5,9% công suất thô).
 - **Lỗi nhỏ:** Table 4 hàng 5 A ghi 62,3% nhưng đúng là 62,7%; dòng định mức ghi 8,9 A và 9 A ở hai chỗ.
+- **Mức chênh có thể bị đánh giá thấp:** RH của trường hợp ẩm ở 35 °C tụt từ 86,5% (1 A) xuống 68,5% (9 A); tác giả ghi mức chênh ở dòng cao có thể thấp hơn thực tế và 6% công suất thô có thể là cận dưới.
 
 ## [13] Pratt, Brouwer, Samuelsen 2007, *J. Propulsion & Power* 23(2):437 (đã đọc toàn văn)
-- **Stack:** DCH Enable, thụ động (không quạt), 23 cell × 13 cm², dòng rất thấp (khoảng 24–60 mA/cm²).
+- **Stack:** DCH Enable, thụ động (không quạt), 23 cell × 13 cm², dòng rất thấp (khoảng 11–63 mA/cm² ở các run đưa vào ANOVA, suy ra từ 0,14–0,82 A trên 13 cm²; điểm so sánh 50 Ω ở khoảng 24 mA/cm²).
 - **Điều kiện thử:** buồng chân không 10–101 kPa, thiết kế thí nghiệm + ANOVA.
 - **Eq. 1, 3–7:** p_O2 = x_O2·P; Nernst; Butler–Volmer với i₀ ∝ p_O2^y, y = 1.
-- **Kết quả tại 50 Ω:**
+- **Kết quả tại 50 Ω** (đọc từ mặt đáp ứng ANOVA Fig. 2, không phải điểm đo: Table 3 không có run nào ở 70 kPa, hai mức áp gần nhất là khoảng 84 và 44 kPa; các run dưới 16 kPa không đưa vào ANOVA)**:**
   - Giảm áp 101 → 70 kPa: −0,035 V/cell (bài in nhầm "0,35").
   - Giảm áp 101 → 23 kPa: −0,13 V/cell.
   - Áp thấp kèm lưu lượng khí thấp: −0,28 V/cell.
 - Nhiệt độ và RH không có ý nghĩa thống kê trong khoảng thử.
-- **Lỗi:** dữ liệu thô Table 3 không nhất quán (R ≠ V/I; dòng ghi "039"); điểm áp suất cuối ghi khác nhau (25,3 / 23,3 / 23,8 kPa).
+- **Lỗi:** dữ liệu thô Table 3 không nhất quán (R ≠ V/I; dòng ghi "039"); điểm áp suất cuối ghi khác nhau: 25,3 kPa (chú giải Fig. 1), 23,3 kPa (Kết luận; trục Fig. 2 ghi ln P = 3,15, 35.600 ft), còn tóm tắt ghi 35.000 ft (suy ra khoảng 23,8 kPa theo ISA, bài không in số này).
 - Bài dẫn lại số liệu cấp hệ thống của Plug Power và Ballard; đó không phải số đo của chính bài.
+- **Giới hạn:** chính tác giả ghi kết quả áp suất tổng ảnh hưởng mạnh hơn nồng độ (14,6 so với 15,0 V ở 50 Ω) còn nằm trong sai số thí nghiệm (tr. 442; Fig. 3 cho sai số chuẩn khoảng 0,2 V trên điện áp stack).
 
 ## [14] Zhou, Ravey, Péra 2021, *Energy Convers. Manag.* 229:113721 (đã đọc toàn văn, bản tải lần 2)
 - **Nền tảng:** xe sedan (ADVISOR), PEMFC 30 kW, 300 cell; pin A123 ANR26650M1, 97S10P, 7,4 kWh. EMS dạng MPC + DP với dự báo tốc độ bằng chuỗi Markov học trực tuyến (OL-MC); bước 1 s, H_p = 10 s.
 - **Lão hoá FC** (Eq. 5, Table 2): start-stop 13,79 µV/chu kỳ; công suất cao 10,00 µV/h; công suất thấp 8,66 µV/h (ba giá trị này dẫn [7]); chuyển tải **0,0441 µV/ΔkW** (dẫn F16).
   - Ngưỡng vùng: thấp ≤ 0,2·P_max, cao ≥ 0,8·P_max.
   - **Không có** hệ số công suất trung bình 4,881 µV/h, cũng không có ngưỡng P_max/3 mà Q25 dẫn tới bài này.
-- **Eq. 21:** chi phí chuyển tải = α_shift·Σ|ΔP_FC|·ΔT/(1000·N_FC), N_FC = 300 cell. Tức ΔP được quy về **kW trên mỗi cell**.
+- **Eq. 21:** chi phí chuyển tải = [α_shift·Σ|ΔP_FC|·ΔT/(1000·N_FC)]/U_EoL,FC·p_stack, N_FC = 300 cell. Phần trong ngoặc vuông là độ giảm điện áp mỗi cell (µV), tức ΔP được quy về **kW trên mỗi cell**.
 - **Table 5:** U_EoL = 60000 µV (60 mV/cell, dẫn Hua 2020). Eq. 35: D_FC = ΔU_permitted/(k·ΔU_rate), lấy k = 1.
 - **Lão hoá pin:** dùng mô hình Wang 2011 (Eq. 9–10, Table 4: B = 31630 / 21681 / 12934 / 15512).
   - Eq. 11–13: SoH = 1 − ∫|i_cell|dt/(2·N_EoL·Q_cell). Hệ số 2 là do tính cả dòng sạc lẫn xả, nhất quán với Ah chỉ tính phần xả của Wang.
@@ -172,20 +185,21 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Độ giảm điện áp FC: DP 14,06 µV; MPC tối thiểu chi phí 15,82 µV; MPC tối thiểu H₂ 16,51 µV; luật 17,55 µV (text ghi 17,26).
   - H₂: 0,1709 / 0,1825 / 0,1848 / 0,2287 kg.
   - Trung bình 5 chu trình: chi phí giảm 14,17% so với luật, 2,23% so với MPC tối thiểu H₂; tuổi thọ FC 1638 h, dài hơn chiến lược luật 8,48%.
-- **Start-stop chiếm phần lớn chi phí** (Fig. 10, 12). Khuyến nghị giữ FC luôn bật, công suất tối thiểu khoảng 100 W.
+- **Start-stop chiếm phần lớn chi phí suy giảm FC** (Fig. 10, WLTP: 0,6412 USD, so với 0,0123–0,1614 USD của các nguyên nhân khác). Trong tổng chi phí ở WLTP, start-stop đứng thứ hai sau H₂ (khoảng 36–45%, suy ra từ Fig. 10); chỉ lớn nhất ở chu trình đô thị (UDDS, LA92; Fig. 12). H₂ và start-stop cộng lại chiếm ít nhất 84,87% ở mọi chu trình thử. Phần start-stop bằng nhau ở mọi chiến lược, vì mỗi chu trình lái chỉ có một lần bật/tắt. Khuyến nghị giữ FC luôn bật, công suất tối thiểu khoảng 100 W.
 - **Lỗi:**
   - Độ giảm điện áp của chiến lược luật ghi 17,26 µV trong text nhưng 17,55 µV trong Fig. 9.
   - Mục (6) của kết luận viết "non-horizontal road" trong khi mô hình là đường bằng.
   - Các dấu trừ trong Eq. 10, 13 bị mất khi trích xuất text.
+- **Giới hạn do bài tự nêu** (tr. 15–16): hệ số start-stop lấy từ [7] có thể quá cao, nên hiệu chỉnh lại theo PEMFC đời mới; giả thiết các nguyên nhân suy giảm tuyến tính theo thời gian và độc lập với nhau có thể chỉ đúng cho dự báo tuổi thọ ngắn hạn.
 
 ## [3] Boukoberine, Zia, Benbouzid, Zhou, Donateo 2021, *Energy Conv. Manag.* 236:113987 (bản HAL, đã đọc toàn văn) → LOẠI
 
 - Nền tảng: quadcopter DJI M100 với module Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của một hexacopter Y6 1,9 kg chạy pin (260 s), lặp lại thành 42 phút.
-- Chiến lược: RB (FC chạy công suất cố định), FSRB (chia tần số + luật theo SOC) và ECMS (hệ số tương đương λ theo SOC, Eq. 1–3, giải bằng fmincon).
+- Chiến lược: RB (FC chạy công suất cố định; tác giả chỉ xét trường hợp thuận lợi nhất, "best situation", khi công suất định mức bằng công suất hover, Sec. 3.1), FSRB (chia tần số + luật theo SOC) và ECMS (hệ số tương đương λ theo SOC, Eq. 1–3, giải bằng fmincon).
 - Kết quả: H₂ 22,047 / 22,004 / 21,385 g; ECMS giảm 3% (Table 4).
 - **Không có mô hình lão hoá nào.** Câu "kéo dài tuổi thọ" chỉ là nhận định định tính.
 - ⚠️ Mâu thuẫn số liệu:
-  - RB cho FC chạy 800 W, trong khi công suất liên tục tối đa của FC là 650 W (Table 3).
+  - Phần mô tả chiến lược RB (Sec. 3.1, Fig. 6 lấy từ hãng) ghi FC cấp liên tục 800 W, trong khi công suất liên tục tối đa của FC là 650 W (Table 3); còn trong mô phỏng RB, FC chạy cố định ở khoảng 585 W (đọc từ hình Fig. 13a, đã tính tổn hao bộ biến đổi).
   - Tải đỉnh 1319 W lấy từ một drone khác.
   - Điện áp FC 21,5 V nằm ngoài dải 25,2–29,6 V của datasheet.
   - Con số "+21,81 phút kỷ lục thế giới" chỉ là ngoại suy tuyến tính 3% × 12 h 7 min.
@@ -199,7 +213,7 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Kiểu passive có nhược điểm "Sources Reduced lifetime".
   - Không có phương pháp định cỡ.
 - **EMS được tổng hợp** (Sec. 4, Table 13): rule-based (Lee 2014 [167]: FC giới hạn 50–180 W, SOC tối thiểu 45%), fuzzy (Zhang 2018 [164]) và một nghiên cứu DP (Bradley 2009 [174]). **Không** có ECMS, MPC hay RL.
-- **Lão hoá**: gần như không đề cập. Không có mô hình lão hoá, không có SOH, không có EMS theo suy giảm. Tuổi thọ chỉ được bảo vệ gián tiếp qua ngưỡng SOC và cửa sổ công suất FC.
+- **Lão hoá**: gần như không đề cập. Không có mô hình lão hoá, không có SOH, không có EMS theo suy giảm. Trong phần nguồn lai và EMS, tuổi thọ chỉ được nhắc định tính: cho FC gánh tải ổn định thì kéo dài tuổi thọ FC (Sec. 3.3.3, trích [161]); PMS passive không giữ được SOC tối thiểu của pin nên ảnh hưởng tuổi thọ pin (Sec. 4, nói về [167]). Cửa sổ FC 50–180 W được nêu lý do là giữ FC ở "nominal conditions", SOC tối thiểu 45% là cho "safe operation" (Sec. 4.1), không phải để bảo vệ tuổi thọ.
 - Kết luận (Sec. 5): EMS dành riêng cho UAV còn ít, ít được bay thử, năng lực tính toán trên khoang hạn chế. Tối ưu offline theo nhiệm vụ là một xu hướng.
 - ⚠️ Lỗi bảng: Table 3 lặp [107]; Table 13 ghi nhầm [23]; Table 10 đảo ngược mật độ năng lượng và mật độ công suất của pin; nhiều lỗi đánh máy.
 - **Cách dùng**: trích dẫn làm nền về kiến trúc FC/pin cho UAV, và làm ví dụ cho nhận định "tuổi thọ được nêu là mục tiêu nhưng chưa được giải quyết" ở thời điểm 2019. Một số tài liệu dẫn có thể cần sau: Gong & Verstraete 2017 IJHE (review FC cho UAV cánh bằng nhỏ), Lee et al. 2014 IEEE TAES.
@@ -326,25 +340,28 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 ## W25: Wu et al. 2025, *Aerospace* 12(12):1097 (tổng quan)
 - Đọc mục 1–3.3, thảo luận, kết luận và tài liệu 80–123 (tài liệu 1–79 chưa đọc).
-- Bài UAV có lão hoá được dẫn: Ma 2023 IEEE TIE (bài 15), G23 (đã có), Yan 2025 IEEE TTE (bài 16), Cheng 2021 IJES (có thể là bài 18).
+- Bài UAV có lão hoá được dẫn: Ma 2023 IEEE TIE (bài 15), G23 (đã có), Yan 2025 IEEE TTE (bài 16), Cheng 2021 IJES (bài 17; đọc gốc cho thấy không có mô hình lão hoá).
 - Kết luận chính: các EMS UAV hiện nay "health-unaware". Hàm mục tiêu đề xuất J = w1·H₂ + w2·Bat_deg + w3·FC_age nhưng không định nghĩa hai số hạng sau.
 
 ## [15] Ma et al. 2023, *IEEE TIE* 70(9):9046 (đã đọc toàn văn) → LOẠI
-- MPC giảm tổn hao nội bộ FC (mô hình Nehrir–Wang, hệ số trong Table I) và pin (Eq. 18, đa thức theo I và SOC²) cộng H₂, kèm "quỹ đạo vận hành" FC dạng a·e^{bI} + c·e^{dI} đổi theo pha bay (Table IV).
-- HIL bằng dSPACE; **FC được giả lập bằng nguồn dòng điều khiển**. FC 50 cell 26 V/38,5 A, pin 24 V 10 Ah, 4 động cơ 200 W, profile 1000 s, đỉnh 800 W. Table VI ghi W = 5000 N, không khớp công suất 800 W.
-- Lão hoá: không có mô hình. "Lặp profile 3600 lần để có điện áp sau 1000 h" theo [21] của họ, không cho phương trình. Kết quả mâu thuẫn: Fig. 16d 25,75 V (LOMPC) < 27,72 V (ECMS); Table VII sụt áp 0,28 V (LOMPC) > 0,25 V (ECMS) nhưng ghi "tối ưu 12%".
+- MPC giảm tổn hao nội bộ FC (mô hình Nehrir–Wang, hệ số trong Table I) và pin (Eq. 18: P1·I² + P2·I/SOC² + P3, hai bộ hệ số riêng cho P_bat ≥ 0 và P_bat < 0, Table II) cộng H₂, kèm "quỹ đạo vận hành" FC dạng a·e^{bI} + c·e^{dI} đổi theo pha bay (Table IV).
+- HIL bằng dSPACE; **FC nhiều khả năng được giả lập bằng nguồn dòng điều khiển**: bài chỉ viết nguồn dòng "có thể được dùng" để giả lập FC (Sec. V), ảnh bệ thử (Fig. 11) có nguồn dòng mà không thấy stack; bài không nói rõ kết quả đo bằng cấu hình nào. FC 50 cell 26 V/38,5 A, pin 24 V 10 Ah, 4 động cơ 200 W, profile 1000 s, đỉnh 800 W. Table VI ghi W = 5000 N, không khớp công suất 800 W.
+- Lão hoá: không có mô hình. "Lặp profile 3600 lần để có điện áp sau 1000 h" theo [21] của họ, không cho phương trình. Kết quả mâu thuẫn: phần chữ (Sec. V-B) ghi 25,75 V (LOMPC) và 27,72 V (ECMS), nhưng đường vẽ Fig. 16d (trục 25,65–26 V) cho LOMPC ≈ 25,75 V, cao hơn ECMS ≈ 25,71 V (đọc từ hình); 27,72 V vượt cả điện áp danh định 26 V (Table V) nên nhiều khả năng là lỗi in. Table VII lại ngược với hình: sụt áp 0,28 V (LOMPC) > 0,25 V (ECMS) nhưng ghi "tối ưu 12%".
 - "Stress" là thành phần tần số cao (wavelet) của công suất: 5,15 so với 12,43 (FC). Không quy đổi ra µV.
+- Giới hạn khi đọc: theo đường vẽ Fig. 16d, LOMPC sụt áp ít hơn ECMS (≈ 0,25 V so với ≈ 0,29 V sau 1000 h, suy ra từ hình), nên các mâu thuẫn trên không phải bằng chứng LOMPC kém hơn; lý do loại là bài không cho phương trình hay tốc độ suy giảm và số liệu tuổi thọ không nhất quán.
 
 ## [16] Yan et al. 2025, *IEEE TTE* 11(1):337 (đã đọc toàn văn) → THẤP
 - Hexacopter, PEMFC Zonetron 1,26 kW hở catốt 24 cell, pin 6S. Trọng tâm là cấu trúc DC/DC chuyển được buck/boost/nối thẳng và chọn cỡ; EMS dựa luật chỉ có trong Fig. 11b.
-- Mô hình suy giảm FC (Eq. 12–14, dẫn Chen 2015 và Quan 2021): 63,2 µV/kW·h (không có ở Chen), 13,79 µV/lần khởi-dừng (đúng), 0,0441 µV/ΔkW (không phải 0,4185 µV/chu kỳ của Chen). EoL 0,066 V/cell. Eq. 12 không có công suất dù đơn vị theo kW·h; chia điện áp cell cho N_cell là sai thứ nguyên.
-- "4,86%" tính từ các phương trình trên cho một profile 40 phút; phần kết luận gọi là "tuổi thọ tăng", phần thân gọi là "tốc độ suy giảm chậm hơn". Thử nghiệm trên bàn + Simulink, không bay, không HIL.
-- Không có lão hoá pin, không có nhiệt, không tích luỹ qua nhiều chuyến. Một số lỗi số học (177,6 Wh ≠ 626,9 kJ; dung lượng pin ghi "W").
+- Mô hình suy giảm FC (Eq. 12–14, dẫn Chen 2015 và Quan 2021): 63,2 µV/kW·h (không có ở Chen), 13,79 µV/lần khởi-dừng (đúng), 0,0441 µV/ΔkW (không phải 0,4185 µV/chu kỳ của Chen). EoL 0,066 V/cell. Eq. 12 không có công suất dù đơn vị theo kW·h (sai thứ nguyên). Mẫu số Eq. 12–14 là U_cell_limit·N_cell = 0,066 V × 24, trong khi 13,79 µV của Chen là theo từng cell: chuẩn hoá không nhất quán, không phải sai thứ nguyên.
+- "4,86%" tính từ các phương trình trên cho một profile 40 phút; phần thân (tr. 345) gọi là "tuổi thọ tăng", phần kết luận (tr. 346) gọi là "tốc độ suy giảm chậm hơn". Thử nghiệm trên bàn + Simulink, không bay, không HIL. Hai trường hợp so sánh dùng cùng một EMS (tr. 345), nên 4,86% (cũng như 6,58% H₂ và 14,58% điểm hiệu suất cao) là lợi ích của đổi cấu trúc và cỡ pin/bình H₂, không phải của EMS.
+- Không có lão hoá pin, không có nhiệt, không tích luỹ qua nhiều chuyến. Một số chỗ không nhất quán: dung lượng pin ghi "W" thay vì Wh; 626,9 kJ là kết quả tối ưu, còn pack 177,6 Wh suy ra 639,4 kJ; 7170,56 kJ (tr. 341) bằng 1195,1 W × 100 phút, không nhân k = 1,2 của Eq. 4; 95,97 kJ cho 120 s (tr. 341) chỉ bằng 1599,5 W × 60 s.
 
 ## [17] Cheng et al. 2021, *IJES* 16:210919 (đã đọc toàn văn) → LOẠI
-- UAV cánh cố định, profile tải lấy từ Zhang 2018; PEMFC 1 kW (mô hình Jia 2009), pin mạch PNGV. So sánh mờ, PMP, PMP cải tiến, DP: H₂ 5,79 / 5,46 / 5,48 / 5,72 g.
+- UAV cánh cố định, profile tải lấy từ Zhang 2018; PEMFC 1 kW (mô hình Jia 2009), pin mạch PNGV. So sánh mờ, PMP, PMP cải tiến, DP: H₂ tương đương (Table 2) 5,79 / 5,46 / 5,48 / 5,72 g.
 - Không có mô hình lão hoá; "độ bền" là phạt L2 = β1·P_fc + β2·ΔP_fc² (β = 0,0003; 0,0005). Chỉ mô phỏng 1 chuyến.
-- Lỗi: DP kém hơn PMP (do khác hàm chi phí); Eq. 34 dùng max thay min; hằng số Nernst 1,299 (đúng là 1,229); kết luận nói 3 EMS nhưng so 4.
+- Điểm nghi vấn, chưa chắc là lỗi: DP kém hơn PMP (bài không giải thích; hàm chi phí khác nhau, và chỉ DP bị buộc SoC cuối = SoC đầu).
+- Lỗi: Eq. 34 dùng max thay min; hằng số Nernst in là 1,299 (Eq. 2; nghi in nhầm của 1,229, nhưng 1,229 chưa có nguồn đã đọc và chưa đối chiếu tài liệu gốc [28] Jia 2009); kết luận nói 3 EMS nhưng so 4.
+- Hạn chế: bài không định nghĩa cách quy đổi "H₂ tương đương" và SoC cuối khác nhau (đọc từ đồ thị Fig. 9: mờ ≈ 0,88; DP ≈ 0,80; PMP ≈ 0,65; PMP cải tiến ≈ 0,66), nên không kiểm chứng được bốn số H₂ trên là so sánh cùng điều kiện.
 
 ## Rostami et al. 2025, *Sci. Rep.* (loại)
 - UAV cánh bằng FC/pin, EMS fuzzy + RL + Harris Hawk. Không có mô hình lão hoá. Eq. 29: E_demand = P_load(1 + 0,01·V_wind + 0,005·T + 0,002·H), hệ số "đặt trong code". Bài tự nhận profile công suất hằng hoặc tuyến tính, L/D hằng, không kiểm chứng bay thật.
@@ -399,7 +416,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **[Bi23] (đọc lại):** cell VTC6 18650, 22 cell, 21.392 chu kỳ; dừng khi < 2,5 V hoặc > 70 °C; nghỉ đến < 27 °C sau xả. Nhiệt độ chỉ có trong Fig. 7 và bộ dữ liệu (CC BY 4.0, doi:10.1184/R1/14226830). Có thể dùng bộ dữ liệu để **kiểm chứng định tính** mô hình nhiệt + lão hoá trên profile kiểu VTOL.
 
 - **[Tr14] Troxler 2014 (bài 18):** cell LiPo pouch Kokam 4,8 Ah (còn 4,63 Ah, 2 năm tuổi), EIS 0,1 Hz–10 kHz, mạch L–R_s–(R_SEI‖C)–(R_ct‖CPE). R_s và R_ct đều giảm theo Arrhenius; R_ct ở −13 °C gấp khoảng 90 lần R_s và giảm 250 lần từ −13 đến 55 °C. Eq. 1: E_a(R_ct) = 65,47 kJ/mol, T_ref 298,15 K, R² = 0,999 (50% SOC). Fig. 9 (đọc hình): R_ct ≈ 250 / 6 / 1 mΩ ở −13 / 25 / 55 °C; R_s ≈ 2,83 / 1,60 / 1,33 mΩ. dU/dT tuyến tính theo T, từ khoảng −0,5 đến +0,1 mV/K theo OCV (Fig. 11), cùng chiều với [Sp23]. Gradient nhiệt làm cell hành xử như cell nóng hơn T trung bình. Hạn chế: chỉ đo không tải, một SOC cho E_a.
-- **[Ma99] Maleki 1999 (bài 19):** cell Sony 18650 LCO/cacbon cứng 1,35 Ah. c_p toàn cell đo đoạn nhiệt 1,04 ± 0,03 J/(g·K) ở 3,75 V, 0,96 ± 0,02 ở 2,75 V (Table III), không đo theo nhiệt độ. Phương pháp làm nguội cho 0,80 (thấp khoảng 20%; số tham chiếu thép "4,65" in sai, phải là 0,46). k (flash xenon, k = α·ρ·c_p): chồng điện cực có điện phân 3,4 W/(m·K) xuyên lớp, khoảng 20–28 dọc lớp (Table IV; một số số trong bản trích bị dính thêm chữ số "1"). h = 13,45 là của hộp xốp nhiệt lượng kế, không dùng cho pack. Không có số liệu nhiệt phản ứng.
+- **[Ma99] Maleki 1999 (bài 19):** cell Sony 18650 LCO/cacbon cứng 1,35 Ah. c_p toàn cell đo đoạn nhiệt 1,04 ± 0,03 J/(g·K) ở 3,75 V, 0,96 ± 0,02 ở 2,75 V (Table III), không đo theo nhiệt độ. Phương pháp làm nguội cho 0,80 (thấp khoảng 20%; số tham chiếu thép "4,65" in sai, phải là 0,46). k (flash xenon, k = α·ρ·c_p): chồng điện cực có điện phân 3,4 W/(m·K) xuyên lớp, khoảng 20–28 dọc lớp (Table IV; một số số trong bản trích bị dính thêm chữ số "1"). h = 13,45 là của hộp xốp nhiệt lượng kế, không dùng cho pack. Không có số liệu nhiệt phản ứng. Hạn chế của k = 3,4: chỉ α được đo (nhiệt độ phòng, một bộ PE/Sp/NE dày khoảng 0,4 mm, không có vỏ cell và mặt tiếp xúc giữa các cell), còn ρ và c_p tính từ số liệu thành phần của tài liệu khác; khi không có điện phân, k chỉ 1,90–2,36 (flash) và 0,33–0,66 (đo trực tiếp, tác giả ngờ bị mất nhiệt).
 
 ### Lão hoá pin trên UAV
 - **R26 Robin 2026:** GEE + rừng ngẫu nhiên trên dữ liệu [Bi23]. Dung lượng giảm 2,468 điểm % mỗi 100 chu kỳ nhiệm vụ, cong mạnh. 20/21 cell bị giới hạn bởi điện trở trước dung lượng. Eq. 22 (DoD, C-rate sạc, Arrhenius) **không công bố hệ số**. Phần lớn bài là lập lịch đội pin, không phải mô hình vật lý.
@@ -416,7 +433,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **DN23:** pack 4S 10 Ah: R = 20,48 / 21,24 / 20,46 / 20,51 mΩ, trung bình 20,68 mΩ (Table 2).
 - **Sa25:** pack 6S 16 Ah. R_i dao động ≤ 9%. Khuyến nghị "Model 2.1": OCV(SOC) + R hằng số. Bài không cho số.
 - **Ho24:** pack 6S2P: R_s = 0,015 Ω (Table 6); R0 = 1,727·10⁻² Ω (Table 8); q_max = 1,5644·10⁵ C ≈ 43 Ah. Table 5 có lỗi nhãn.
-- **Ku18:** ngưỡng hạ cánh SOC 30%; khi lão hoá chỉ cập nhật q_max và R_s.
+- **Ku18** (đọc trọn 9 trang ngày 23/12/2026): UAV cánh bằng Edge 540 (tỉ lệ 33%, hai động cơ, pack LiPo), NASA. SOC 30% là mức lúc **bắt đầu** trình tự hạ cánh, chọn sao cho còn đủ ít nhất hai lần bay lại mà không quá dòng, quá nhiệt; dựa trên thử dưới đất và phán đoán của bộ phận an toàn bay (tr. 2). Yêu cầu: báo trước 2 phút, sai số SOC dưới 5% ở ít nhất 90% số lần thử, thử ít nhất 20 lần (tr. 7). Khi pin đổi theo tuổi chỉ cập nhật q_max và R_s (tr. 4). Bài hứa phân tích khoảng 10 chuyến bay nhưng phần kết quả (mục VII, VIII) để trống, nên không có số về độ chính xác. Hạn chế khi dùng: Edge 540 không hạ cánh thẳng đứng
 - **ZZL19:** R0 tăng khi nhiệt độ giảm; R0 phẳng khi SOC > 20%; OCV ít phụ thuộc nhiệt độ. Chỉ có hình.
 - **TD09:** V = E0 − R·i − K·Q/(Q − it)·(it + i*) + A·exp(−B·it); tham số rút từ 3 điểm trên datasheet (Eq. 6–8).
 - **Sm17:** Q = min(Q_Li, Q_neg, Q_pos), Eq. 1–18; cần hàm U₋(SOC). Văn bản trích xuất bị vỡ phương trình, khi dùng phải đối chiếu PDF.
@@ -436,8 +453,8 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
   - §3.4: Pei/Chen tách từng chế độ bằng cách bù trừ các chế độ khác, nên độ chính xác chưa rõ.
 - **Wa19:**
   - Eq. 7: T_f = ΔP/[k_p(P1n1 + P2n2 + P3t1 + P4t2)], ΔP = 10%, k_p = 1,72.
-  - Chia P1 cho 120 kW, vì chu kỳ của Pei lên tới 60 kW rồi về. Mâu thuẫn với định mức 10 kW mà De24 ghi.
-  - Start-stop có purge: 0,000234 %/chu kỳ ≈ 0,16 µV.
+  - Chia P1 cho 120 kW, vì chu kỳ của Pei lên tới 60 kW rồi về. 60 kW là công suất cả hệ FC trên xe buýt ([8] Fig. 1), gồm 5 stack ([8] §3.3), suy ra khoảng 12 kW mỗi stack, nên không mâu thuẫn với định mức 10 kW mỗi stack mà De24 ghi. Nhưng P1 được đo trên một stack trong phòng thí nghiệm, nên chia cho 120 kW là không đúng đối tượng.
+  - Start-stop có purge: 0,0000234 %/chu kỳ ≈ 0,16 µV ([8] §4, Fig. 12). Bản ghi trước viết 0,000234 %; chưa đối chiếu lại được là Wa19 in như vậy hay do chép sót một số 0.
   - Công suất cao: V < 0,7 V.
 - **Hu20** Table II: 10 µV/h (P ≥ 80%); 8,662 µV/h (P < 20%); 0,04185 µV/kW. Eq. 19: Σ|ΔP|/(1000·n_fcs).
 - **Sh25** Table III: chuyển tải 1,79 µV/kW (không ghi nguồn); ngưỡng 0,2 / 0,8 (Eq. 13–16); EoL 10%.
@@ -561,10 +578,10 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 
 ### 20 [Vi20] Vichard et al. 2020, *Energy Convers. Manag.* 212:112813
 - Hệ H2SYS AIRCELL 1 kW, hở catốt, anode kín, tự làm ẩm bằng xung ngắn mạch, 50 A, 62 °C. Chu trình: chạy 4 h ở định mức, nghỉ 2 h. Tổng 5165 h, khoảng 1300 lần bật/tắt.
-- Kết quả: 11 µV/cell/h và mất 9% hiệu suất trước giờ 5000; 13 µV/cell/h và khoảng 10% ở cuối. Một lần **ngắt khẩn cấp** gần giờ 5000 gây tụt điện áp rõ và đổi hẳn điện dung lớp kép.
+- Kết quả: 11 µV/cell/h và mất 9% hiệu suất trước giờ 5000; 13 µV/cell/h và khoảng 10% ở cuối (trung bình cả phép thử, đã gồm 1000 h ở 30 °C và 1765 h ở khoảng 10 °C, Table 1). Một lần **ngắt khẩn cấp** gần giờ 5000 gây tụt điện áp rõ và đổi hẳn điện dung lớp kép.
 - Table 2 (điện áp hệ, V theo giờ): 20 °C −5,2·10⁻⁴; 30 °C −9,12·10⁻⁴; về 20 °C −0,255·10⁻⁴; khoảng 10 °C +0,73·10⁻⁴; 20 °C −4,9·10⁻⁴; khoảng 10 °C +1,74·10⁻⁴.
-- Tác giả giải thích bằng độ ẩm màng: trời nóng thì quạt thổi mạnh, màng khô. Khoảng 5–12 °C là tốt nhất.
-- Hạn chế: một hệ; công suất không đổi trong mỗi lần chạy nên không nói được về dao động tải; bài không ghi số cell; phần suy giảm hồi phục và không hồi phục lẫn nhau.
+- Tác giả giải thích bằng độ ẩm màng: trời nóng thì quạt thổi mạnh, màng khô. Họ gọi phần suy giảm do nóng là hồi phục được, và tốc độ ở cùng 20 °C còn tuỳ nhiệt độ trước đó tăng hay giảm; bài không cho biết phần không hồi phục. Khoảng 5–12 °C là tốt nhất.
+- Hạn chế: một hệ; không đo trên 30 °C, hãng chỉ cho phép môi trường 5–35 °C; công suất không đổi trong mỗi lần chạy nên không nói được về dao động tải; bài không ghi số cell; không tách phần già khi chạy và khi nghỉ (nghỉ 2 h sau mỗi lần chạy, một lần dừng sáu tuần giữa giai đoạn 4 và 5); phần suy giảm hồi phục và không hồi phục lẫn nhau. Nhiệt độ môi trường còn dịch ngay điểm làm việc (quạt do hệ tự cấp điện), mà phép thử bắt đầu ở 20 °C và kết thúc ở khoảng 10 °C, nên 13 µV/cell/h không phải tốc độ già không hồi phục thuần tuý của stack.
 
 ### 21 [Pa21] Pahon et al. 2021, *J. Power Sources* 488:229436
 - Hai stack Ballard FCgen-1020ACS, 13 cell, hở catốt. Stack 1 để trong phòng 20 °C, độ ẩm 50% hai năm. Stack 2 chịu chu kỳ −30 đến −2 °C.
@@ -575,7 +592,8 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 ### 22 [Lu20] Luo et al. 2020, *Int. J. Energy Res.* 44:4784
 - Stack làm mát bằng không khí 40 cell, 68,5 cm², định mức 20 A, anode kín. Đã chạy 74,6 h, trên 107 lần bật/tắt, bị quá tải, đổi tải liên tục và thiếu khí.
 - Công suất cực đại 674 còn 407 W (−39,6%); điện áp ở 20 A 25,071 còn 20,355 V. Màng thủng, rò H₂ 4,4 L/phút, cell 16 đảo cực, cell 39 gần 0 V.
-- Dùng làm ví dụ vận hành sai, **không** dùng làm tốc độ suy giảm bình thường.
+- Hạn chế: bài chỉ cho cận dưới của lịch sử vận hành (hơn 4480 phút chạy, hơn 107 lần bật/tắt), không cho số ngày nghỉ và số lần đổi tải; khi so với mô hình, mình giả thiết 0 ngày cất và 107 lần đổi tải, nên 1,0–2,3 mV/cell là cận dưới của mô hình và tỉ số đo/mô hình là cận trên.
+- Dùng làm ví dụ vận hành sai, **không** dùng làm tốc độ suy giảm bình thường. Bài chạy với không khí trung bình 29 °C, độ ẩm 70%, còn dòng so sánh với mô hình tính ở 20 °C (chưa nhân f_T ≈ 1,68); nếu nhân thì mô hình cho khoảng 1,7–3,8 mV/cell (tính tay, chưa chạy lại), vẫn thấp hơn số đo 118 mV khoảng 30–70 lần.
 
 ### 23 [Yo24] Yoo, Park 2024, *J. Power Sources* 624:235580
 - Stack Horizon FCS-C12, 13 cell, 12 W, 7 cm², hở catốt. Mỗi chu kỳ: cấp H₂ 30 s, chạy, tắt 2 phút không purge N₂, đầu ra để hở.
@@ -641,14 +659,41 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Không cập nhật mức già, không có gió đo thật, một hồ sơ bay duy nhất cho cả huấn luyện và đánh giá (tác giả tự nêu).
 - Lưu ý: giới hạn pin ±1200 W trên pin 2,5 Ah là khoảng 20C; bài không bàn.
 
-### 28 [De26] Deng et al. 2026, *Green Energy and Intelligent Transportation* (bản trước khi in) — đọc trọn
-- UAV bốn cánh quạt khoảng 8–12 kW, FC 9 kW + pin 48 V 40 Ah + siêu tụ, chuyến 360 s. Tách tải thành ba dải tần (0,06 và 0,35 Hz): FC, pin, siêu tụ; SAC chỉnh ±10%.
+### 28 [De26] Deng et al. 2026, *Green Energy and Intelligent Transportation* (bản trước khi in) — đọc trọn; **cùng bài với số 5**, ghi chú ở đây đầy đủ hơn
+- UAV bốn cánh quạt, tải hành trình khoảng 8 kW (Sec. 4.1 ghi leo khoảng 10 kW, nhưng Fig. 4(d) chỉ lên khoảng 8 kW), đỉnh ngắn khoảng 12 kW chỉ có ở bản thử có nhiễu; FC 9 kW + pin 48 V 40 Ah + siêu tụ, chuyến 360 s. Tách tải thành ba dải tần (0,06 và 0,35 Hz): FC, pin, siêu tụ; SAC chỉnh ±10%.
 - "Suy giảm FC" là **chỉ số phạt** (đổi công suất và tải cao), tác giả nói rõ không phải mô hình lão hoá. Không có hao mòn pin, siêu tụ.
-- So với DP, ECMS, MPC, SAC. Kết quả gần DP, nhưng chỉ trình bày bằng hình chuẩn hoá, ít số tuyệt đối.
+- So với DP, ECMS, MPC, SAC. Tác giả nói kết quả gần DP, nhưng theo Fig. 8(b) (không nhiễu, đọc từ hình) H₂ khoảng 20,5 g so với khoảng 33 g của DP-Fine và 35,5 g của DP-Coarse, tức thấp hơn khoảng 40% (suy ra từ hình). Phần lớn hình có đơn vị vật lý (W, g) hoặc SOC, chỉ Fig. 13 chuẩn hoá; không có bảng số kết quả.
 - **Gần "FC êm" nhất về ý tưởng chia tần số.** Vì vậy bản thân việc chia tần số không phải đóng góp của đề tài.
+- Lưu ý: H₂ trong các hình chưa hiệu chỉnh theo năng lượng pin và siêu tụ đã dùng (cuối chuyến không nhiễu, đọc từ Fig. 9: SOC pin khoảng 0,57 so với 0,62 của DP; năng lượng siêu tụ chuẩn hoá khoảng 0,19 so với 0,66–0,71), nên không so trực tiếp được với DP; tác giả cũng ghi DP ở đây không phải cận dưới lý thuyết của từng chỉ tiêu (Sec. 4.2.3).
 
 ### 29 [Pa26] Pang et al. 2026, *IEEE MESA 2026*, tr. 21–26 — đọc trọn
 - Tối ưu lồng nhau cỡ FC, pin và cách chia tải (DP), rồi MPC thời gian thực. Có xét lạnh −15 °C: để pin gánh lúc đầu tới khi FC ấm, giảm chi phí suy giảm FC 64%, tổng 26%.
 - **Có kịch bản "đổi tải + nguồn già"** (Table 3): tổng chi phí MPC 72,75, theo luật 100,55, DP bù bằng pin 43,43 USD (nhưng SOC cuối bằng 0). Bài không nêu mức già là bao nhiêu.
 - Chỗ không khớp trong bài: lời văn nói MPC giảm hơn một phần ba tổng chi phí so với kịch bản chỉ đổi tải, nhưng Table 3 cho thấy tăng từ 65,66 lên 72,75.
 - Không xét: còn bay được không, mức pin chừa lại, già khi cất kho, khi nào thay.
+
+## Nguồn thêm ngày 23/12/2026 (v1.0)
+
+### [Me25] Clark, Guldahl, Tolchard (SINTEF) 2025, dữ liệu "Melasta SLPBA842124HV (ICP42/127/10) Lithium-Polymer Battery", Zenodo, doi:10.5281/zenodo.15553919 (CC BY 4.0)
+- Bộ dữ liệu, không phải bài báo: một file parquet, một cell ICP4212710-1; đọc hết phần mô tả và toàn bộ số đo.
+- Cell LCO–graphite dạng túi, 3,8 V danh định, 6500 mAh; sạc tới 4,35 V (đọc từ dữ liệu). Xả ở năm mức dòng 0,65 / 6,5 / 13 / 33 / 59 A, buồng khoảng 26 °C.
+- **Dùng:** đường OCV (từ đường xả 0,1C) và điện trở 10 s theo dòng: 5,75 / 5,69 / 5,43 / 5,07 mΩ ở 1 / 2 / 5 / 9C (rút bằng `scripts/rut_dien_ap_pin.py lihv`).
+- **Hạn chế:** một cell, còn mới, một nhiệt độ. Ở 9C cell nóng từ 26 lên 53 °C nên điện trở đo ở dòng lớn đã gồm phần ấm lên.
+
+### [HP25] Khan et al. 2025, "High-power lithium-ion battery characterization dataset for stochastic battery modeling", *Scientific Data* 12:1506, [doi:10.1038/s41597-025-05725-y](https://doi.org/10.1038/s41597-025-05725-y) — đọc trọn (bản toàn văn trên PubMed Central)
+- Theo PubMed: 12 cell Molicel INR-21700-P42A (NMC, graphite–silic, 4,2 Ah), còn mới; xả hằng C/20–C/3, xung 12 s từ C/2 tới 8C ở nhiều mức sạc, EIS; 5, 25, 40 °C.
+- **Dùng làm bằng chứng cho dạng Butler–Volmer:** điện trở xung giảm khi dòng tăng và cao nhất ở 5 °C (Fig. 7). Không lấy số vì khác hoá học và khác kiểu cell.
+- Lưu ý của tác giả: khoảng 20% phép đo EIS ở "5 °C" thật ra ở 8–10 °C; điện trở xung tính từ hai mẫu cách nhau 0,01 s nên nhạy với thiết bị.
+
+### [Vic] Victron Energy, datasheet Orion XS 12/12-50A, XS 1400, XS 12/12-70A — đọc trọn
+- XS 1400: hệ 12 và 24 V, 1400 W liên tục tới 40 °C, hiệu suất tối đa 98,5%, 0,520 kg, IP65. Chỉ một chiều. Dùng làm mức khối lượng và đầu trên của hiệu suất DC/DC cho siêu tụ.
+
+### [Tu09] Tulpule, Marano, Rizzoni 2009, "Effects of Different PHEV Control Strategies on Vehicle Performance", *American Control Conference*, tr. 3950–3955, doi:10.1109/ACC.2009.5160595 — đọc trọn
+- Xe hybrid sạc ngoài, so hai cách: dùng hết pin trước rồi giữ mức (EV mode), và trải đều (blended). Cách trải đều cho SOC tham chiếu **giảm tuyến tính theo quãng đường** (Eq. 12), ECMS bám theo; chỉ cần biết trước độ dài chuyến.
+- Trải đều tiết kiệm nhiên liệu hơn; tác giả nói mức hơn này còn nhỏ vì đường SOC chưa tối ưu (tr. 3954), và chưa so với quy hoạch động.
+- **Dùng:** nguồn cho ý trải đều phần pin tới cuối chuyến. Đây là ý đã có, không phải đóng góp của đề tài.
+
+### [DS20] Doff-Sotta, Cannon, Bacic 2020, "Optimal energy management for hybrid electric aircraft", *IFAC-PapersOnLine* (doi:10.1016/j.ifacol.2020.12.1672; bản mở arXiv:2004.02582) — đọc trọn bản arXiv
+- Máy bay 100 chỗ lai tuabin khí + pin, điều khiển dự báo có dạng lồi, 1 giờ bay. Lời giải tối ưu giữ **công suất điện gần như không đổi suốt chuyến** vì khối lượng đổi ít (dưới 5%).
+- Tốn ít nhiên liệu hơn cách dùng hết pin trước **3,2%** (1799 so với 1858 kg).
+- **Dùng:** cho thấy trải đều pin gần tối ưu cũng đã biết ở máy bay hybrid. Bài không có fuel cell, không có lão hoá, bỏ qua gió.

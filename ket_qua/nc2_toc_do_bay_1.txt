@@ -1,0 +1,99 @@
+Tốc độ thất tốc 15 m/s. USD mỗi chuyến | H2 | FC già thêm | SOC lúc hạ cánh thấp nhất | điện áp thấp nhất | số chuyến đạt trên 4. Cách bay HS; A = bám tải.
+
+danh nghĩa (e 0,7; η 0,60): công suất trên bus khi bay êm ở 17 m/s 549 W, 18 m/s 580 W, 19 m/s 618 W, 20 m/s 663 W, 21 m/s 715 W, 22 m/s 775 W, 24 m/s 917 W
+  cùng 2 giờ, nguồn MỚI, HS
+      17 m/s (1.13 V_thất tốc):  2.39 USD |  41.4 g | 11.5 µV |  0.36 | 3.53 V | 4/4 | tải 549 W, FC lớn nhất 808 W
+      18 m/s (1.20 V_thất tốc):  2.51 USD |  45.0 g | 11.5 µV |  0.36 | 3.53 V | 4/4 | tải 579 W, FC lớn nhất 808 W
+      19 m/s (1.27 V_thất tốc):  2.68 USD |  49.6 g | 11.5 µV |  0.36 | 3.53 V | 4/4 | tải 617 W, FC lớn nhất 808 W
+      20 m/s (1.33 V_thất tốc):  2.87 USD |  55.1 g | 11.5 µV |  0.36 | 3.53 V | 4/4 | tải 661 W, FC lớn nhất 808 W
+      21 m/s (1.40 V_thất tốc):  3.11 USD |  61.6 g | 11.7 µV |  0.36 | 3.53 V | 4/4 | tải 713 W, FC lớn nhất 808 W
+      22 m/s (1.47 V_thất tốc):  3.39 USD |  69.6 g | 11.7 µV |  0.37 | 3.53 V | 4/4 | tải 772 W, FC lớn nhất 808 W
+      24 m/s (1.60 V_thất tốc):  4.52 USD |  90.2 g | 18.2 µV |  0.36 | 3.53 V | 4/4 | tải 912 W, FC lớn nhất 808 W
+  cùng 2 giờ, nguồn MỚI, A
+      17 m/s (1.13 V_thất tốc):  4.24 USD |  67.4 g | 30.9 µV |  0.89 | 3.88 V | 4/4 | tải 549 W, FC lớn nhất 808 W
+      18 m/s (1.20 V_thất tốc):  4.42 USD |  71.3 g | 31.6 µV |  0.89 | 3.88 V | 4/4 | tải 579 W, FC lớn nhất 808 W
+      19 m/s (1.27 V_thất tốc):  4.67 USD |  76.4 g | 32.6 µV |  0.88 | 3.87 V | 4/4 | tải 617 W, FC lớn nhất 808 W
+      20 m/s (1.33 V_thất tốc):  4.98 USD |  82.6 g | 34.3 µV |  0.87 | 3.86 V | 4/4 | tải 661 W, FC lớn nhất 808 W
+      21 m/s (1.40 V_thất tốc):  5.30 USD |  90.3 g | 34.9 µV |  0.84 | 3.84 V | 4/4 | tải 713 W, FC lớn nhất 808 W
+      22 m/s (1.47 V_thất tốc):  5.49 USD |  99.4 g | 32.7 µV |  0.80 | 3.80 V | 4/4 | tải 772 W, FC lớn nhất 808 W
+      24 m/s (1.60 V_thất tốc):  5.19 USD | 104.0 g | 23.2 µV |  0.48 | 3.51 V | 0/4 H2 | tải 912 W, FC lớn nhất 808 W
+  cùng 2 giờ, nguồn GIÀ VỪA, HS
+      17 m/s (1.13 V_thất tốc):  2.53 USD |  46.0 g | 11.4 µV |  0.36 | 3.43 V | 4/4 | tải 549 W, FC lớn nhất 692 W
+      18 m/s (1.20 V_thất tốc):  2.67 USD |  49.9 g | 11.4 µV |  0.36 | 3.43 V | 4/4 | tải 579 W, FC lớn nhất 692 W
+      19 m/s (1.27 V_thất tốc):  2.86 USD |  55.0 g | 11.6 µV |  0.36 | 3.43 V | 4/4 | tải 617 W, FC lớn nhất 692 W
+      20 m/s (1.33 V_thất tốc):  3.08 USD |  61.2 g | 11.6 µV |  0.36 | 3.43 V | 4/4 | tải 661 W, FC lớn nhất 692 W
+      21 m/s (1.40 V_thất tốc):  3.39 USD |  68.9 g | 12.1 µV |  0.36 | 3.43 V | 4/4 | tải 713 W, FC lớn nhất 692 W
+      22 m/s (1.47 V_thất tốc):  4.03 USD |  78.4 g | 17.3 µV |  0.36 | 3.43 V | 4/4 | tải 772 W, FC lớn nhất 692 W
+      24 m/s (1.60 V_thất tốc):  5.78 USD | 104.0 g | 17.3 µV |  0.08 | 3.14 V | 0/4 H2+SOC | tải 912 W, FC lớn nhất 692 W
+  cùng 2 giờ, nguồn GIÀ VỪA, A
+      17 m/s (1.13 V_thất tốc):  4.47 USD |  72.6 g | 31.6 µV |  0.85 | 3.75 V | 4/4 | tải 549 W, FC lớn nhất 692 W
+      18 m/s (1.20 V_thất tốc):  4.71 USD |  77.4 g | 32.8 µV |  0.85 | 3.74 V | 4/4 | tải 579 W, FC lớn nhất 692 W
+      19 m/s (1.27 V_thất tốc):  4.95 USD |  83.9 g | 32.9 µV |  0.82 | 3.73 V | 4/4 | tải 617 W, FC lớn nhất 692 W
+      20 m/s (1.33 V_thất tốc):  5.14 USD |  92.1 g | 31.2 µV |  0.78 | 3.67 V | 4/4 | tải 661 W, FC lớn nhất 692 W
+      21 m/s (1.40 V_thất tốc):  5.26 USD | 100.8 g | 27.7 µV |  0.71 | 3.59 V | 3/4 H2 | tải 713 W, FC lớn nhất 692 W
+      22 m/s (1.47 V_thất tốc):  5.17 USD | 103.3 g | 24.0 µV |  0.55 | 3.43 V | 1/4 H2 | tải 772 W, FC lớn nhất 692 W
+      24 m/s (1.60 V_thất tốc):  5.43 USD | 104.0 g | 19.4 µV |  0.09 | 3.19 V | 0/4 H2+SOC | tải 912 W, FC lớn nhất 692 W
+  cùng 2 giờ, nguồn GIÀ, HS
+      17 m/s (1.13 V_thất tốc):  2.69 USD |  50.7 g | 11.5 µV |  0.37 | 3.34 V | 4/4 | tải 549 W, FC lớn nhất 616 W
+      18 m/s (1.20 V_thất tốc):  2.85 USD |  55.2 g | 11.5 µV |  0.37 | 3.35 V | 4/4 | tải 579 W, FC lớn nhất 616 W
+      19 m/s (1.27 V_thất tốc):  3.08 USD |  61.2 g | 11.9 µV |  0.36 | 3.35 V | 4/4 | tải 617 W, FC lớn nhất 616 W
+      20 m/s (1.33 V_thất tốc):  3.36 USD |  68.6 g | 12.0 µV |  0.36 | 3.34 V | 4/4 | tải 661 W, FC lớn nhất 616 W
+      21 m/s (1.40 V_thất tốc):  4.02 USD |  77.4 g | 17.9 µV |  0.36 | 3.34 V | 4/4 | tải 713 W, FC lớn nhất 616 W
+      22 m/s (1.47 V_thất tốc):  4.48 USD |  89.7 g | 18.1 µV |  0.36 | 3.34 V | 4/4 | tải 772 W, FC lớn nhất 616 W
+      24 m/s (1.60 V_thất tốc):  6.10 USD |  97.2 g | 18.1 µV | -0.07 | 2.48 V | 0/4 SOC+V | tải 912 W, FC lớn nhất 616 W
+  cùng 2 giờ, nguồn GIÀ, A
+      17 m/s (1.13 V_thất tốc):  4.62 USD |  77.6 g | 31.2 µV |  0.79 | 3.61 V | 4/4 | tải 549 W, FC lớn nhất 616 W
+      18 m/s (1.20 V_thất tốc):  4.75 USD |  82.2 g | 30.5 µV |  0.77 | 3.58 V | 4/4 | tải 579 W, FC lớn nhất 616 W
+      19 m/s (1.27 V_thất tốc):  4.81 USD |  87.3 g | 28.3 µV |  0.72 | 3.54 V | 4/4 | tải 617 W, FC lớn nhất 616 W
+      20 m/s (1.33 V_thất tốc):  4.80 USD |  91.1 g | 25.6 µV |  0.64 | 3.49 V | 4/4 | tải 661 W, FC lớn nhất 616 W
+      21 m/s (1.40 V_thất tốc):  4.79 USD |  93.5 g | 23.4 µV |  0.53 | 3.41 V | 4/4 | tải 713 W, FC lớn nhất 616 W
+      22 m/s (1.47 V_thất tốc):  4.82 USD |  95.0 g | 21.6 µV |  0.38 | 3.35 V | 4/4 | tải 772 W, FC lớn nhất 616 W
+      24 m/s (1.60 V_thất tốc):  5.40 USD |  96.5 g | 19.2 µV | -0.08 | 2.47 V | 0/4 SOC+V | tải 912 W, FC lớn nhất 616 W
+  cùng 151 km, nguồn MỚI, HS
+      17 m/s (1.13 V_thất tốc):  2.97 USD |  56.3 g | 12.5 µV |  0.36 | 3.53 V | 4/4 | tải 549 W, FC lớn nhất 808 W
+      18 m/s (1.20 V_thất tốc):  2.95 USD |  56.2 g | 12.2 µV |  0.36 | 3.52 V | 4/4 | tải 579 W, FC lớn nhất 808 W
+      19 m/s (1.27 V_thất tốc):  2.97 USD |  57.0 g | 11.9 µV |  0.36 | 3.52 V | 4/4 | tải 617 W, FC lớn nhất 808 W
+      20 m/s (1.33 V_thất tốc):  3.01 USD |  58.5 g | 11.7 µV |  0.35 | 3.52 V | 4/4 | tải 661 W, FC lớn nhất 808 W
+      21 m/s (1.40 V_thất tốc):  3.11 USD |  61.6 g | 11.7 µV |  0.36 | 3.53 V | 4/4 | tải 713 W, FC lớn nhất 808 W
+      22 m/s (1.47 V_thất tốc):  3.21 USD |  64.8 g | 11.3 µV |  0.35 | 3.53 V | 4/4 | tải 772 W, FC lớn nhất 808 W
+      24 m/s (1.60 V_thất tốc):  3.81 USD |  74.9 g | 15.4 µV |  0.35 | 3.53 V | 4/4 | tải 912 W, FC lớn nhất 808 W
+  cùng 151 km, nguồn MỚI, A
+      17 m/s (1.13 V_thất tốc):  5.09 USD |  82.7 g | 36.0 µV |  0.89 | 3.87 V | 4/4 | tải 549 W, FC lớn nhất 808 W
+      18 m/s (1.20 V_thất tốc):  5.05 USD |  82.8 g | 35.3 µV |  0.88 | 3.87 V | 4/4 | tải 579 W, FC lớn nhất 808 W
+      19 m/s (1.27 V_thất tốc):  5.09 USD |  84.2 g | 35.1 µV |  0.88 | 3.87 V | 4/4 | tải 617 W, FC lớn nhất 808 W
+      20 m/s (1.33 V_thất tốc):  5.20 USD |  86.7 g | 35.5 µV |  0.86 | 3.85 V | 4/4 | tải 661 W, FC lớn nhất 808 W
+      21 m/s (1.40 V_thất tốc):  5.30 USD |  90.3 g | 34.9 µV |  0.84 | 3.84 V | 4/4 | tải 713 W, FC lớn nhất 808 W
+      22 m/s (1.47 V_thất tốc):  5.27 USD |  95.0 g | 31.6 µV |  0.81 | 3.81 V | 4/4 | tải 772 W, FC lớn nhất 808 W
+      24 m/s (1.60 V_thất tốc):  4.82 USD |  97.2 g | 22.1 µV |  0.64 | 3.67 V | 4/4 | tải 912 W, FC lớn nhất 808 W
+  cùng 151 km, nguồn GIÀ VỪA, HS
+      17 m/s (1.13 V_thất tốc):  3.15 USD |  61.8 g | 12.4 µV |  0.36 | 3.42 V | 4/4 | tải 549 W, FC lớn nhất 692 W
+      18 m/s (1.20 V_thất tốc):  3.14 USD |  61.9 g | 12.1 µV |  0.36 | 3.43 V | 4/4 | tải 579 W, FC lớn nhất 692 W
+      19 m/s (1.27 V_thất tốc):  3.16 USD |  63.0 g | 11.8 µV |  0.36 | 3.43 V | 4/4 | tải 617 W, FC lớn nhất 692 W
+      20 m/s (1.33 V_thất tốc):  3.22 USD |  65.0 g | 11.6 µV |  0.36 | 3.43 V | 4/4 | tải 661 W, FC lớn nhất 692 W
+      21 m/s (1.40 V_thất tốc):  3.39 USD |  68.9 g | 12.1 µV |  0.36 | 3.43 V | 4/4 | tải 713 W, FC lớn nhất 692 W
+      22 m/s (1.47 V_thất tốc):  3.72 USD |  72.9 g | 15.3 µV |  0.35 | 3.43 V | 4/4 | tải 772 W, FC lớn nhất 692 W
+      24 m/s (1.60 V_thất tốc):  4.48 USD |  91.4 g | 16.9 µV |  0.35 | 3.43 V | 4/4 | tải 912 W, FC lớn nhất 692 W
+  cùng 151 km, nguồn GIÀ VỪA, A
+      17 m/s (1.13 V_thất tốc):  5.37 USD |  89.1 g | 37.0 µV |  0.84 | 3.74 V | 4/4 | tải 549 W, FC lớn nhất 692 W
+      18 m/s (1.20 V_thất tốc):  5.39 USD |  89.9 g | 36.7 µV |  0.83 | 3.73 V | 4/4 | tải 579 W, FC lớn nhất 692 W
+      19 m/s (1.27 V_thất tốc):  5.40 USD |  92.5 g | 35.3 µV |  0.81 | 3.71 V | 4/4 | tải 617 W, FC lớn nhất 692 W
+      20 m/s (1.33 V_thất tốc):  5.37 USD |  96.6 g | 32.3 µV |  0.77 | 3.66 V | 4/4 | tải 661 W, FC lớn nhất 692 W
+      21 m/s (1.40 V_thất tốc):  5.26 USD | 100.8 g | 27.7 µV |  0.71 | 3.59 V | 3/4 H2 | tải 713 W, FC lớn nhất 692 W
+      22 m/s (1.47 V_thất tốc):  5.08 USD | 101.7 g | 23.7 µV |  0.62 | 3.49 V | 3/4 H2 | tải 772 W, FC lớn nhất 692 W
+      24 m/s (1.60 V_thất tốc):  4.83 USD |  98.5 g | 18.8 µV |  0.35 | 3.43 V | 4/4 | tải 912 W, FC lớn nhất 692 W
+  cùng 151 km, nguồn GIÀ, HS
+      17 m/s (1.13 V_thất tốc):  3.35 USD |  67.8 g | 12.3 µV |  0.36 | 3.34 V | 4/4 | tải 549 W, FC lớn nhất 616 W
+      18 m/s (1.20 V_thất tốc):  3.35 USD |  68.3 g | 12.1 µV |  0.36 | 3.34 V | 4/4 | tải 579 W, FC lớn nhất 616 W
+      19 m/s (1.27 V_thất tốc):  3.44 USD |  70.0 g | 12.5 µV |  0.36 | 3.34 V | 4/4 | tải 617 W, FC lớn nhất 616 W
+      20 m/s (1.33 V_thất tốc):  3.54 USD |  72.8 g | 12.5 µV |  0.36 | 3.34 V | 4/4 | tải 661 W, FC lớn nhất 616 W
+      21 m/s (1.40 V_thất tốc):  4.02 USD |  77.4 g | 17.9 µV |  0.36 | 3.34 V | 4/4 | tải 713 W, FC lớn nhất 616 W
+      22 m/s (1.47 V_thất tốc):  4.24 USD |  83.9 g | 17.7 µV |  0.36 | 3.34 V | 4/4 | tải 772 W, FC lớn nhất 616 W
+      24 m/s (1.60 V_thất tốc):  5.14 USD |  85.6 g | 16.8 µV |  0.07 | 3.07 V | 0/4 SOC | tải 912 W, FC lớn nhất 616 W
+  cùng 151 km, nguồn GIÀ, A
+      17 m/s (1.13 V_thất tốc):  5.57 USD |  95.3 g | 36.5 µV |  0.76 | 3.56 V | 4/4 | tải 549 W, FC lớn nhất 616 W
+      18 m/s (1.20 V_thất tốc):  5.44 USD |  95.6 g | 34.1 µV |  0.74 | 3.54 V | 4/4 | tải 579 W, FC lớn nhất 616 W
+      19 m/s (1.27 V_thất tốc):  5.25 USD |  96.3 g | 30.3 µV |  0.69 | 3.52 V | 4/4 | tải 617 W, FC lớn nhất 616 W
+      20 m/s (1.33 V_thất tốc):  5.01 USD |  95.6 g | 26.4 µV |  0.63 | 3.47 V | 4/4 | tải 661 W, FC lớn nhất 616 W
+      21 m/s (1.40 V_thất tốc):  4.79 USD |  93.5 g | 23.4 µV |  0.53 | 3.41 V | 4/4 | tải 713 W, FC lớn nhất 616 W
+      22 m/s (1.47 V_thất tốc):  4.62 USD |  90.9 g | 21.0 µV |  0.41 | 3.36 V | 4/4 | tải 772 W, FC lớn nhất 616 W
+      24 m/s (1.60 V_thất tốc):  4.70 USD |  84.8 g | 17.8 µV |  0.07 | 2.98 V | 0/4 SOC+V | tải 912 W, FC lớn nhất 616 W

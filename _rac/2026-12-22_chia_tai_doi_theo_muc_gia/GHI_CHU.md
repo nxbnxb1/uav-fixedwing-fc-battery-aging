@@ -7,3 +7,4 @@
 - **Còn dùng lại được gì:** cách C cần khi H₂ rất sát (bay cao, bay dài) và cần dự trữ chắc hơn. Phần **khác nhau lớn** là giữa bám tải (A) và cho pin gánh (B), không phải giữa B và C.
 - **Hạn chế của phép thử:** tải hành trình không đổi, không gió rối; coi như biết đúng mức già.
 - **Bổ sung sau khi thử trong gió (mo_hinh §8.16):** kết luận trên chỉ đúng cho việc *chọn mức gánh* khi bay êm. Khi có gió, mức già của pin vẫn cần biết để *giữ dự trữ*: tin sai dung lượng 15% làm SOC thật xuống 0,21–0,23.
+- **Lưu ý 23/12/2026:** phép thử này dùng mô hình trước v1.0 (có lỗi, xem [../2026-12-23_ket_qua_truoc_v1/GHI_CHU.md](../2026-12-23_ket_qua_truoc_v1/GHI_CHU.md)); script và số mục "mo_hinh §8.x" ở trên là của thẻ `v0.18`. Kết luận theo v1.0: mức công suất của fuel cell nên tính theo dung lượng pin đo trước chuyến (mo_hinh §5.5, §8.8).

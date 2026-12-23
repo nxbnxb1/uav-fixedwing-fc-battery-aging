@@ -1,7 +1,9 @@
 """Kịch bản nhiệm vụ → profile công suất tải P_load(t) (§1, §4).
 
-Nhiệm vụ chuẩn 🟢 Q25 §2.4: khởi động 0,75W/30 s → cất cánh 1,25W/10 s → hover 1,0W/10 s →
+Nhiệm vụ của Q25 §2.4 🟢: khởi động 0,75W/30 s → cất cánh 1,25W/10 s → hover 1,0W/10 s →
 chuyển tiếp 60 s → hành trình 3 h → hạ cánh 0,6W/20 s.
+Hạ cánh 0,6W trong 20 s không phải một động tác bay được (rơi với 0,4 g), nên từ v1.0 nhiệm vụ nghiên cứu dùng hạ cánh thật:
+chuyển về treo 10 s rồi hạ thẳng đứng đều với lực đẩy bằng trọng lượng. Bản của Q25 chỉ còn để tái tạo bài đó (ha_canh="Q25").
 """
 import math
 from dataclasses import dataclass
@@ -15,13 +17,16 @@ class Scenario:
     """Tham số kịch bản (không phải tham số mô hình): đổi theo nhiệm vụ cần nghiên cứu."""
     t_cruise: float = 3 * 3600.0   # s, 🟢 Q25 §2.4
     z_ground: float = 0.0          # m MSL của bãi cất cánh
-    h_cruise: float = 0.0          # m AGL; ⚪ Q25 không nêu, đề xuất quét 100–1000 m (§1)
+    h_cruise: float = 0.0          # m AGL; Q25 không nêu. Mọi kết quả v1.0 dùng 100 m (§1); 0 để tái tạo Q25
     gamma_climb_deg: float = 3.0   # góc leo/hạ khi h_cruise > 0 (tham số kịch bản; Q25 không có pha leo)
     V_a: float = None              # m/s, mặc định V_cruise
     dT: float = 0.0                # K, ngày nóng/lạnh (🔵 tham số kịch bản, §7)
     u20: float = 0.0               # m/s, gió ở 20 ft; 0 = không rối; h_cruise < 100 m thì tính rối ở 100 m. Nhẹ/vừa/mạnh = 15/30/45 kt (MIL-F-8785C)
     seed: int = 0
-    gio: tuple = None              # (u, w) m/s lấy mẫu 10 Hz, đã trừ gió nền; ưu tiên hơn u20 (§7.1)
+    gio: tuple = None              # (u, w) m/s lấy mẫu mỗi 2,1 m đường bay (10 Hz ở 21 m/s), đã trừ gió nền; ưu tiên hơn u20 (§7.1)
+    ha_canh: str = "thuc"          # "thuc" hoặc "Q25"
+    h_ha: float = 30.0             # m, độ cao bắt đầu hạ thẳng đứng (tham số kịch bản)
+    T_W_ha: float = 1.0            # lực đẩy / trọng lượng khi hạ đều
     dt: float = 1.0                # s
 
 
@@ -64,7 +69,9 @@ def build_profile(p, sc: Scenario):
         from .gio import bay_ngang, chuoi_dryden
         m = int(math.ceil(sc.t_cruise * 10)) + 10
         if sc.gio is not None:
-            u, w = (np.resize(x, m) for x in sc.gio)
+            # rối đông cứng: chuỗi là hàm của quãng đường, nên bay chậm hơn thì gặp gió giật chậm hơn
+            q = np.arange(m) * V / 21.0
+            u, w = (np.interp(q, np.arange(len(x)), x) if q[-1] <= len(x) - 1 else np.resize(np.interp(np.arange(0, len(x), V / 21.0), np.arange(len(x)), x), m) for x in sc.gio)
         else:
             u, w = chuoi_dryden(max(sc.h_cruise, 100.0), sc.u20, V, m, seed=sc.seed)
         Pg = bay_ngang(p, u, w, rho_c, V)["P"]
@@ -83,8 +90,17 @@ def build_profile(p, sc: Scenario):
         add(n_ds, lambda k: aero.P_cruise(p, V, isa(zc - V * math.sin(g) * k * dt, sc.dT)[2], gamma=-g)[0],
             lambda k: max(zc - V * math.sin(g) * k * dt, zg), "ha_do_cao")
 
-    Pl = aero.P_vtol(p, 0.6, rho_g)
-    add(int(20 / dt), lambda k: Pl, lambda k: zg, "ha_canh")
+    if sc.ha_canh == "Q25":
+        Pl = aero.P_vtol(p, 0.6, rho_g)
+        add(int(20 / dt), lambda k: Pl, lambda k: zg, "ha_canh")
+    else:
+        # chuyển về treo 10 s (🟢 [PX4] VT_B_TRANS_DUR), công suất tăng đều từ hành trình lên treo
+        n_v = int(10 / dt)
+        add(n_v, lambda k: P_c0 + (P_h - P_c0) * (k + 1) / n_v, lambda k: zg, "chuyen_ve")
+        # hạ 1,5 m/s tới 10 m, giảm dần còn 0,7 m/s ở 5 m rồi giữ tới đất (🟢 [PX4] MPC_Z_V_AUTO_DN, MPC_LAND_ALT1/2, MPC_LAND_SPEED)
+        t_ha = max(sc.h_ha - 10.0, 0.0) / 1.5 + 5.0 / (1.5 - 0.7) * math.log(1.5 / 0.7) + 5.0 / 0.7
+        Pl = aero.P_vtol(p, sc.T_W_ha, rho_g)
+        add(int(round(t_ha / dt)), lambda k: Pl, lambda k: zg, "ha_canh")
 
     n = len(P)
     return {"t": np.arange(n) * dt, "P_load": np.array(P), "z_msl": np.array(Z), "phase": np.array(PH),

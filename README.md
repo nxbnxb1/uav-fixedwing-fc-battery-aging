@@ -20,81 +20,88 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 
 **Phạm vi:**
 - Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell 300 W, pin LiPo 6S 32 Ah.
-- Thêm **siêu tụ** Maxwell BCAP0350, chuỗi 10 cell qua DC/DC, để cắt đỉnh công suất lúc cất cánh. Máy bay gốc không có siêu tụ, nên mọi kết quả so cả hai cấu hình có và không có siêu tụ ([mo_hinh.md](mo_hinh.md) §5.4).
-- Lão hoá phải đúng loại linh kiện (toán, thực nghiệm, kết quả thực nghiệm); giá linh kiện có nguồn ([mo_hinh.md](mo_hinh.md) §8.9–8.10).
+- **Siêu tụ** Maxwell BCAP0350, chuỗi 10 cell qua DC/DC, là phương án so sánh: máy bay gốc không có, nên mọi kết quả so cả hai cấu hình có và không có siêu tụ, tính cả khối lượng thêm ([mo_hinh.md](mo_hinh.md) §5.4, §8.6).
+- Lão hoá phải đúng loại linh kiện (toán, thực nghiệm, kết quả thực nghiệm); giá linh kiện có nguồn ([mo_hinh.md](mo_hinh.md) §6, §8.3).
 - Chỉ làm mô phỏng.
 - Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
+
+## Kết quả chính đến nay (v1.0, 23/12/2026)
+
+1. **Đã già thì bay thế nào:** cho fuel cell giữ công suất không đổi, chỉnh lại mỗi 10 phút, pin gánh gió và cạn đều tới 35% lúc bắt đầu hạ cánh. Cách này chỉ đắt hơn mốc tối ưu 2–6%. Bay chậm lại càng già càng lợi: già mà bay 19 m/s thì đi được lâu bằng mới mà bay 21 m/s.
+2. **Trước mỗi chuyến đo dung lượng pin và công suất lớn nhất của fuel cell.** Chuyến 2 giờ chỉ cần dung lượng pin; chuyến 2,5 giờ mà không đo fuel cell thì 12% số chuyến hết H₂ khi đang bay.
+3. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất, pin khi mất khoảng 20% dung lượng (đều là giới hạn của số đo lão hoá hiện có). Ngưỡng thông dụng "fuel cell sụt 10% điện áp" tốn gấp 1,7–3,5 lần. Muốn chịu được hỏng một stack thì không để cả hai cùng già một lúc.
+4. **Siêu tụ giúp rất ít** trên máy bay này: pin được phép già thêm 0–4 điểm %, đổi lại tốn thêm 5–11% H₂.
+5. **Chỗ chưa chắc:** khi nguồn đã già, cách bay ở mục 1 chỉ rẻ hơn bám tải vài %; giới hạn tuổi pin phụ thuộc điện trở pack chưa đo; chưa tính nguy cơ stack già hỏng đột ngột.
+
+Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_bai_bao.md). Kết quả trước v1.0 có lỗi, đã chuyển vào [_rac](_rac/2026-12-23_ket_qua_truoc_v1/GHI_CHU.md).
 
 **Khác với các nghiên cứu trước** ([tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D): các EMS UAV đã có hoặc bỏ qua lão hoá, hoặc chỉ coi lão hoá là chi phí cần giảm trong một chuyến bay. Trong các bài UAV đã đọc, chỉ một bài (Pang 2026) có kịch bản nguồn già, và bài đó chưa xét chuyến còn bay được không, chừa bao nhiêu pin, hay khi nào thay linh kiện.
 
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường), v0.18
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường) và kết quả, v1.0
 - [dan_y_bai_bao.md](dan_y_bai_bao.md): dàn ý bài báo, điều nói được và chưa nói được
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v0.18. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; siêu tham số 🔵 nằm trong `HYPER`.
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.0. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 23 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
 
 | Tệp | Nội dung |
 |---|---|
 | `params.py` | Toàn bộ tham số và khoảng siêu tham số |
 | `atmosphere.py` | Khí quyển US 1976, gió nền, rối Dryden (MIL-F-8785C) |
 | `aero.py` | Polar parabol, chế độ chuẩn tĩnh 3-DOF, công suất pusher và VTOL, vế phải 3-DOF đầy đủ |
-| `mission.py` | Kịch bản nhiệm vụ Q25 → profile công suất |
+| `mission.py` | Kịch bản nhiệm vụ → hồ sơ công suất, gồm hạ cánh thẳng đứng |
 | `fuelcell.py` | Đường phân cực, độ cao, H₂, lão hoá FC (đếm điều kiện vận hành) |
-| `battery.py` | Pin R-int với R(T), mô hình nhiệt một khối; lão hoá LCO khớp từ số đo (mặc định), Cordoba-Arenas 2015 (tuỳ chọn), Wang 2011 để kiểm chứng |
-| `do_muc_gia.py` | Tự đo mức già của pin và fuel cell, đặt mức pin chừa lại (mo_hinh §8.18) |
+| `battery.py` | Pin LiHV: OCV đo, sụt áp Butler–Volmer theo dòng và nhiệt độ, mô hình nhiệt một khối; lão hoá LCO khớp từ số đo (mặc định), Cordoba-Arenas 2015 (tuỳ chọn), Wang 2011 để kiểm chứng |
+| `do_muc_gia.py` | Tự đo mức già của pin và fuel cell; tính mức pin gánh, mức chừa và có nên bay (mo_hinh §5.5) |
+| `chi_phi.py` | Giá và chi phí mỗi chuyến (mo_hinh §8.3) |
 | `gio.py` | Bay ngang trong gió giật và gió đứng, bộ điều khiển TECS của PX4 (mo_hinh §7.1) |
 | `supercap.py` | Siêu tụ BCAP0350 qua DC/DC: điện, nhiệt, lão hoá Kovaltchouk 2015 |
-| `ems.py` | Bám tải, công suất hằng, và `ChiaTai`: pin gánh một phần tải (§8.14) và "FC êm" (§8.16) |
+| `ems.py` | Các cách chia tải: bám tải, pin gánh đều, công suất không đổi, hai mức có trễ, ECMS (mo_hinh §5.5) |
 | `sim.py` | Mô phỏng một nhiệm vụ và vòng đời nhiều nhiệm vụ có phản hồi lão hoá |
 
 Chạy:
 
 ```bash
 pip install -r requirements.txt
-python -m pytest tests                 # kiểm tra mô hình khớp các số trong mo_hinh.md
-python scripts/kiem_chung_q25.py       # tái tạo Q25 Fig. 5, kiểm tra H₂, nhiệm vụ 3 h
-python scripts/do_nhay_mot_bien.py 2   # độ nhạy một biến cho mọi siêu tham số (hành trình 2 h)
-python scripts/nhiet_pin.py            # nhiệt độ pack và ảnh hưởng lên lão hoá pin (mo_hinh §8.7)
-python scripts/bay_thu_lao_hoa.py      # bay thử ở các mức lão hoá cho sẵn của FC và pin (mo_hinh §8.8)
-python scripts/co_sieu_tu.py           # cỡ siêu tụ khi cắt đỉnh lúc cất cánh (mo_hinh §5.4)
-python scripts/so_sanh_sieu_tu.py      # bay thử có và không có siêu tụ (mo_hinh §8.11)
-python scripts/khop_lao_hoa_pin.py      # khớp mô hình lão hoá pin LCO với số đo (mo_hinh §6.3)
-python scripts/tuoi_tho_pin.py          # tuổi thọ pin khi bay UAV (mo_hinh §8.12)
-python scripts/kiem_lao_hoa_fc_sieu_tu.py   # so lão hoá FC và siêu tụ với số đo (mo_hinh §8.9)
-python scripts/khi_nao_thay.py          # ước lượng khi nào thay linh kiện nào, chi phí mỗi năm (mo_hinh §8.13)
-python scripts/dieu_khien_theo_muc_gia.py # so ba cách chia tải khi nguồn đã già (mo_hinh §8.14; khoảng 3 phút)
-python scripts/bay_trong_gio.py         # bay trong gió đo thật và Dryden, ba cách chia tải (mo_hinh §8.16)
-python scripts/tu_do_muc_gia.py 1       # tự đo mức già trước mỗi chuyến, có sai số cảm biến; phần 1 đến 6 (mo_hinh §8.18, §8.20)
-python scripts/do_chac.py 1             # kết luận có đứng vững không: 1 tham số | 2 độ dài chuyến | 3 nhiệt độ (mo_hinh §8.19)
-python scripts/ban_do_cat_canh.py       # pin già thì bay luôn, sấy, dùng siêu tụ hay thay (mo_hinh §8.21)
-python scripts/fc_gia_cham_dan.py 96     # FC già chậm dần thì có nên bám tải không (mo_hinh §8.22)
-python scripts/so_voi_toi_uu.py          # so với quy hoạch động biết trước tải (mo_hinh §8.23)
-python scripts/ve_hinh.py                # vẽ các hình chính của bài báo (dan_y_bai_bao.md)
-python scripts/thu_sieu_tu.py           # siêu tụ ở nhiều cách dùng (mo_hinh §8.17)
-python scripts/rut_du_lieu_gio.py RAAVEN   # rút lại chuỗi gió đo thật: RAAVEN | BLUECAT5 (chạy trên Actions)
-python scripts/lich_thay_linh_kien.py   # lịch thay linh kiện rẻ nhất mà vẫn bay được (mo_hinh §8.15)
-python scripts/rut_du_lieu_pin.py calce # rút lại số liệu từ dữ liệu gốc: calce | polito | pln | pl (tải tới 1 GB, chạy trên Actions)
+python -m pytest tests -n auto                # kiểm tra mô hình
+python scripts/kiem_chung_q25.py              # tái tạo Q25 (mo_hinh §8.1)
+python scripts/khop_dien_ap_pin.py            # sụt áp pin so với số đo (§5.3)
+python scripts/khop_lao_hoa_pin.py            # khớp lão hoá pin (§6.3)
+python scripts/kiem_lao_hoa_fc_sieu_tu.py     # lão hoá fuel cell, siêu tụ so với số đo (§5.4, §6.1)
+python scripts/nc1_chia_tai.py 1              # chia tải thế nào khi đã già; phần 1–4 (§8.4, §8.10)
+python scripts/nc2_toc_do_bay.py 1            # bay nhanh hay chậm; phần 1–3 (§8.5)
+python scripts/nc3_chua_pin.py 2 300          # đo gì trước chuyến, chừa bao nhiêu; phần 1–4 (§8.8)
+python scripts/nc4_cat_ha_canh.py 1           # pin già có hạ cánh được không, sấy, siêu tụ; phần 1–3 (§8.6)
+python scripts/nc5_thay_linh_kien.py 1        # khi nào thay linh kiện nào; phần 1–3 (§8.7)
+python scripts/nc6_su_co.py                   # hỏng một stack giữa chuyến (§8.9)
+python scripts/nc7_do_nhay.py 300             # đổi cùng lúc 23 hệ số (§8.10)
+python scripts/nc8_pin_nho_sieu_tu.py         # pin nhỏ hơn kèm siêu tụ (§8.6)
+python scripts/ve_hinh.py                     # vẽ các hình của bài báo
+python scripts/rut_du_lieu_gio.py RAAVEN      # rút lại gió đo thật: RAAVEN | BLUECAT5 (tải dữ liệu gốc, chạy trên Actions)
+python scripts/rut_du_lieu_pin.py calce       # rút lại số đo lão hoá pin: calce | polito | pln | pl
+python scripts/rut_dien_ap_pin.py lihv        # rút lại số đo điện áp pin: calce | lihv
 ```
 
-Không cần chạy trên máy riêng: mỗi lần đẩy code GitHub Actions tự chạy "Kiểm tra mô hình"; muốn chạy một script bất kỳ thì vào tab Actions → "Chạy thí nghiệm".
+Không cần chạy trên máy riêng, mọi thứ chạy trên GitHub Actions:
+- **Kiểm tra mô hình** tự chạy mỗi lần đẩy code: test, và chạy lại các script nhanh rồi so với `ket_qua/`; lệch là báo lỗi.
+- **Chạy thí nghiệm**: chạy một script bất kỳ.
+- **Tái lập toàn bộ kết quả**: chạy lại mọi nghiên cứu `nc*.py` và so với `ket_qua/`. Phải chạy sau mỗi lần đổi `uavsim/`.
 
 Ví dụ dùng:
 
 ```python
-from uavsim import Params, Scenario, build_profile, System, run_mission, run_lifetime, ems
+from uavsim import Params, Scenario, build_profile, System, run_mission, ems, with_supercap
 p = Params().with_(**{"fca.chg_mode": "kW", "bat.R0": 0.023})   # đổi siêu tham số
-prof = build_profile(p, Scenario(h_cruise=200, u20=7.7))         # 200 m AGL, rối nhẹ
+prof = build_profile(p, Scenario(t_cruise=7200, h_cruise=100, u20=7.7))   # 2 giờ, 100 m, rối nhẹ
 out, tom_tat = run_mission(System(p), prof, ems.LoadFollowing())
 
-from uavsim import with_supercap
 p2 = with_supercap(Params(), 2, C_lim=4.0)                       # siêu tụ 10S2P, giữ pin dưới 4C
-out2, tom_tat2 = run_mission(System(p2), build_profile(p2, Scenario()), ems.LoadFollowing())
+out2, tom_tat2 = run_mission(System(p2), build_profile(p2, Scenario(t_cruise=7200)), ems.LoadFollowing())
 ```
 
 Kết quả chạy lưu trong [ket_qua/](ket_qua/).

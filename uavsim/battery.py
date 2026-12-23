@@ -4,15 +4,26 @@ import numpy as np
 from .params import R_GAS
 
 
-def v_oc_cell(soc):
-    """🟡 [CR06] Eq. 2 (cell LiPo 850 mAh). Tối đa ≈ 4,10 V; mục mở ⚪ #1 (datasheet pack thật)."""
+# 🟢 Điện áp hở mạch mỗi cell LiHV theo SOC 0; 0,05; …; 1: đường xả 0,1C ở 26 °C của cell Melasta SLPBA842124HV (LCO/graphite dạng túi 6,5 Ah,
+# sạc 4,35 V, [Me25] doi:10.5281/zenodo.15553919), cộng lại sụt áp I·R 4 mV. Đối chiếu với cell LCO 4,4 V của CALCE: ket_qua/khop_dien_ap_pin.txt
+OCV_LIHV = (3.000, 3.637, 3.689, 3.715, 3.739, 3.757, 3.770, 3.780, 3.793, 3.809, 3.829, 3.856, 3.894, 3.933, 3.964, 4.000, 4.071, 4.110, 4.162, 4.221, 4.332)
+
+
+def v_oc_cell(soc, loai="LiHV"):
+    """V mỗi cell. "LiHV": bảng trên; "CR06": 🟡 [CR06] Eq. 2 (cell LiPo 850 mAh, tối đa 4,10 V), chỉ để tái tạo Q25."""
     soc = np.clip(soc, 0.0, 1.0)   # ngoài [0, 1] đường cong không có nghĩa; hết pin được báo ở sim (t_bat_empty_s)
-    return (-1.031 * np.exp(-35 * soc) + 3.685 + 0.2156 * soc
-            - 0.1178 * soc ** 2 + 0.3201 * soc ** 3)
+    if loai == "CR06":
+        return (-1.031 * np.exp(-35 * soc) + 3.685 + 0.2156 * soc
+                - 0.1178 * soc ** 2 + 0.3201 * soc ** 3)
+    return np.interp(soc, np.linspace(0, 1, len(OCV_LIHV)), OCV_LIHV)
 
 
 class BatteryPack:
-    """Mô hình R-int (🟢 G23 Eq. 6; [Sa25]); SOC theo 🟢 Q25 Eq. 6."""
+    """V = V_oc(SOC) − I·R_s(T) − η_ct(I, T). SOC theo 🟢 Q25 Eq. 6.
+
+    η_ct = n_s·v_T·asinh(I·R_ct/(n_s·v_T)), v_T = n_bv·2RT/F (Butler–Volmer đối xứng; dòng nhỏ thì về I·R_ct) khi batt.bv = True.
+    R_s và R_ct chia từ R25 theo f_ct và đổi theo nhiệt độ như §5.3.
+    """
 
     def __init__(self, p, T_amb=None):
         self.b = p.bat
@@ -22,20 +33,33 @@ class BatteryPack:
         self.soc = p.bat.SOC0
         T0 = p.bat.T_cell if T_amb is None else T_amb
         self.T = T0 + p.batt.dT0 if p.batt.on else p.bat.T_cell
+        x = np.linspace(0, 1, 1001)
+        self._voc = (self.b.n_series * v_oc_cell(x, self.b.ocv)).tolist()
+        self._I = 0.0
+
+    def _tach(self):
+        """(R_s, R_ct, n_s·v_T) ở nhiệt độ hiện tại."""
+        th = self.th
+        if not th.on:
+            return self.R25, 0.0, 1.0
+        x = 1.0 / self.T - 1.0 / th.T_ref
+        return (self.R25 * (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x), self.R25 * th.f_ct * math.exp(th.E_ct / R_GAS * x),
+                self.b.n_series * th.n_bv * 2 * R_GAS * self.T / 96485.0)
 
     @property
     def R(self):
-        """R(T) §5.3: phần chuyển điện tích theo E_ct ([Tr14]), phần còn lại theo E_s."""
-        th = self.th
-        if not th.on:
-            return self.R25
-        x = 1.0 / self.T - 1.0 / th.T_ref
-        return self.R25 * (th.f_ct * math.exp(th.E_ct / R_GAS * x)
-                           + (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x))
+        """Điện trở khi dòng nhỏ, R(T) §5.3."""
+        rs, rc, _ = self._tach()
+        return rs + rc
+
+    def sut_ap(self, I):
+        """Sụt áp của pack (V) ở dòng I (A, dương khi xả)."""
+        rs, rc, v = self._tach()
+        return I * rs + (v * math.asinh(I * rc / v) if self.th.bv else I * rc)
 
     def heat(self, I):
-        """Nhiệt sinh (W), I > 0 khi xả: Joule I²R − I·T·n_s·dU/dT (dạng Bernardi, dấu theo [Sp23])."""
-        return I * I * self.R - I * self.T * self.b.n_series * self.th.dUdT
+        """Nhiệt sinh (W), I > 0 khi xả: I·(V_oc − V) − I·T·n_s·dU/dT (dạng Bernardi, dấu theo [Sp23])."""
+        return I * self.sut_ap(I) - I * self.T * self.b.n_series * self.th.dUdT
 
     def step_thermal(self, I, T_amb, dt):
         """§5.3: m·c_p·dT/dt = Q_gen − h·A·(T − T_amb). Euler hiện; ổn định vì dt ≪ m·c_p/(h·A) ≈ 4900 s."""
@@ -45,18 +69,42 @@ class BatteryPack:
         self.T += (self.heat(I) - th.h * th.A * (self.T - T_amb)) * dt / (th.m * th.cp)
 
     def V_oc(self, soc=None):
-        return self.b.n_series * v_oc_cell(self.soc if soc is None else soc)
-
-    def current_for(self, P):
-        """Dòng (A, dương khi xả) cho công suất ở cực P: P = V_oc·I − R·I². Trả về (I, khả_thi)."""
-        V = self.V_oc()
-        disc = V * V - 4 * self.R * P
-        if disc < 0:
-            return V / (2 * self.R), False
-        return (V - math.sqrt(disc)) / (2 * self.R), True
+        x = min(max(self.soc if soc is None else soc, 0.0), 1.0) * 1000
+        i = min(int(x), 999)
+        return self._voc[i] + (x - i) * (self._voc[i + 1] - self._voc[i])
 
     def V_term(self, I):
-        return self.V_oc() - self.R * I
+        return self.V_oc() - self.sut_ap(I)
+
+    def current_for(self, P):
+        """Dòng (A, dương khi xả) cho công suất ở cực P = I·V(I). Trả về (I, khả_thi).
+
+        I·V(I) lõm, nên Newton từ I = P/V_oc (bên trái nghiệm) tiến đơn điệu tới nghiệm, không vọt lố.
+        """
+        V0 = self.V_oc()
+        rs, rc, v = self._tach()
+        if not self.th.bv or rc == 0.0:
+            R = rs + rc
+            disc = V0 * V0 - 4 * R * P
+            return (V0 / (2 * R), False) if disc < 0 else ((V0 - math.sqrt(disc)) / (2 * R), True)
+        I = Ic = P / V0
+        for _ in range(60):
+            y = I * rc / v
+            V = V0 - I * rs - v * math.asinh(y)
+            f, d = I * V - P, V - I * (rs + rc / math.sqrt(1 + y * y))
+            if d <= 0:                                             # quá đỉnh công suất: không đáp ứng được, trả dòng ở đỉnh
+                a, b = Ic, I
+                for _ in range(40):
+                    m = 0.5 * (a + b)
+                    y = m * rc / v
+                    a, b = (m, b) if V0 - m * rs - v * math.asinh(y) > m * (rs + rc / math.sqrt(1 + y * y)) else (a, m)
+                return a, False
+            Ic = I
+            dI = -f / d
+            I += dI
+            if abs(dI) < 1e-6 * (1 + abs(I)):
+                return I, True
+        return I, False
 
     def step(self, I, dt):
         eta = 1.0 if I >= 0 else self.b.eta_charge
@@ -88,7 +136,7 @@ class BatDegradation:
         self.S_loss = 0.0      # %
         self.R_inc = 0.0       # %
 
-    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None, n=1):
+    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None, n=1, Ah_nap=0.0, SOC_end=None):
         """T: nhiệt độ tương đương cho mất dung lượng; T_R: cho tăng điện trở (mặc định = T)."""
         a = self.a
         T = self.b.T_cell if T is None else T
@@ -99,7 +147,7 @@ class BatDegradation:
         soc_min = min(max(soc_min, a.soc_min_lo), a.soc_min_hi)
         if a.Ratio >= 0:
             ratio = a.Ratio
-        Ah_n = Ah_pack * a.Q_cell_ref / self.b.Q0
+        Ah_n = (Ah_pack + Ah_nap) * a.Q_cell_ref / self.b.Q0
         kS = ca15_aC(ratio, soc_min) * math.exp(-a.Ea_S / (R_GAS * T))
         Ah_eq = (self.S_loss / kS) ** (1 / a.z_S) if self.S_loss > 0 else 0.0
         self.S_loss = kS * (Ah_eq + Ah_n) ** a.z_S
@@ -148,17 +196,25 @@ class LCODegradation:
     def _tong(self, T_C):
         a = self.a
         q = self.q_cal + self.q_cyc
-        moi = q if q <= a.q_knee else a.q_knee + a.m_knee * (q - a.q_knee)
+        g = q if a.gay_o == "tong" else self.q_cyc                # phần được so với điểm gãy
+        moi = q if g <= a.q_knee else q + (a.m_knee - 1) * (g - a.q_knee)
         moi = min(moi, 100.0)
-        self.R_inc += float(np.interp(T_C, a.T_cyc, a.r_Q)) * max(moi - self.S_loss, 0.0)
+        self.R_inc += a.he_so_r * float(np.interp(T_C, a.T_cyc, a.r_Q)) * max(moi - self.S_loss, 0.0)
         self.S_loss = max(moi, self.S_loss)
 
-    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None, n=1):
-        """Ah_pack: tổng sạc + xả của n nhiệm vụ. Mỗi nhiệm vụ kèm ngay_moi_chuyen ngày cất giữ."""
+    def apply_mission(self, Ah_pack, soc_min, ratio, cr_eq, T=None, T_R=None, n=1, Ah_nap=0.0, SOC_end=None):
+        """Ah_pack: tổng sạc + xả trong lúc bay của n nhiệm vụ; Ah_nap: phần sạc lại dưới đất. Mỗi nhiệm vụ kèm ngay_moi_chuyen ngày cất.
+
+        SOC_store < 0: cất nguyên mức sạc lúc hạ cánh (SOC_end), sạc đầy ngay trước chuyến sau. SOC_store ≥ 0 mà thấp hơn SOC_end
+        thì phải xả bớt để cất rồi sạc lại, phần đó cũng tính là sạc xả.
+        """
         a = self.a
         T_C = (self.b.T_cell if T is None else T) - 273.15
-        self.cat_kho(n * a.ngay_moi_chuyen, a.T_store, a.SOC_store)
-        self.chu_ky(Ah_pack / (2 * self.b.Q0), self.b.SOC0 - soc_min, T_C)
+        SOC_end = soc_min if SOC_end is None else SOC_end
+        cat = SOC_end if a.SOC_store < 0 else a.SOC_store
+        self.cat_kho(n * a.ngay_moi_chuyen, a.T_store, cat)
+        them = 2 * max(SOC_end - cat, 0.0) * self.b.Q0 * n
+        self.chu_ky((Ah_pack + Ah_nap + them) / (2 * self.b.Q0), self.b.SOC0 - min(soc_min, cat if them else 1.0), T_C)
 
     SOH = BatDegradation.SOH
     Q = BatDegradation.Q
