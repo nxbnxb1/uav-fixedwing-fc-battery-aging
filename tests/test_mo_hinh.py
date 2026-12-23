@@ -227,9 +227,9 @@ def test_supercap_energy_balance_and_aging():
 def test_supercap_off_is_baseline_and_mass_costs_power():
     assert not P.sc.on and P.plat.m_extra == 0.0
     p1 = with_supercap(P, 2)
-    assert p1.plat.m_extra == pytest.approx(1.2)
+    assert p1.plat.m_extra == pytest.approx(1.2 + 0.52)
     assert aero.CD0_from_cruise(p1) == aero.CD0_from_cruise(P)             # thêm khối lượng không đổi C_D0
-    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.2 / 22) ** 1.5)
+    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.72 / 22) ** 1.5)
     assert aero.P_cruise(p1)[0] > aero.P_cruise(P)[0]
 
 

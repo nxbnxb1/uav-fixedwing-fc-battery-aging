@@ -76,6 +76,7 @@ def run_mission(sys_, profile, ems, record=True):
 
     n = len(profile["P_load"])
     P_rated_tot = f.n_stack * f.P_rated
+    n_st, su_co = f.n_stack, profile.get("su_co")        # su_co = (giây, số stack còn lại sau đó)
     h2_left = f.H2_mass
     out = {k: np.zeros(n) for k in ("P_fc", "P_bat", "I_fc", "V_fc", "I_bat", "V_bat", "soc", "h2", "T_bat",
                                 "P_sc", "V_sc")}
@@ -91,26 +92,29 @@ def run_mission(sys_, profile, ems, record=True):
         if SOC_ha is None and pha[k] in ("chuyen_ve", "ha_canh"):
             SOC_ha = bat.soc
         Pmax_stack = table_for(profile["z_msl"][k])
+        if su_co and n_st != su_co[1] and profile["t"][k] >= su_co[0]:
+            n_st, P_prev = su_co[1], P_prev * su_co[1] / n_st
+            fc_on = fc_on and n_st > 0
         P_chg = 0.0
         loc = bool(sc) and p.sc.tau_loc > 0 and pha[k] == "hanh_trinh"
         if sc and not loc and fc_on and sc.V < 0.999 * p.sc.V_hold * p.sc.n_s \
-                and P_load + p.sc.P_chg <= f.eta_dc * f.n_stack * Pmax_stack:
+                and P_load + p.sc.P_chg <= f.eta_dc * n_st * Pmax_stack:
             P_chg = p.sc.P_chg               # FC còn dư công suất: nạp lại siêu tụ
         P_dem = P_load + P_chg
         if fc_on:
-            P_fc = ems(P_dem, bat.soc, P_prev, dt, P_rated_tot, f.eta_dc, pha=pha[k], P_max=f.n_stack * Pmax_stack)
-            P_fc = min(max(P_fc, 0.0), f.n_stack * Pmax_stack)
+            P_fc = ems(P_dem, bat.soc, P_prev, dt, P_rated_tot, f.eta_dc, pha=pha[k], P_max=n_st * Pmax_stack)
+            P_fc = min(max(P_fc, 0.0), n_st * Pmax_stack)
             # Pin đầy: FC lùi lại để không sạc quá SOC_max
             if bat.soc >= b.SOC_max and f.eta_dc * P_fc > P_dem:
                 P_fc = P_dem / f.eta_dc
-            I_fc = stack.current_for(P_fc / f.n_stack)
+            I_fc = stack.current_for(P_fc / n_st)
             V_fc = float(stack.V(I_fc, p_kk[k])) if record else 0.0
-            h2_left -= f.n_stack * stack.h2_rate(I_fc) * dt
+            h2_left -= n_st * stack.h2_rate(I_fc) * dt
             if h2_left <= 0:
                 fc_on, t_h2_empty = False, profile["t"][k]
         else:
             P_fc = I_fc = V_fc = 0.0
-        deg.step(P_fc / f.n_stack, (P_fc - P_prev) / f.n_stack, dt, on=fc_on, P_max=Pmax_stack)
+        deg.step(P_fc / max(n_st, 1), (P_fc - P_prev) / max(n_st, 1), dt, on=fc_on, P_max=Pmax_stack)
         P_prev = P_fc
 
         P_bat = P_load - f.eta_dc * P_fc

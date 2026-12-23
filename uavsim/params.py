@@ -193,8 +193,8 @@ class Supercap:
     C_th: float = 60.0          # J/K, 🟢 [DS]
     V_hold: float = 2.52        # V/cell, 🔵 điện áp giữ khi chờ và khi hành trình; tối đa 2,70 [DS]
     V_min_cell: float = 1.26    # V/cell, 🟡 xả tới một nửa V_hold (75% năng lượng)
-    eta_dcdc: float = 0.90      # ⚪ giả thiết, chưa có nguồn cho bộ DC/DC cụ thể
-    m_dcdc: float = 0.0         # kg, ⚪ chưa có nguồn; 0 = chưa tính
+    eta_dcdc: float = 0.95      # 🔵 0,90–0,985; đầu trên [Vic]: bộ DC/DC 24 V, 1400 W, hiệu suất tối đa 98,5%
+    m_dcdc: float = 0.52        # kg, 🔵 0–1; [Vic]: 0,520 kg cho bộ 1400 W có vỏ IP65 (bộ này chỉ chạy một chiều, bộ hai chiều cùng cỡ chưa có datasheet ghi khối lượng)
     P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
     C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
     # Lão hoá, 🟢 [Kv15] Table II

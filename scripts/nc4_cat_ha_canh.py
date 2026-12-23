@@ -1,7 +1,7 @@
 """NC4. Pin đã già thì cất cánh và hạ cánh thẳng đứng còn an toàn không; khi nào phải thay pin; sấy pin và siêu tụ giúp tới đâu.
 
 Tiêu chí: điện áp pin ≥ 3,0 V/cell ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Bay êm, cách bay HS chừa 35%, FC đã già (x = 1,2).
-Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC nặng 0,5 kg (⚪ chưa có nguồn), đỡ phần dòng pin vượt giới hạn C đặt trước.
+Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), đỡ phần dòng pin vượt giới hạn C đặt trước.
 Phần:
  1 = điện áp thấp nhất lúc cất và lúc hạ cánh theo nhiệt độ ngoài trời × mức mất dung lượng, và mức mất lớn nhất còn cho phép với từng biện pháp;
  2 = khoảng bất định của mức mất cho phép khi các hệ số điện trở và OCV chạy trong khoảng của chúng (200 bộ ngẫu nhiên), và hệ số nào quyết định;
@@ -25,7 +25,7 @@ def V(v):
     if bp.startswith("sấy") and T < 25:
         p = p.with_(**{"batt.dT0": 25.0 - T, **({"batt.h": 2.0} if "bọc" in bp else {})})
     if bp == "siêu tụ":
-        C, m, soa, n = sc or (3.0, 0.5, 1.0, 2)
+        C, m, soa, n = sc or (3.0, 0.52, 1.0, 2)
         p = with_supercap(p.with_(**{"sc.m_dcdc": m}), n, C_lim=C)
     y = he(p, (1.2, 0.8, s), soa=(sc or (0, 0, 1.0, 0))[2])
     h = ho_so(p, None, T_h, T - 15.0)
@@ -92,11 +92,11 @@ def main():
     else:
         ra("Siêu tụ 10S: % dung lượng pin mất lớn nhất còn giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT[:6]) + " °C")
         ra("   bay luôn, không siêu tụ                         " + "  ".join(f"{so(x):>6s}" for x in chay_song_song(cho_phep, [((), T, "bay luôn", 3.0, None) for T in TT[:6]])))
-        cau = [(C, m, soa, n) for n in (1, 2, 3) for C in (2.5, 3.0, 3.5, 4.0) for m, soa in ((0.0, 0.0), (0.5, 1.0), (1.0, 1.0))]
+        cau = [(C, m, soa, n) for n in (1, 2, 3) for C in (2.5, 2.75, 3.0, 3.25, 3.5) for m, soa in ((0.0, 0.0), (0.52, 1.0))]
         viec = [((), T, "siêu tụ", 3.0, c) for c in cau for T in TT[:6]]
         kq = dict(zip(viec, chay_song_song(cho_phep, viec, 3)))
         for c in cau:
-            ra(f"   {c[3]}P, đỡ phần trên {c[0]:.1f}C, DC/DC {c[1]:.1f} kg, {'mới' if c[2] == 0 else 'già hết mức'}: ".ljust(52) + "  ".join(f"{so(kq[((), T, 'siêu tụ', 3.0, c)]):>6s}" for T in TT[:6]))
+            ra(f"   {c[3]}P, đỡ phần trên {c[0]:.2f}C, DC/DC {c[1]:.2f} kg, {'mới' if c[2] == 0 else 'già hết mức'}: ".ljust(52) + "  ".join(f"{so(kq[((), T, 'siêu tụ', 3.0, c)]):>6s}" for T in TT[:6]))
     ra.luu()
 
 
