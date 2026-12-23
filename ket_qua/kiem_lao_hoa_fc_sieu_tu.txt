@@ -1,25 +1,23 @@
-A. FUEL CELL: sụt điện áp mỗi cell (mV) tại dòng định mức
-phép thử                                                               đo     co_cat_giu cat_giu_phuc_hoi  khong_cat_giu             cu
-[Vi20] 1291 lần × 4 h ở định mức, khoảng 365 ngày                 67 (55)           67.2           67.1           70.0           70.0
-[Pa21] cất ở 20 °C hai năm (khoảng 760 ngày), không chạy               73           73.0           46.4            0.0            0.0
-[Zh14] cất ở 24 °C 1660 ngày, vừa lấy ra, trung bình 3–5 A            152          159.4          101.3            0.0            0.0
-[Zh14] như trên, sau 6 tuần chạy phục hồi                             102          159.4          101.3            0.0            0.0
-[HNEI10] chạy đều 317 h, stack UAV làm mát nước                không thấy            1.9            1.6            1.1            1.1
-[Lu20] 74,6 h, 107 lần bật/tắt, quá tải, thiếu khí                    118            1.0            1.5            2.3            2.3
-[Yo24] CC: từ lần 200 tới 1600, 0,18 A/cm², không purge               115           10.8           14.2           21.1           21.1
-[Yo24] CC: từ lần 200 tới 1800                                        197           12.4           16.3           24.1           24.1
-[Yo24] LC (kiểu bay drone): từ lần 200 tới 1000                        77            8.2           11.1           17.1           17.1
-  [Vi20]: 67 = 13 µV/h × 5165 h; 55 = 11 µV/h × 4950 h, trước khi hệ bị ngắt khẩn cấp.
-  [Zh14]: Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63. Từng dòng, mV/cell:
-    0 A: 62/43, 1 A: 80/30, 2 A: 125/70, 3 A: 125/78, 4 A: 144/106, 5 A: 187/122, 6 A: 290/144, 7 A: 551/265  (vừa lấy ra / sau phục hồi)
-  Công suất cực đại sau 1660 ngày cất, so với lúc mới (đo [Zh14]: vừa lấy ra −42%, sau phục hồi −29%):
-    vừa lấy ra: mô hình sụt theo dòng -44%, mô hình trừ đều (trước v0.12) -27%
-    sau phục hồi: mô hình sụt theo dòng -29%, mô hình trừ đều (trước v0.12) -17%
-  [Lu20]: (25,071 − 20,355) V / 40 cell. [Yo24]: đọc trên Fig. 1, sai số đọc khoảng ±10 mV.
-  Mô hình khớp hệ được điều khiển đúng; thấp hơn nhiều khi bật/tắt không kiểm soát:
-    [Yo24] CC tới lần 1600: 82 µV mỗi lần bật/tắt
-    [Yo24] CC tới lần 1800: 123 µV mỗi lần bật/tắt
-    [Yo24] LC tới lần 1000: 96 µV mỗi lần bật/tắt
+A. FUEL CELL: sụt điện áp mỗi cell (mV), tính ở đúng mức tải của từng phép đo (I/I_max trong ngoặc vuông)
+   Quy đổi mức tải: theo dòng / dòng lớn nhất; [Vi20] không cho dòng lớn nhất nên lấy theo điện áp cell 0,70 V, [Pa21] theo cả hai cách ra 0,87–0,88
+phép thử                                                                             đo           chuan      vua_ra_kho  chay_gia_nhanh   khong_cat_giu
+[Vi20] 1291 lần × 4 h ở định mức, 1000 h ở 30 °C, khoảng 365 ngày (dùng để khớp) [0,49]      67 (54)            64.5            63.4            87.0            67.3
+[Zh14] cất 24 °C 1660 ngày, vừa lấy ra, trung bình 3–5 A (dùng để khớp) [0,57]          152           105.4           144.7           105.4             0.0
+[Zh14] như trên, sau 6 tuần chạy phục hồi (dùng để khớp) [0,57]                     102           105.4           144.7           105.4             0.0
+[Pa21] cất 20 °C 2 năm, đo sau 3 lần chạy phục hồi (KHÔNG dùng để khớp) [0,87]           73            67.8           138.5            67.8             0.0
+[HNEI10] chạy đều 317 h, stack UAV làm mát nước [0,6]                        không thấy             2.6             2.4             3.6             2.7
+[Lu20] trên 74,6 h, trên 107 lần bật/tắt, quá tải, thiếu khí [1]                    118             1.2             0.8             1.9             1.9
+  [Vi20]: 67 = 13 µV/h × 5165 h (gồm cả cú sụt do ngắt khẩn cấp); 54 = 11 µV/h × khoảng 4950 h, trước cú ngắt.
+  Bộ chuẩn đoán đúng [Pa21] (stack Ballard khác hãng, không dùng để khớp) khi so cùng mức tải và cùng trạng thái đã phục hồi. Bộ vua_ra_kho đoán cao gấp đôi.
+  [Zh14] Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63, mV/cell ở 0–7 A: vừa lấy ra 62, 80, 125, 125, 144, 187, 290, 551; sau phục hồi 43, 30, 70, 78, 106, 122, 144, 265
+  Cùng mức tải 0,87: [Pa21] 73 mV sau 745 ngày, [Zh14] 152 mV sau 1660 ngày → số mũ theo thời gian 0.91, tức gần tuyến tính.
+  Công suất cực đại mất đi sau 1660 ngày cất (đo [Zh14]: vừa lấy ra 42%, sau phục hồi 29%):
+    vừa lấy ra: mô hình sụt theo dòng 43%, trừ đều mọi dòng 26%
+    sau phục hồi: mô hình sụt theo dòng 29%, trừ đều mọi dòng 17%
+  Tắt máy không kiểm soát, [Yo24] Fig. 1 (đọc trên hình, sai số khoảng ±10 mV), µV mỗi lần bật/tắt:
+    tải không đổi, lần 200 tới 1600: 82
+    tải không đổi, lần 200 tới 1800: 123
+    tải đổi kiểu bay drone, lần 200 tới 1000: 96
 
 B. SIÊU TỤ BCAP0350 ([Ko10] Fig. 9, giờ tới khi mất 20% điện dung)
   2.5 V, 30 °C: đo  100000 h (tác giả ngoại suy) | [Kv15]   143248 h | tỉ số 1.43

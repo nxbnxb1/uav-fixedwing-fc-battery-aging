@@ -1,0 +1,10 @@
+300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
+Hành trình dự kiến 2.5 giờ, gió đo thật.
+  cách biết mức già            biên  kéo dài | cho bay | trong đó ĐẠT              hỏng vì      | SOC hạ cánh p1 / p5 | H2 g  USD (trên các chuyến mọi cách đều cho bay) | không cho bay, trong đó thật ra bay được
+  biết đúng                      5%     0%   |  300/300 | 269/300 =  89.7% (85.7–92.9) H2 31 SOC 8    | 0.29 / 0.33 |  95.1  5.07 | 0, 0
+  đo cả hai (shunt)              5%     0%   |  300/300 | 264/300 =  88.0% (83.8–91.5) H2 36 SOC 7    | 0.27 / 0.31 |  95.0  5.07 | 0, 0
+  chỉ đo pin                     5%     0%   |  300/300 | 264/300 =  88.0% (83.8–91.5) H2 36 SOC 7    | 0.27 / 0.31 |  95.0  5.07 | 0, 0
+  chỉ đo FC                      5%     0%   |  300/300 | 144/300 =  48.0% (42.2–53.8) H2 1 SOC 155   | 0.22 / 0.23 |  91.7  4.95 | 0, 0
+  không đo gì                    5%     0%   |  300/300 | 145/300 =  48.3% (42.6–54.1) H2 1 SOC 154   | 0.22 / 0.23 |  91.7  4.94 | 0, 0
+  Hall, chỉnh 0 trước bay        5%     0%   |  286/300 | 260/286 =  90.9% (87.0–94.0) H2 26 SOC 6    | 0.27 / 0.32 |  95.0  5.07 | 14, 4
+  Hall, không chỉnh 0            5%     0%   |  285/300 | 254/285 =  89.1% (84.9–92.5) H2 30 SOC 7    | 0.27 / 0.31 |  95.2  5.07 | 15, 9
