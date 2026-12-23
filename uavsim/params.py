@@ -83,8 +83,8 @@ class FuelCell:
     I_max: float = 12.2         # A, biên số liệu Fig. 6
     P_aux: float = 10.0         # W mỗi stack, 🔵 10–30, Q25 §2.5; [Om21]; [Do24]
     k_purge: float = 0.0        # 🔵 0–0,056, Q25; [DBF26] Table 6
-    gamma_alt: float = 1.0      # 🔵 1–1,8, [13] Pratt 2007
-    k_amb: float = 1.0          # 🔵 0,95–1,05, [12] Mus 2025
+    gamma_alt: float = 1.0      # 🔵 1–2, đầu trên 🟡 từ [13] Pratt 2007 (0,8 V đo được / 0,4 V động học thuần)
+    k_amb: float = 1.0          # 🔵 0,97–1,02 so với 25 °C, RH 50%; 🟡 [12] Table 3–4, Fig. 6a (244–257 W ở 9 A)
 
 
 @dataclass(frozen=True)
@@ -94,6 +94,7 @@ class Battery:
     Q0: float = 32.0            # Ah, 🟢 Q25 §2.6
     SOC0: float = 1.0           # 🟢 Q25 Table 5
     R0: float = 0.015           # Ω, 🔵 0,010–0,023, [DN23], [Ho24]
+    ocv: str = "LiHV"           # "LiHV": đo trên cell LCO 4,4 V của [Di18], cắt ở 4,35 V (v1.0); "CR06": đường LiPo tối đa 4,10 V, chỉ để tái tạo Q25
     SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
     SOC_max: float = 0.90       # 🟢 G23 (khi sạc từ FC trong lúc bay)
     eta_charge: float = 0.95    # 🟢 Q25 Eq. 6
@@ -113,6 +114,8 @@ class BatThermal:
     E_s: float = 6000.0         # J/mol, 🔵 5000–8000, 🟡 đọc [Tr14] Fig. 9
     f_ct: float = 0.36          # 🔵 0,25–0,8, tỉ phần R_ct trong R0 ở 25 °C (mo_hinh §5.3)
     T_ref: float = 298.15       # K, nhiệt độ tham chiếu của R0 và [Tr14]
+    bv: bool = True             # phần chuyển điện tích theo Butler–Volmer (v1.0); False = tỉ lệ thuận với dòng như trước, chỉ đúng khi dòng nhỏ
+    n_bv: float = 2.0           # 🔵 1–4: số bậc 2RT/F; 2 = hai điện cực, hệ số chuyển 0,5. Kiểm với số đo ở ket_qua/khop_dien_ap_pin.txt
     dT0: float = 0.0            # K, 🔵 tham số kịch bản: pack lúc cất cánh nóng hơn môi trường bao nhiêu
 
 
@@ -128,13 +131,16 @@ class FCAging:
     v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
     low_frac: float = 0.2       # 🟢 [Hu20] Table II
     high_frac: float = 0.8      # 🟢 [Hu20] Table II
+    vung: str = "P_max"         # mốc của hai ngưỡng trên: "P_max" = công suất lớn nhất hiện tại của stack ([Hu20], v1.0); "P_dm" = 300 W cố định như trước
+    m_chg: float = 1.0          # 🔵 1–2: hại của một lần đổi tải ∝ (biên độ / P định mức)^m; [7], [8] chỉ thử biên độ đầy đủ
+    v_ss_tho: float = 0.0       # µV mỗi lần tắt không kiểm soát, cộng thẳng, không nhân k_dung; 82–123 theo [Yo24] (V_SS_KHONG_KIEM_SOAT)
     k_env: float = 1.0          # 🔵 1,0–1,72, [8] §3.2, [7] Eq. 5
     # Bổ sung từ số đo trên stack hở catốt (v0.8, mo_hinh §6.1). k_dung và v_ngay đi thành BỘ, xem FC_SETS
-    k_dung: float = 0.46        # 🟡 hệ số cho phần khi chạy, để tổng khớp [Vi20] sau khi đã trừ phần cất giữ
-    v_ngay: float = 96.0        # µV/cell mỗi ngày cất giữ, 🟡 [Pa21]: mất 62 W trong 2 năm ở 20 °C; [Zh14] độc lập cho 92 ở 3–5 A; 🔵 61–96
+    k_dung: float = 0.52        # 🟡 hệ số cho phần khi chạy, để tổng khớp [Vi20] sau khi đã trừ phần cất giữ và tính 1000 h ở 30 °C
+    v_ngay: float = 61.0        # µV/cell mỗi ngày cất giữ ở tải trung bình (3/7–5/7 I_max), 🟡 [Zh14] sau phục hồi 61; [Pa21] 61–66 khi so cùng mức tải
     # Phần già khi cất phụ thuộc dòng: [Zh14] Table 1 (µV/h của stack, 0–7 A), chia cho trung bình 3–5 A. () = trừ đều mọi dòng
-    g_kho: tuple = (98, 126, 198, 198, 228, 296, 459, 871)      # 🟢 [Zh14], khi vừa lấy ra khỏi kho
-    k_T: float = 0.075          # 1/K, 🟡 [Vi20] Table 2: ở 30 °C suy giảm nhanh gấp 1,75 lần ở 20 °C; không giảm khi dưới 20 °C
+    g_kho: tuple = (68, 48, 110, 123, 168, 193, 228, 419)       # 🟢 [Zh14] Table 1, sau khi chạy phục hồi (trạng thái của stack được dùng đều)
+    k_T: float = 0.12           # 1/K, 🟡 để TỔNG tốc độ già ở 30 °C gấp 1,75 lần ở 20 °C như [Vi20] Table 2; đi thành bộ với k_dung, v_ngay
     dV_EoL: float = 59.5e3      # µV/cell, 🟡 10% điện áp cell tại 12,2 A (Q25 Fig. 6); [14] Table 5 dùng 60 mV
 
 
@@ -154,10 +160,12 @@ class BatAging:
     n_dod: float = 2.0          # 🔵 1–3: phần chu kỳ ∝ DoD^n, 🟡 từ [PL] (§6.3)
     q_knee: float = 10.0        # %, 🔵 8–20: mức mất dung lượng bắt đầu sụt nhanh; [DOE], [Tor]
     m_knee: float = 8.0         # 🔵 4–17: sau điểm gãy nhanh gấp mấy lần; [DOE]
-    r_Q: tuple = (1.1, 3.3, 5.2, 7.0)            # % tăng điện trở cho mỗi 1% mất dung lượng ở T_cyc; 🟡 khớp [DOE]
+    r_Q: tuple = (1.1, 3.3, 5.2, 7.0)            # % tăng điện trở cho mỗi 1% mất dung lượng ở T_cyc; 🟡 khớp [DOE], cận dưới
+    he_so_r: float = 1.5        # 🔵 1–2,4: nhân r_Q. 1 = [DOE] (3,3 ở 25 °C, đo sau 120 s); 2,4 = pack LiPo 22 Ah [Tor] (khoảng 8, xung 9 s)
+    gay_o: str = "tong"         # điểm gãy áp cho "tong" (cất + sạc xả) hoặc "chu_ky" (chỉ phần sạc xả); số đo chỉ có điểm gãy khi sạc xả
     # Kịch bản cất giữ giữa hai nhiệm vụ (chưa có số liệu thật của đội bay)
     ngay_moi_chuyen: float = 1.0  # 🔵 0,3–7 ngày từ nhiệm vụ này tới nhiệm vụ sau
-    SOC_store: float = 0.5      # 🔵 0,5–1,0
+    SOC_store: float = -1.0     # mức sạc khi cất; âm = cất nguyên trạng sau hạ cánh, sạc đầy ngay trước chuyến sau (v1.0)
     T_store: float = 25.0       # °C, 🔵 15–45
     # --- CA15 ---
     Ea_S: float = 22406.0       # J/mol, 🟢 [CA15] Eq. 10–12
@@ -188,7 +196,7 @@ class Supercap:
     m_dcdc: float = 0.0         # kg, ⚪ chưa có nguồn; 0 = chưa tính
     P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
     C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
-    # Lão hoá, 🟢 [Kv15] Table III
+    # Lão hoá, 🟢 [Kv15] Table II
     T_ref_life: float = 1470.0  # h ở 2,7 V, 65 °C
     theta_ref: float = 65.0     # °C
     theta0: float = 7.7         # K, 🔵 7,7–13,1; đo trên đúng BCAP0350: 7,9–13,1 ([Hahn])
@@ -198,8 +206,8 @@ class Supercap:
     k_rms: float = 68.0         # s/V, 🔵 0–68; chỉ fit trên cell 2600–3000 F
     tau_rms: float = 45.0       # s
     tau_loc: float = 0.0        # s, tham số điều khiển: > 0 thì khi hành trình siêu tụ gánh phần công suất đổi nhanh hơn tau_loc (§8.17)
-    # Thời gian nằm đất giữa hai nhiệm vụ (kịch bản, chưa có số liệu): 0 = chỉ tính lão hoá khi bay
-    t_ground_h: float = 0.0
+    # Giờ nằm đất giữa hai nhiệm vụ; âm = lấy theo bata.ngay_moi_chuyen như pin và FC (v1.0; trước đó mặc định 0 nên siêu tụ gần như không già)
+    t_ground_h: float = -1.0
     V_store: float = 2.52       # V/cell khi cất kho
     T_store: float = 25.0       # °C
 
@@ -233,19 +241,27 @@ CAL_SETS = {z: {"bata.z_cal": z, "bata.kc": k, "bata.Ea_cal": e, "bata.b_soc": b
             for z, k, e, b in ((0.5, 2.358, 27800.0, 0.45), (0.75, 1.186, 40600.0, 0.81), (1.0, 0.627, 53600.0, 1.26))}
 
 
-# Lão hoá FC: hai cách chia phần "khi chạy" và "cất giữ" đều khớp [Vi20]; "cu" là mô hình trước v0.8 (tái tạo kết quả đã lưu)
+# Bốn bộ hệ số lão hoá FC (v1.0, cách tính ở mo_hinh §6.1, kiểm trong scripts/kiem_lao_hoa_fc_sieu_tu.py).
+# Mỗi bộ đều cho đúng hai số đo của [Vi20]: tổng 67 mV sau 5165 h (1000 h ở 30 °C) và tốc độ ở 30 °C gấp 1,75 lần ở 20 °C.
+_G_MOI = (98, 126, 198, 198, 228, 296, 459, 871)      # [Zh14] Table 1, µV/h của cả stack ở 0–7 A, vừa lấy ra khỏi kho
+_G_HOI = (68, 48, 110, 123, 168, 193, 228, 419)       # như trên, sau 6 tuần chạy phục hồi
 FC_SETS = {
-    "co_cat_giu": {"fca.k_dung": 0.46, "fca.v_ngay": 96.0, "fca.k_T": 0.075},
-    # [Zh14] Horizon H-300 cất 4,5 năm: 92 µV/cell/ngày ở 3–5 A khi mới lấy ra (khớp 96 của [Pa21]), còn 61 sau 6 tuần chạy phục hồi.
-    # k_dung tính lại để tổng vẫn khớp [Vi20]: (67,1 − 0,365·61)/70
-    "cat_giu_phuc_hoi": {"fca.k_dung": 0.64, "fca.v_ngay": 61.0, "fca.k_T": 0.075,
-                         "fca.g_kho": (68, 48, 110, 123, 168, 193, 228, 419)},
-    # chỉ để so sánh và để lập bảng: hai stack độc lập đều già khi cất
-    "khong_cat_giu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.075},
-    "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0},
+    # Danh nghĩa: hai stack độc lập khớp nhau khi so cùng mức tải và cùng trạng thái đã chạy phục hồi ([Zh14] 61, [Pa21] 61–66)
+    "chuan": {"fca.k_dung": 0.52, "fca.v_ngay": 61.0, "fca.k_T": 0.12, "fca.g_kho": _G_HOI},
+    # Đầu bi quan: stack vừa lấy ra khỏi kho, chưa chạy phục hồi. Chỉ một stack đo ([Zh14])
+    "vua_ra_kho": {"fca.k_dung": 0.36, "fca.v_ngay": 92.0, "fca.k_T": 0.18, "fca.g_kho": _G_MOI},
+    # Giả thiết khác: khi đang được dùng đều ([Vi20] nghỉ 2 h một lần) thì chưa tính già do cất, nên phần khi chạy lớn hơn
+    "chay_gia_nhanh": {"fca.k_dung": 0.84, "fca.v_ngay": 61.0, "fca.k_T": 0.075, "fca.g_kho": _G_HOI},
+    # Chỉ để so sánh và lập bảng: trái với cả hai stack đã đo
+    "khong_cat_giu": {"fca.k_dung": 0.84, "fca.v_ngay": 0.0, "fca.k_T": 0.075, "fca.g_kho": _G_HOI},
+    # Như v0.3–v0.7 (Chen/Pei nguyên gốc), để tái tạo kết quả cũ
+    "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0, "fca.vung": "P_dm"},
 }
-# Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 40–120 µV mỗi lần bật/tắt, đọc [Yo24] Fig. 1a
-V_SS_KHONG_KIEM_SOAT = (40.0, 80.0, 120.0)
+# Cấu hình để tái tạo Q25 (dùng cùng Scenario(ha_canh="Q25")): pin đẳng nhiệt 25 °C, OCV LiPo, điện trở hằng, lão hoá như v0.3
+Q25_SET = {"batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
+# Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 µV mỗi lần bật/tắt,
+# tính từ [Yo24] Fig. 1: 82 và 123 (tải không đổi), 96 (tải đổi kiểu drone); xem ket_qua/kiem_lao_hoa_fc_sieu_tu.txt
+V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)
 
 
 # Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.4). "log" = quét thang logarit.
@@ -255,8 +271,8 @@ HYPER = {
     "aero.P_avionics": (15.0, 45.0, "lin"),
     "fc.P_aux": (10.0, 30.0, "lin"),
     "fc.k_purge": (0.0, 0.056, "lin"),
-    "fc.gamma_alt": (1.0, 1.8, "lin"),
-    "fc.k_amb": (0.95, 1.05, "lin"),
+    "fc.gamma_alt": (1.0, 2.0, "lin"),
+    "fc.k_amb": (0.97, 1.02, "lin"),
     "bat.R0": (0.010, 0.023, "lin"),
     "bat.SOC_min": (0.30, 0.40, "lin"),
     "fca.v_ss": (0.164, 13.79, "log"),

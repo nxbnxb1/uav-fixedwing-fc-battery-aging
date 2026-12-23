@@ -18,7 +18,7 @@ class FuelCellStack:
         self._table = None
 
     def g_kho(self, I):
-        """Hệ số theo dòng của phần già khi cất, = 1 (trung bình) ở 3/7–5/7 dòng định mức (🟢 [Zh14] Table 1;
+        """Hệ số theo dòng của phần già khi cất, = 1 (trung bình) ở 3/7–5/7 dòng lớn nhất (🟢 [Zh14] Table 1;
         🟡 quy đổi theo dòng / dòng định mức: 7 A của Horizon H-300 ↔ I_max của stack này)."""
         if self._g is None:
             return np.ones_like(np.asarray(I, float))
@@ -66,10 +66,10 @@ class FuelCellStack:
 
 
 class FCDegradation:
-    """§6.1: ΔV_cell = v_ss·N_ss + v_low·t_low + v_chg·N_chg,eq + v_mid·t_mid + v_high·t_high, nhân k_env.
+    """§6.1: ΔV_cell = k·(v_ss·N_ss + v_low·t_low + v_mid·t_mid + v_high·t_high + đổi tải) + v_ss_tho·N_ss, k = k_env·k_dung·f_T.
 
-    Vùng công suất xét theo công suất net mỗi stack so với P_rated = 300 W (🟡 lựa chọn của code:
-    [Hu20] dùng công suất net của FC; Q25 §2.5 cho định mức 300 W).
+    Vùng công suất: P_net / mốc, mốc là công suất net lớn nhất HIỆN TẠI của stack (v1.0, [Hu20]); stack già chạy hết sức là tải cao.
+    Đổi tải: mỗi đoạn công suất tăng hoặc giảm liên tục có biên độ a gây hại 0,5·v_chg·(a/P_rated)^m; m = 1 trùng với Σ|ΔP| như trước.
     """
 
     def __init__(self, p):
@@ -82,16 +82,17 @@ class FCDegradation:
         self.N_ss = 0
         self.t_low = self.t_mid = self.t_high = 0.0   # giờ
         self.sum_dP = 0.0                              # Σ|ΔP| mỗi stack, W
+        self.sum_m, self._doan = 0.0, 0.0              # Σ(a/P_rated)^m của các đoạn đã xong; đoạn đang chạy (W, có dấu)
         self.t_off = 0.0
 
     def start(self):
         self.N_ss += 1
 
-    def step(self, P_stack, dP_stack, dt, on=True):
+    def step(self, P_stack, dP_stack, dt, on=True, P_max=None):
         if not on:
             self.t_off += dt / 3600
             return
-        r = P_stack / self.fc.P_rated
+        r = P_stack / (P_max if P_max and self.a.vung == "P_max" else self.fc.P_rated)
         h = dt / 3600
         if r < self.a.low_frac:
             self.t_low += h
@@ -100,10 +101,17 @@ class FCDegradation:
         else:
             self.t_mid += h
         self.sum_dP += abs(dP_stack)
+        if self.a.m_chg != 1.0:
+            if dP_stack * self._doan < 0:
+                self.sum_m += (abs(self._doan) / self.fc.P_rated) ** self.a.m_chg
+                self._doan = 0.0
+            self._doan += dP_stack
 
     def chg_term(self):
         a = self.a
         if a.chg_mode == "tuong_doi":
+            if a.m_chg != 1.0:
+                return 0.5 * a.v_chg * (self.sum_m + (abs(self._doan) / self.fc.P_rated) ** a.m_chg)
             return a.v_chg * self.sum_dP / (2 * self.fc.P_rated)        # 🟡 danh nghĩa
         if a.chg_mode == "kW":
             return a.v_chg_kW * self.sum_dP / (1000 * self.fc.n_cell)   # 🟢 [14] Eq. 21 (đầu dưới)
@@ -120,7 +128,9 @@ class FCDegradation:
             "chuyen_tai": self.chg_term(),
         }
         k = a.k_env * a.k_dung * (1 + a.k_T * max(self.T_amb_C - 20.0, 0.0))   # [Vi20]
-        return {n: v * k for n, v in d.items()}
+        d = {n: v * k for n, v in d.items()}
+        d["start_stop"] += a.v_ss_tho * self.N_ss
+        return d
 
     def dV(self):
         return sum(self.breakdown().values())

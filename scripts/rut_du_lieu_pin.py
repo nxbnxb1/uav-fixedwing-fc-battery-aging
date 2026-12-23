@@ -302,4 +302,5 @@ def pl():
         print(*r, sep=" | ")
 
 
-{"calce": calce, "polito": polito, "pln": pln, "pl": pl}[sys.argv[1]]()
+if __name__ == "__main__":
+    {"calce": calce, "polito": polito, "pln": pln, "pl": pl}[sys.argv[1]]()
