@@ -690,8 +690,8 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 
 | Cách bay | Mới | Già vừa | Già |
 |---|---|---|---|
-| A, bám tải | 5,31 (+73%) | 5,25 (+58%), 5/6 đạt | 4,79 (+25%) |
-| A60, bám tải có lọc | 4,58 (+49%) | 4,87 (+47%), **0/6 đạt**, hết H₂ | 4,60 (+20%) |
+| A, bám tải | 5,31 (+73%) | 5,20 (+57%)* | 4,79 (+25%) |
+| A60, bám tải có lọc | 4,58 (+49%) | 4,76 (+43%)* | 4,60 (+20%) |
 | B, pin gánh 220 W | 4,26 (+39%) | 4,58 (+38%) | 4,69 (+22%) |
 | E, gánh 220 W + lọc | 3,22 (+5%) | 3,58 (+8%) | 4,03 (+5%) |
 | NT, hai mức có trễ | 3,52 (+15%) | 4,02 (+21%) | 4,11 (+7%) |
@@ -699,31 +699,32 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 | **HS, công suất không đổi** | **3,08 (dưới +1%)** | **3,33 (dưới +1%)** | **4,05 (+6%)** |
 | DP, mốc tối ưu | 3,07 | 3,32 | 3,83 |
 
-Đơn vị USD; trong ngoặc là % đắt hơn mốc tối ưu. Hình: [ket_qua/hinh_3_so_voi_toi_uu.png](ket_qua/hinh_3_so_voi_toi_uu.png).
+Đơn vị USD; trong ngoặc là % đắt hơn mốc tối ưu. Mọi ô đều đạt 6/6 chuyến. *Có chuyến gần hết H₂ (A: 4/6, A60: 6/6), phải tắt fuel cell sớm rồi bay nốt bằng pin. Hình: [ket_qua/hinh_3_so_voi_toi_uu.png](ket_qua/hinh_3_so_voi_toi_uu.png).
 
-- **Giữ fuel cell ở một mức công suất không đổi là đủ tốt:** ngang mốc tối ưu khi mới và già vừa, đắt hơn 6% khi già; ngang ECMS mà không cần mô hình trong bộ điều khiển. So với bám tải thì rẻ hơn 42% (mới), 37% (già vừa), 15% (già) với hệ số danh nghĩa. Khi mọi hệ số cùng đổi, trung vị còn 31%, 24% và 6% (§8.10).
+- **Giữ fuel cell ở một mức công suất không đổi là đủ tốt:** ngang mốc tối ưu khi mới và già vừa, đắt hơn 6% khi già; ngang ECMS mà không cần mô hình trong bộ điều khiển. So với bám tải thì rẻ hơn 42% (mới), 36% (già vừa), 15% (già) với hệ số danh nghĩa. Khi mọi hệ số cùng đổi, trung vị còn @@N7@@ (§8.10).
 - Phần lợi đến từ hai việc: để pin gánh một phần (A → B) và không bắt fuel cell chạy theo gió (B → E → HS). Khi nguồn đã già thì chủ yếu còn phần thứ hai (B → E, −14%).
 - **Khi nguồn già, HS không phải cách rẻ nhất:** E và ECMS (4,03) nhỉnh hơn HS (4,05) chút ít, và ở vài luật hao mòn khác E rẻ hơn HS khoảng 2%, vì HS giữ fuel cell già ở khoảng 0,87 công suất lớn nhất, tức trên ngưỡng tải cao 0,8, suốt hành trình. HS được chọn vì đơn giản, rẻ nhất khi nguồn mới hoặc già vừa, và khi già bay được lâu hơn E một chút (2–5%, `nc2_toc_do_bay_2.txt`). So với ECMS thì chưa tính thời gian bay dài nhất.
 - Khoảng cách tới mốc khi già: 6% với luật hao mòn nhảy bậc ở 0,8 công suất lớn nhất; dưới 1% nếu luật này chuyển dần trong ±0,1; 9% nếu phần già khi chạy nhanh hơn (k_dung 0,84).
-- **Hại do đổi tải là con số chưa chắc nhất** (§6.1). Mô hình danh nghĩa tính 0,22 µV cho mỗi chu kỳ đầy đủ; hai phép đo khác cho 3 µV (đầu trên của [Yo24], gấp 14 lần) và 46 µV ([Ph19], cận trên thô, gấp 210 lần). Lấy số lớn hơn thì cách giữ công suất không đổi càng hơn (USD mỗi chuyến, phần 2 và 5):
+- **Hại do đổi tải là con số chưa chắc nhất** (§6.1). Mô hình danh nghĩa tính 0,22 µV cho mỗi chu kỳ đầy đủ; các số tự tính từ hai bài khác lớn hơn nhiều: 3 µV (đầu trên của [Yo24]), 46 µV (ba cell tốt của [Ph19]) và 164 µV (cả năm cell). Lấy số lớn hơn thì cách giữ công suất không đổi càng hơn (USD mỗi chuyến, phần 2 và 5):
 
-| | Mới: 0,22 µV | 3 µV | 46 µV | Già: 0,22 µV | 3 µV | 46 µV |
-|---|---|---|---|---|---|---|
-| Bám tải | 5,31 | 19,6 | 241 | 4,79 | 9,5 | 83 |
-| Pin gánh 220 W + lọc 60 s | 3,22 | 4,87 | 30 | 4,03 | 4,90 | 18 |
-| HS chỉnh mỗi 30 phút, phát hết sức khi cất và hạ cánh | 3,10 | 3,42 | 8,3 | 4,04 | 4,13 | 5,5 |
-| **HS chỉnh mỗi 30 phút, giữ đều cả khi cất và hạ cánh** | **3,08** | **3,22** | **5,4** | **4,05** | **4,11** | **5,0** |
-| Mốc tối ưu | 3,07 | 3,15 | 4,2 | 3,83 | 3,93 | 4,8 |
+| | Mới: 0,22 µV | 3 | 46 | 164 | Già: 0,22 µV | 3 | 46 | 164 |
+|---|---|---|---|---|---|---|---|---|
+| Bám tải | 5,31 | 19,6 | 241 | 848 | 4,79 | 9,5 | 83 | 283 |
+| Pin gánh 220 W + lọc 60 s | 3,22 | 4,87 | 30 | 100 | 4,03 | 4,90 | 18 | 55 |
+| HS chỉnh mỗi 30 phút, phát hết sức khi cất và hạ cánh | 3,10 | 3,42 | 8,3 | 22 | 4,04 | 4,13 | 5,5 | 9,2 |
+| **HS chỉnh mỗi 30 phút, giữ đều cả khi cất và hạ cánh** | **3,08** | **3,22** | **5,4** | **11,5** | **4,05** | **4,11** | **5,0** | **7,6** |
+| Mốc tối ưu | 3,07 | 3,15 | 4,2 | 7,0 | 3,83 | 3,93 | 4,8 | 7,1 |
 
-  Ở mức 3 µV, bản in đậm đắt hơn mốc 2% (mới) và 5% (già), còn bám tải đắt gấp 6,2 và 2,4 lần. Ở mức 46 µV thì bản in đậm đắt hơn mốc 31% khi mới và 4% khi già, nhưng vẫn rẻ hơn bám tải hơn 16 lần. Nếu đổi tải gần như vô hại thì HS vẫn rẻ hơn bám tải 27% khi mới và 9% khi già.
+  Ở mức 3 µV, bản in đậm đắt hơn mốc 2% (mới) và 5% (già), còn bám tải đắt gấp 6,2 và 2,4 lần. Ở mức 46 và 164 µV thì bản in đậm đắt hơn mốc 31 và 65% khi mới, 4 và 7% khi già, nhưng vẫn rẻ hơn bám tải hơn 16 lần. Nếu đổi tải gần như vô hại thì HS vẫn rẻ hơn bám tải 27% khi mới và 9% khi già.
 - **Không cần chỉnh thường xuyên, và không cần cho fuel cell phát hết sức lúc cất, hạ cánh.**
   - Với hệ số danh nghĩa, chỉnh mỗi 5 phút hay đặt một lần cho cả chuyến tốn như nhau (chênh dưới 2%). Ở mức 46 µV thì chỉnh mỗi 5 phút tốn hơn đặt một lần 23% khi mới.
-  - Chỉnh mỗi 30 phút và một lần cuối khi còn 10 phút giữ SOC lúc hạ cánh trong 0,35–0,36; đặt một lần thì 0,34–0,41. **Phải có hai điều kèm theo:** bỏ lần chỉnh cuối thì SOC lúc hạ thấp hơn khoảng 1 điểm %, và nếu chuyến kéo dài quá dự kiến mà không chỉnh tiếp thì pin cạn quá mức chừa (thử không chỉnh tiếp: chuyến dài thêm 10% chỉ còn 36% số chuyến đạt; có chỉnh tiếp mỗi 10 phút: 92% với biên 5%, 100% với biên 10%, §8.8).
+  - Chỉnh mỗi 30 phút giữ SOC lúc hạ cánh trong 0,35–0,37; đặt một lần cho cả chuyến thì 0,34–0,41. Thêm một lần chỉnh cuối khi còn 10 phút chỉ đỡ được dưới 1% chi phí, có cũng được.
+  - **Điều bắt buộc là chuyến kéo dài quá dự kiến thì phải chỉnh tiếp** (mỗi 10 phút): chuyến dài thêm 10% mà không chỉnh tiếp thì chỉ @@N4a@@ số chuyến đạt, có chỉnh tiếp thì @@N4b@@ (biên 5%, §8.8).
   - Giữ fuel cell đều cả trong các pha thẳng đứng làm điện áp pin lúc hạ cánh thấp hơn 0,02–0,04 V/cell, đổi lại bớt được khoảng một nửa số lần đổi tải.
   - Vì vậy **bản đề xuất, và là bản dùng ở mọi mục sau, là chỉnh mỗi 30 phút (lần cuối khi còn 10 phút), giữ đều suốt chuyến nếu điện áp dự kiến khi làm vậy vẫn từ 3,10 V/cell trở lên; không thì cho fuel cell phát hết sức lúc cất và hạ cánh** (§5.5). Giới hạn hạ cánh ở §8.6 là giới hạn khi fuel cell đã phát hết sức.
 - **Khi nguồn già, khoảng cách giữa các cách bay thu hẹp**, vì fuel cell già phải chạy gần hết sức dù chia kiểu nào. Lúc đó đòn bẩy lớn hơn là tốc độ bay (§8.5).
-- **Bám tải nằm sát giới hạn H₂:** 90 g khi mới, khoảng 100 g khi già vừa, trên 104 g mang theo.
-- Độ dài chuyến khác (1; 1,5; 2,5 giờ): HS cách mốc 0–3% ở các trường hợp bay được. Ở 2,5 giờ bám tải hết H₂ ở mọi mức già; HS bay được khi mới và già vừa, còn khi già thì mọi cách, kể cả mốc tối ưu, đều hết H₂. 3 giờ ở 21 m/s thì HS cũng hết H₂ (0/3 chuyến), chỉ mốc tối ưu với nguồn mới đạt 1/3; muốn bay 3 giờ phải chậm lại: 20 m/s khi mới, 19 m/s khi già vừa, 18 m/s khi già (§8.5).
+- **Bám tải nằm sát giới hạn H₂:** 91 g khi mới; khi già vừa thì 4/6 chuyến chạm 97% bình, phải tắt fuel cell trước khi hạ cánh. Pin lúc đó còn khoảng 70% nên vẫn bay nốt được.
+- Độ dài chuyến khác (3 chuyến gió mỗi trường hợp): từ 1 tới 2,5 giờ, HS cách mốc 0–3% ở mọi trường hợp bay được. Ở 2,5 giờ bám tải đạt 3/3 chuyến khi mới, 1/3 khi già vừa, 0/3 khi già; HS đạt hết khi mới và già vừa, còn khi già thì mọi cách, kể cả mốc tối ưu, đều hụt pin. 3 giờ ở 21 m/s thì không cách nào đạt, kể cả mốc; muốn bay 3 giờ phải chậm lại (§8.5).
 
 ### 8.5 Nguồn đã già thì bay nhanh hay chậm (`scripts/nc2_toc_do_bay.py`)
 
@@ -737,15 +738,19 @@ Ngày 15 °C, trung bình 4 chuyến gió đo thật (§8.4 dùng 6 chuyến nê
 
 | Hành trình dài nhất, giờ (km) | 18 m/s | 19 m/s | 20 m/s | 21 m/s |
 |---|---|---|---|---|
-| HS, mới | 3,71 (240) | 3,47 (237) | 3,18 (229) | 2,94 (223) |
-| HS, già vừa | 3,41 (221) | 3,18 (217) | 2,94 (212) | 2,71 (205) |
-| HS, già | 3,18 (206) | 2,94 (201) | 2,71 (195) | 2,42 (183) |
-| Bám tải, mới | 2,88 (187) | 2,71 (185) | 2,48 (178) | 2,24 (169) |
-| Bám tải, già | 2,42 (157) | 2,24 (153) | 2,18 (157) | 2,12 (161) |
+| HS, mới | 3,70 (240) | 3,44 (235) | 3,18 (229) | 2,92 (221) |
+| HS, già vừa | 3,44 (223) | 3,18 (218) | 2,96 (213) | 2,70 (204) |
+| HS, già | 3,11 (201) | 2,88 (197) | 2,62 (189) | 2,40 (182) |
+| Bám tải, mới | 3,59 (233) | 3,33 (228) | 3,07 (221) | 2,81 (212) |
+| Bám tải, già vừa | 3,25 (211) | 3,00 (205) | 2,70 (194) | 2,37 (179) |
+| Bám tải, già | 2,96 (192) | 2,74 (187) | 2,51 (181) | 2,33 (176) |
 
+Quãng đường tính trong không khí, gió nền bằng 0. Mọi cách đều được bay nốt bằng pin tới SOC 0,30 sau khi gần hết H₂.
+
+- **HS chỉ bay lâu hơn bám tải 3–14%.** Tổng năng lượng mang theo như nhau nên khoảng cách không lớn. Bản v1.0 ghi 14–39% vì tính "hết H₂" là hỏng dù pin còn khoảng 70% (§8.11).
 - **Bay chậm lại có lợi ở mọi mức già, và càng già càng lợi** (khi bay kiểu HS): từ 21 xuống 19 m/s, chuyến 2 giờ rẻ hơn 14% khi mới, 15% khi già vừa, 25% khi già. Tốc độ rẻ nhất cho cùng một quãng đường gần như không đổi theo mức già (17–18 m/s).
-- **Nguồn già bay ở 19 m/s đi được khoảng 2,9 giờ, ngang nguồn mới bay ở 21 m/s** (sai số dò ±0,04 giờ).
-- Tính theo cùng quãng đường (151 km) cũng vẫn lợi: ở 19 m/s rẻ hơn 21 m/s khoảng 4% khi mới và 16% khi già.
+- **Nguồn già bay ở 19 m/s đi được khoảng 2,9 giờ, ngang nguồn mới bay ở 21 m/s** (sai số dò ±0,04 giờ), nhưng quãng đường ngắn hơn: 197 so với 221 km.
+- **Lợi ích lớn này là cho nhiệm vụ tính theo thời gian** (quan sát, tuần tra). Tính theo cùng quãng đường 151 km khi lặng gió thì 19 m/s chỉ rẻ hơn 21 m/s 4% khi mới, 5% khi già vừa, 16% khi già. Bay ngược gió nền quá khoảng 7 m/s (mới, già vừa) hoặc 13 m/s (già) thì bay chậm không còn lợi (🟡 tính tay từ bảng trên).
 - Mức lợi khi già không phải do luật hao mòn nhảy bậc: cho luật này chuyển dần trong ±0,1 thì vẫn rẻ hơn 22%.
 - Tốc độ 19 m/s bằng 1,27 lần tốc độ thất tốc. Giữ trên mức nào là đủ an toàn phải do người vận hành quyết định; cột 17 m/s (1,13 lần) chỉ để thấy xu hướng, không phải khuyến nghị.
 - **Với bám tải thì không như vậy:** khi nguồn đã già, bay 19 m/s tốn ngang 21 m/s (4,81 so với 4,79 USD cho cùng 2 giờ) và đắt hơn 10% cho cùng 151 km. Bay chậm khi đó chỉ kéo dài được thời gian bay.

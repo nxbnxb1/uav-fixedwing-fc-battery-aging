@@ -6,7 +6,7 @@ Hình 2: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, g
 Hình 3: chi phí mỗi chuyến vượt mốc tối ưu bao nhiêu % theo cách bay và mức già (nc1_chia_tai_1.txt).
 Hình 4: chi phí và thời gian bay dài nhất theo tốc độ bay (nc2_toc_do_bay_1.txt, _2.txt).
 Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt, _3.txt), và phải biết điện trở pin bằng cách nào (_6_*C.txt).
-Hình 6: điện trở pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt), và mức mất dung lượng tương ứng.
+Hình 6: điện trở pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt, _4, _5), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt), và mức mất dung lượng tương ứng.
 Hình 7: chi phí mỗi năm theo cách thay linh kiện, và độ nhạy (nc5_thay_linh_kien_3.txt, _2.txt).
 Hình 8: mô hình so với số đo: fuel cell cất kho, điện trở pin theo dòng và nhiệt độ (dien_tro_pin_wg13.csv), dung lượng pin, siêu tụ.
 """
@@ -276,7 +276,9 @@ def hinh6():
     assert len(RM) == 12 and len(QD) == 48 and all(len(v) == 8 for v in (*RM.values(), *QD.values())), (len(RM), len(QD))
     m = re.search(r"bay luôn\s+h =  8 W/m²K, ΔT = 10 °C .*?:\s+(.*)$", doc("nc4_cat_ha_canh_4.txt"), re.M)
     RM[(3.0, "giữ ấm")] = [doi(x) for x in m[1].split()]
-    CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("giữ ấm", "Giữ ấm bằng khí thải fuel cell", "#6f9bc4", "-", "^"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("bay luôn", "Bay luôn", DEN, "-", "o")]
+    m = re.search(r"≥ 3\.0 V/cell\n(?:.*\n)*?\s+FC già, chừa 65%\s+(.*)$", doc("nc4_cat_ha_canh_5.txt"), re.M)
+    RM[(3.0, "chừa 65%")] = [doi(x) for x in m[1].split()]
+    CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("giữ ấm", "Giữ ấm bằng khí thải fuel cell", "#6f9bc4", "-", "^"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("chừa 65%", "Chừa 65% pin thay vì 35%", "#8a7f3c", "-", "v"), ("bay luôn", "Bay luôn, chừa 35%", DEN, "-", "o")]
     fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.0), gridspec_kw={"wspace": 0.3})
     a = ax[0]
     for c, ten, mau, net, d in CB:

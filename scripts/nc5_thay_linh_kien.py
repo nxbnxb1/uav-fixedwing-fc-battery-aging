@@ -2,7 +2,7 @@
 
 Trước v1.0 dùng ngưỡng cố định và luật "thay pin trước", nên ngưỡng tìm được chỉ là mép của lưới quét. Ở đây giải bằng quy hoạch động:
  - trạng thái: mức già FC x (theo 59,5 mV ở tải trung bình) và tuổi pin (ngày đã lắp); mỗi kỳ 10 ngày;
- - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; chỉ được bay ở trạng thái mà chuyến dự kiến (bay êm) giữ được mức chừa và điện áp pin ≥ 3,10 V/cell lúc hạ, 3,20 lúc cất, đúng như quy tắc cho bay (§5.5),
+ - hành động đầu kỳ: giữ, thay pin, thay FC, thay cả hai; chỉ được bay ở trạng thái mà chuyến dự kiến (bay êm) giữ được mức chừa và điện áp pin ≥ 3,15 V/cell lúc hạ, 3,20 lúc cất, đúng như quy tắc cho bay (§5.5),
    và cả ba chuyến gió đo thật đều đạt (SOC ≥ 0,30 lúc bắt đầu hạ, ≥ 3,0 V/cell). Cùng một điều kiện cho mọi cách bay; gần hết H2 thì tắt FC, bay nốt bằng pin. Phần dư của từng điều kiện được nội suy trên lưới rồi mới xét dấu;
  - chi phí: H2, điện, tiền linh kiện, tiền công mỗi lần thay; chiết khấu 5% mỗi năm; giải lặp giá trị rồi chạy lại từ lúc mới. Báo cáo chi phí quy đều hằng năm
    (tổng đã chiết khấu của 150 năm, gồm cả bộ đầu tiên, nhân hệ số quy đều), cùng thước đo với hàm mục tiêu; tuổi thọ là khoảng cách trung bình giữa hai lần thay.

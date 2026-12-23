@@ -3,7 +3,7 @@
 Mỗi chuyến i bốc riêng: mức già FC x ~ U(0,2; 1,4), phần do cất ~ U(0,6; 0,9), pin mất s ~ U(0; 18) %, một chuyến gió đo thật (19 chuyến, đoạn và hướng bay ngẫu nhiên),
 sai số cảm biến. Cách bay HS (FC công suất không đổi, chỉnh lại mỗi 30 phút, giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến cho phép),
 chừa 35% pin, hoặc nhiều hơn nếu điện áp hạ cánh dự kiến còn dưới ngưỡng (muc_chua). Cho bay khi: đủ công suất, đủ pin, lượng H2 dự kiến
-không quá 97% bình, và điện áp dự kiến tính từ điện trở pin (V_du_kien) từ 3,10 V/cell trở lên lúc hạ cánh (V_CHO_BAY), 3,20 lúc cất cánh (V_CHO_CAT).
+không quá 97% bình, và điện áp dự kiến tính từ điện trở pin (V_du_kien) từ 3,15 V/cell trở lên lúc hạ cánh (V_CHO_BAY), 3,20 lúc cất cánh (V_CHO_CAT).
 Tỉ lệ đạt phụ thuộc cách bốc mức già ở trên, nên in thêm mức mất dung lượng pin lớn nhất mà cách đó còn đạt. Chuyến ĐẠT: SOC lúc bắt đầu hạ cánh ≥ 0,30, ≥ 3,0 V/cell ở mọi pha;
 phải tắt FC sớm vì gần hết H2 mà pin bay nốt được thì vẫn đạt. Gió chỉ tác động lúc hành trình; cất và hạ cánh tính lặng gió.
 Hai ngưỡng này được chọn ở phần 8 trên một bộ chuyến riêng (hạt giống 0–299); mọi phần khác dùng bộ hạt giống mới (HAT).

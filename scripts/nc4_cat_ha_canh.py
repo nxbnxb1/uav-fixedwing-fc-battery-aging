@@ -1,6 +1,6 @@
 """NC4. Pin đã già thì cất cánh và hạ cánh thẳng đứng còn an toàn không; khi nào phải thay pin; sấy pin và siêu tụ giúp tới đâu.
 
-Tiêu chí: điện áp pin ≥ 3,0 V/cell (ngưỡng của đề tài, thử cả 3,1 và 3,2) ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Lặng gió, một lần hạ cánh trừ khi ghi khác,
+Tiêu chí: điện áp pin ≥ 3,0 V/cell (ngưỡng của đề tài; thêm ngưỡng cho bay và 3,2) ở mọi pha của chuyến 2 giờ (pin nguội dần khi bay, hạ cánh lúc pin gần cạn). Lặng gió, một lần hạ cánh trừ khi ghi khác,
 cách bay HS chừa đúng 35% (phần 5 thử mức chừa khác), FC đã già (x = 1,2) và phát hết sức lúc cất, hạ cánh. Công suất treo 2850 W; thêm trường hợp cao hơn 5 và 10%, và trường hợp phải bỏ lần hạ đầu, vọt lên rồi hạ lần hai.
 Giới hạn được phát biểu theo ĐIỆN TRỞ của pack (ở 25 °C, dòng nhỏ, SOC 50%, xung dài cỡ lúc hạ cánh, khoảng 30 s), không theo dung lượng: cùng mất 1% dung lượng, điện trở cell tăng 3,3% ([DOE]),
 khoảng 9% ([Tor]), 13% hoặc 23% ([Wg13]), nên mức mất dung lượng cho phép chỉ là số quy đổi theo từng luật.
@@ -10,13 +10,13 @@ Phần:
  2 = khoảng bất định của điện trở cho phép khi các hệ số chạy trong khoảng của chúng, hệ số nào quyết định; tham số: 2 <số bộ> <nhiệt độ>;
  3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ;
  4 = giữ ấm pin bằng khí thải của fuel cell: không khí quanh pin ấm hơn ngoài trời 10–30 °C trong suốt chuyến;
- 5 = chừa nhiều pin hơn 35% thì điện trở cho phép tăng bao nhiêu, FC mới và đã già, và tốn thêm bao nhiêu H2.
+ 5 = chừa nhiều pin hơn 35% thì điện trở cho phép tăng bao nhiêu, FC mới và đã già, tốn thêm bao nhiêu H2; và giới hạn của chính quy tắc cho bay khi mức chừa được chọn tự động (muc_chua).
 Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
 import re
 import sys
 import numpy as np
-from chung import KHOANG_R, KHOANG_TREO, KHOANG_V, V_CHO_BAY, V_CHO_CAT, Ghi, Params, chay_song_song, dat_R, dieu_khien, he, ho_so, r_Q, run_mission, tang_tu_R
+from chung import KHOANG_R, KHOANG_TREO, KHOANG_V, V_CHO_BAY, V_CHO_CAT, Ghi, Params, chay_song_song, dat_R, dieu_khien, he, ho_so, muc_chua, P_max_fc, r_Q, run_mission, tang_tu_R
 from uavsim import with_supercap
 
 BP = ("bay luôn", "sấy tới 25 °C", "sấy + bọc cách nhiệt", "siêu tụ")
@@ -49,7 +49,7 @@ def V(v):
 
 
 def dat_ap(x, V0):
-    """x = (V cất, V hạ, ...) có đạt V0 không. V0 = V_CHO_BAY nghĩa là ngưỡng cho bay: lúc hạ ≥ 3,10, lúc cất ≥ 3,20."""
+    """x = (V cất, V hạ, ...) có đạt V0 không. V0 = V_CHO_BAY nghĩa là ngưỡng cho bay: lúc hạ ≥ 3,15, lúc cất ≥ 3,20."""
     return x[0] >= (V_CHO_CAT if V0 == V_CHO_BAY else V0) and x[1] >= V0
 
 
@@ -67,6 +67,21 @@ def R_max(v):
         m = 0.5 * (a + b)
         a, b = (m, b) if ok(m) else (a, m)
     return a
+
+
+def R_tu_chua(v):
+    """(Ω lớn nhất của cả pack mà quy tắc cho bay còn tìm được mức chừa đủ, mức chừa SOC lúc sát giới hạn). Pin mất 15% dung lượng, chuyến 2 giờ."""
+    kw, T, x = v
+    p = Params().with_(**dict(kw))
+    h, y = ho_so(p, None, 2.0, T - 15.0), he(p, (x, 0.8, 15.0))
+    Q, Pm = y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho)
+    a, b = p.batt.f_day * p.bat.R0 + 1e-4, R_CAO
+    if not muc_chua(p, h, Q, Pm, a)[2]:
+        return 0.0, 0.0
+    for _ in range(9):
+        m = 0.5 * (a + b)
+        a, b = (m, b) if muc_chua(p, h, Q, Pm, m)[2] else (a, m)
+    return a, p.bat.SOC_min + muc_chua(p, h, Q, Pm, a)[0]
 
 
 def mO(R):
@@ -109,7 +124,7 @@ def main():
                 ra(f"   pin mất {s:2.0f}% (pack {1e3 * he(p0, (0.0, 0.0, s)).bat_aging.R():.0f} mΩ): " + "  ".join(f"{x[0]:.2f}/{x[1]:.2f}" for x in q))
         viec = [((), T, b, V0, SC if b == BP[3] else None, 15.0) for V0 in (3.0, V_CHO_BAY, 3.2) for b in BP for T in TT] + [((), T, BP[0], 3.0, None, s) for s in (0.0, 25.0) for T in TT] + [((), T, b, V0, None, 15.0) for V0 in (3.0, V_CHO_BAY) for b in KHO for T in TT]
         kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
-        ra(f"\nNgưỡng 3.1 V/cell ở các bảng dưới là ngưỡng cho bay: lúc hạ cánh ≥ {V_CHO_BAY:.2f}, lúc cất cánh ≥ {V_CHO_CAT:.2f} V/cell. Các ngưỡng khác áp cho cả hai lúc.")
+        ra(f"\nNgưỡng {V_CHO_BAY} V/cell ở các bảng dưới là ngưỡng cho bay: lúc hạ cánh ≥ {V_CHO_BAY:.2f}, lúc cất cánh ≥ {V_CHO_CAT:.2f} V/cell. Các ngưỡng khác áp cho cả hai lúc.")
         for V0 in (3.0, V_CHO_BAY, 3.2):
             ra(f"\nĐiện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ {V0} V/cell; pack mới danh nghĩa {1e3 * p0.bat.R0:.0f} mΩ. " + cot)
             for b in BP:
@@ -157,6 +172,11 @@ def main():
             ra(f" ≥ {V0} V/cell" + (f" lúc hạ, {V_CHO_CAT} lúc cất (ngưỡng cho bay)" if V0 == V_CHO_BAY else ""))
             for b in ten:
                 ra(f"   {b.replace('bay luôn, ', ''):33s} " + "  ".join(f"{mO(kq[((), T, b, V0, None, 15.0)]):>5s}" for T in TT))
+        ra(f" Giới hạn của quy tắc cho bay (≥ {V_CHO_BAY} lúc hạ, {V_CHO_CAT} lúc cất), mức chừa tự chọn từ 35% tới 85%; trong ngoặc: mức chừa khi sát giới hạn")
+        for tt, x in (("FC mới", 0.0), ("FC già", 1.2)):
+            for say in (False, True):
+                q = chay_song_song(R_tu_chua, [((("batt.dT0", max(25.0 - T, 0.0)),) if say else (), T, x) for T in TT], 1)
+                ra(f"   {tt + (', sấy tới 25 °C' if say else ''):33s} " + "  ".join(f"{mO(a):>3s} ({100 * c:.0f}%)" for a, c in q))
         viec = [((), 5.0, 15.0, 0.020, b, None) for b in ten]
         ra(" SOC thật lúc bắt đầu hạ cánh và H2 của chuyến 2 giờ, 5 °C, pack 20 mΩ, pin mất 15% dung lượng: " + "; ".join(f"{b.replace('bay luôn, ', '')} {x[2]:.2f}, {x[3]:.1f} g" for (_, _, _, _, b, _), x in zip(viec, chay_song_song(V, viec, 1))))
     elif phan == "4":
