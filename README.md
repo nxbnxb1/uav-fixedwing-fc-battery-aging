@@ -19,13 +19,15 @@ Câu hỏi cụ thể:
 Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô hình lão hoá cộng dồn qua nhiều chuyến), nhưng đó là hệ quả cần theo dõi, không phải mục tiêu tối ưu chính.
 
 **Phạm vi:**
-- Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell 300 W, pin LiPo 6S 32 Ah.
+- Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell hở catốt 300 W, pin LiPo cao áp (LiHV) 6S 32 Ah.
 - **Siêu tụ** Maxwell BCAP0350, chuỗi 10 cell qua DC/DC, là phương án so sánh: máy bay gốc không có. Phần cất, hạ cánh so cả hai cấu hình có và không có siêu tụ, tính cả khối lượng thêm; các phần khác chạy không có siêu tụ ([mo_hinh.md](mo_hinh.md) §5.4, §8.6).
 - Lão hoá phải đúng loại linh kiện (toán, thực nghiệm, kết quả thực nghiệm); giá linh kiện có nguồn ([mo_hinh.md](mo_hinh.md) §6, §8.3).
 - Chỉ làm mô phỏng.
 - Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
 
 ## Kết quả chính đến nay (v1.1, 23/12/2026)
+
+**Nói ngắn gọn:** nguồn đã già thì cho fuel cell chạy đều một mức, để pin gánh gió giật, và bay chậm lại. Trước khi bay, đo dung lượng và điện trở pin; trời lạnh thì giữ ấm pin. Thay pin theo điện trở chứ không theo dung lượng; fuel cell dùng được tới khi mất khoảng 30% công suất. Siêu tụ gần như không đáng lắp trên máy bay này.
 
 1. **Đã già thì bay thế nào:** cho fuel cell giữ một mức công suất không đổi suốt chuyến, kể cả lúc cất và hạ cánh; chỉnh lại mỗi 30 phút, lần cuối khi còn 10 phút. Pin gánh phần còn lại và cạn đều tới 35% lúc bắt đầu hạ cánh. Điện áp dự kiến lúc cất hoặc hạ cánh sát ngưỡng thì cho fuel cell phát hết sức ở các pha đó. Cách này ngang mốc tối ưu khi nguồn mới và già vừa, đắt hơn 6% khi già (9% nếu fuel cell già nhanh hơn khi chạy). Nếu đổi tải hại fuel cell gấp 14 lần mức danh nghĩa thì nó vẫn chỉ đắt hơn mốc 2–5%, còn bám tải đắt gấp 2–6 lần. Bay chậm lại càng già càng lợi: già mà bay 19 m/s thì đi được lâu ngang mới mà bay 21 m/s.
 2. **Trước mỗi chuyến đo ba thứ, mỗi thứ chặn một kiểu hỏng:** dung lượng pin (hết phần dự trữ), **điện trở pin** (sụt điện áp lúc cất, hạ cánh), công suất lớn nhất của fuel cell (hết H₂ ở chuyến dài). Thử 300 chuyến 2,5 giờ ở 5 °C với pin già ngẫu nhiên: không đo gì thì 38% số chuyến đạt; đo cả ba thì 97% số chuyến được cho bay đạt; thêm bước **suy lại điện trở từ chính lần cất cánh**, không đủ thì quay xuống ngay, thì 99%. Đổi lại phải từ chối hơn một nửa số chuyến trong điều kiện khó này.
@@ -48,7 +50,7 @@ Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_
 
 ## Code mô phỏng
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.1. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 26 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.1. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 28 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
 
 | Tệp | Nội dung |
 |---|---|

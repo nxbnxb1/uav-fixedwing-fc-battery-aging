@@ -1,5 +1,5 @@
 """Vẽ các hình chính cho bài báo từ kết quả đã lưu trong ket_qua/ (riêng hình 2 mô phỏng lại). Kết quả: ket_qua/hinh_*.png.
-Mỗi hình được kiểm tra chữ đè nhau trước khi lưu; có đè thì báo lỗi.
+Mỗi hình được kiểm tra trước khi lưu: chữ đè nhau, hoặc đường và điểm số liệu đè lên chữ, thì báo lỗi.
 
 Hình 1: sơ đồ hệ nguồn và quy trình mỗi chuyến bay.
 Hình 2: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, gió đo thật.
@@ -51,14 +51,35 @@ def doc(ten):
     return open(os.path.join(G, ten), encoding="utf-8").read()
 
 
+def duong_de_chu(fig, ve):
+    """Các cặp (chữ, đường) mà đường hoặc điểm số liệu chạy qua chữ trong cùng một khung."""
+    de = []
+    for ax in fig.axes:
+        ch = [t for t in ax.texts if t.get_visible() and t.get_text().strip()] + (ax.get_legend().get_texts() if ax.get_legend() else [])
+        for d in ax.lines:
+            P = d.get_transform().transform_path(d.get_path()).vertices
+            P = P[np.isfinite(P).all(1)]
+            if d.get_linestyle() not in ("None", "", " ") and len(P) > 1:
+                P = np.concatenate([np.linspace(a, b, 2 + int(np.hypot(*(b - a)))) for a, b in zip(P[:-1], P[1:])])
+            P = P[(P[:, 0] >= ax.bbox.x0) & (P[:, 0] <= ax.bbox.x1) & (P[:, 1] >= ax.bbox.y0) & (P[:, 1] <= ax.bbox.y1)]
+            r = d.get_markersize() * fig.dpi / 144 if d.get_marker() not in ("None", "", " ", None) else 0.0
+            for t in ch:
+                o = t.get_window_extent(ve)
+                if ((P[:, 0] > o.x0 - r) & (P[:, 0] < o.x1 + r) & (P[:, 1] > o.y0 - r) & (P[:, 1] < o.y1 + r)).any():
+                    de.append((t.get_text(), str(d.get_label())))
+    return de
+
+
 def luu(fig, ten):
-    """Lưu hình; dừng nếu có hai đoạn chữ đè nhau."""
+    """Lưu hình; dừng nếu có hai đoạn chữ đè nhau hoặc số liệu đè lên chữ."""
     fig.canvas.draw()
     ve = fig.canvas.get_renderer()
     ch = [t for t in fig.findobj(matplotlib.text.Text) if t.get_visible() and t.get_text().strip()]
     o = [(t.get_text(), t.get_window_extent(ve)) for t in ch]
     de = [(a[0], b[0]) for i, a in enumerate(o) for b in o[i + 1:] if a[1].overlaps(b[1]) and a[0] != b[0]]
     assert not de, f"{ten}: chữ đè nhau {de}"
+    de = duong_de_chu(fig, ve)
+    assert not de, f"{ten}: đường hoặc điểm đè lên chữ {de}"
     fig.savefig(os.path.join(G, ten), dpi=300, bbox_inches="tight", pad_inches=0.04, facecolor="white")
     plt.close(fig)
 
@@ -97,12 +118,12 @@ def hinh1():
     hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất lớn nhất\ncủa fuel cell", co=7.5)
     hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nmức fuel cell giữ,\nSOC và điện áp pin\nlúc hạ cánh", co=7.5)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
-    hop(76, 20.5, 23, 9, "Bay: fuel cell giữ công\nsuất đều, chỉnh lại\nmỗi 30 phút", co=7.5)
+    hop(76, 19, 23, 12.5, "Cất cánh, suy lại điện trở\npin. Thiếu: quay xuống.\nĐủ: fuel cell giữ công suất\nđều, chỉnh mỗi 30 phút", co=7.5)
     hop(76, 6, 23, 11, "Giữ ấm pin, bay chậm,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
     mt(22, 20, 28, 20); mt(49, 20, 55, 20)
     ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)
     ax.plot([69, 72, 72], [18, 18, 11.5], color="black", lw=0.7); mt(72, 11.5, 76, 11.5)
-    ax.text(70.2, 26.3, "đủ", fontsize=7.5, ha="center"); ax.text(69.7, 9.8, "không", fontsize=7.5, ha="center")
+    ax.text(70.2, 26.3, "đủ", fontsize=7.5, ha="center"); ax.text(71.2, 12.4, "không", fontsize=7.5, ha="right")
     ax.plot([99, 100.5, 100.5, 11.5], [25, 25, 2, 2], color="black", lw=0.7); mt(11.5, 2, 11.5, 11.5)
     ax.text(50, 3.2, "sau mỗi chuyến: cập nhật mức già của fuel cell và pin", ha="center", fontsize=7.5)
     luu(fig, "hinh_1_so_do.png")
@@ -153,7 +174,8 @@ def hinh3():
     ax.tick_params(axis="y", length=0)
     for i in range(len(CB) - 1):
         ax.axhline(i + 0.5, color="#d0d0d0", lw=0.4)
-    ax.set(xlim=(0, 100), ylim=(-0.5, len(CB) - 0.5), xlabel="Chi phí mỗi chuyến vượt mốc tối ưu (%)")
+    ax.axvline(0, color="#7f7f7f", lw=0.6, ls=":", zorder=0)
+    ax.set(xlim=(-3, 100), ylim=(-0.5, len(CB) - 0.5), xticks=range(0, 101, 20), xlabel="Chi phí mỗi chuyến vượt mốc tối ưu (%)")
     ax.legend(loc="lower right", handletextpad=0.3, frameon=True, framealpha=1, edgecolor="none", fancybox=False)
     luu(fig, "hinh_3_so_voi_toi_uu.png")
 
@@ -256,7 +278,7 @@ def hinh6():
     for c, ten, mau, net, d in CB:
         a.plot(T[:len(RM[(3.0, c)])], RM[(3.0, c)], color=mau, ls=net, marker=d, ms=3.8, lw=1.1, label=ten)
     a.axhline(12, color="black", lw=0.6, ls=":")
-    a.text(34.5, 12.7, "pack mới (danh nghĩa)", fontsize=7.5, ha="right")
+    a.text(34.5, 13.6, "pack mới (danh nghĩa)", fontsize=7.5, ha="right")
     for t in (-5, 5, 15):                                    # khoảng 10–90% của đường "bay luôn" khi các hệ số chạy trong khoảng của chúng
         v = re.search(r"bay luôn\s+: điện trở pack cho phép.*?: (\S+(?: 100)?) / (\S+(?: 100)?) / (\S+(?: 100)?) mΩ", doc(f"nc4_cat_ha_canh_2_{t}C.txt"))
         x, g, y = (doi(z) for z in v.groups())
@@ -269,7 +291,7 @@ def hinh6():
     a.set_title("(a) giữ ≥ 3,0 V/cell", fontsize=9, pad=4)
     b = ax[1]
     b.axhspan(20, 45, color="#efefef", lw=0)
-    for g, ten, mau, d, cho in ((3.3, "3,3%", "#7a9fc2", "^", (0.2, 36.0, "right")), (9.2, "9,2%\n(danh nghĩa)", XANH, "D", (15.4, 35.0, "right")), (13.0, "13%", "#c98a76", "s", (29.2, 34.5, "right")), (23.0, "23%", DO, "o", (28.5, 19.6, "right"))):
+    for g, ten, mau, d, cho in ((3.3, "3,3%", "#7a9fc2", "^", (-3.0, 24.5, "right")), (9.2, "9,2%\n(danh nghĩa)", XANH, "D", (12.8, 31.0, "center")), (13.0, "13%", "#c98a76", "s", (32.2, 27.0, "center")), (23.0, "23%", DO, "o", (31.6, 14.0, "center"))):
         y = QD[(3.0, "bay luôn", g)]
         n = next((i for i, z in enumerate(y) if z >= 45), len(y))
         b.plot(T[:n + 1], y[:n + 1], color=mau, lw=1.1)
@@ -302,7 +324,7 @@ def hinh7():
                 N[ten] = float(m[2])
         elif l.strip():
             ten = l.strip()
-    fig, ax = plt.subplots(1, 2, figsize=(7.0, 3.1), gridspec_kw={"wspace": 0.75, "width_ratios": [1, 1.05]})
+    fig, ax = plt.subplots(1, 2, figsize=(7.0, 3.4), gridspec_kw={"wspace": 0.75, "width_ratios": [1, 1.05]})
     TS = [("1 chuyến/tuần", "1/tuần"), ("1 chuyến/ngày", "1/ngày"), ("4 chuyến/ngày", "4/ngày")]
     for j, (k, nhan, mau, soc) in enumerate((("lech100", "thay lệch nhau, tối ưu", XANH, None), ("cung100", "luôn thay cả hai một lượt", "#a9c1d9", None),
                                             ("thong_dung", "ngưỡng thông dụng: FC sụt 10% điện áp", "#e3c4b8", "////"))):
@@ -313,12 +335,13 @@ def hinh7():
             ax[0].text(a, b + 0.15, so(b), ha="center", va="bottom", fontsize=7)
     ax[0].set_xticks(range(3), [b for _, b in TS]); ax[0].tick_params(axis="x", length=0)
     ax[0].set(xlabel="Số chuyến bay", ylabel="Chi phí mỗi năm (nghìn USD)", ylim=(0, 13.5), yticks=range(0, 13, 2), xlim=(-0.5, 2.5))
-    ax[0].legend(loc="upper center", bbox_to_anchor=(0.55, -0.2), fontsize=7.5)
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.09), fontsize=7.5, columnspacing=1.6)
     ax[0].set_title("(a)", fontsize=9, pad=4)
     goc = N["danh nghĩa"] / 1000
-    DN = [("Giá H$_2$ 10–200 USD/kg", ("H2 10 USD/kg", "H2 200 USD/kg")), ("Giá FC 1.500–8.745 USD", ("FC 1500 USD", "FC 8745 USD")),
+    DN = [("Giá H$_2$ 10–200 USD/kg", ("H2 10 USD/kg", "H2 200 USD/kg")), ("Bay ở −5 °C, không giữ ấm pin", ("ngày lạnh −5 °C",)), ("Giá FC 1.500–8.745 USD", ("FC 1500 USD", "FC 8745 USD")),
           ("FC không già khi cất kho", ("FC: không già khi cất kho (trái số đo)",)), ("FC: hệ số bi quan", ("FC: hệ số bi quan, vừa lấy ra khỏi kho",)),
-          ("Ngày nóng 30 °C, cất ở 35 °C", ("ngày nóng 30 °C, cất 35 °C",)), ("Phần FC già khi chạy nhanh hơn", ("FC: phần khi chạy già nhanh hơn",)),
+          ("Bay ở 0 °C, không giữ ấm pin", ("ngày lạnh 0 °C",)), ("Bay ở 30 °C, cất ở 35 °C", ("ngày nóng 30 °C, cất 35 °C",)),
+          ("Điện trở pin tăng 23% mỗi 1%", ("điện trở pin tăng rất nhanh, 23% mỗi 1% ([Wg13] cell C)",)), ("Phần FC già khi chạy nhanh hơn", ("FC: phần khi chạy già nhanh hơn",)),
           ("Mỗi lần dừng thay 0–1.000 USD", ("mỗi lần dừng thay 0 USD", "mỗi lần dừng thay 1000 USD")), ("Pin già do sạc xả gấp 2,5 lần", ("pin già do sạc xả nhanh gấp 2,5",)),
           ("Giá pin 400–1.000 USD", ("pin 400 USD", "pin 1000 USD"))]
     for i, (ten, ks) in enumerate(DN):
@@ -326,7 +349,7 @@ def hinh7():
         ax[1].barh(len(DN) - 1 - i, max(v) - min(v), left=min(v), height=0.55, color="#a9c1d9", edgecolor="black")
     ax[1].axvline(goc, color="black", lw=0.8)
     ax[1].set_yticks(range(len(DN)), [t for t, _ in DN][::-1], fontsize=7.5); ax[1].tick_params(axis="y", length=0)
-    ax[1].set(xlabel="Chi phí mỗi năm (nghìn USD), 1 chuyến/ngày", xlim=(1, 8), ylim=(-0.6, len(DN) - 0.4))
+    ax[1].set(xlabel="Chi phí mỗi năm (nghìn USD)", xlim=(1, 8), ylim=(-0.6, len(DN) - 0.4))
     ax[1].set_title("(b)", fontsize=9, pad=4)
     print("   ", K, N)
     luu(fig, "hinh_7_thay_linh_kien.png")

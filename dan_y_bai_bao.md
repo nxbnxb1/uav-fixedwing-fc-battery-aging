@@ -93,4 +93,4 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 2. Nếu có thiết bị: đo điện trở pack LiHV lúc mới và khi đã dùng (chốt mức 20 / 30 mΩ ứng với bao lâu), hoặc đường phân cực của một stack hở catốt đã cất lâu.
 3. Xin báo giá stack rời và H₂ (hai số ảnh hưởng nhiều nhất tới Hình 7).
 4. Tra tài liệu về giữ ấm pin bằng nhiệt thải fuel cell trên UAV trước khi nhận đó là ý mới.
-5. Đọc trọn ba bài tối ưu đồng thời đường bay và năng lượng (Tian 2022, Yao 2023, Tian 2024, *IJHE* và *Energy*) trước khi nhận ý "dùng tốc độ bay để bù cho nguồn đã già" là mới.
+5. Đọc trọn ba bài tối ưu đồng thời đường bay và năng lượng trước khi nhận ý "dùng tốc độ bay để bù cho nguồn đã già" là mới (chưa đọc nên chưa được trích): số 34, doi 10.1016/j.ijhydene.2022.09.083; số 35, doi 10.1016/j.energy.2022.125405; số 36, doi 10.1016/j.ijhydene.2023.11.030.
