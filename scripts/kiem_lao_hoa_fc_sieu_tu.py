@@ -1,4 +1,4 @@
-"""So mô hình lão hoá FC và siêu tụ với số đo trên đúng loại linh kiện (mo_hinh §8.9).
+"""So mô hình lão hoá FC và siêu tụ với số đo trên đúng loại linh kiện (mo_hinh §5.4, §6.1).
 
 FC: [Vi20] hệ hở catốt 1 kW, 5165 h; [Pa21] Ballard hở catốt, cất kho 2 năm; [Zh14] Horizon H-300 63 cell hở catốt, cất kho 4,5 năm; [Yo24] Horizon 12 W hở catốt, bật/tắt không purge;
     [Lu20] stack làm mát khí 40 cell, dùng quá mức; [HNEI10] stack UAV Ion Tiger (làm mát nước).

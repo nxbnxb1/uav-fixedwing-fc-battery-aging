@@ -188,7 +188,7 @@ def main():
                 if cach in ("HS", "A") and ngay == 1.0 and not td and V is None:
                     ban_do(bt, D, ra)
                     ra("      không bay được vì: " + "; ".join(f"FC x={x} pin −{s:.0f}%: {'/'.join(sorted(set(filter(None, bt.LD[i, j]))))}" for i, x in enumerate(XN) for j, s in enumerate(SN) if x in (0.0, 0.8, 1.6, 2.4, 3.2) and s in (0.0, 15.0, 25.0) and any(bt.LD[i, j])))
-        ra(f"\nSiêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§6.4), tức {GIA_SC / 22:.0f}–{GIA_SC / 5.8:.0f} USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.")
+        ra(f"\nSiêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§5.4), tức {GIA_SC / 22:.0f}–{GIA_SC / 5.8:.0f} USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.")
     elif phan == "2":
         bt = BaiToan(CanhBay()); 
         ra("\nHS, 1 chuyến/ngày, 21 m/s. Chỉ đổi giá (không phải mô phỏng lại):")

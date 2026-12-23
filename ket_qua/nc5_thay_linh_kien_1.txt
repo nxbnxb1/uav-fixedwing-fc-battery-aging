@@ -84,4 +84,4 @@ FC 6000 USD (3 stack), pin 638 USD, H2 35.5 USD/kg, 100 USD mỗi lần dừng t
   A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 93%)
      1836 USD/năm (35.21 USD/chuyến) | FC dùng 4.0 năm, thay khi mất 30% công suất lớn nhất (x = 1.69, sụt 42% điện áp ở dòng định mức) | pin dùng 4.0 năm, thay khi mất 16% dung lượng, điện trở +81% | thay cùng lúc 4/4 lần
 
-Siêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§6.4), tức 10–37 USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.
+Siêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§5.4), tức 10–37 USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.

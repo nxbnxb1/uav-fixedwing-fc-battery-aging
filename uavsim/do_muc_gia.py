@@ -1,4 +1,4 @@
-"""§8: tự đo mức già của pin và fuel cell trước mỗi chuyến, rồi đặt mức gánh của pin và mức pin chừa lại.
+"""§5.5, §8.8: tự đo mức già của pin và fuel cell trước mỗi chuyến, rồi đặt mức gánh của pin và mức pin chừa lại.
 
 Pin: dung lượng = điện lượng đã xả của chuyến trước / độ giảm SOC đọc từ điện áp nghỉ.
 Fuel cell: chạy tải cao dưới đất, đọc công suất net lớn nhất.

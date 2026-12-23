@@ -6,7 +6,7 @@ Hình 2: công suất FC và SOC theo thời gian, ba cách bay, nguồn già, g
 Hình 3: chi phí mỗi chuyến vượt mốc tối ưu bao nhiêu % theo cách bay và mức già (nc1_chia_tai_1.txt).
 Hình 4: chi phí và thời gian bay dài nhất theo tốc độ bay (nc2_toc_do_bay_1.txt, _2.txt).
 Hình 5: cần đo mức già nào trước chuyến (nc3_chua_pin_2.txt) và mức chừa theo gió (nc3_chua_pin_1.txt).
-Hình 6: mức mất dung lượng pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt).
+Hình 6: mức mất dung lượng pin lớn nhất còn hạ cánh được theo nhiệt độ (nc4_cat_ha_canh_1.txt), khoảng bất định 10–90% (nc4_cat_ha_canh_2_*C.txt).
 Hình 7: chi phí mỗi năm theo cách thay linh kiện, và độ nhạy (nc5_thay_linh_kien_3.txt, _2.txt).
 Hình 8: mô hình so với số đo: fuel cell cất kho, sụt áp pin, dung lượng pin, siêu tụ.
 """
@@ -89,15 +89,15 @@ def hinh1():
     mt(12, 68.5, 18, 68.5); mt(40, 68.5, 46, 68.5); mt(59, 68.5, 66, 68.5)
     mt(40, 56, 66, 56, hai=True); mt(40, 43.5, 46, 43.5, hai=True); mt(59, 43.5, 66, 43.5, hai=True)
     mt(66, 68.5, 73, 68.5); mt(66, 56, 73, 56); mt(66, 43.5, 73, 43.5)
-    hop(40, 76.5, 19, 5, "Điều phối năng lượng", net=(0, (4, 2)))
-    mt(52.5, 76.5, 52.5, 73, net=(0, (4, 2)))
-    ax.text(31.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5); mt(32.5, 79, 40, 79, net=(0, (4, 2)))
+    hop(38, 76.2, 23, 5.4, "Điều phối năng lượng", net=(0, (4, 2)))
+    mt(52.5, 76.2, 52.5, 73, net=(0, (4, 2)))
+    ax.text(30.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5); mt(31.5, 79, 38, 79, net=(0, (4, 2)))
     # (b) quy trình mỗi chuyến bay
     ax.text(0, 30.5, "(b)", fontsize=9)
     hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất lớn nhất\ncủa fuel cell", co=7.5)
     hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nmức fuel cell giữ,\nSOC và điện áp pin\nlúc hạ cánh", co=7.5)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
-    hop(76, 20.5, 23, 9, "Bay: fuel cell giữ công suất\nđều, chỉnh lại mỗi 10 phút", co=7.5)
+    hop(76, 20.5, 23, 9, "Bay: fuel cell giữ công\nsuất đều, chỉnh lại\nmỗi 10 phút", co=7.5)
     hop(76, 6, 23, 11, "Bay chậm hơn, sấy pin,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
     mt(22, 20, 28, 20); mt(49, 20, 55, 20)
     ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)
@@ -125,7 +125,7 @@ def hinh2():
     ha = float(h["t"][np.argmax(h["phase"] == "chuyen_ve")]) / 60
     ax[1].set_ylabel("Công suất fuel cell (W)")
     ax[3].axhline(30, color="black", lw=0.7, ls=":")
-    ax[3].text(4, 24, "SOC tối thiểu lúc bắt đầu hạ cánh", fontsize=8)
+    ax[3].text(9, 24, "SOC tối thiểu lúc bắt đầu hạ cánh", fontsize=8)
     ax[3].text(0.015, 0.05, "(d)", transform=ax[3].transAxes)
     ax[3].set(xlim=(0, ha + 1.5), ylim=(15, 102), yticks=range(20, 101, 20), xlabel="Thời gian bay (phút)", ylabel="SOC của pin (%)")
     ax[3].legend(loc="upper right")
@@ -154,7 +154,7 @@ def hinh3():
     for i in range(len(CB) - 1):
         ax.axhline(i + 0.5, color="#d0d0d0", lw=0.4)
     ax.set(xlim=(0, 100), ylim=(-0.5, len(CB) - 0.5), xlabel="Chi phí mỗi chuyến vượt mốc tối ưu (%)")
-    ax.legend(loc="lower right", handletextpad=0.3)
+    ax.legend(loc="lower right", handletextpad=0.3, frameon=True, framealpha=1, edgecolor="none", fancybox=False)
     luu(fig, "hinh_3_so_voi_toi_uu.png")
 
 
@@ -208,7 +208,7 @@ def hinh5():
     for i in range(len(CB) - 1):
         ax.axhline(i + 0.5, color="#d0d0d0", lw=0.4)
     ax.set(xlim=(35, 102), ylim=(-0.5, len(CB) - 0.5), xlabel="Tỉ lệ chuyến đạt trong 300 chuyến ngẫu nhiên (%), khoảng tin cậy 95%")
-    ax.legend(loc="lower right", bbox_to_anchor=(0.86, 0.0))
+    ax.legend(loc="lower right", bbox_to_anchor=(0.88, 0.01), frameon=True, framealpha=1, edgecolor="none", fancybox=False)
     luu(fig, "hinh_5_can_do_gi.png")
 
 
@@ -235,6 +235,12 @@ def hinh6():
         ax[k].set(xlim=(-11, 36), ylim=(0, 41), xticks=range(-10, 36, 10), yticks=range(0, 41, 10), xlabel="Nhiệt độ ngoài trời (°C)")
         ax[k].set_title(f"({'ab'[k]}) giữ ≥ {so(v0)} V/cell", fontsize=9, pad=4)
     ax[0].text(34.5, 21.2, "ngoài vùng có số đo lão hoá", fontsize=7.5, ha="right")
+    for t in (-5, 5, 15):                                    # khoảng 10–90% khi hệ số điện trở chạy trong khoảng của chúng
+        v = re.search(r"bay luôn\s+-?\d+ °C:\s+(\S+(?: 40)?) /\s+(\S+(?: 40)?) /\s+(\S+(?: 40)?) \|", doc(f"nc4_cat_ha_canh_2_{t}C.txt"))
+        a, g, b = (40.0 if x.startswith("≥") else 0.0 if x == "không" else float(x) for x in v.groups())
+        ax[0].plot([t + 0.9] * 2, [a, b], color=DEN, lw=0.8)
+        ax[0].plot([t + 0.3, t + 1.5], [a, a], color=DEN, lw=0.8)
+        ax[0].plot(t + 0.9, g, "_", color=DEN, ms=7, mew=1.6)
     ax[0].set_ylabel("Dung lượng pin đã mất\nlớn nhất còn cho phép (%)")
     fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.1), handletextpad=0.5, columnspacing=1.4, fontsize=7.5)
     luu(fig, "hinh_6_ha_canh_khi_pin_gia.png")
@@ -272,7 +278,7 @@ def hinh7():
             ax[0].text(a, b + 0.15, so(b), ha="center", va="bottom", fontsize=7)
     ax[0].set_xticks(range(3), [b for _, b in TS]); ax[0].tick_params(axis="x", length=0)
     ax[0].set(xlabel="Số chuyến bay", ylabel="Chi phí mỗi năm (nghìn USD)", ylim=(0, 13.5), yticks=range(0, 13, 2), xlim=(-0.5, 2.5))
-    ax[0].legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), fontsize=7.5)
+    ax[0].legend(loc="upper center", bbox_to_anchor=(0.55, -0.2), fontsize=7.5)
     ax[0].set_title("(a)", fontsize=9, pad=4)
     goc = N["danh nghĩa"] / 1000
     DN = [("Giá H$_2$ 10–200 USD/kg", ("H2 10 USD/kg", "H2 200 USD/kg")), ("Giá FC 1.500–8.745 USD", ("FC 1500 USD", "FC 8745 USD")),

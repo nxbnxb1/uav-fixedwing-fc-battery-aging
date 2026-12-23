@@ -1,4 +1,4 @@
-"""Toàn bộ tham số mô hình, theo mo_hinh.md v0.18.
+"""Toàn bộ tham số mô hình, theo mo_hinh.md v1.0.
 
 Mỗi tham số ghi nhãn và nguồn giống trong mo_hinh.md:
   🟢 lấy trực tiếp từ bài đã đọc toàn văn
@@ -93,7 +93,7 @@ class Battery:
     n_series: int = 6
     Q0: float = 32.0            # Ah, 🟢 Q25 §2.6
     SOC0: float = 1.0           # 🟢 Q25 Table 5
-    R0: float = 0.012           # Ω ở 25 °C, 🔵 0,007–0,023: 7 mΩ chỉ riêng cell LiHV cùng loại ([Me25], xung 10 s), 10 ([DN23]) và 23 ([Ho24]) đo cả pack; danh nghĩa = trung bình nhân
+    R0: float = 0.012           # Ω ở 25 °C, 🔵 0,007–0,023: 7 mΩ chỉ riêng cell LiHV cùng loại ([Me25], xung 10 s), 10 ([DN23]) và 23 ([Ho24]) đo cả pack; danh nghĩa gần trung bình nhân (12,7) của hai đầu
     ocv: str = "LiHV"           # "LiHV": đo trên cell LiHV 4,35 V [Me25] (v1.0); "CR06": đường LiPo tối đa 4,10 V, chỉ để tái tạo Q25
     SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
     SOC_max: float = 0.90       # 🟢 G23 (khi sạc từ FC trong lúc bay)
@@ -184,7 +184,7 @@ class Supercap:
     """§5.4. Siêu tụ Maxwell BCAP0350 qua DC/DC. Mặc định tắt: Q25 không có siêu tụ. [DS] = datasheet Maxwell BC 1017105.4."""
     on: bool = False
     n_s: int = 10               # 🟡 2,52 V/cell ở bus 25,2 V
-    n_p: int = 2                # 🔵 1–3, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §8.11)
+    n_p: int = 2                # 🔵 1–3, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §8.6)
     C_cell: float = 350.0       # F, 🟢 [DS]
     ESR_cell: float = 3.2e-3    # Ω, 🟢 [DS] (giá trị tối đa ban đầu)
     m_cell: float = 0.060       # kg, 🟢 [DS]
@@ -206,7 +206,7 @@ class Supercap:
     K_low: float = 0.029
     k_rms: float = 68.0         # s/V, 🔵 0–68; chỉ fit trên cell 2600–3000 F
     tau_rms: float = 45.0       # s
-    tau_loc: float = 0.0        # s, tham số điều khiển: > 0 thì khi hành trình siêu tụ gánh phần công suất đổi nhanh hơn tau_loc (§8.17)
+    tau_loc: float = 0.0        # s, tham số điều khiển: > 0 thì khi hành trình siêu tụ gánh phần công suất đổi nhanh hơn tau_loc (cách dùng này đã thử và không lợi, xem _rac)
     # Giờ nằm đất giữa hai nhiệm vụ; âm = lấy theo bata.ngay_moi_chuyen như pin và FC (v1.0; trước đó mặc định 0 nên siêu tụ gần như không già)
     t_ground_h: float = -1.0
     V_store: float = 2.52       # V/cell khi cất kho
@@ -265,7 +265,7 @@ Q25_SET = {"batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": 
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)
 
 
-# Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.4). "log" = quét thang logarit.
+# Khoảng siêu tham số 🔵 cho phân tích độ nhạy (mo_hinh.md §8.10). "log" = quét thang logarit.
 HYPER = {
     "aero.e": (0.60, 0.77, "lin"),
     "aero.eta_cr": (0.60, 0.70, "lin"),

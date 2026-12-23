@@ -3,6 +3,7 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 import numpy as np
 import pytest
 from uavsim import Params, Scenario, build_profile, System, run_mission, ems, aero
@@ -47,7 +48,7 @@ def test_polarization_and_h2():
     fc = FuelCellStack(P.with_(**{"fc.P_aux": 0.0}))
     assert abs(fc.build_table() - 289) < 1.5                            # §5.1: P_max ≈ 289 W
     I = fc.current_for(237)
-    assert abs(I - 9.03) < 0.05 and abs(float(fc.V(I)) - 26.25) < 0.05  # §8.2
+    assert abs(I - 9.03) < 0.05 and abs(float(fc.V(I)) - 26.25) < 0.05  # §8.1
     assert abs(G_PER_AS * 60 - 6.27e-4) < 1e-6
     assert abs(3 * 40 * I * G_PER_AS * 60 - 0.68) < 0.01
 
@@ -183,7 +184,7 @@ def test_ca15_clamp_high_soc_min():
 
 
 def test_aged_fc_uses_more_h2_and_empty_battery_flag():
-    """FC già cần dòng lớn hơn cho cùng công suất nên tốn H2 hơn; pin cạn được báo (mo_hinh §8.8)."""
+    """FC già cần dòng lớn hơn cho cùng công suất nên tốn H2 hơn; pin cạn được báo (mo_hinh §8.4)."""
     prof = build_profile(P, Scenario(t_cruise=1800))
     new, aged = System(P), System(P)
     aged.fc_dV = 0.5 * P.fca.dV_EoL
@@ -303,7 +304,7 @@ def test_supercap_life_vs_kotz():
         assert 1 / 2.6 < 1 / rate_SoA(P.sc, V, T) / h < 2.6
 
 
-# ---- Pin gánh một phần tải (§8.14) ----
+# ---- Pin gánh một phần tải (§5.5) ----
 def test_pin_ganh_saves_h2_and_keeps_reserve():
     prof = build_profile(P, Scenario(t_cruise=7200))
     _, a = run_mission(System(P), prof, ems.LoadFollowing(), record=False)
@@ -493,3 +494,58 @@ def test_chi_phi():
     c = chi_phi_chuyen(P, s)
     assert c["H2"] == pytest.approx(60 * 35.47e-3) and c["FC"] == pytest.approx(10 / 71.4e3 * 6000)
     assert c["tong"] == pytest.approx(c["H2"] + c["FC"] + c["pin"] + c["dien"]) and 0.02 < c["pin"] < 1.0
+
+# ---- Nghiên cứu v1.0 (scripts/nc*.py) ----
+def _bai_toan_gia(h2=60.0, dx=0.02):
+    """Bài toán thay linh kiện nhỏ, không mô phỏng: H2 không đổi theo mức già, FC già dx mỗi kỳ, pin mất 0,5% mỗi kỳ; được bay khi x ≤ 1,0 và pin mất ≤ 20%."""
+    import nc5_thay_linh_kien as nc5
+    b = nc5.BaiToan.__new__(nc5.BaiToan)
+    b.cb, b.n = nc5.CanhBay(), 10.0
+    b.X, b.S = np.linspace(0, 1.28, 65), np.arange(0.0, 30.0, 0.5)
+    hinh = (len(b.X), len(b.S))
+    b.h2, b.nap, b.dx = np.full(hinh, h2), np.full(hinh, 20.0), np.full(hinh, dx)
+    b.ok = (b.X[:, None] <= 1.0 + 1e-9) & (b.S[None, :] <= 20.0)
+    return nc5, b
+
+
+def test_lich_thay_dung_het_linh_kien_khi_khong_co_loi_gi_khac():
+    """Già đi không làm tốn thêm gì thì cách rẻ nhất là dùng tới đúng giới hạn còn bay được, và không rẻ hơn khi bị ép thay cùng lúc."""
+    nc5, b = _bai_toan_gia()
+    W, D, _ = b.giai()
+    c, lan = b.doi_may(D)
+    assert np.isfinite(c)
+    fc = [z[2] for z in lan if z[1] in ("FC", "cả hai")]
+    pin = [z[3] for z in lan if z[1] in ("pin", "cả hai")]
+    assert min(fc) > 0.95 and min(pin) > 19.0                             # không thay sớm
+    assert W[0, 0] <= b.giai(hd=("giu", "ca"))[0][0, 0] + 1e-2            # ít lựa chọn hơn thì không thể rẻ hơn
+
+
+def test_lich_thay_som_hon_khi_gia_lam_ton_h2():
+    """Càng già càng tốn H2 thì phải thay FC sớm hơn giới hạn bay được."""
+    nc5, b = _bai_toan_gia()
+    b.h2 = 60.0 + 3000.0 * np.maximum(b.X[:, None] - 0.4, 0) * np.ones_like(b.h2)
+    c, lan = b.doi_may(b.giai()[1])
+    assert max(z[2] for z in lan if z[1] in ("FC", "cả hai")) < 0.95
+
+
+def test_do_muc_mat_dung_luong_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
+    """Lỗi đã sửa: tên biến trùng làm khối lượng DC/DC bị ghi đè trong lúc dò."""
+    import nc4_cat_ha_canh as nc4
+    goi = []
+    monkeypatch.setattr(nc4, "V", lambda v: goi.append(v[5]) or ((3.5, 3.5) if v[2] <= 17.0 else (2.0, 2.0)))
+    assert abs(nc4.cho_phep(((), 5.0, "siêu tụ", 3.0, None)) - 17.0) < 1.5
+    assert {g[1:] for g in goi} == {(0.52, 1.0, 2)}
+
+
+def test_moc_toi_uu_khong_dat_hon_cach_khac():
+    """Quy hoạch động biết trước tải thì không được đắt hơn HS quá sai số rời rạc, và HS phải rẻ hơn bám tải khi nguồn còn mới."""
+    import chung as c
+    p = c.Params()
+    h, ke = c.ho_so(p, 3, 1.0), c.ho_so(p, None, 1.0)
+    usd = {}
+    for t in ("A", "HS"):
+        r = run_mission(c.he(p, "mới"), h, c.dieu_khien(t, p, ke, c.he(p, "mới"))[0], record=False)[1]
+        usd[t] = c.chi_phi_chuyen(p, r)["tong"] + c.quy_soc(p, r)
+    r = c.bay_dp(p, "mới", h, nS=121, nP=41, buoc=20)
+    usd["DP"] = c.chi_phi_chuyen(p, r)["tong"] + c.quy_soc(p, r)
+    assert usd["DP"] < 1.02 * usd["HS"] < usd["A"], usd

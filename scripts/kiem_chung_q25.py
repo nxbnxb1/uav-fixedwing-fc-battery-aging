@@ -21,7 +21,7 @@ for k, (tw, ref) in fig5.items():
 print(f"  hanh_trinh 21 m/s   Fig.5 ≈   690 W  mô hình {aero.P_cruise(p)[0]:6.0f} W (ràng buộc hiệu chỉnh C_D0)")
 print(f"  C_D0 = {aero.CD0_from_cruise(p):.4f}, FM·η = {aero.FM_eta(p):.3f}, C_L,max = {p.plat.CL_max:.2f}")
 
-print("\n== 2. Kiểm tra H₂ (§8.2) ==")
+print("\n== 2. Kiểm tra H₂ (§8.1) ==")
 fc = FuelCellStack(p.with_(**{"fc.P_aux": 0.0}))
 fc.build_table()
 I = fc.current_for(690 / p.fc.eta_dc / 3)

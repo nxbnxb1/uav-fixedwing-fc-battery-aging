@@ -28,38 +28,17 @@ jobs:
           cache: pip
       - name: Cài thư viện
         run: pip install -r requirements.txt
-      - name: Chạy test (pytest tests)
+      - name: Chạy test
         run: python -m pytest tests -v -n auto
-      - name: Kiểm chứng Q25
+      - name: Chạy lại các script nhanh
         if: always()
-        run: python scripts/kiem_chung_q25.py
-      - name: Mô hình nhiệt pin
+        run: |
+          for s in kiem_chung_q25 khop_dien_ap_pin khop_lao_hoa_pin kiem_lao_hoa_fc_sieu_tu; do
+            echo "== $s"; python scripts/$s.py > /dev/null
+          done
+      - name: Kết quả phải trùng bản đã lưu trong repo
         if: always()
-        run: python scripts/nhiet_pin.py
-      - name: Bay thử ở các mức lão hoá (mo_hinh §8.8)
-        if: always()
-        run: python scripts/bay_thu_lao_hoa.py
-      - name: Cỡ siêu tụ (mo_hinh §5.4)
-        if: always()
-        run: python scripts/co_sieu_tu.py
-      - name: So sánh có và không có siêu tụ (mo_hinh §8.11)
-        if: always()
-        run: python scripts/so_sanh_sieu_tu.py
-      - name: Khớp mô hình lão hoá pin LCO (mo_hinh §6.3)
-        if: always()
-        run: python scripts/khop_lao_hoa_pin.py
-      - name: Tuổi thọ pin khi bay UAV (mo_hinh §8.12)
-        if: always()
-        run: python scripts/tuoi_tho_pin.py
-      - name: So lão hoá FC và siêu tụ với số đo (mo_hinh §8.9)
-        if: always()
-        run: python scripts/kiem_lao_hoa_fc_sieu_tu.py
-      - name: Khi nào thay linh kiện (mo_hinh §8.13)
-        if: always()
-        run: python scripts/khi_nao_thay.py
-      - name: So kết quả với bản đã lưu trong repo
-        if: always()
-        run: git diff --stat -- ket_qua/ && git diff -- ket_qua/*.txt
+        run: git diff --exit-code -- 'ket_qua/*.txt'
       - name: Lưu kết quả chạy
         if: always()
         uses: actions/upload-artifact@v4

@@ -1,4 +1,4 @@
-"""Các cách chia tải giữa fuel cell và pin (EMS), §8.
+"""Các cách chia tải giữa fuel cell và pin (EMS), mo_hinh §5.5.
 
 Cách so sánh chuẩn : LoadFollowing (bám tải), ConstantPower, HangSo (công suất không đổi, chỉnh lại theo giờ), NguongTre (hai mức có trễ), AECMS.
 Cách nghiên cứu    : ChiaTai, tức "FC êm" (E), mức gánh tính theo chuyến (E*), tính lại khi bay (E*v).

@@ -1,7 +1,7 @@
-"""Giá và chi phí mỗi chuyến bay, dùng chung cho mọi nghiên cứu (giá có nguồn ở mo_hinh §8.10)."""
+"""Giá và chi phí mỗi chuyến bay, dùng chung cho mọi nghiên cứu (giá có nguồn ở mo_hinh §8.3)."""
 from .battery import LCODegradation
 
-GIA_H2 = 35.47e-3          # USD/g, 🟢 giá trạm California (§8.10); 🔵 10–200 USD/kg
+GIA_H2 = 35.47e-3          # USD/g, 🟢 giá trạm California (§8.3); 🔵 10–200 USD/kg
 GIA_FC = 6000.0            # USD, 3 stack rời × 2.000; 🔵 1.500–8.745
 GIA_PIN = 579.82 * 1.1     # USD một pack; 🔵 400–1.000
 GIA_SC = 20 * 10.64        # USD, 20 cell BCAP0350, chưa gồm DC/DC

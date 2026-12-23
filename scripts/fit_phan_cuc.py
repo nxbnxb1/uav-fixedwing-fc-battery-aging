@@ -21,6 +21,6 @@ for i,v,ee in zip(I,V,e): print(f"{i:5.1f} {v:5.1f} {ee:+.2f}")
 E0,A,R,m,n=30.48,0.4947,0.5002,1.972e-4,0.5002
 ii=I[1:];va=E0-A*np.log(ii)-R*ii-m*np.exp(n*ii)
 print("Aerostack RMSE (i>0) = %.3f"%np.sqrt(np.mean((va-V[1:])**2)))
-# Điểm làm việc 237 W (kiểm tra H₂, mo_hinh.md §8.2)
+# Điểm làm việc 237 W (kiểm tra H₂, mo_hinh.md §8.1)
 ig=np.linspace(0.01,12.2,5000);P=ig*f(p,ig);k=np.argmin(abs(P-237));print("237W at I=%.2f V=%.2f"%(ig[k],f(p,ig[k])))
 print("Pmax on 0..12.2 A = %.1f W"%P.max())
