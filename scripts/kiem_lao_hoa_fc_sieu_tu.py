@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
 from scipy.optimize import least_squares  # noqa: E402
 from uavsim import Params  # noqa: E402
-from uavsim.fuelcell import FCDegradation  # noqa: E402
+from uavsim.fuelcell import FCDegradation, FuelCellStack  # noqa: E402
 from uavsim.params import FC_SETS  # noqa: E402
 from uavsim.supercap import rate_SoA  # noqa: E402
 
@@ -21,44 +21,57 @@ def ra(s=""):
     print(s); L.append(s)
 
 
-def fc(p, n_ss, gio, ngay, P=300.0, n_chg=0.0):
+def sut(p, ca, n=40):
+    """mV/cell mô hình cho ở ĐÚNG mức tải của phép đo. ca = (số lần khởi động, giờ chạy ở 20 °C, giờ ở 30 °C, ngày lịch, lần đổi tải đầy, I/I_max khi đo)."""
+    n_ss, h20, h30, ngay, n_chg, x = ca
     d = FCDegradation(p)
-    d.N_ss = n_ss
-    d.step(P, 0.0, gio * 3600)
-    d.sum_dP = 2 * 300.0 * n_chg
-    return (d.dV() + p.fca.v_ngay * ngay) / 1e3
+    tong = 0.0
+    for h, T in ((h20, 20.0), (h30, 30.0)):
+        if h:
+            d.reset_counters(); d.T_amb_C = T
+            f = h / (h20 + h30)
+            d.N_ss = n_ss * f; d.sum_dP = 2 * p.fc.P_rated * n_chg * f
+            d.t_high = h
+            tong += d.dV()
+    if not (h20 + h30):
+        d.N_ss = n_ss; tong += d.dV()
+    s = FuelCellStack(p)
+    kho = p.fca.v_ngay * ngay
+    s.dV_cell_uV, s.dV_kho_uV = tong + kho, kho
+    I = x * p.fc.I_max
+    return float(s.V0(I) - s.V(I)) / n * 1e3
 
 
-ra("A. FUEL CELL: sụt điện áp mỗi cell (mV) tại dòng định mức")
-ra(f"{'phép thử':62s} {'đo':>10s} " + " ".join(f"{k:>14s}" for k in FC_SETS))
-CA = [("[Vi20] 1291 lần × 4 h ở định mức, khoảng 365 ngày", "67 (55)", (1291, 5165, 365, 300.0, 1291)),
-      ("[Pa21] cất ở 20 °C hai năm (khoảng 760 ngày), không chạy", "73", (0, 0, 760, 0.0, 0)),
-      ("[Zh14] cất ở 24 °C 1660 ngày, vừa lấy ra, trung bình 3–5 A", "152", (0, 0, 1660, 0.0, 0)),
-      ("[Zh14] như trên, sau 6 tuần chạy phục hồi", "102", (0, 0, 1660, 0.0, 0)),
-      ("[HNEI10] chạy đều 317 h, stack UAV làm mát nước", "không thấy", (1, 317, 14, 200.0, 1)),
-      ("[Lu20] 74,6 h, 107 lần bật/tắt, quá tải, thiếu khí", "118", (107, 74.6, 0, 300.0, 107)),
-      ("[Yo24] CC: từ lần 200 tới 1600, 0,18 A/cm², không purge", "115", (1400, 117, 12, 300.0, 1400)),
-      ("[Yo24] CC: từ lần 200 tới 1800", "197", (1600, 133, 14, 300.0, 1600)),
-      ("[Yo24] LC (kiểu bay drone): từ lần 200 tới 1000", "77", (800, 16, 3, 200.0, 800 * 18))]
-for ten, do, a in CA:
-    ra(f"{ten:62s} {do:>10s} " + " ".join(f"{fc(Params().with_(**s), *a):14.1f}" for s in FC_SETS.values()))
-ra("  [Vi20]: 67 = 13 µV/h × 5165 h; 55 = 11 µV/h × 4950 h, trước khi hệ bị ngắt khẩn cấp.")
-ra("  [Zh14]: Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63. Từng dòng, mV/cell:")
-ra("    " + ", ".join(f"{i} A: {a * 39840 / 63e3:.0f}/{b * 39840 / 63e3:.0f}" for i, (a, b) in enumerate(zip((98, 126, 198, 198, 228, 296, 459, 871), (68, 48, 110, 123, 168, 193, 228, 419)))) + "  (vừa lấy ra / sau phục hồi)")
-from uavsim.fuelcell import FuelCellStack  # noqa: E402
-ra("  Công suất cực đại sau 1660 ngày cất, so với lúc mới (đo [Zh14]: vừa lấy ra −42%, sau phục hồi −29%):")
-for ten, bo in (("vừa lấy ra", "co_cat_giu"), ("sau phục hồi", "cat_giu_phuc_hoi")):
+ra("A. FUEL CELL: sụt điện áp mỗi cell (mV), tính ở đúng mức tải của từng phép đo (I/I_max trong ngoặc vuông)")
+ra("   Quy đổi mức tải: theo dòng / dòng lớn nhất; [Vi20] không cho dòng lớn nhất nên lấy theo điện áp cell 0,70 V, [Pa21] theo cả hai cách ra 0,87–0,88")
+SETS = [k for k in FC_SETS if k != "cu"]
+ra(f"{'phép thử':74s} {'đo':>12s} " + " ".join(f"{k:>15s}" for k in SETS))
+CA = [("[Vi20] 1291 lần × 4 h ở định mức, 1000 h ở 30 °C, khoảng 365 ngày (dùng để khớp) [0,49]", "67 (54)", (1291, 4165, 1000, 365, 1291, 0.49)),
+      ("[Zh14] cất 24 °C 1660 ngày, vừa lấy ra, trung bình 3–5 A (dùng để khớp) [0,57]", "152", (0, 0, 0, 1660, 0, 4 / 7)),
+      ("[Zh14] như trên, sau 6 tuần chạy phục hồi (dùng để khớp) [0,57]", "102", (0, 0, 0, 1660, 0, 4 / 7)),
+      ("[Pa21] cất 20 °C 2 năm, đo sau 3 lần chạy phục hồi (KHÔNG dùng để khớp) [0,87]", "73", (0, 0, 0, 745, 0, 65 / 75)),
+      ("[HNEI10] chạy đều 317 h, stack UAV làm mát nước [0,6]", "không thấy", (1, 317, 0, 14, 1, 0.6)),
+      ("[Lu20] trên 74,6 h, trên 107 lần bật/tắt, quá tải, thiếu khí [1]", "118", (107, 74.6, 0, 0, 107, 1.0))]
+for ten, do, ca in CA:
+    ra(f"{ten:74s} {do:>12s} " + " ".join(f"{sut(Params().with_(**FC_SETS[k]), ca):15.1f}" for k in SETS))
+ra("  [Vi20]: 67 = 13 µV/h × 5165 h (gồm cả cú sụt do ngắt khẩn cấp); 54 = 11 µV/h × khoảng 4950 h, trước cú ngắt.")
+ra("  Bộ chuẩn đoán đúng [Pa21] (stack Ballard khác hãng, không dùng để khớp) khi so cùng mức tải và cùng trạng thái đã phục hồi. Bộ vua_ra_kho đoán cao gấp đôi.")
+G = {"vừa lấy ra": (98, 126, 198, 198, 228, 296, 459, 871), "sau phục hồi": (68, 48, 110, 123, 168, 193, 228, 419)}
+ra("  [Zh14] Table 1 (µV/h của CẢ STACK 63 cell; tóm tắt của bài ghi nhầm là mỗi cell) × 39840 h / 63, mV/cell ở 0–7 A: " + "; ".join(f"{k} " + ", ".join(f"{a * 39840 / 63e3:.0f}" for a in v) for k, v in G.items()))
+g = np.interp(65 / 75 * 7, range(8), G["sau phục hồi"]) * 39840 / 63e3
+ra(f"  Cùng mức tải 0,87: [Pa21] 73 mV sau 745 ngày, [Zh14] {g:.0f} mV sau 1660 ngày → số mũ theo thời gian {np.log(g / 73.4) / np.log(1660 / 745):.2f}, tức gần tuyến tính.")
+ra("  Công suất cực đại mất đi sau 1660 ngày cất (đo [Zh14]: vừa lấy ra 42%, sau phục hồi 29%):")
+for ten, bo in (("vừa lấy ra", "vua_ra_kho"), ("sau phục hồi", "chuan")):
     kq = []
-    for g in (True, False):
-        p = Params().with_(**{**FC_SETS[bo], "fc.P_aux": 0.0, **({} if g else {"fca.g_kho": ()})})
-        s = FuelCellStack(p); P0_ = s.build_table()
-        s.dV_cell_uV = s.dV_kho_uV = 1660 * p.fca.v_ngay
-        kq.append(100 * (s.build_table() / P0_ - 1))
-    ra(f"    {ten}: mô hình sụt theo dòng {kq[0]:.0f}%, mô hình trừ đều (trước v0.12) {kq[1]:.0f}%")
-ra("  [Lu20]: (25,071 − 20,355) V / 40 cell. [Yo24]: đọc trên Fig. 1, sai số đọc khoảng ±10 mV.")
-ra("  Mô hình khớp hệ được điều khiển đúng; thấp hơn nhiều khi bật/tắt không kiểm soát:")
-for ten, dV, n in (("[Yo24] CC tới lần 1600", 115.0, 1400), ("[Yo24] CC tới lần 1800", 197.0, 1600), ("[Yo24] LC tới lần 1000", 77.0, 800)):
-    ra(f"    {ten}: {1e3 * dV / n:.0f} µV mỗi lần bật/tắt")
+    for co_g in (True, False):
+        p = Params().with_(**{**FC_SETS[bo], "fc.P_aux": 0.0, **({} if co_g else {"fca.g_kho": ()})})
+        s_ = FuelCellStack(p); P0_ = s_.build_table()
+        s_.dV_cell_uV = s_.dV_kho_uV = 1660 * p.fca.v_ngay
+        kq.append(100 * (1 - s_.build_table() / P0_))
+    ra(f"    {ten}: mô hình sụt theo dòng {kq[0]:.0f}%, trừ đều mọi dòng {kq[1]:.0f}%")
+ra("  Tắt máy không kiểm soát, [Yo24] Fig. 1 (đọc trên hình, sai số khoảng ±10 mV), µV mỗi lần bật/tắt:")
+for ten, dV, n in (("tải không đổi, lần 200 tới 1600", 115.0, 1400), ("tải không đổi, lần 200 tới 1800", 197.0, 1600), ("tải đổi kiểu bay drone, lần 200 tới 1000", 77.0, 800)):
+    ra(f"    {ten}: {1e3 * dV / n:.0f}")
 
 ra("\nB. SIÊU TỤ BCAP0350 ([Ko10] Fig. 9, giờ tới khi mất 20% điện dung)")
 D = [(2.5, 30, 1e5, True), (3.3, 30, 180, False), (3.5, 30, 100, False), (2.8, 50, 2000, False), (3.0, 50, 500, False),

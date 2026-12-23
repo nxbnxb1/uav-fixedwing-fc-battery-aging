@@ -10,8 +10,8 @@ from uavsim import Params, Scenario, build_profile, System, run_mission, ems, ae
 from uavsim.fuelcell import FuelCellStack, G_PER_AS
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
-from uavsim.params import FC_SETS  # noqa: E402
-p = Params().with_(**{"batt.on": False, "bata.model": "CA15", **FC_SETS["cu"]})   # Q25 giả thiết pin đẳng nhiệt 25 °C
+from uavsim.params import Q25_SET  # noqa: E402
+p = Params().with_(**Q25_SET)   # Q25 giả thiết pin đẳng nhiệt 25 °C
 
 print("== 1. Tái tạo Q25 Fig. 5 (công suất đẩy, chưa cộng điện tử) ==")
 fig5 = {"khoi_dong": (0.75, 1850), "cat_canh": (1.25, 4240), "hover": (1.0, 2850), "ha_canh": (0.6, 1380)}
@@ -36,7 +36,7 @@ cases = {
 }
 res = {}
 for name, pp in cases.items():
-    prof = build_profile(pp, Scenario())
+    prof = build_profile(pp, Scenario(ha_canh="Q25"))
     out, s = run_mission(System(pp), prof, ems.LoadFollowing())
     res[name] = out
     he = s["t_h2_empty_s"]
