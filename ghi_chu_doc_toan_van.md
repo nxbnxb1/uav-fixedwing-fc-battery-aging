@@ -253,7 +253,9 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Mất 50–60% công suất sau 48 h tiếp xúc NaCl.
   - Suy giảm tăng khoảng 30% khi độ ẩm thay đổi theo chu kỳ.
 - Suy giảm theo profile tải (Sec. 3.5.3, theo Han et al.): 100–200 µV/h ở 55 °C; 200–650 µV/h ở 75 °C.
-- Table 5: 13 nghiên cứu định cỡ FC/pin cho UAV cánh bằng, không nghiên cứu nào xét lão hoá hay môi trường.
+- Table 5: 14 nghiên cứu định cỡ FC/pin cho UAV cánh bằng (bản trước ghi nhầm là 13): 13 nghiên cứu không xét lão hoá hay môi trường, một nghiên cứu (Lapeña-Rey 2017) không đưa vào thiết kế nhưng khi bay thử ở 37 °C thấy stack 200 W chỉ phát được dưới 180 W.
+- Dải nhiệt độ cho phép (Sec. 3.4, theo Spectronik): stack hở catốt 0–35 °C, stack kín catốt −10 tới 45 °C. Vì vậy kết quả dưới 0 °C của mô hình chỉ có nghĩa nếu fuel cell được giữ ấm.
+- Đọc lại trọn bản tác giả gửi (39 trang) ngày 24/12/2026.
 - Sec. 5, hướng tương lai số 3: health-aware EMS.
 
 ## L22: Lei et al. 2022, *Aerospace* 9(2):115

@@ -1,10 +1,17 @@
 # Tổng quan tài liệu: Chiến lược vận hành UAV cánh bằng lai PEMFC + pin khi lão hoá
 
-*Cập nhật 12/12/2026.*
+*Cập nhật 24/12/2026.*
 
 **Nguyên tắc:** Chỉ dùng tài liệu đã đọc toàn văn. Bài open access thì tự đọc. Bài không truy cập được thì nhờ tải về, ở thời điểm cần đến. Bài đọc xong thấy không liên quan thì loại.
 
 Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm vị trí trong bài) nằm trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md).
+
+**Ai đã đọc (đính chính ngày 24/12/2026).** Tài liệu này từng ghi chung là "đã đọc toàn văn". Rà lại nhật ký làm việc thì thấy có hai loại khác nhau:
+
+- **Người viết chính (Claude) đã tự đọc trọn:** [1], [3], [5], [7]–[9], [12]–[15], [18]–[36]; Q25, M24, M24b, R26, We24, Ku18, JR20, Wa19; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới.
+- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** [2], [4], [6], [10], [11], [16], [17]; L22, P23, Z21, C25, K26, F16, B24, A25, C17, S21, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3] và [15]; ở mục E: NS12, Re22, He19, BS11, Da18, Da20, R16, MP24, RN22, CA15, CR06, DN23, Sa25, Ho24, ZZL19, TD09, Sm17, Sx20, St22, Al18, Sp23, TAR24, Bi23, De24, Hu20, Sh25, Al17, Do24, DBF26, Om21, SG14, At17, US76, MIL, Ma18, BM.
+
+Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **chưa được trích trong bài báo** cho tới khi đọc lại. Những chỗ mô hình còn dựa vào chúng: hệ số Oswald, hiệu suất đẩy và công suất điện tử ([mo_hinh.md](mo_hinh.md) §3–4); công suất phụ và lượng H₂ xả của stack (§5.1); nhiệt dung và hệ số toả nhiệt của pin (§5.3); tốc độ già ở tải trung bình và hai ngưỡng tải 0,2 / 0,8 (§6.1); khí quyển chuẩn và phổ Dryden (§7). Các hệ số này đều có khoảng giá trị và đã được đưa vào phép thử độ nhạy, trừ nhiệt dung của pin (đối chiếu được với [19] đã tự đọc), hai ngưỡng tải, khí quyển chuẩn và phổ Dryden.
 
 > Bản trước (dựng từ trích đoạn tìm kiếm) có nhiều sai sót. Bài 18/12/3101 thực ra không phải review. Bài 19/8/1854 không phải safe-DRL. Hai mã arXiv và hai bài PMC mô tả sai nội dung. Bản này đã sửa hết.
 
@@ -18,7 +25,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 |---|---|---|
 | **G23** [1] | Gao Q., Lei T., Yao W., Zhang X., Zhang X. (2023). A health-aware EMS for fuel cell hybrid electric UAVs based on safe reinforcement learning. *Energy* 283:129092. [doi:10.1016/j.energy.2023.129092](https://doi.org/10.1016/j.energy.2023.129092) | **Sát đề tài nhất.** UAV cánh bằng 40 kg, FCS 8 kW + pin 80 V 20 Ah. Hàm thưởng gồm chi phí H₂, **suy giảm điện áp FC** (dạng Pei/Chen 2015) và **suy giảm dung lượng pin** (dạng Wang 2011). Giải bằng TD3 kèm bộ tối ưu an toàn (QP). So với ECMS: tổng chi phí −14,6%, chi phí suy giảm FC −18,5%. Hạn chế: chi phí lão hoá chỉ tính **trong một chuyến bay ngắn** (huấn luyện 300 s; chuyến kiểm chứng khoảng 460 s, đọc từ trục Fig. 11–13); SOH tích luỹ **không** nằm trong state. Hệ số lão hoá lệch so với Q25, cần kiểm tra lại bài gốc. |
 | **Q25** | Quintana J.A., Bordons C., Esteban S., Delgado J. (2025). Hybrid Powerplant Design and Energy Management for UAVs. *Energies* 18(12):3101. [doi:10.3390/en18123101](https://doi.org/10.3390/en18123101) | Sát nhất về nền tảng: UAV VTOL cánh bằng Mugin EV-350, 22 kg, 3×300 W PEMFC + LiPo 6S 32 Ah. Có **cả hai mô hình lão hoá kèm tham số**: FC dạng Pei (start-stop / công suất thấp / chuyển tải / công suất trung bình / công suất cao), pin dạng Arrhenius–Ah-throughput. Phát hiện quan trọng: EMS fuzzy tiết kiệm H₂ nhất nhưng làm **FC suy giảm nhiều nhất** (Fig. 18), tức có đánh đổi giữa kinh tế và lão hoá. EMS **không** dùng SOH làm đầu vào. |
-| **M24** | Mus J. et al. (2024). A review of the impact of ambient conditions and degradation in hybrid fuel cell powered UAVs. *J. Power Sources* 624:235571. [doi:10.1016/j.jpowsour.2024.235571](https://doi.org/10.1016/j.jpowsour.2024.235571) | Review tập trung vào **UAV cánh bằng** dùng PEMFC open-cathode. Liệt kê 13 nghiên cứu định cỡ FC/pin cho UAV cánh bằng, **không nghiên cứu nào** đưa lão hoá hay điều kiện môi trường vào. Mục 5 kêu gọi trực tiếp "health-aware EMS". Dùng làm luận cứ cho khoảng trống nghiên cứu. | **Đã đọc**: k_amb, công suất quạt (mo_hinh §5.1) 
+| **M24** | Mus J. et al. (2024). A review of the impact of ambient conditions and degradation in hybrid fuel cell powered UAVs. *J. Power Sources* 624:235571. [doi:10.1016/j.jpowsour.2024.235571](https://doi.org/10.1016/j.jpowsour.2024.235571) | Review tập trung vào **UAV cánh bằng** dùng PEMFC open-cathode. Bảng 5 liệt kê 14 nghiên cứu định cỡ FC/pin cho UAV cánh bằng, **không nghiên cứu nào** đưa lão hoá hay điều kiện môi trường vào thiết kế (một nghiên cứu, Lapeña-Rey 2017, thấy ảnh hưởng của trời nóng khi bay thử). Mục 5 kêu gọi trực tiếp "health-aware EMS". Dùng làm luận cứ cho khoảng trống nghiên cứu. | **Đã đọc**: k_amb, công suất quạt (mo_hinh §5.1) 
 
 ### A2. Liên quan trung bình (dùng cho phương pháp hoặc so sánh)
 
@@ -66,7 +73,7 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–33, liền mạch, tất cả đã đọc toàn văn (28 trùng với 5). Bài tiếp theo: **34**.
+**Thư mục `papers/` hiện có:** 1–36, liền mạch (28 trùng với 5); ai đã đọc bài nào thì xem đầu tài liệu. Bài tiếp theo: **37**.
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 
@@ -115,7 +122,7 @@ Từng định đọc nhưng không có hoặc không còn cần (không đánh 
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
-## E. Nguồn cho tham số mô hình (đã đọc toàn văn, dùng trong [mo_hinh.md](mo_hinh.md))
+## E. Nguồn cho tham số mô hình (dùng trong [mo_hinh.md](mo_hinh.md); ai đã đọc nguồn nào thì xem đầu tài liệu)
 
 Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị tham số**, không phải bài về EMS. Ghi chú chi tiết kèm vị trí số liệu nằm trong mục "Nguồn tham số mô hình" của [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md). Các nhãn [aero], [fc] chỉ nhóm tìm kiếm.
 
