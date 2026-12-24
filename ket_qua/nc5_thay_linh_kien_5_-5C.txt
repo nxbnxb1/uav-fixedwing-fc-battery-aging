@@ -1,0 +1,13 @@
+FC 6000 USD (3 stack), pin 638 USD, H2 35.5 USD/kg, 100 USD mỗi lần dừng thay, chiết khấu 5%/năm; nhiệm vụ 2 giờ, chỉ bay khi điện áp pin dự kiến từ 3.15 V/cell lúc hạ, 3.20 lúc cất và SOC lúc hạ đủ mức chừa; bay ở 15 °C, cất ở 25 °C trừ khi ghi khác. Tính cả bộ đầu tiên.
+
+HS, 1 chuyến/ngày, 21 m/s, bay ở -5 °C, cất ở 25 °C, chỉ trong vùng có số đo. Siêu tụ 10S kèm DC/DC 0,52 kg; chưa tính tiền cell (213 USD cho 2 nhánh, dùng 5,8–22 năm) và tiền DC/DC. Sấy pin: điện dưới đất, không nặng thêm.
+  không biện pháp nào
+     4366 USD/năm (11.96 USD/chuyến) | FC dùng 2.9 năm (2280 giờ chạy), thay khi mất 26% công suất lớn nhất (x = 1.38, sụt 32% điện áp ở dòng định mức) | pin dùng 0.7 năm, thay khi mất 5% dung lượng, pack 17 mΩ | thay cùng lúc 0/256 lần
+  sấy pin tới 25 °C trước khi bay
+     3320 USD/năm (9.10 USD/chuyến) | FC dùng 3.6 năm (2729 giờ chạy), thay khi mất 30% công suất lớn nhất (x = 1.72, sụt 38% điện áp ở dòng định mức) | pin dùng 1.8 năm, thay khi mất 7% dung lượng, pack 19 mΩ | thay cùng lúc 0/123 lần
+  siêu tụ 1 nhánh, già hết mức
+     4911 USD/năm (13.45 USD/chuyến) | FC dùng 2.5 năm (1942 giờ chạy), thay khi mất 24% công suất lớn nhất (x = 1.19, sụt 27% điện áp ở dòng định mức) | pin dùng 0.6 năm, thay khi mất 4% dung lượng, pack 16 mΩ | thay cùng lúc 0/300 lần
+  siêu tụ 2 nhánh, mới
+     4448 USD/năm (12.19 USD/chuyến) | FC dùng 2.9 năm (2144 giờ chạy), thay khi mất 26% công suất lớn nhất (x = 1.36, sụt 31% điện áp ở dòng định mức) | pin dùng 0.7 năm, thay khi mất 4% dung lượng, pack 16 mΩ | thay cùng lúc 0/262 lần
+  siêu tụ 2 nhánh, già hết mức
+     4809 USD/năm (13.18 USD/chuyến) | FC dùng 2.6 năm (1942 giờ chạy), thay khi mất 24% công suất lớn nhất (x = 1.23, sụt 28% điện áp ở dòng định mức) | pin dùng 0.6 năm, thay khi mất 4% dung lượng, pack 16 mΩ | thay cùng lúc 0/290 lần

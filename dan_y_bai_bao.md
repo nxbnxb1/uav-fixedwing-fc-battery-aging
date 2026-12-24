@@ -11,7 +11,7 @@
 3. **Trước mỗi chuyến đo gì:** mỗi phép đo chặn một kiểu hỏng. Thiếu dung lượng pin thì hết phần dự trữ; thiếu điện trở pin thì điện áp sập lúc cất hoặc hạ cánh; thiếu công suất fuel cell thì ở chuyến dài phải tắt fuel cell sớm và hụt pin (ở chuyến 2 giờ thì bỏ được phép đo này).
 4. **Pin già tới đâu thì không bay được là do điện trở và nhiệt độ:** quy tắc cho bay cho phép 33–35 mΩ ở 15 °C, 22–26 mΩ ở 5 °C, 14–18 mΩ ở −5 °C (fuel cell đã già – còn mới; lặng gió khi cất và hạ cánh, một lần hạ cánh; muốn chắc hạ được cả lần hai thì chỉ còn 23–28, 15–20 và 10–14 mΩ). Quy ra dung lượng thì không dùng được, vì cùng mất 1% dung lượng, điện trở cell tăng từ 3 tới 23% tuỳ bộ số đo. Dưới 0 °C chỉ nên bay khi đã đo đúng pack; sấy pin trước chỉ giúp nhiều khi fuel cell còn mới.
 5. **Khi nào thay:** fuel cell khi mất khoảng 30% công suất lớn nhất (đo sau khi chạy phục hồi) hoặc sau khoảng 5.000 giờ chạy (giới hạn của số đo hiện có, chưa phải mức tối ưu đã chứng minh); pin muộn nhất là khi điện trở chạm ngưỡng cho bay của ngày lạnh nhất sẽ bay. Ở 15 °C thay sớm hơn giới hạn đó một chút là rẻ nhất: khoảng 28–31 mΩ, tức mất 16–19% dung lượng theo luật danh nghĩa, 9–20% theo các luật khác đã đo. Thay fuel cell theo ngưỡng thông dụng "sụt 10% điện áp" tốn gấp 1,5–3,6 lần (tuỳ tần suất bay, ở giá 6.000 USD).
-6. **Siêu tụ chỉ có ích khi fuel cell còn khoẻ mà pin đã già:** hai nhánh đỡ đỉnh tải 10 s lúc cất cánh, nâng điện trở pin cho phép thêm 3–14 mΩ, đổi lại nặng thêm 1,7 kg và tốn thêm 8–12% H₂; từ 10 °C trở xuống thì sấy pin trước khi bay được ngang hoặc hơn. Fuel cell đã già thì chỗ yếu chuyển sang lúc hạ cánh và khối lượng của siêu tụ ăn hết phần lợi.
+6. **Siêu tụ chỉ có ích khi fuel cell còn khoẻ mà pin đã già:** hai nhánh đỡ đỉnh tải 10 s lúc cất cánh, nâng điện trở pin cho phép thêm 3–14 mΩ, đổi lại nặng thêm 1,7 kg và tốn thêm 8–12% H₂; từ 10 °C trở xuống thì sấy pin trước khi bay được ngang hoặc hơn. Fuel cell đã già thì chỗ yếu chuyển sang lúc hạ cánh và khối lượng của siêu tụ ăn hết phần lợi. Tính cả vòng đời, lắp siêu tụ đắt hơn 2–12% mỗi năm ở 15 tới −5 °C (chưa kể tiền siêu tụ), còn sấy pin trước khi bay rẻ hơn 7% ở 0 °C và 24% ở −5 °C.
 
 ## Đóng góp dự kiến
 
@@ -34,7 +34,7 @@
 | 4. Cách vận hành | Các cách chia tải; công thức mức gánh; đo trước bay; quy tắc cho bay và chừa pin | §5.5 |
 | 5. Kết quả: bay thế nào | So với mốc tối ưu; tốc độ bay; đo gì trước chuyến; hỏng một stack | §8.4, §8.5, §8.8, §8.9 |
 | 6. Kết quả: pin già và lúc hạ cánh | Điện trở cho phép theo nhiệt độ; chừa thêm pin, sấy, bọc cách nhiệt, giữ ấm bằng khí thải, siêu tụ, pin nhỏ hơn; hạ lần hai | §8.6 |
-| 7. Kết quả: khi nào thay | Lịch tối ưu, thay cùng lúc, ngưỡng thông dụng, độ nhạy | §8.7 |
+| 7. Kết quả: khi nào thay | Lịch tối ưu, thay cùng lúc, ngưỡng thông dụng, độ nhạy; sấy pin và siêu tụ có làm rẻ hơn không | §8.7 |
 | 8. Bàn luận | Điều gì đứng vững khi đổi 29 hệ số; vì sao khác [Wa19] và [HNEI09]; hạn chế | §8.10, §9 |
 
 ## Hình chính
@@ -87,7 +87,8 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 | Giới hạn hạ cánh tính theo điện trở: khi 11 hệ số cùng đổi, 80% số bộ nằm trong khoảng −25% tới +38% quanh trung vị | "Pin mất X% dung lượng thì phải thay": con số này chênh nhau 5–7 lần tuỳ bộ số đo; "ngưỡng 3,0 V/cell là giới hạn vật lý" (đây là ngưỡng do đề tài đặt) |
 | Giữ ấm pin bằng khí thải fuel cell có lợi khi lạnh, theo tính toán | Nó hoạt động tốt trên máy bay thật (chưa thử, chưa tra kỹ tài liệu) |
 | Thay lệch nhau rẻ hơn thay cùng lúc 1 / 6 / 0% khi bay mỗi tuần một / mỗi ngày một / mỗi ngày bốn chuyến, nếu fuel cell dừng ở vùng có số đo | Thay lệch nhau luôn là lợi ích lớn, hay luôn không đáng kể (ngoại suy bỏ trần số đo thì là 6 / 16 / 18%) |
-| Siêu tụ nâng điện trở pin cho phép rõ rệt khi fuel cell còn mới, không giúp gì khi fuel cell đã già | Lắp siêu tụ có lợi về tiền hay không (chưa tính lịch thay khi có siêu tụ); mức fuel cell già vừa |
+| Siêu tụ nâng điện trở pin cho phép rõ rệt khi fuel cell còn mới, không giúp gì khi fuel cell đã già; lắp suốt thì không lợi về tiền ở 15 tới −5 °C, một chuyến mỗi ngày | Siêu tụ vô ích cho mọi UAV; chỉ lắp khi fuel cell vừa thay rồi tháo ra thì có lợi hay không (chưa thử) |
+| Sấy pin trước khi bay có lợi rõ khi trời từ 0 °C trở xuống | Sấy pin là đủ khi fuel cell đã già (chỉ thêm 2–4 mΩ, phải giữ ấm suốt chuyến) |
 | Fuel cell già đáng kể khi cất kho | Tốc độ già khi vừa bay vừa cất |
 
 ## Việc phải xong trước khi viết
