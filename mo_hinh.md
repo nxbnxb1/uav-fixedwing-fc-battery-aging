@@ -379,7 +379,7 @@ dSoA/dt = (1 / T_ref) · 2^((θ_c − 65)/θ₀) · [2^((V − 2,7)/V₀) + K] �
 - Khối lượng cell và DC/DC cộng vào khối lượng bay: công suất treo ×(m/22)^1,5; lực nâng hành trình tăng, C_D0 giữ nguyên. Giữa hai chuyến siêu tụ vẫn giữ điện áp nên vẫn già theo thời gian cất.
 
 Ước lượng nhanh (chưa phải kết quả mô phỏng):
-- Lưu kho ở 2,52 V và 25 °C: tuổi thọ khoảng 22 năm; ở 40 °C (thân máy bay nóng) khoảng 6 năm. Nghĩa là siêu tụ **già chủ yếu theo thời gian giữ điện áp và nhiệt độ**, không theo số chuyến.
+- Lưu kho ở 2,52 V và 25 °C: tuổi thọ khoảng 22 năm; ở 40 °C (thân máy bay nóng) khoảng 6 năm (theo số đo [Ko10] thì ngắn hơn nhiều: 4–6 năm và 1–2 năm, §8.7). Nghĩa là siêu tụ **già chủ yếu theo thời gian giữ điện áp và nhiệt độ**, không theo số chuyến.
 - Hạ điện áp giữ siêu tụ khi hành trình hoặc khi cất kho là một biến vận hành có tác dụng lớn (mỗi 89 mV gấp đôi tuổi thọ); nhưng [Kv15] lưu ý số hạng K (lão hoá ở điện áp thấp, nhiệt độ cao) mới là điều chỉnh tạm, chưa được kiểm chứng đủ.
 
 **Hạn chế của mô hình khi áp vào UAV:**
@@ -590,7 +590,7 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 | k(T) ở 10 / 25 / 45 / 60 °C | 1,75 / 2,18 / 3,56 / 6,45% sau 100 chu kỳ | 🟡 [DOE], RMSE 0,47%. Nội suy theo T, **không** ép Arrhenius: [Di18] cho thấy nó không khớp trên 10–60 °C |
 | z_cyc | 0,63 | 🟡 [DOE] |
 | n (độ sâu xả) | 2, khoảng 1–3 | 🔵 suy từ [PL]: sau khi trừ phần cất giữ, xả trong dải 40–60% gần như không gây thêm mất dung lượng |
-| q_k; m | 10% (8–20); 8 lần (4–17) | 🔵 [Tor] gãy ở khoảng 10%; [DOE] gãy sau khi mất 4,5–20% (trung vị 14%) ở 45–60 °C. Số đo chỉ có điểm gãy khi sạc xả liên tục; mặc định áp cho tổng (cất + sạc xả), thử cả trường hợp chỉ áp cho phần sạc xả (`gay_o`) |
+| q_k; m | 10% (8–20); 8 lần (4–17) | 🔵 [Tor] gãy ở khoảng 10%; [DOE] gãy sau khi mất 4,5–20% (trung vị 14%) ở 45–60 °C. Số đo có điểm gãy khi sạc xả liên tục, và ở nhóm cất 50 °C, sạc đầy (sau 3–5 tháng trung vị mất 11–49%, mô hình chỉ cho 7–9%: **không dùng mô hình cho pin cất đầy ở chỗ nóng**); ba nhóm cất còn lại chưa gãy trong 7–8 tháng. Mặc định áp cho tổng (cất + sạc xả), thử cả trường hợp chỉ áp cho phần sạc xả (`gay_o`) |
 | r(T) ở 10 / 25 / 45 / 60 °C | 1,1 / 3,3 / 5,2 / 7,0% điện trở **cell** cho mỗi 1% dung lượng | 🟡 [DOE], điện trở đo sau khoảng 120 s xả nên là cận dưới |
 | c_r | **2,8** (1–7); v1.0 dùng 1,5 (1–2,4) | 🔵 Bốn số đo ở khoảng 25 °C, % điện trở tăng cho mỗi 1% dung lượng mất: **3,3** ([DOE], LCO, 120 s); **9,2** ([Tor], một cell LiPo LCO 22 Ah, xung 9 s, trung vị 9 lần đo khi mất 2–15%, tứ phân vị 7,8–11,5; `khop_lao_hoa_pin.txt` mục E); **13** và **23** ([Wg13], hai cell NMC 40 Ah đã già cả do cất ở 25–50 °C, so với một cell mới khác). Danh nghĩa theo [Tor]: đúng loại pin và đúng cỡ. [JR20] đo trên cell LCO 5 Ah bằng xung 100 ms chỉ được khoảng 1,1%; không đưa vào khoảng vì xung quá ngắn, chưa thấy hết phần chuyển điện tích |
 
@@ -766,12 +766,12 @@ Ngày 15 °C, trung bình 4 chuyến gió đo thật (§8.4 dùng 6 chuyến nê
 Quãng đường tính trong không khí, gió nền bằng 0. Mọi cách đều được bay nốt bằng pin tới SOC 0,30 sau khi gần hết H₂.
 
 - **HS chỉ bay lâu hơn bám tải 3–14%:** 3–4% khi mới, 6–14% khi già vừa, 3–5% khi già. Tổng năng lượng mang theo như nhau nên khoảng cách không lớn. Bảng của v1.0 cho khoảng cách lớn hơn nhiều vì tính "hết H₂" là hỏng dù pin còn khoảng 70% (§8.11).
-- **Bay chậm lại có lợi ở mọi mức già, và càng già càng lợi** (khi bay kiểu HS): từ 21 xuống 19 m/s, chuyến 2 giờ rẻ hơn 14% khi mới, 15% khi già vừa, 25% khi già. Tốc độ rẻ nhất cho cùng một quãng đường gần như không đổi theo mức già (17–18 m/s).
+- **Bay chậm lại có lợi ở mọi mức già** (khi bay kiểu HS): từ 21 xuống 19 m/s, chuyến 2 giờ rẻ hơn 14% khi mới, 15% khi già vừa, 25% khi già với hệ số danh nghĩa. Khi các hệ số cùng đổi thì "càng già càng lợi" chỉ chắc từ mới sang già vừa (§8.10). Tốc độ rẻ nhất cho cùng một quãng đường gần như không đổi theo mức già (17–18 m/s).
 - **Nguồn già bay ở 19 m/s đi được khoảng 2,9 giờ, ngang nguồn mới bay ở 21 m/s** (sai số dò ±0,04 giờ), nhưng quãng đường ngắn hơn: 197 so với 221 km.
 - **Lợi ích lớn này là cho nhiệm vụ tính theo thời gian** (quan sát, tuần tra). Tính theo cùng quãng đường 151 km khi gió nền bằng 0 thì 19 m/s chỉ rẻ hơn 21 m/s 4% khi mới, 5% khi già vừa, 14% khi già. Với quãng đường ngắn hơn, tính tay cho thấy lợi thế của bay chậm mất đi khi gió nền ngược quá khoảng 6–7 m/s (mới, già vừa) hoặc 11–13 m/s (già) (🟡); còn 151 km trong gió ngược cỡ đó thì đã sát hoặc vượt sức bay.
 - Mức lợi khi già không phải do luật hao mòn nhảy bậc: cho luật này chuyển dần trong ±0,1 thì vẫn rẻ hơn 22%.
 - Tốc độ 19 m/s bằng 1,27 lần tốc độ thất tốc. Giữ trên mức nào là đủ an toàn phải do người vận hành quyết định; cột 17 m/s (1,13 lần) chỉ để thấy xu hướng, không phải khuyến nghị.
-- **Phần không mới và phần mới:** tối ưu tốc độ bay cùng việc chia công suất trên UAV cánh bằng đã có khi nguồn còn mới ([Ti24]; [Ti23] còn cho lời giải bay khoảng 15 m/s, sát giới hạn dưới của bài toán đó). Phần thêm ở đây là nguồn **đã già**: lợi ích của bay chậm lớn dần theo mức già, và chỉ có khi fuel cell được chạy đều.
+- **Phần không mới và phần mới:** tối ưu tốc độ bay cùng việc chia công suất trên UAV cánh bằng đã có khi nguồn còn mới ([Ti24]; [Ti23] còn cho lời giải bay khoảng 15 m/s, sát giới hạn dưới của bài toán đó). Phần thêm ở đây là nguồn **đã già**: bay chậm vẫn có lợi ở mọi mức già, và chỉ khi fuel cell được chạy đều.
 - **Với bám tải thì không như vậy:** khi nguồn đã già, bay 19 m/s tốn ngang 21 m/s (4,81 so với 4,79 USD cho cùng 2 giờ) và đắt hơn 10% cho cùng 151 km. Bay chậm khi đó chỉ kéo dài được thời gian bay.
 - Kết quả dựa trên đường lực cản suy từ một điểm công suất của Q25 với hệ số Oswald 0,60–0,77; hướng của kết luận cho chuyến 2 giờ không đổi trong cả khoảng này, còn phần cùng quãng đường và hành trình dài nhất thì chưa thử lại.
 
@@ -779,7 +779,7 @@ Quãng đường tính trong không khí, gió nền bằng 0. Mọi cách đề
 
 *Viết lại ở v1.1. Kết luận của v1.0 cho phần này sai khi trời mát hoặc lạnh (§8.11).*
 
-**Lúc hạ cánh thường là chỗ điện áp pin thấp nhất**: pin gần cạn và đã nguội đi sau 2 giờ bay. Khi fuel cell còn mới và giữ được pin gần đầy, hoặc khi trời rất lạnh, thì chỗ thấp nhất là lúc cất cánh. **Thứ quyết định là điện trở của pin, không phải dung lượng**, nên giới hạn được tính theo điện trở của cả pack ở 25 °C, SOC 50–70%, dòng nhỏ, xung dài khoảng 30 s (cách đo và quy đổi ở §5.5). Pack mới danh nghĩa là 12 mΩ. R26 cũng thấy điện trở giới hạn pin UAV trước dung lượng (20 trên 21 cell của bộ số liệu [Bi23]); phần thêm ở đây là trị số cho phép theo nhiệt độ.
+**Lúc hạ cánh thường là chỗ điện áp pin thấp nhất** vì pin gần cạn (nếu có sấy trước khi bay thì lúc này pin cũng đã nguội đi). Khi fuel cell còn mới và giữ được pin gần đầy, hoặc khi trời rất lạnh, thì chỗ thấp nhất là lúc cất cánh. **Thứ quyết định là điện trở của pin, không phải dung lượng**, nên giới hạn được tính theo điện trở của cả pack ở 25 °C, SOC 50–70%, dòng nhỏ, xung dài khoảng 30 s (cách đo và quy đổi ở §5.5). Pack mới danh nghĩa là 12 mΩ. R26 cũng thấy điện trở giới hạn pin UAV trước dung lượng (20 trên 21 cell của bộ số liệu [Bi23]); phần thêm ở đây là trị số cho phép theo nhiệt độ.
 
 **Điều kiện chung của các bảng dưới:** chuyến 2 giờ, **lặng gió cả chuyến, một lần hạ cánh, công suất treo đúng 2850 W**; fuel cell phát hết sức lúc cất và hạ cánh; pin mất 15% dung lượng (mất 0–25% thì giới hạn chỉ đổi 1–2 mΩ); h = 8 W/(m²·K). Gió giật khi hành trình làm pin nóng thêm nên điện áp hạ cánh thật thường cao hơn một chút (§5.5). Số H₂ và số về hỏng một stack lấy từ `nc8`, có gió đo thật khi hành trình.
 
@@ -794,6 +794,7 @@ Hình: [ket_qua/hinh_6_ha_canh_khi_pin_gia.png](ket_qua/hinh_6_ha_canh_khi_pin_g
 | Fuel cell mới, sấy pin tới 25 °C trước khi bay | 25 (85%) | 30 (85%) | 35 (85%) | 40 (85%) | 46 (85%) | 48 (79%) |
 | Fuel cell đã già, sấy pin | 14 (55%) | 17 (56%) | 21 (58%) | 25 (59%) | 30 (61%) | 36 (62%) |
 
+- **Bảng trên dừng ở fuel cell mất 24% công suất. Già hơn nữa thì giới hạn giảm nhanh**, vì fuel cell không giữ nổi mức chừa: ở 15 °C là 32 mΩ khi mất 24%, 30 mΩ khi mất 26% và 28 mΩ khi mất 29% (lưới của `nc5_thay_linh_kien.py`, xuất bằng `so_lieu_hinh.py` phần 3). Lịch thay ở §8.7 dùng fuel cell tới 30%, nên cuối đời fuel cell thì chính giới hạn này buộc phải thay pin.
 - **Pin già thì cần fuel cell còn khoẻ, và ngược lại.** Fuel cell mới giữ được pin gần đầy suốt chuyến nên pin già vẫn hạ cánh được; fuel cell đã già thì buộc phải xả pin. Vì vậy trời càng lạnh càng không nên để hai linh kiện cùng già.
 - Fuel cell mới thì chỗ giới hạn là lúc cất cánh (pin lạnh nhất), nên **sấy pin trước khi bay thêm được 10–16 mΩ**. Fuel cell đã già thì chỗ giới hạn vẫn là lúc hạ, sấy trước chỉ thêm 2–4 mΩ.
 - **Các số trên chỉ đủ cho một lần hạ cánh.** Muốn giữ cùng ngưỡng cả khi phải bỏ lần hạ đầu, vọt lên rồi hạ lại, và chừa nhiều pin nhất có thể:
@@ -947,7 +948,7 @@ Lịch thay tối ưu:
   - Các số này **chưa cộng** tiền cell siêu tụ (10–37 USD mỗi năm cho hai nhánh) và tiền DC/DC, nên siêu tụ thật ra còn bất lợi hơn. Sấy pin tốn vài xu điện mỗi chuyến, chưa tính vào.
   - Siêu tụ nâng giới hạn khi fuel cell còn mới (§8.6c) mà vẫn không giúp pin dùng lâu hơn, vì pin còn phải qua giai đoạn fuel cell đã già: lúc đó siêu tụ không đỡ được gì mà vẫn tốn thêm H₂ vì khối lượng.
   - Chưa thử: chỉ lắp siêu tụ khi fuel cell vừa thay mà pin đã già, rồi tháo ra khi fuel cell già đi; các tần suất bay khác. Mức chừa pin khi có siêu tụ được dò thô hơn (nấc 7,5 điểm %), có thể tính thừa cỡ 1% chi phí.
-- **Siêu tụ (nếu lắp)** thay theo thời gian cất, không theo số chuyến: 5,8–22 năm khi giữ 2,52 V ở 25 °C, tuỳ dùng số đo của [Ko10] hay luật [Kv15], khoảng 10–37 USD tiền cell mỗi năm cho hai nhánh (20 cell), chưa kể DC/DC và H₂ tốn thêm vì khối lượng; ở 40 °C chỉ còn 1,9–5,8 năm.
+- **Siêu tụ (nếu lắp)** thay theo thời gian cất, không theo số chuyến: 4–22 năm khi giữ 2,52 V ở 25 °C, tuỳ dùng số đo của [Ko10] (5,8 năm nếu lấy 2500 h ở 2,5 V, 70 °C theo hình 9 của bài; 4,0 năm nếu lấy 1600 h theo phần chữ của chính bài đó) hay luật [Kv15], khoảng 10–54 USD tiền cell mỗi năm cho hai nhánh (20 cell), chưa kể DC/DC và H₂ tốn thêm vì khối lượng; ở 40 °C chỉ còn 1,4–5,8 năm.
 - **Chưa tính:** hỏng đột ngột (thủng màng, đảo cực một cell), nguy cơ này tăng theo tuổi mà chưa có số liệu; công kiểm tra; giá trị còn lại của linh kiện cũ. Phần dư của từng điều kiện được nội suy trên lưới (0,2 theo x tới x = 2, sau đó 0,4; 1,25–2,5% theo dung lượng tới 20%, sau đó 5%), nên các mốc chỉ đúng tới cỡ đó, và các số khi bỏ trần thì thô hơn.
 
 Hình: [ket_qua/hinh_7_thay_linh_kien.png](ket_qua/hinh_7_thay_linh_kien.png).
@@ -1048,6 +1049,8 @@ Mất một trong ba stack ở phút 60 của chuyến 2 giờ rồi quay về n
 Trong ngoặc: phân vị 5 và 95%.
 
 - **Chắc:** nguồn mới và già vừa thì HS rẻ hơn hẳn bám tải; với HS, chuyến 2 giờ ở 19 m/s rẻ hơn ở 21 m/s ở mọi mức già.
+- **"Càng già càng lợi" khi bay chậm chỉ chắc một nửa** (tính theo từng bộ hệ số mà cả hai chuyến cùng hoàn thành; số liệu từng bộ xuất bằng `so_lieu_hinh.py` phần 4): nguồn già vừa lợi hơn nguồn mới ở 148/151 bộ, nhưng từ già vừa sang già phần lợi chỉ tăng ở 32/61 bộ. Khi nguồn đã già, trung vị phần lợi là 19%, chỉ 5/61 bộ đạt trị danh nghĩa 25%.
+- **Cách bốc hệ số:** hại do đổi tải, giới hạn tốc độ đổi công suất và giá H₂ bốc đều theo thang log. Vì vậy 217/300 bộ có hại do đổi tải thấp hơn danh nghĩa; chỉ tính các bộ còn lại thì HS rẻ hơn bám tải 50, 33 và 18% (trung vị; mới, già vừa, già). Trong mỗi bộ, bộ điều khiển biết đúng các hệ số của bộ đó.
 - **Không chắc:** khi nguồn đã già, HS chỉ hơn bám tải vài %, và 15% số bộ thì không hơn. HS cũng **không** làm máy bay bay được trong nhiều trường hợp hơn bám tải; khi già nó chỉ bay lâu hơn 3–5% (§8.5) và ít H₂ hơn khoảng 14%.
 - Hệ số chi phối mức chênh giữa HS và bám tải: mức hại do đổi tải (mạnh nhất), rồi công suất quạt, công suất thiết bị trên máy bay và tốc độ già ở tải trung bình; khi nguồn mới còn có giá pin và giới hạn tốc độ đổi công suất. Lợi ích của bay chậm thì phụ thuộc giá H₂ (khi nguồn mới), hệ số Oswald e, hiệu suất đẩy và tốc độ già ở tải trung bình.
 - **Pin mất 8% hay 15% dung lượng còn bay được không thì không nói trước được:** 48% số bộ hệ số cho thấy nguồn già vừa (pin mất 8%) đã không bay được ở 15 °C, và 80% số bộ với nguồn già (pin mất 15%). Hệ số quyết định đều là điện trở (điện trở cell lúc mới, luật tăng điện trở, tỉ phần chuyển điện tích). Đây là lý do phải đo điện trở của đúng pack đang dùng (§8.6, §8.8), không phải là kết luận rằng pin già thì không bay được.

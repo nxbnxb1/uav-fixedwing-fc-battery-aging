@@ -32,7 +32,7 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 1. **Đã già thì bay thế nào:** fuel cell giữ một mức công suất không đổi suốt chuyến, chỉnh lại mỗi 30 phút, chuyến kéo dài thì chỉnh tiếp; pin gánh phần còn lại và cạn đều. Điện áp dự kiến lúc cất hoặc hạ cánh sát ngưỡng thì cho fuel cell phát hết sức ở các pha đó.
    - Ở 15 °C, cách này ngang mốc tối ưu khi nguồn mới và già vừa, đắt hơn 7% khi già.
    - So với bám tải thì rẻ hơn khoảng 30% khi mới, 20% khi già vừa, nhưng **chỉ vài % khi nguồn đã già** (trung vị khi đổi cùng lúc 29 hệ số). Lợi thế khi già chủ yếu là ít H₂ hơn (khoảng 14%) và bay lâu hơn 3–5%.
-   - Bay chậm lại càng già càng lợi: già mà bay 19 m/s thì đi được lâu ngang mới mà bay 21 m/s.
+   - Bay chậm lại có lợi ở mọi mức già: già mà bay 19 m/s thì đi được lâu ngang mới mà bay 21 m/s.
 2. **Chừa bao nhiêu pin:** 35% là đủ khi pin còn khoẻ và trời ấm. Pin già hoặc trời lạnh thì phải chừa nhiều hơn, trung bình khoảng 37% ở 15 °C, 42% ở 5 °C, 54% ở −5 °C, cao nhất khoảng 70%. So với luôn chừa 35% thì an toàn như nhau mà bay được nhiều chuyến hơn hẳn (203 thay vì 129 trong 300 chuyến thử ở 5 °C), và pin dùng được lâu hơn khoảng 2 lần ở 5 °C, 5 lần ở 0 °C. Cái giá là H₂: chừa 65% thay vì 35% tốn thêm khoảng 20%.
 3. **Trước mỗi chuyến đo gì:** mỗi phép đo chặn một kiểu hỏng.
    - **Điện trở pin** (sụt điện áp lúc cất, hạ cánh): luôn phải đo khi trời mát hoặc pin đã già.
