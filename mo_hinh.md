@@ -100,7 +100,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 | Tham số | Danh nghĩa | Khoảng | Nguồn |
 |---|---|---|---|
 | e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 = 0,04. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32. *Lưu ý:* với đúng C_D0 = 0,049 của mô hình thì Eq. 39b cho 0,55–0,57, thấp hơn mép dưới đã thử. Tính tay: bay 19 thay vì 21 m/s làm công suất đẩy giảm 14% khi e = 0,70, 12% khi e = 0,60 và 11% khi e = 0,55, nên kết luận về bay chậm không đổi |
-| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). [Ti22] Table 3 cũng dùng 0,75 × 0,80 cho một UAV cánh bằng 13,5 kg (không nêu nguồn, chỉ để đối chiếu). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
+| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop 0,74–0,81 ([Da20], trị số đỉnh của cánh quạt 13×6,5 và 16×8) × η_m+ESC 0,72–0,78 ([R16] Fig. 35, 40, động cơ cỡ nhỏ) = 0,53–0,63. [Ti22] Table 3 cũng dùng 0,75 × 0,80 cho một UAV cánh bằng 13,5 kg (không nêu nguồn, chỉ để đối chiếu). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
 | C_D0 | 0,049 | 🟡 suy ra từ (e, η_tot) | Ràng buộc: công suất hành trình Q25 ≈ 690 W ở 21 m/s, MTOW (đọc từ Q25 Fig. 5) |
 
 **Cách suy ra C_D0** (🟡):
@@ -181,7 +181,7 @@ P_load = η_dc·P_fc,net + P_bat,     P_fc,net = V_st·I_st − P_aux,fc        
 
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
-| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5. Loại **hở catốt** là suy luận (🟡): Q25 chỉ ghi "PEM fuel cell 300 W", nhưng số liệu H₂ của bài lấy từ hãng Spectronik; theo M24, stack dưới 1000 W của hãng này là loại hở catốt, làm mát bằng quạt |
+| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5. Loại **hở catốt** là suy luận (🟡): Q25 chỉ ghi "PEM fuel cell 300 W", nhưng số liệu H₂ của bài lấy từ hãng Spectronik; theo M24, stack dưới 1000 W của hãng này là loại hở catốt, làm mát bằng không khí |
 | η_dc | 0,97 (873/900) | 🟡 Q25 §2.7 |
 | Số cell mỗi stack | 40 | 🟢 Q25 Eq. 3 |
 | H₂ mang theo | 104 g | 🟢 Q25 Table 5 |
@@ -487,7 +487,7 @@ Trong đó ΔV_cell là mức sụt ở **tải trung bình** (3/7–5/7 dòng l
 - **Ước tính từ chu kỳ chậm** (🟡 tự tính từ [Ph19]; bài chỉ cho tốc độ µV/h, không cho hại mỗi chu kỳ): **khoảng 46 µV cho mỗi chu kỳ đầy đủ nếu chỉ tính ba cell tốt**, gấp khoảng 210 lần mức danh nghĩa của mô hình; **116–164 µV nếu tính cả năm cell**. Stack 5 cell làm mát bằng chất lỏng, chu kỳ 2,4 giờ, mỗi chu kỳ có một lần về không tải (điện áp hở mạch, tự nó cũng làm hại); tăng từ 1 lên 10 chu kỳ mỗi ngày làm tốc độ già gấp đôi ở ba cell tốt.
   - Số này rất yếu: mỗi kiểu tải một stack; hai cell gần cửa vào khí già nhanh gấp 4–5 lần ba cell còn lại; độ ẩm khí đo được cũng khác nhau (khoảng 80% so với 96%); và áp đúng phép trừ đó cho kiểu tải thứ ba (cũng 10 chu kỳ mỗi ngày, biên độ gấp đôi) thì phần hại do chu kỳ ra bằng 0 hoặc âm.
   - Tác giả kết luận tăng biên độ không làm hại thêm, nhưng chỉ so ở dòng thấp; ở 0,5–0,7 A/cm² tốc độ già của kiểu biên độ lớn cao hơn. Chưa đủ để nói hại tính theo số lần hay theo biên độ.
-- **Bằng chứng ngược lại, trên stack UAV với tải bay thật** (🟢 [HNEI10]): hai stack 36 cell của UAV Ion Tiger, một bám tải 307 h, một chạy đều 300 h; đường phân cực đầu và cuối trùng nhau trong sai số ở cả hai, chỉ trở kháng của stack bám tải xấu đi. Loại stack khác (làm mát nước, khí có làm ẩm) và báo cáo không cho tốc độ già bằng số. Nếu hại là 46 µV mỗi chu kỳ và số lần đổi tải mỗi giờ như khi bám tải ở đây, thì 307 h phải làm sụt cỡ vài trăm mV mỗi cell (🟡), nên với loại stack đó mức này gần như bị loại.
+- **Bằng chứng ngược lại, trên stack UAV với tải bay thật** (🟢 [HNEI10]): hai stack 36 cell của UAV Ion Tiger, một bám tải 307 h, một chạy đều 300 h; đường phân cực đầu và cuối trùng nhau trong sai số ở cả hai, trở kháng ở dòng thấp tăng rõ ở stack bám tải và ít hơn hẳn ở stack chạy đều. Loại stack khác (làm mát nước, khí có làm ẩm) và báo cáo không cho tốc độ già bằng số. Nếu hại là 46 µV mỗi chu kỳ và số lần đổi tải mỗi giờ như khi bám tải ở đây, thì 307 h phải làm sụt cỡ vài trăm mV mỗi cell (🟡), nên với loại stack đó mức này gần như bị loại.
 - **Vì sao danh nghĩa vẫn là 0,4185:** đây là số duy nhất được bài gốc đo và in thẳng ra cho phép đổi tải, và là số nhỏ, tức **bất lợi cho kết luận của đề tài** (đổi tải càng hại thì cách giữ công suất không đổi càng hơn bám tải). Các mức gần 0; 3; 46 và 164 µV được thử riêng ở §8.4. Code nhân k_dung cho mọi mục, nên khi thử các mức suy từ số đo trên stack thì chia chúng cho k_dung trước.
 - Đây là hệ số **quan trọng nhất cho EMS**, vì EMS điều khiển trực tiếp độ dao động tải của FC. Kết luận của nghiên cứu phải được kiểm tra ở cả hai đầu.
 

@@ -400,21 +400,22 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
   - Table 4.5: cánh quạt vuông góc dòng cho +59%.
 - **He19:** cộng dồn lực cản: C_f = 0,455/(log Re)^2,58, hệ số hình dạng theo Hoerner, Q_p ≈ 1,30 (Eq. 2.1.5, 2.2.3, 2.3.4–5, §5.3). Báo cáo sinh viên.
 - **BS11:** η_max từ 0,28 (cánh quạt kém) đến 0,65 với cánh quạt 9–11″.
-- **Da20:** cánh quạt 16×8: η_max ≈ 0,81 tại J = 0,53; 13×6,5: 0,74.
-- **R16:**
+- **Da20:** cánh quạt 16×8: η_max ≈ 0,81 tại J = 0,53; 13×6,5: 0,74. *(Tự đọc trọn phần chữ và xem hình của hai cánh quạt này ngày 24/12/2026.)*
+- **R16** *(tự đọc trọn ngày 24/12/2026)*:
+  - FM tăng dần theo vòng quay ở cả năm loại cánh quạt, nên P ∝ T^1,5 chỉ là gần đúng.
   - FM = T^1,5/(√(2ρA)·P_mech).
   - Fig. 42: FM tới 0,72.
   - η motor+ESC: 72–78% (Fig. 35, 40).
   - Lực cản xuống do tay đỡ: 5–15%.
 - **MP24:** η motor+ESC ổn định ở 0,87–0,89 tại vòng quay cao (§3.6). Preprint, chưa bình duyệt.
 - **RN22:** η_ESC = I_AC/K_ηI + ω/K_ηω + K_η0 (Table 1).
-- **Da18** Table 2: autopilot + DAQ 5 W; TX1 10 W; camera 0,73 W; FLIR 3,3 W.
+- **Da18** *(tự đọc trọn ngày 24/12/2026)* Table 2: autopilot + DAQ 5 W; TX1 10 W; camera 0,73 W; FLIR 3,3 W.
 
 ## Pin
 
 ### Mô hình nhiệt pin (đợt đọc 13/12/2026)
 - **[Tat] Grepow / Tattu:** 3420 g, 218 × 121 × 63 mm, 10C, ≥ 150 chu kỳ, khoảng 240 Wh/kg; dòng HV sạc tới 4,35 V/cell. Không có điện trở trong, giới hạn nhiệt độ, đường V_OC. Các trang gensace, rcdrone, genstattu không mở được (429/403/404).
-- **[St22] Steinhardt 2022 (§2–2.4):** c_p toàn cell 795–1720 J/(kg·K) trên mọi dạng cell; trung vị pouch 1168 (12 phép đo), trụ 912, lăng trụ 1041; LCO pouch 1091 ± 45 (Table 6, No. 41). c_p tăng khoảng 0,2%/K; SOC làm đổi −4 đến +7%.
+- **[St22] Steinhardt 2022** *(tự đọc trọn ngày 24/12/2026)***:** c_p toàn cell 795–1720 J/(kg·K) trên mọi dạng cell; trung vị pouch 1168 (12 phép đo), trụ 912, lăng trụ 1041; LCO pouch 1091 ± 45 (Table 6, No. 41). c_p tăng khoảng 0,2%/K; SOC làm đổi −4 đến +7%.
 - **[Al18] Allafi 2018:** cell lăng trụ LFP 10 Ah trong buồng nhiệt. h = 8,09 W/(m²·K) khi mô hình hoá bức xạ riêng (ε = 0,70), 13,0 nếu gộp bức xạ vào h (§7.1). Có quạt: h ≈ 48, đỉnh 52 (§7.2, Fig. 7D). Mô hình một khối được kiểm chứng bằng đo đạc.
 - **[Sp23] Spitthoff 2023:** cell pouch LCO Melasta 6,55 Ah. dU/dT ≈ −1,0 đến +0,3 mV/K theo SOC (Fig. 4). Ở đầu đời, nhiệt thuận nghịch (khoảng 2 kJ mỗi lần xả) lớn hơn nhiệt không thuận nghịch ở 1C; ở 2C chỉ khi 15–45 °C (Fig. 5). h buồng thông gió 18 (bài ghi nhầm đơn vị W/mK).
   - *Đọc lại trọn bài ngày 24/12/2026:* số chu kỳ tới khi còn 85% dung lượng (Fig. 14a, Table 2; đọc trên hình): sạc 1C 417 (5 °C), 1646 (15), 1177–1468 (25, bốn cell), 751 (35), 331 (45); sạc 2C 219, 1315, 907–941, 432–518; sạc 3C 745 (15), 797 (25), 432 (35). Điện trở trong lúc đó so với lúc mới (2,52 mΩ): ×1,28 (5 °C), ×1,97 (15), ×2,95 (25), ×4,0 (35). Dùng ở mo_hinh.md §6.3 để kiểm tra mô hình lão hoá pin.
@@ -465,7 +466,9 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **Hu20** Table II: 10 µV/h (P ≥ 80%); 8,662 µV/h (P < 20%); 0,04185 µV/kW. Eq. 19: Σ|ΔP|/(1000·n_fcs).
 - **Sh25** Table III: chuyển tải 1,79 µV/kW (không ghi nguồn); ngưỡng 0,2 / 0,8 (Eq. 13–16); EoL 10%.
 - **Al17** §2: Chen: 8,662 / 10 / 0,4185 / 13,79.
-- **Do24:**
+- **Do24** *(tự đọc trọn ngày 24/12/2026, bản HTML trên MDPI; công thức hiện dạng hình nên chỉ đọc phần chữ quanh công thức)*:
+  - §2.1: công suất phụ của H-500 là 36,5 W ở 23 °C tới 52 W ở 65 °C, tức 7–10% định mức; hệ số dùng nhiên liệu 0,9–0,95.
+  - §6: mô hình khớp trên một đường phân cực duy nhất có khả năng dự đoán hạn chế.
   - Eq. 25: Larminie–Dicks.
   - Table 3: Aerostack 300 W: E0 30,48, A 0,4947, Ri 0,5002, m 1,972·10⁻⁴, n 0,5002.
   - Table 2: Amphlett cho H-500/1000/2000.
