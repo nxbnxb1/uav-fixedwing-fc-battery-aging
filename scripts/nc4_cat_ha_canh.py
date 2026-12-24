@@ -4,13 +4,14 @@ Tiêu chí: điện áp pin ≥ 3,0 V/cell (ngưỡng của đề tài; thêm ng
 cách bay HS chừa đúng 35% (phần 5 thử mức chừa khác), FC đã già (x = 1,2) và phát hết sức lúc cất, hạ cánh. Công suất treo 2850 W; thêm trường hợp cao hơn 5 và 10%, và trường hợp phải bỏ lần hạ đầu, vọt lên rồi hạ lần hai.
 Giới hạn được phát biểu theo ĐIỆN TRỞ của pack (ở 25 °C, dòng nhỏ, SOC 50%, xung dài cỡ lúc hạ cánh, khoảng 30 s), không theo dung lượng: cùng mất 1% dung lượng, điện trở cell tăng 3,3% ([DOE]),
 khoảng 9% ([Tor]), 13% hoặc 23% ([Wg13]), nên mức mất dung lượng cho phép chỉ là số quy đổi theo từng luật.
-Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), giới hạn dòng TỐT NHẤT cho đúng điều kiện đó (dò trong LUOI_C), nạp đầy lại trong hành trình.
+Siêu tụ: 10S2P đã già hết mức (SoA = 1), kèm DC/DC 0,52 kg ([Vic]), nạp đầy lại trong hành trình; giới hạn dòng pin chọn TỐT NHẤT cho đúng điều kiện đó, riêng cho lúc cất và lúc hạ, mịn tới 0,06C (sc_dat).
 Phần:
  1 = điện áp thấp nhất lúc cất và lúc hạ cánh; điện trở pack lớn nhất cho phép theo nhiệt độ ngoài trời với từng biện pháp, và mức mất dung lượng tương ứng;
  2 = khoảng bất định của điện trở cho phép khi các hệ số chạy trong khoảng của chúng, hệ số nào quyết định; tham số: 2 <số bộ> <nhiệt độ>;
  3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ;
  4 = giữ ấm pin bằng khí thải của fuel cell: không khí quanh pin ấm hơn ngoài trời 10–30 °C trong suốt chuyến;
- 5 = chừa nhiều pin hơn 35% thì điện trở cho phép tăng bao nhiêu, FC mới và đã già, tốn thêm bao nhiêu H2; và giới hạn của chính quy tắc cho bay khi mức chừa được chọn tự động (muc_chua).
+ 5 = chừa nhiều pin hơn 35% thì điện trở cho phép tăng bao nhiêu, FC mới và đã già, tốn thêm bao nhiêu H2, kể cả khi phải hạ lần hai; và giới hạn của chính quy tắc cho bay khi mức chừa được chọn tự động (muc_chua);
+ 6, 7 = siêu tụ khi mức chừa pin cũng được chọn tốt nhất, ở ngưỡng cho bay: 6 với FC còn mới (chỗ giới hạn là đỉnh tải 10 s lúc cất cánh), 7 với FC đã già (chỗ giới hạn là lúc hạ cánh).
 Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
 import re
@@ -22,8 +23,7 @@ from uavsim import with_supercap
 BP = ("bay luôn", "sấy tới 25 °C", "sấy + bọc cách nhiệt", "siêu tụ")
 KHO = ("bay luôn, treo nặng +5%", "bay luôn, treo nặng +10%", "bay luôn, phải hạ lần hai", "bay luôn, h = 18")          # các điều kiện khó hơn, chỉ cho bảng điện trở
 R_CAO = 0.10                                          # Ω, trần dò
-LUOI = {n: (3.5, 3.75, 4.0, 4.25, 4.5, 5.0) if n <= 2 else (2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0, 4.5) for n in (1, 2, 3, 4)}      # giới hạn dòng pin dò cho siêu tụ n nhánh, C
-LUOI_C = LUOI[2]
+LUOI_C = (3.5, 3.75, 4.0, 4.25, 4.5, 5.0)             # giới hạn dòng pin dò cho bảng điện áp ở phần 1, C
 SC = (0.52, 1.0, 2)                                   # (kg DC/DC, mức già SoA, số nhánh)
 LUAT = ((3.3, "[DOE]"), (round(r_Q(Params()), 1), "[Tor], danh nghĩa"), (13.0, "[Wg13] cell B"), (23.0, "[Wg13] cell C"))
 
@@ -38,7 +38,7 @@ def V(v):
         p = p.with_(**{"aero.P_hover": p.aero.P_hover * (1.10 if "10%" in bp else 1.05)})
     if "h = 18" in bp:
         p = p.with_(**{"batt.h": 18.0})
-    if bp == "siêu tụ":
+    if bp.startswith("siêu tụ"):
         C, m, soa, n = sc
         p = with_supercap(p.with_(**{"sc.m_dcdc": m}), n, C_lim=C)
     y = he(p, (0.0 if "FC mới" in bp else 1.2, 0.8, s), soa=sc[2] if sc else 0.0, R=R)
@@ -53,11 +53,44 @@ def dat_ap(x, V0):
     return x[0] >= (V_CHO_CAT if V0 == V_CHO_BAY else V0) and x[1] >= V0
 
 
+def sc_dat(kw, T, s, R, bp, sc, V0, goi):
+    """Siêu tụ có giữ được V0 ở cả lúc cất lẫn lúc hạ không, khi giới hạn dòng pin được chọn tốt nhất cho từng lúc (hai lúc độc lập vì siêu tụ được nạp đầy lại khi hành trình).
+
+    Dò từng nấc 0,5C quanh mức gợi ý, rồi chia đôi ba lần quanh chỗ tốt nhất của lúc còn thiếu. Trả mức tốt nhất cho lúc hạ (gợi ý cho lần sau) hoặc None.
+    """
+    nguong, f = (V_CHO_CAT if V0 == V_CHO_BAY else V0, V0), {}
+    thieu = lambda: [k for k in (0, 1) if max(x[k] for x in f.values()) < nguong[k]]
+
+    def thu(C):
+        C = round(min(max(C, 1.5), 7.0), 4)
+        if C not in f:
+            f[C] = V((kw, T, s, R, bp, (C, *sc)))[:2]
+        return not thieu()
+
+    tot = lambda k: max(f, key=lambda C: f[C][k])
+    if any(thu(goi + d) for d in (0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5)):
+        return tot(1)
+    for b in (0.25, 0.125, 0.0625):
+        for k in thieu():
+            C = tot(k)
+            if thu(C + b) or thu(C - b):
+                return tot(1)
+    return None
+
+
 def R_max(v):
     """Ω lớn nhất của cả pack (25 °C, dòng nhỏ) mà mọi pha vẫn ≥ V0; 0 nếu không mức nào đạt. Pin mất s = 15% dung lượng (đổi s từ 0 tới 25% thì lệch khoảng ±10% ở −10 °C, vài % từ 0 °C trở lên, xem phần 1)."""
     kw, T, bp, V0, sc, s = v
     p = Params().with_(**dict(kw))
-    ok = (lambda R: any(dat_ap(V((kw, T, s, R, bp, (C, *sc))), V0) for C in LUOI[sc[2]])) if bp == "siêu tụ" else (lambda R: dat_ap(V((kw, T, s, R, bp, None)), V0))
+    goi = [4.0 if sc and sc[2] <= 2 else 3.25]
+
+    def ok(R):
+        if not bp.startswith("siêu tụ"):
+            return dat_ap(V((kw, T, s, R, bp, None)), V0)
+        C = sc_dat(kw, T, s, R, bp, sc, V0, goi[0])
+        goi[0] = C or goi[0]
+        return C is not None
+
     a, b = p.batt.f_day * p.bat.R0 + 1e-4, R_CAO
     if not ok(a):
         return 0.0
@@ -165,12 +198,13 @@ def main():
     elif phan == "5":
         TT, CH = TT[:6], (35, 45, 55, 65, 75)
         ten = [f"bay luôn, FC {f}, chừa {c}%" for f in ("mới", "già") for c in CH] + [f"sấy tới 25 °C, FC già, chừa {c}%" for c in (35, 65)]
-        viec = [((), T, b, V0, None, 15.0) for V0 in (3.0, V_CHO_BAY) for b in ten for T in TT]
+        LAI = [f"bay luôn, hạ lần hai, FC {f}, chừa {c}%" for f in ("mới", "già") for c in (35, 55, 75)]
+        viec = [((), T, b, V0, None, 15.0) for V0 in (3.0, V_CHO_BAY) for b in ten + LAI for T in TT]
         kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
-        ra("Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) khi chừa nhiều pin hơn lúc bắt đầu hạ cánh, h = 8, bay luôn trừ hai dòng cuối của mỗi khối có sấy pin trước. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C. FC già (mất 24% công suất) không giữ nổi mức chừa quá cao: xem SOC thật ở dưới")
+        ra("Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) khi chừa nhiều pin hơn lúc bắt đầu hạ cánh, h = 8, bay luôn trừ các dòng ghi có sấy pin trước; \"hạ lần hai\": bỏ lần hạ đầu, vọt lên rồi hạ lại, mức chừa tính ở lần hạ đầu. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C. FC già (mất 24% công suất) không giữ nổi mức chừa quá cao: xem SOC thật ở dưới")
         for V0 in (3.0, V_CHO_BAY):
             ra(f" ≥ {V0} V/cell" + (f" lúc hạ, {V_CHO_CAT} lúc cất (ngưỡng cho bay)" if V0 == V_CHO_BAY else ""))
-            for b in ten:
+            for b in ten + LAI:
                 ra(f"   {b.replace('bay luôn, ', ''):33s} " + "  ".join(f"{mO(kq[((), T, b, V0, None, 15.0)]):>5s}" for T in TT))
         ra(f" Giới hạn của quy tắc cho bay (≥ {V_CHO_BAY} lúc hạ, {V_CHO_CAT} lúc cất), mức chừa tự chọn từ 35% tới 85%; trong ngoặc: mức chừa khi sát giới hạn")
         for tt, x in (("FC mới", 0.0), ("FC già", 1.2)):
@@ -194,9 +228,21 @@ def main():
         ht = ke["phase"] == "hanh_trinh"
         h2 = np.diff(r["h2"][ht]).mean()                                                      # g/s
         ra(f"   nhiệt thải của cả ba stack khi hành trình: H2 {60 * h2:.2f} g/phút × 120 kJ/g (nhiệt trị thấp) − {r['P_fc'][ht].mean():.0f} W điện = khoảng {120e3 * h2 - r['P_fc'][ht].mean():.0f} W")
+    elif phan in ("6", "7"):
+        TT, tt, CH = TT[:6], "mới" if phan == "6" else "già", (55, 65, 75) if phan == "6" else (35, 55, 75)
+        ra(f"FC {tt}, ngưỡng cho bay (≥ {V_CHO_BAY} V/cell lúc hạ, {V_CHO_CAT} lúc cất): điện trở pack lớn nhất cho phép, mΩ ở 25 °C, khi mức chừa pin chọn tốt nhất trong " + ", ".join(f"{c}" for c in CH) + "% (trong ngoặc) và giới hạn dòng pin của siêu tụ chọn tốt nhất riêng cho lúc cất và lúc hạ. Siêu tụ 10S kèm DC/DC 0,52 kg. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
+        cau = [None] + [(0.52, soa, n) for n in (1, 2, 3, 4) for soa in (0.0, 1.0)]
+        bp = lambda c, L: f"{'siêu tụ' if c else 'bay luôn'}, FC {tt}, chừa {L}%"
+        viec = [((), T, bp(c, L), V_CHO_BAY, c, 15.0) for c in cau for L in CH for T in TT]
+        kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
+        for c in cau:
+            q = [max((kq[((), T, bp(c, L), V_CHO_BAY, c, 15.0)], -L) for L in CH) for T in TT]
+            ra(f"   {f'{c[2]}P, ' + ('mới' if c[1] == 0 else 'già hết mức') if c else 'không siêu tụ'}:".ljust(24) + "  ".join(f"{1e3 * a:5.1f} ({-L}%)" for a, L in q))
+        viec = [((), 5.0, 15.0, 0.020, bp(c, 65), (4.0, *c) if c else None) for c in cau if not c or c[1] == 0]
+        ra(f" H2 của chuyến 2 giờ, 5 °C, pack 20 mΩ, đặt mức chừa 65%: " + "; ".join(f"{f'{v[5][3]}P' if v[5] else 'không siêu tụ'} {x[3]:.1f} g (SOC thật {x[2]:.2f})" for v, x in zip(viec, chay_song_song(V, viec, 1))))
     else:
         TT = TT[:6]
-        ra("Siêu tụ 10S, giới hạn dòng tốt nhất cho từng ô (1–2 nhánh dò " + ", ".join(f"{c:g}" for c in LUOI[2]) + "C; 3–4 nhánh dò " + ", ".join(f"{c:g}" for c in LUOI[4]) + "C): điện trở pack lớn nhất cho phép, mΩ ở 25 °C, để giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
+        ra("Siêu tụ 10S, giới hạn dòng pin chọn tốt nhất cho từng ô, riêng cho lúc cất và lúc hạ, mịn tới 0,06C; FC già, chừa 35%: điện trở pack lớn nhất cho phép, mΩ ở 25 °C, để giữ ≥ 3,0 V/cell. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
         ra("   bay luôn, không siêu tụ                         " + "  ".join(f"{1e3 * x:5.1f}" for x in chay_song_song(R_max, [((), T, BP[0], 3.0, None, 15.0) for T in TT], 1)))
         cau = [(m, soa, n) for n in (1, 2, 3, 4) for m, soa in ((0.0, 0.0), (0.52, 0.0), (0.52, 1.0))]
         viec = [((), T, BP[3], 3.0, c, 15.0) for c in cau for T in TT]

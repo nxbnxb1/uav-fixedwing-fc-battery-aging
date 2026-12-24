@@ -545,6 +545,15 @@ def test_do_dien_tro_cho_phep_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
     assert {g[1:] for g in goi} == {nc4.SC}
 
 
+def test_sieu_tu_do_gioi_han_dong_rieng_cho_luc_cat_va_luc_ha(monkeypatch):
+    """Giới hạn dòng tốt nhất lúc cất và lúc hạ khác nhau và nằm giữa các nấc thô: vẫn phải tìm ra. Lúc cất không đạt ở mức nào thì báo không."""
+    import nc4_cat_ha_canh as nc4
+    monkeypatch.setattr(nc4, "V", lambda v: (3.08 - abs(v[5][0] - 5.3), 3.08 - abs(v[5][0] - 3.45), 0.35, 70.0))
+    assert nc4.sc_dat((), 5.0, 15.0, 0.02, "siêu tụ", nc4.SC, 3.0, 4.0) == 3.5
+    monkeypatch.setattr(nc4, "V", lambda v: (2.0, 3.5, 0.35, 70.0))
+    assert nc4.sc_dat((), 5.0, 15.0, 0.02, "siêu tụ", nc4.SC, 3.0, 4.0) is None
+
+
 def test_moc_toi_uu_khong_dat_hon_cach_khac():
     """Quy hoạch động biết trước tải thì không được đắt hơn HS quá sai số rời rạc, và HS phải rẻ hơn bám tải khi nguồn còn mới."""
     import chung as c
@@ -746,3 +755,14 @@ def test_chua_pin_theo_dien_tro():
     e, cho = c.dieu_khien("HS", p, lanh, y)
     r = run_mission(y, lanh, e, record=False)[1]
     assert cho and r["SOC_ha"] == pytest.approx(0.30 + b[2], abs=0.015) and r["V_ha_min"] / 6 > c.V_CHO_BAY - 0.01
+
+
+def test_cat_canh_xong_thi_chi_con_xet_luc_ha():
+    """Trời lạnh, pack 20 mΩ, fuel cell mới: chưa cất thì không cho bay vì điện áp lúc cất dưới ngưỡng; đã cất xong thì chừa nhiều pin là đủ để hạ."""
+    import chung as c
+    p = c.Params()
+    y, lanh = c.he(p, "mới"), c.ho_so(p, None, 2.0, -20.0)
+    Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
+    assert c.muc_chua(p, lanh, Q, Pm, 0.020)[2] is False
+    bien, _, ok = c.muc_chua(p, lanh, Q, Pm, 0.020, nguong=(c.V_CHO_BAY, 0.0))
+    assert ok and bien > 0.10

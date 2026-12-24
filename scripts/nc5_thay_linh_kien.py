@@ -11,7 +11,7 @@ Trước v1.0 dùng ngưỡng cố định và luật "thay pin trước", nên 
 Phần:
  1 = bản đồ quyết định và lịch thay cho cách bay HS, E, A; 1 và 4 chuyến mỗi ngày, 1 chuyến mỗi tuần;
  2 = độ nhạy: giá, tiền công mỗi lần thay, bộ hệ số lão hoá FC, tuổi thọ pin bi quan, nhiệt độ, biên an toàn, tốc độ bay;
- 3 = so các chính sách: tối ưu, thay cùng lúc, theo ngưỡng thông dụng (sụt 10% điện áp ở dòng định mức, pin mất 20%), ở vài mức giá fuel cell;
+ 3 = so các chính sách: tối ưu, thay cùng lúc, theo ngưỡng thông dụng (sụt 10% điện áp ở dòng định mức, pin mất 20%), ở vài mức giá fuel cell; và thay cùng lúc phí bao nhiêu nếu bỏ trần số đo;
  4 = như phần 3 nhưng đòi thêm: hỏng một stack ở giữa chuyến (phút 60) thì vẫn phải về được (SOC > 0,10 lúc hạ cánh, ≥ 3,0 V/cell) trong cả ba chuyến gió.
 Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 """
@@ -258,6 +258,10 @@ def main():
                     for k in (1500.0, 3000.0, 8745.0):
                         g = Gia(FC=k); a, b = bt.doi_may(bt.giai(g)[1], g)[0], bt.doi_may(D, g)[0]
                         ra(f"  giá FC {k:.0f} USD: tối ưu {a:.0f}, ngưỡng thông dụng {b:.0f} USD/năm, gấp {b / a:.1f} lần")
+                    bt = BaiToan(CanhBay(cach, ngay, V=V, trong_do=False))
+                    ra(f"\n{cach}, {tn}, bỏ trần số đo (ngoại suy tới khi không bay được hoặc hết bảng, x = 3,2)\n  mỗi lần dừng thay {g0.cong:.0f} USD")
+                    ta(bt, bt.giai(g0)[1], g0, ra, "   tối ưu, thay lệch nhau    ")
+                    ta(bt, bt.giai(g0, ("giu", "ca"))[1], g0, ra, "   luôn thay cả hai một lượt ")
     ra.luu()
 
 

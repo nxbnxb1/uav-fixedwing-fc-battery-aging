@@ -47,10 +47,10 @@ def main():
             t = 100 * (u[:, 0] / w[:, 0] - 1)
             q = np.quantile(t, (0.05, 0.5, 0.95))
             rk = sorted(((abs(spearmanr(X[:, k], t)[0]), spearmanr(X[:, k], t)[0], n) for k, n in enumerate(K)), reverse=True)[:4]
-            ra(f"\n  nguồn {tt.upper()}, {ten}: rẻ hơn ở {100 * (t < 0).mean():.0f}% số bộ; chênh lệch 5 / 50 / 95%: {q[0]:+.0f} / {q[1]:+.0f} / {q[2]:+.0f}%")
+            ra(f"\n  nguồn {tt.upper()}, {ten}: rẻ hơn ở {100 * (t < 0).mean():.0f}% số bộ ({(t < 0).sum()}/{len(t)}); chênh lệch 5 / 50 / 95%: {q[0]:+.0f} / {q[1]:+.0f} / {q[2]:+.0f}%")
             ok = (u[:, 1] > 0) & (w[:, 1] > 0)                      # tính riêng các bộ mà cả hai cùng hoàn thành
             q = np.quantile(t[ok], (0.05, 0.5, 0.95))
-            ra(f"     chỉ các bộ cả hai cùng hoàn thành ({100 * ok.mean():.0f}% số bộ): rẻ hơn ở {100 * (t[ok] < 0).mean():.0f}%; {q[0]:+.0f} / {q[1]:+.0f} / {q[2]:+.0f}%")
+            ra(f"     chỉ các bộ cả hai cùng hoàn thành ({100 * ok.mean():.0f}% số bộ): rẻ hơn ở {100 * (t[ok] < 0).mean():.0f}% ({(t[ok] < 0).sum()}/{ok.sum()}); {q[0]:+.0f} / {q[1]:+.0f} / {q[2]:+.0f}%")
             ra("     chi phối: " + ", ".join(f"{n} ({r:+.2f})" for _, r, n in rk))
         ra(f"     còn bay được nhiệm vụ 2 giờ: bám tải {100 * a[:, 1].mean():.0f}%, HS 21 m/s {100 * h[:, 1].mean():.0f}%, HS 19 m/s {100 * c[:, 1].mean():.0f}% số bộ; gần hết H2 phải tắt FC sớm: {100 * a[:, 4].mean():.0f} / {100 * h[:, 4].mean():.0f} / {100 * c[:, 4].mean():.0f}% số bộ")
         k0 = spearmanr(X, h[:, 1])[0][:-1, -1] if 0 < h[:, 1].mean() < 1 else None
