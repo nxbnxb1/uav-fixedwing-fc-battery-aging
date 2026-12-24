@@ -8,10 +8,10 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 **Ai đã đọc (đính chính ngày 24/12/2026).** Tài liệu này từng ghi chung là "đã đọc toàn văn". Rà lại nhật ký làm việc thì thấy có hai loại khác nhau:
 
-- **Người viết chính (Claude) đã tự đọc trọn:** [1], [3], [5], [7]–[9], [12]–[15], [18]–[36]; Q25, M24, M24b, R26, We24, NS12, Ku18, JR20, Wa19, K26, Al18, Sp23, St22, R16, Da18, Da20, Do24; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới.
-- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** [2], [4], [6], [10], [11], [16], [17]; L22, P23, Z21, C25, F16, B24, A25, C17, S21, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3] và [15]; ở mục E: Re22, He19, BS11, MP24, RN22, CA15, CR06, DN23, Sa25, Ho24, ZZL19, TD09, Sm17, Sx20, TAR24, Bi23, De24, Hu20, Sh25, Al17, DBF26, Om21, SG14, At17, US76, MIL, Ma18, BM.
+- **Người viết chính (Claude) đã tự đọc trọn:** [1], [3], [5], [7]–[9], [11]–[15], [18]–[37]; Q25, M24, M24b, R26, We24, NS12, Ku18, JR20, Wa19, K26, Al18, Sp23, St22, R16, Da18, Da20, Do24, Hu20, Sh25, Om21, DBF26, At17, Ma18, MP25, DN23, Ho24; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới. Hai tiêu chuẩn dài chỉ đọc trọn phần dùng tới: MIL-F-8785C §3.7 kèm hình và bảng của mục đó; US76 phần 1, mục 1.0–1.3.5.
+- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** [2], [4], [6], [10], [16], [17]; L22, P23, Z21, C25, F16, B24, A25, C17, S21, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3] và [15]; ở mục E: Re22, He19, BS11, RN22, CA15, CR06, Sa25, ZZL19, TD09, Sm17, Sx20, TAR24, Bi23, De24, Al17, SG14, BM.
 
-Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **chưa được trích trong bài báo** cho tới khi đọc lại. Những chỗ mô hình còn dựa vào chúng: hiệu suất động cơ nâng dùng để đối chiếu công suất treo ([mo_hinh.md](mo_hinh.md) §4); công suất phụ và lượng H₂ xả của stack (§5.1); tốc độ già ở tải trung bình và hai ngưỡng tải 0,2 / 0,8 (§6.1); khí quyển chuẩn và phổ Dryden (§7). Các hệ số này đều có khoảng giá trị và đã được đưa vào phép thử độ nhạy, trừ hai ngưỡng tải, khí quyển chuẩn và phổ Dryden.
+Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **không được trích trong bài báo và không được cấp hệ số cho mô hình** cho tới khi đọc lại. **Từ 24/12/2026 mô hình mặc định không còn dựa vào bài nào trong số đó:** những chỗ trước đây dựa vào chúng đã được đọc lại từ bài gốc hoặc đổi nguồn. Còn hai ngoại lệ, chỉ để tái lập kết quả cũ và số của Q25: [CA15] (mô hình lão hoá pin cũ, [mo_hinh.md](mo_hinh.md) §6.2) và [CR06] (đường điện áp hở mạch cũ, §5.2). Khi đọc lại đã sửa vài chỗ ghi sai, xem §8.11 của [mo_hinh.md](mo_hinh.md).
 
 > Bản trước (dựng từ trích đoạn tìm kiếm) có nhiều sai sót. Bài 18/12/3101 thực ra không phải review. Bài 19/8/1854 không phải safe-DRL. Hai mã arXiv và hai bài PMC mô tả sai nội dung. Bản này đã sửa hết.
 
@@ -73,7 +73,7 @@ Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **ch
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–36, liền mạch (28 trùng với 5); ai đã đọc bài nào thì xem đầu tài liệu. Bài tiếp theo: **37**.
+**Thư mục `papers/` hiện có:** 1–37, liền mạch (28 trùng với 5); ai đã đọc bài nào thì xem đầu tài liệu. Bài tiếp theo: **38**.
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 
@@ -117,8 +117,9 @@ Bài tải đợt 13/12/2026 (đã đọc hết):
 | 34 | Tian W., Liu L., Zhang X., Yang D. (2022). Double-layer fuzzy adaptive NMPC coordinated control method of energy management and trajectory tracking for hybrid electric fixed wing UAVs. *Int. J. Hydrogen Energy* 47:39239. doi:10.1016/j.ijhydene.2022.09.083 | **Đã đọc** 24/12/2026 ([Ti22]) | UAV cánh bằng 13,5 kg có pin mặt trời, bám quỹ đạo cho trước, dùng pin trước rồi mới tới fuel cell; không có lão hoá, gió, chọn tốc độ |
 | 35 | Yao Y., Wang J., Zhou Z., Li H., Liu H., Li T. (2023). Grey Markov prediction-based hierarchical model predictive control energy management for fuel cell/battery hybrid unmanned aerial vehicles. *Energy* 262:125405. doi:10.1016/j.energy.2022.125405 | **Đã đọc** 24/12/2026 ([Ya23]) | UAV bốn cánh quạt 6 kg; hao mòn là chi phí trong một chuyến, tuổi thọ fuel cell đặt cố định; không xét nguồn đã già |
 | 36 | Tian W., Liu L., Zhang X., Shao J., Ge J. (2024, lên mạng 11/2023). A coordinated optimization method of energy management and trajectory optimization for hybrid electric UAVs with PV/fuel cell/battery. *Int. J. Hydrogen Energy* 50:1110. doi:10.1016/j.ijhydene.2023.11.030 | **Đã đọc** 24/12/2026 ([Ti23]): LIÊN QUAN GẦN | UAV cánh bằng 25 kg; tối ưu trước đường bay và tốc độ khi nguồn còn mới, lời giải bay sát tốc độ thấp nhất cho phép; không có lão hoá, gió |
+| 37 | Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830 | **Đã đọc** 24/12/2026 ([Di19b]) | Bài gốc của bộ dữ liệu 192 cell LCO 4,4 V dùng để khớp mô hình lão hoá pin (mo_hinh §6.3) |
 
-Từng định đọc nhưng không có hoặc không còn cần (không đánh số): Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090; Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830; Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref).
+Từng định đọc nhưng không có hoặc không còn cần (không đánh số): Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090; Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref).
 
 Không truy cập được và chưa xác minh được danh tính bài: Çınar H., Tunçel S., *J. Aviation* (DergiPark), doi:10.30518/jav.2025203. Luận văn Mathers S. (Univ. Oklahoma, 2026) bị hạn chế truy cập.
 
@@ -133,13 +134,13 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | NS12 | Nita M., Scholz D. (2012). Estimating the Oswald factor from basic aircraft geometrical parameters. DLRK 2012, HAW Hamburg | Khoảng e |
 | Ti24 | Tian et al. (2024). *Aerosp. Sci. Technol.* 146:108938. doi:10.1016/j.ast.2024.108938 (bài 30) | Đối chiếu C_D0 = 0,05 và hiệu suất hệ đẩy 0,6 của một UAV cánh bằng 25 kg khác |
 | We24 | Weishäupl, McLay, Sóbester (2024). Experimental evaluation of the drag curves of small fixed wing UAVs. *Aeronaut. J.* 128:655. doi:10.1017/aer.2023.61 | C_D0 kiểm chứng, η_tot = 0,7 |
-| Re22 | Figueiredo dos Reis (2022). Luận văn ThS, IST Lisbon: nhiễu khí động rotor–thân–cánh của VTOL UAV | ΔC_D của khung VTOL |
-| He19 | Heide (2019). Báo cáo Univ. Minnesota: độ chính xác các phương pháp dự đoán lực cản cho UAV điện nhỏ | Phương pháp cộng dồn C_D0 (cho bản sau) |
-| BS11 | Brandt, Selig (2011). Propeller performance data at low Reynolds numbers. AIAA 2011-1255 | Định nghĩa J, C_T, C_P, η |
+| Re22 | Figueiredo dos Reis (2022). Luận văn ThS, IST Lisbon: nhiễu khí động rotor–thân–cánh của VTOL UAV | Không còn dùng (chưa tự đọc) |
+| He19 | Heide (2019). Báo cáo Univ. Minnesota: độ chính xác các phương pháp dự đoán lực cản cho UAV điện nhỏ | Không dùng (chưa tự đọc) |
+| BS11 | Brandt, Selig (2011). Propeller performance data at low Reynolds numbers. AIAA 2011-1255 | Không còn dùng (chưa tự đọc) |
 | Da20 | Dantsker, Caccamo, Deters, Selig. Performance testing of Aero-Naut CAM folding propellers. AIAA (bản NSF PAR 10213610) | η_prop ≈ 0,75–0,8 với cánh quạt 13–16″ |
 | R16 | Russell, Jung, Willink, Glasner (2016). Wind tunnel and hover performance test results for multicopter UAS vehicles. AHS 72nd Forum (NTRS 20160007399) | FM, P ∝ T^1,5, η motor+ESC |
-| MP24 | Miles, Prior (2024). Performance of unequal co-axial rotors. Preprints.org doi:10.20944/preprints202411.1275.v1 (chưa bình duyệt) | η motor+ESC 0,87–0,89 (motor U8, cánh quạt 26″) |
-| RN22 | Rodríguez-Novillo, Sanchez-Carmona (2022). *Aeronaut. J.* 126:1527. doi:10.1017/aer.2022.7 | Mô hình η_ESC theo điểm làm việc (tuỳ chọn) |
+| MP25 | Miles M., Prior S.D. (2025). Investigation of the performance characteristics of unequal co-axial rotors. *Drones Auton. Veh.* 2(1):10002. doi:10.70322/dav.2025.10002 (bản đã bình duyệt của preprint MP24) | η motor+ESC 0,87–0,89 (motor U8, cánh quạt 26 và 29″) |
+| RN22 | Rodríguez-Novillo, Sanchez-Carmona (2022). *Aeronaut. J.* 126:1527. doi:10.1017/aer.2022.7 | Không còn dùng (chưa tự đọc) |
 | Da18 | Dantsker, Theile, Caccamo, Mancuso (2018). Solar-powered UAV thiên về tính toán. AIAA (bản NSF PAR 10083003) | Công suất điện tử |
 
 Đã đọc và **loại**: Mathur & Atkins 2023 (arXiv:2301.12316) và 2025 (*Drones* 9:287), vì UAV 1,7 kg với khung thử quá thô; Russell, Theodore, Sekula 2018 (NTRS 20180008701), vì không có số liệu dùng được.
@@ -148,19 +149,19 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 | Mã | Tài liệu | Dùng cho |
 |---|---|---|
-| CA15 | Cordoba-Arenas, Onori, Guezennec, Rizzoni (2015). Capacity and power fade cycle-life model for PHEV Li-ion cells… *J. Power Sources* 278:473. doi:10.1016/j.jpowsour.2014.12.047 | Mô hình lão hoá dung lượng + điện trở |
-| CR06 | Chen M., Rincón-Mora G.A. (2006). An accurate electrical battery model… *IEEE TEC* 21(2):504. doi:10.1109/TEC.2006.874229 | v_OC(SOC) của cell LiPo |
-| DN23 | Di Nisio et al. (2023). Battery testing and discharge model validation for electric UAV. *Sensors* 23:6937. doi:10.3390/s23156937 | R pack LiPo 10 Ah |
-| Sa25 | Saikong et al. (2025). *WEVJ* 16:55. doi:10.3390/wevj16020055 | Cấu trúc R-int / Thevenin cho pack 6S 16 Ah |
-| Ho24 | Hogge et al. (2024). NASA/TM-20230012868 | R0 pack 6S2P |
+| CA15 | Cordoba-Arenas, Onori, Guezennec, Rizzoni (2015). Capacity and power fade cycle-life model for PHEV Li-ion cells… *J. Power Sources* 278:473. doi:10.1016/j.jpowsour.2014.12.047 | Mô hình lão hoá pin cũ, chỉ để tái lập kết quả trước v0.7 (chưa tự đọc) |
+| CR06 | Chen M., Rincón-Mora G.A. (2006). An accurate electrical battery model… *IEEE TEC* 21(2):504. doi:10.1109/TEC.2006.874229 | Đường điện áp hở mạch cũ, chỉ để tái tạo Q25 (chưa tự đọc) |
+| DN23 | Di Nisio et al. (2023). Battery testing and discharge model validation for electric UAV. *Sensors* 23:6937. doi:10.3390/s23156937 | Điện trở pack LiPo 4S 10 Ah đo bằng xung: đối chiếu R_pack (mo_hinh §5.2) |
+| Sa25 | Saikong et al. (2025). *WEVJ* 16:55. doi:10.3390/wevj16020055 | Không còn dùng (chưa tự đọc) |
+| Ho24 | Hogge et al. (2024). NASA/TM-20230012868 | Điện trở pack LiPo 6S2P 22–26 Ah trên UAV thật: đối chiếu R_pack; sai số ước lượng năng lượng còn lại khi bay |
 | Ku18 | Kulkarni, Hogge, Quach (2018). Remaining flying time prediction implementing battery prognostics framework for electric UAVs. NTRS 20180004466 | SOC 30% lúc bắt đầu hạ cánh, còn đủ hai lần bay lại |
 | Me25 | Clark S., Guldahl J.C., Tolchard J. (2025). Melasta SLPBA842124HV Lithium-Polymer Battery (dữ liệu, CC BY 4.0). doi:10.5281/zenodo.15553919 | Cell LiHV cùng loại với pack của máy bay: đường OCV, điện trở theo dòng tới 9C |
 | HP25 | Khan, Thatipamula, Tresca, Xu, Trewartha, Onori (2025). High-power lithium-ion battery characterization dataset for stochastic battery modeling. *Sci. Data* 12:1506. [doi:10.1038/s41597-025-05725-y](https://doi.org/10.1038/s41597-025-05725-y) (đọc bản PubMed Central) | Điện trở xung giảm khi dòng tăng, rõ khi lạnh |
 | Wg13 | Waag, Käbitz, Sauer (2013). *Appl. Energy* 102:885. doi:10.1016/j.apenergy.2012.09.030 (bài 33) | Sụt áp theo dòng, nhiệt độ, mức sạc trên cell 40 Ah mới và già: kiểm dạng công thức §5.3; luật tăng điện trở §6.3 |
-| ZZL19 | Zhang, Zhou, Lan (2019). *Energies* 12:3960. doi:10.3390/en12203960 | R(SOC, T) định tính |
-| TD09 | Tremblay, Dessaint (2009). *WEVJ* 3(2):289. doi:10.3390/wevj3020289 | Phương pháp fit từ datasheet |
-| Sm17 | Smith et al. (2017). Life prediction model for grid-connected Li-ion BESS. ACC 2017, NREL/CP-5400-67102 | Mô hình lịch + chu kỳ (cho bản sau) |
-| Sx20 | Saxena S. (2020). Luận án TS, Univ. Maryland: graphite/LiCoO₂ degradation | Mô hình LCO thay thế |
+| ZZL19 | Zhang, Zhou, Lan (2019). *Energies* 12:3960. doi:10.3390/en12203960 | Không còn dùng (chưa tự đọc) |
+| TD09 | Tremblay, Dessaint (2009). *WEVJ* 3(2):289. doi:10.3390/wevj3020289 | Không dùng (chưa tự đọc) |
+| Sm17 | Smith et al. (2017). Life prediction model for grid-connected Li-ion BESS. ACC 2017, NREL/CP-5400-67102 | Không dùng (chưa tự đọc) |
+| Sx20 | Saxena S. (2020). Luận án TS, Univ. Maryland: graphite/LiCoO₂ degradation | Không còn dùng (chưa tự đọc) |
 | Tat | Grepow, trang sản phẩm Tattu 6S 32000 mAh 22,8 V 10C và trang "Tattu 6S High Voltage" (truy cập 13/12/2026) | Khối lượng, kích thước, LiHV 4,35 V/cell |
 | St22 | Steinhardt M. et al. (2022). Meta-analysis of experimental results for heat capacity and thermal conductivity in lithium-ion batteries. *J. Power Sources* 522:230829. doi:10.1016/j.jpowsour.2021.230829 (bản accepted manuscript ở Coventry) | c_p theo dạng cell (Table 6, Fig. 4a) |
 | Al18 | Allafi W. et al. (2018). A lumped thermal model of lithium-ion battery cells considering radiative heat transfer. *Appl. Therm. Eng.* 143:472–481 (bản ở White Rose) | Dạng mô hình một khối; h đối lưu tự nhiên 8,09 và cưỡng bức ≈ 48 W/(m²·K) |
@@ -180,7 +181,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Ph19 | Pahon, Jemei, Yousfi Steiner, Hissel (2019). IEEE VPPC. doi:10.1109/VPPC46532.2019.8952418 (bài 31) | Đổi tải 1 và 10 chu kỳ mỗi ngày: 14,3 và 28,8 µV/cell/h (chỉ ba cell tốt; cả năm cell 65,5); cho biết cỡ độ lớn của hại do đổi tải |
 | Gu24 | Guo, Tian, Gong et al. (2024). *Int. J. Hydrogen Energy* 57:601. doi:10.1016/j.ijhydene.2024.01.045 (bài 32) | Stack hở catốt 40 cell: điện áp ổn định sau 30–92 s khi đổi tải; cùng dòng, điện áp chênh ±3,7–4,7% tuỳ cách thử |
 | Ko10 | Kötz, Ruch, Cericola (2010). *J. Power Sources* 195:923. doi:10.1016/j.jpowsour.2009.08.045 | Tuổi thọ đo trên BCAP0350 ở 2,5–3,5 V, 30–85 °C |
-| DOE | CALCE Battery Accelerated Cycle Life Testing Data (dữ liệu). https://calce.umd.edu/battery-accelerated-cycle-life-testing-data ; trích dẫn Diao, Saxena, Pecht (2019) *JPS* 435:226830 | 192 cell LCO dạng túi 4,4 V; khớp mô hình §6.3 |
+| DOE | CALCE Battery Accelerated Cycle Life Testing Data (dữ liệu). https://calce.umd.edu/battery-accelerated-cycle-life-testing-data ; bên cung cấp yêu cầu trích [Di19b] | 192 cell LCO dạng túi 4,4 V; khớp mô hình §6.3 |
+| Di19b | Diao W., Saxena S., Pecht M. (2019). *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830 (bài 37) | Bài gốc của [DOE]: điều kiện thử, ảnh hưởng của nhiệt độ, dòng xả và mức ngắt sạc; cell điện ly gel không có điểm gãy (mo_hinh §6.3) |
 | PL, PLN | CALCE Battery Data, "PL Samples" và "PLN Samples" (dữ liệu). https://web.calce.umd.edu/batteries/data/ | Cell LCO dạng túi 1,5 Ah: sạc xả nông và cất kho; khớp mô hình §6.3 |
 | Tor | Aging dataset LCO battery with mechanical measurements, Politecnico di Torino (2025, dữ liệu, CC BY 4.0). doi:10.5281/zenodo.14914172 | LiPo LCO 22 Ah, 1125 chu kỳ; kiểm tra độc lập §6.3 |
 | Di18 | Diao, Xing, Saxena, Pecht (2018). *Appl. Sci.* 8(10):1786. doi:10.3390/app8101786 | Arrhenius không khớp cho cell LCO trên 10–60 °C |
@@ -188,9 +190,9 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | HNEI10 | Hawaii Natural Energy Institute, HEET-10 Final Technical Report, mục 1.1 "Fuel cell UAV long term hardware in the loop performance tests" | Hai stack UAV Ion Tiger, 300 h, bám tải so với chạy đều |
 | HNEI09 | HNEI, HEET-09 Final Technical Report, chương 1.1.2 | Hệ lai một phần FC + pin cho UAV: stack đã suy giảm vẫn hoàn thành nhiệm vụ |
 | Be24 | Becker et al. (2024). *Appl. Energy* 363:123048. doi:10.1016/j.apenergy.2024.123048 | Stack hở catốt 2 kW: suy giảm hồi phục được, dòng tối thiểu, tắt bớt stack khi tải thấp |
-| TAR24 | Shcherban V., Eremenko S. (2024). *Trans. Aerospace Res.* doi:10.2478/tar-2024-0024 | Chỉ để đối chiếu thô: nhiệt độ bề mặt pack LiPo 3S trong buồng nhiệt |
+| TAR24 | Shcherban V., Eremenko S. (2024). *Trans. Aerospace Res.* doi:10.2478/tar-2024-0024 | Không còn dùng (chưa tự đọc) |
 | JR20 | Juarez-Robles D. et al. (2020). Overcharge and aging analytics of Li-ion cells. *J. Electrochem. Soc.* 167:090547. doi:10.1149/1945-7111/ab9569 | Cell túi LCO 5 Ah: điện trở (xung 100 ms) tăng 24,7% khi mất 21,7% dung lượng; đối chiếu luật tăng điện trở §6.3 |
-| Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Dữ liệu: DoD là yếu tố chính quyết định tuổi thọ |
+| Bi23 | Bills et al. (2023). A battery dataset for eVTOL aircraft. *Sci. Data* 10:344. doi:10.1038/s41597-023-02180-5 | Không dùng trực tiếp (chưa tự đọc); kết quả trên bộ số liệu này lấy theo R26 |
 
 Đã đọc nhưng **chưa dùng**: He et al. 2023 (*Sensors* 23:6429), vì đường "fast-OCV" lệch OCV thật; Sharma & Atkins 2021 (đã có trong A3 là S21); Bills arXiv:2008.01527 (mới đọc phần chính), vì không có giá trị tham số.
 
@@ -198,16 +200,16 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 | Mã | Tài liệu | Dùng cho |
 |---|---|---|
-| De24 | Degeling P.C. (2024). Luận văn ThS, TU Delft (MT.23/24.017.M) | Bảng tốc độ suy giảm Chen/Pei và giải quyết chỗ lệch |
+| De24 | Degeling P.C. (2024). Luận văn ThS, TU Delft (MT.23/24.017.M) | Không còn dùng (chưa tự đọc); hệ số lấy thẳng từ [7], [8] |
 | Wa19 | Wang, Moura, Advani, Prasad (2019). *IJHE* 44:8479. doi:10.1016/j.ijhydene.2019.02.003 | EoL 10%, định nghĩa công suất cao |
-| Hu20 | Hu X. et al. (2020). *IEEE TPEL* 35(1):382. doi:10.1109/TPEL.2019.2915675 | Ngưỡng 0,2 / 0,8; 0,04185 µV/kW |
-| Sh25 | Shi J. et al. (2025). *Applied Energy* 397:126257. doi:10.1016/j.apenergy.2025.126257 | Ngưỡng; giá trị chuyển tải thứ ba |
-| Al17 | Alva S. (2017). Luận văn ThS, TU Delft (V2G và PEMFC) | Xác nhận 0,4185 µV/chu kỳ |
+| Hu20 | Hu X. et al. (2020). *IEEE TPEL* 35(1):382. doi:10.1109/TPEL.2019.2915675 | Ngưỡng tải 0,2 / 0,8 (theo công suất định mức); 0,04185 µV/kW |
+| Sh25 | Shi J. et al. (2025). *Applied Energy* 397:126257. doi:10.1016/j.apenergy.2025.126257 | Ngưỡng tải theo công suất lớn nhất của hệ; giá trị chuyển tải thứ ba |
+| Al17 | Alva S. (2017). Luận văn ThS, TU Delft (V2G và PEMFC) | Không dùng (chưa tự đọc) |
 | Do24 | Donateo T. (2024). *Energies* 17:900. doi:10.3390/en17040900 | Dạng Larminie–Dicks; P_net |
-| DBF26 | Donateo, Bonatesta, Ficarella (2026). *Sustainability* 18:163. doi:10.3390/su18010163 | Công suất quạt theo ρ; tổn thất purge |
+| DBF26 | Donateo T., Bonatesta A.G., Ficarella A. (2026). Holistic dynamic modeling of open-cathode PEM fuel cells for sustainable hydrogen propulsion in UAVs. *Sustainability* 18(1):163. doi:10.3390/su18010163 | Công suất quạt theo ρ; H₂ mất do xả khí và ngắn mạch (mô phỏng) |
 | Om21 | Omran et al. (2021). *Int. J. Thermofluids* 11:100110. doi:10.1016/j.ijft.2021.100110 | P_aux của H-500 |
-| SG14 | Strahl, Gasamans, Llorca, Husar (2014). *IJHE* 39:5378. doi:10.1016/j.ijhydene.2013.12.115 | Start-stop là nguyên nhân chính gây hỏng stack open-cathode nhỏ |
-| At17 | Atkinson et al. (2017). An open-cathode fuel cell for atmospheric flight. *J. Electrochem. Soc.* 164(2):F46. doi:10.1149/2.0261702jes | Ảnh hưởng độ cao, nhiệt độ, độ ẩm |
+| SG14 | Strahl, Gasamans, Llorca, Husar (2014). *IJHE* 39:5378. doi:10.1016/j.ijhydene.2013.12.115 | Không còn dùng (chưa tự đọc) |
+| At17 | Atkinson et al. (2017). An open-cathode fuel cell for atmospheric flight. *J. Electrochem. Soc.* 164(2):F46. doi:10.1149/2.0261702jes | Một cell hở catốt mỏng: công suất theo nhiệt độ, áp suất, độ ẩm; cho thấy ảnh hưởng nhiệt độ có thể lớn hơn [12] nhiều |
 
 Đã đọc nhưng **chưa dùng**: Shuai et al. 2024 (*Energies* 17:1586), vì chép sai hệ số Pei; De Silva et al. 2025 (ETFG) và Saleh et al. 2016, vì là mô hình Amphlett cho stack Horizon (phương án thay thế); Becker 2024 (*Appl. Energy* 363:123048), vì chỉ có kết quả định tính; Pahon et al. (FEMTO-ST), vì là stack làm mát bằng chất lỏng.
 
@@ -217,8 +219,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 |---|---|---|
 | US76 | U.S. Standard Atmosphere, 1976 (NOAA-S/T 76-1562), Part 1 | Khí quyển |
 | MIL | MIL-F-8785C (1980), §3.7 | Gió rối Dryden, gió nền |
-| Ma18 | Madden M.M. (2018). Verifying implementation of the Dryden turbulence model… AIAA Aviation (NTRS 20190000875) | Bộ lọc, rời rạc hoá, tần số cập nhật |
-| BM | Beard R.W., McLain T.W. *Small Unmanned Aircraft: Theory and Practice* (Princeton 2012; bản thảo bổ sung 2025) | Gió trong mô hình 3-DOF |
+| Ma18 | Madden M.M. (2018). Verifying implementation of the Dryden turbulence model… AIAA Aviation (NTRS 20190000875) | Bộ lọc, rời rạc hoá, bước sóng gió nên giữ với mô hình chất điểm |
+| BM | Beard R.W., McLain T.W. *Small Unmanned Aircraft: Theory and Practice* (Princeton 2012; bản thảo bổ sung 2025) | Không còn dùng (chưa tự đọc); phương trình bay lấy từ G23, gió từ MIL |
 | Yu26, De26, Pa26 | Bài 27, 28, 29 ở mục C | So sánh tính mới; không cấp hệ số cho mô hình |
 | Wa19 | Wang Y., Moura S.J., Advani S.G., Prasad A.K. (2019). Power management system for a fuel cell/battery hybrid vehicle incorporating fuel cell and battery degradation. *Int. J. Hydrogen Energy* 44:8479. doi:10.1016/j.ijhydene.2019.02.003 | Xe buýt: chiến lược tối ưu đổi theo tuổi FC, **theo hướng ngược với đề tài này** (xem mục D) |
 | Ag25 | Agati G., Borello D., Ruvio A., Venturini P. (2025). Fuel cell–battery hybrid trains for non-electrified lines. *Energies* 18:5457. doi:10.3390/en18205457 | Tàu hoả: đếm số lần thay FC và pin trong 20 năm, chi phí thay chiếm phần lớn |

@@ -91,6 +91,8 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 | Siêu tụ nâng điện trở pin cho phép rõ rệt khi fuel cell còn mới, không giúp gì khi fuel cell đã già; lắp suốt thì không lợi về tiền ở 15 tới −5 °C, một chuyến mỗi ngày | Siêu tụ vô ích cho mọi UAV; chỉ lắp khi fuel cell vừa thay rồi tháo ra thì có lợi hay không (chưa thử) |
 | Sấy pin trước khi bay có lợi rõ khi trời từ 0 °C trở xuống | Sấy pin là đủ khi fuel cell đã già (chỉ thêm 2–4 mΩ, phải giữ ấm suốt chuyến) |
 | Fuel cell già đáng kể khi cất kho | Tốc độ già khi vừa bay vừa cất |
+| Ngưỡng thay pin tính theo điện trở (28–31 mΩ ở 15 °C) và chi phí mỗi năm gần như không đổi dù pin có hay không có điểm gãy, sạc tới C/5 hay C/40 (mo_hinh §8.7) | Pin dùng được mấy năm: 3,3 hay 7,3 năm tuỳ pack có điểm gãy hay không, mà chưa biết pack Tattu thuộc loại nào |
+| Bỏ gió giật ngắn hơn 17 m hoặc 150 m thì kết luận về cách chia tải không đổi (mo_hinh §8.4) | Kết luận đúng cho gió mạnh hơn 19 chuyến đo đã dùng |
 
 ## Việc phải xong trước khi viết
 

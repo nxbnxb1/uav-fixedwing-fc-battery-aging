@@ -52,7 +52,7 @@ def dryden_low_alt(h_agl, u20):
 
 
 class DrydenGust:
-    """Bộ lọc Dryden rời rạc hoá ZOH (🟢 MIL-F-8785C §3.7.1.2; [Ma18] Eq. 9; [BM] §4.4).
+    """Bộ lọc Dryden rời rạc hoá ZOH (🟢 MIL-F-8785C §3.7.1.2; [Ma18] Eq. 9).
 
     Nhiễu trắng liên tục mật độ phổ π (quy ước của tiêu chuẩn với hệ số √(L/πV)) được rời rạc thành
     nhiễu chuẩn phương sai π/dt, để đầu ra có độ lệch chuẩn σ.

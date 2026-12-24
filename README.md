@@ -88,15 +88,17 @@ python -m pytest tests -n auto                # kiểm tra mô hình
 python scripts/kiem_chung_q25.py              # tái tạo Q25 (mo_hinh §8.1)
 python scripts/khop_dien_ap_pin.py            # sụt áp pin so với số đo (§5.3)
 python scripts/khop_lao_hoa_pin.py            # khớp lão hoá pin (§6.3)
+python scripts/doi_chieu_bai_goc_pin.py       # so với mô hình của tác giả bộ dữ liệu pin (§6.3)
 python scripts/kiem_lao_hoa_fc_sieu_tu.py     # lão hoá fuel cell, siêu tụ so với số đo (§5.4, §6.1)
 python scripts/nc1_chia_tai.py 1              # chia tải thế nào khi đã già; phần 1–5 (§8.4, §8.10)
 python scripts/nc2_toc_do_bay.py 1            # bay nhanh hay chậm; phần 1–3 (§8.5)
 python scripts/nc3_chua_pin.py 2 300          # đo gì trước chuyến, chừa bao nhiêu; phần 1–4, 6–8 (§8.8)
 python scripts/nc4_cat_ha_canh.py 1           # pin già có hạ cánh được không, chừa pin, sấy, giữ ấm, siêu tụ; phần 1–5 (§8.6)
-python scripts/nc5_thay_linh_kien.py 1        # khi nào thay linh kiện nào; phần 1–5 (§8.7)
+python scripts/nc5_thay_linh_kien.py 1        # khi nào thay linh kiện nào; phần 1–6 (§8.7)
 python scripts/nc6_su_co.py                   # hỏng một stack giữa chuyến (§8.9)
 python scripts/nc7_do_nhay.py 300             # đổi cùng lúc 29 hệ số (§8.10)
 python scripts/nc8_pin_nho_sieu_tu.py         # pin nhỏ hơn kèm siêu tụ (§8.6)
+python scripts/nc9_tan_so_gio.py              # bỏ gió giật ngắn thì kết luận có đổi không (§8.4)
 python scripts/ve_hinh.py                     # vẽ các hình của bài báo
 python scripts/rut_du_lieu_gio.py RAAVEN      # rút lại gió đo thật: RAAVEN | BLUECAT5 (tải dữ liệu gốc, chạy trên Actions)
 python scripts/rut_du_lieu_pin.py calce       # rút lại số đo lão hoá pin: calce | polito | pln | pl

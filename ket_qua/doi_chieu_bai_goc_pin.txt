@@ -1,0 +1,38 @@
+Mất dung lượng (%), cell LCO/graphite dạng túi 3,36 Ah, 4,4 V, xả 0,7C, sạc tới C/40. Đo = trung vị các cell của từng điều kiện
+
+10 °C (điều kiện 2)
+   chu kỳ 100: đo   1.8 | [Di19b] với b1 = 0,714:   1.9, với b1 = 0,774 như in trong Table 3:   2.6 | của mình × 1,22:   2.1
+   chu kỳ 200: đo   2.4 | [Di19b] với b1 = 0,714:   3.2, với b1 = 0,774 như in trong Table 3:   4.4 | của mình × 1,22:   3.3
+   chu kỳ 300: đo   3.9 | [Di19b] với b1 = 0,714:   4.3, với b1 = 0,774 như in trong Table 3:   6.0 | của mình × 1,22:   4.3
+   chu kỳ 400: đo   4.8 | [Di19b] với b1 = 0,714:   5.2, với b1 = 0,774 như in trong Table 3:   7.5 | của mình × 1,22:   5.1
+   chu kỳ 500: đo   6.9 | [Di19b] với b1 = 0,714:   6.1, với b1 = 0,774 như in trong Table 3:   8.9 | của mình × 1,22:   5.9
+
+25 °C (điều kiện 8)
+   chu kỳ 100: đo   2.7 | [Di19b] với b1 = 0,714:   2.7, với b1 = 0,774 như in trong Table 3:   3.5 | của mình × 1,22:   2.7
+   chu kỳ 200: đo   4.3 | [Di19b] với b1 = 0,714:   4.4, với b1 = 0,774 như in trong Table 3:   6.0 | của mình × 1,22:   4.1
+   chu kỳ 300: đo   5.4 | [Di19b] với b1 = 0,714:   5.9, với b1 = 0,774 như in trong Table 3:   8.3 | của mình × 1,22:   5.3
+   chu kỳ 400: đo   6.9 | [Di19b] với b1 = 0,714:   7.2, với b1 = 0,774 như in trong Table 3:  10.3 | của mình × 1,22:   6.4
+   chu kỳ 500: đo   8.6 | [Di19b] với b1 = 0,714:   8.5, với b1 = 0,774 như in trong Table 3:  12.3 | của mình × 1,22:   7.3
+   chu kỳ 550: đo   8.5 | [Di19b] với b1 = 0,714:   9.0, với b1 = 0,774 như in trong Table 3:  13.2 | của mình × 1,22:   7.8
+
+45 °C (điều kiện 14)
+   chu kỳ 100: đo   4.5 | [Di19b] với b1 = 0,714:   4.3, với b1 = 0,774 như in trong Table 3:   5.7 | của mình × 1,22:   4.3
+   chu kỳ 200: đo   7.0 | [Di19b] với b1 = 0,714:   7.0, với b1 = 0,774 như in trong Table 3:   9.7 | của mình × 1,22:   6.7
+   chu kỳ 300: đo   8.9 | [Di19b] với b1 = 0,714:   9.4, với b1 = 0,774 như in trong Table 3:  13.2 | của mình × 1,22:   8.7
+   chu kỳ 400: đo  11.6 | [Di19b] với b1 = 0,714:  11.7, với b1 = 0,774 như in trong Table 3:  16.7 | của mình × 1,22:  13.2
+   chu kỳ 500: đo  14.4 | [Di19b] với b1 = 0,714:  14.3, với b1 = 0,774 như in trong Table 3:  20.4 | của mình × 1,22:  25.8
+   chu kỳ 550: đo  15.0 | [Di19b] với b1 = 0,714:  16.2, với b1 = 0,774 như in trong Table 3:  22.9 | của mình × 1,22:  31.7
+
+60 °C (điều kiện 20)
+   chu kỳ 100: đo   8.4 | [Di19b] với b1 = 0,714:   6.2, với b1 = 0,774 như in trong Table 3:   8.1 | của mình × 1,22:   7.9
+
+Số chu kỳ tới khi mất 10% / 20% dung lượng (sau 550–700 chu kỳ là ngoại suy)
+   10 °C: [Di19b] (b1 = 0,714) 991 / 1416 | của mình, sạc tới C/40: 1160 / 1399; sạc tới C/5: 1591 / 1918
+   25 °C: [Di19b] (b1 = 0,714) 633 / 1136 | của mình, sạc tới C/40: 819 / 987; sạc tới C/5: 1123 / 1353
+   45 °C: [Di19b] (b1 = 0,714) 327 / 616 | của mình, sạc tới C/40: 376 / 454; sạc tới C/5: 516 / 622
+   60 °C: [Di19b] (b1 = 0,714) 198 / 520 | của mình, sạc tới C/40: 147 / 177; sạc tới C/5: 201 / 242
+
+Sạc tới C/40 mất nhiều hơn sạc tới C/5, ở chu kỳ 500 (điểm %, xả 0,7C)
+   10 °C: 1.73
+   25 °C: 2.76
+   45 °C: 4.11

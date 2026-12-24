@@ -57,7 +57,7 @@ class Platform:
 class Aero:
     """§3–4. Khí động và công suất."""
     e: float = 0.70             # 🔵 0,60–0,77, [NS12]
-    eta_cr: float = 0.60        # 🔵 0,60–0,70, η_prop·η_motor·η_ESC, [We24], [Da20], [R16], [MP24]
+    eta_cr: float = 0.60        # 🔵 0,60–0,70, η_prop·η_motor·η_ESC, [We24], [Da20], [R16], [MP25]
     P_cruise_ref: float = 690.0  # W, công suất đẩy hành trình đọc từ Q25 Fig. 5 (🟡), dùng để suy ra C_D0
     P_hover: float = 2850.0     # W, 🟡 Q25 Fig. 5
     T_transition: float = 60.0  # s, 🟢 Q25 §2.4
@@ -83,7 +83,7 @@ class FuelCell:
     n_conc: float = 0.229
     I_max: float = 12.2         # A, biên số liệu Fig. 6
     P_aux: float = 10.0         # W mỗi stack, 🔵 10–30, Q25 §2.5; [Om21]; [Do24]
-    k_purge: float = 0.0        # 🔵 0–0,056, Q25; [DBF26] Table 6
+    k_purge: float = 0.0        # 🔵 0–0,056, Q25; [DBF26] §5, Fig. 19 (mô phỏng, chưa kiểm chứng đủ)
     gamma_alt: float = 1.0      # 🔵 1–2, đầu trên 🟡 từ [13] Pratt 2007 (0,8 V đo được / 0,4 V động học thuần)
     k_amb: float = 1.0          # 🔵 0,97–1,02 so với 25 °C, RH 50%; 🟡 [12] Table 3–4, Fig. 6a (244–257 W ở 9 A)
 
@@ -96,7 +96,7 @@ class Battery:
     SOC0: float = 1.0           # 🟢 Q25 Table 5
     # Ω của cả pack mới ở 25 °C, SOC 50%, dòng nhỏ, gần ổn định (dòng kéo dài cỡ lúc hạ cánh, 30 s trở lên). Danh nghĩa 12 = 10,7 của sáu cell + 1,3 của dây và đầu nối.
     # Cell: [Me25] LiHV cùng loại, xả liên tục 1C ở SOC 30–40%, 28–30 °C được 9,3 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50% bằng công thức §5.3 thành 10,7. 🔵 9–26 cho sáu cell:
-    # 26 = cell LiPo 22 Ah của [Tor] (6,4 mΩ mỗi cell, xung 9 s). Đo cả pack: 10 ([DN23]), 23 ([Ho24])
+    # 26 = cell LiPo 22 Ah của [Tor] (6,4 mΩ mỗi cell, xung 9 s). Đo cả pack, quy về 6S 32 Ah: 10 ([DN23]), 12–14 ([Ho24])
     R0: float = 0.012
     ocv: str = "LiHV"           # "LiHV": đo trên cell LiHV 4,35 V [Me25] (v1.0); "CR06": đường LiPo tối đa 4,10 V, chỉ để tái tạo Q25
     SOC_min: float = 0.30       # 🔵 0,30–0,40, [Ku18], G23
@@ -134,14 +134,14 @@ class FCAging:
     """§6.1. Đếm điều kiện vận hành, hệ số trên mỗi cell."""
     v_ss: float = 13.79         # µV/chu kỳ, 🔵 0,164–13,79, [7] Table 1, [8] Fig. 12
     v_low: float = 8.662        # µV/h, 🟢 [7] Table 1
-    v_mid: float = 3.5          # µV/h, 🔵 1–6, [De24] Table 3.1
+    v_mid: float = 3.5          # µV/h, 🔵 1–6, ⚪ giả thiết của đề tài; đối chiếu [Vi20], [HNEI10] (mo_hinh §6.1)
     v_high: float = 10.00       # µV/h, 🟢 [7] Table 1
     v_chg: float = 0.4185       # µV/chu kỳ idle↔định mức, 🟢 [7] Table 1. 🔵 stack hở catốt, tải kiểu drone: khoảng 1,4–3 ([Yo24]); chu kỳ chậm 2,4 h: khoảng 46 (tự tính từ ba cell tốt của [Ph19]), 116–164 nếu tính cả năm cell; mo_hinh §6.1. Mọi mục đều được nhân k_dung, nên muốn thử số đo trực tiếp thì phải chia nó cho k_dung trước
     chg_mode: str = "tuong_doi"  # 🔵 dạng mô hình: "tuong_doi" (danh nghĩa) hoặc "kW" (đầu dưới, [14] Eq. 21)
     v_chg_kW: float = 0.04185   # µV/kW mỗi cell, 🟢 [Hu20] Table II (dùng khi chg_mode="kW")
-    low_frac: float = 0.2       # 🟢 [Hu20] Table II
-    high_frac: float = 0.8      # 🟢 [Hu20] Table II
-    vung: str = "P_max"         # mốc của hai ngưỡng trên: "P_max" = công suất lớn nhất hiện tại của stack ([Hu20], v1.0); "P_dm" = 300 W cố định như trước
+    low_frac: float = 0.2       # 🟢 [Hu20] Table II (bài tính theo công suất định mức)
+    high_frac: float = 0.8      # 🟢 [Hu20] Table II (như trên)
+    vung: str = "P_max"         # mốc của hai ngưỡng trên: "P_max" = công suất lớn nhất hiện tại của stack (v1.0, lựa chọn của đề tài; [Sh25] dùng công suất lớn nhất của hệ); "P_dm" = 300 W cố định như trước
     be_rong: float = 0.0        # 🔵 0–0,15: nửa bề rộng vùng chuyển dần từ tốc độ già "tải trung bình" sang "tải cao"; 0 = nhảy bậc như [Hu20]
     m_chg: float = 1.0          # 🔵 1–2: hại của một lần đổi tải ∝ (biên độ / P định mức)^m; [7], [8] chỉ thử biên độ đầy đủ
     v_ss_tho: float = 0.0       # µV mỗi lần tắt không kiểm soát, cộng thẳng, không nhân k_dung; 82–123 theo [Yo24] (V_SS_KHONG_KIEM_SOAT)

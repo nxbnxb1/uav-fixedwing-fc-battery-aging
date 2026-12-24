@@ -8,6 +8,7 @@
 - Cách bay đề xuất: fuel cell giữ một mức cả khi cất và hạ cánh nếu điện áp cho phép, chỉnh lại mỗi 30 phút (§5.5, §8.4).
 - Hại do đổi tải: thêm hai phép đo khác, gấp khoảng 14 lần và tới khoảng 750 lần mức danh nghĩa của mô hình (§6.1, §8.4).
 - Thử thêm điều kiện khó: công suất treo khác dự kiến, phải hạ lần hai, pin đặt chỗ thoáng gió (§8.6).
+- *Bổ sung cuối ngày 24/12:* đọc trọn bài 37 và đọc lại từ bài gốc mọi nguồn tham số trước đây chỉ do tác tử phụ đọc. Vài chỗ ghi sai đã sửa (§8.11), không hệ số danh nghĩa nào phải đổi. Thêm ba phép thử: đối chiếu mô hình pin với mô hình của chính tác giả bộ dữ liệu (§6.3), bỏ gió giật ngắn (§8.4), pin sạc kiệt hoặc không có điểm gãy (§8.7).
 
 ***v1.0** (23/12/2026): rà soát toàn bộ mô hình, sửa lõi mô phỏng và chạy lại mọi kết quả.* Thay đổi chính:
 - Pin: đường điện áp hở mạch đo trên cell LiHV cùng loại; sụt áp theo Butler–Volmer thay cho tỉ lệ thuận với dòng (§5.2, §5.3); lần sạc lại dưới đất được tính vào số chu kỳ (§6.3).
@@ -24,7 +25,7 @@ Kết quả tính trước v1.0 đã chuyển vào [_rac/2026-12-23_ket_qua_truo
 
 | Nhãn | Nghĩa |
 |---|---|
-| 🟢 | Lấy trực tiếp từ bài đã đọc toàn văn (một số bài mới do tác tử phụ đọc, chờ đọc lại: danh sách ở đầu [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md)) |
+| 🟢 | Lấy trực tiếp từ bài người viết chính đã tự đọc toàn văn (danh sách ở đầu [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md)); ngoại lệ là mô hình cũ [CA15], [CR06], không dùng cho kết quả nào từ v1.0 |
 | 🟡 | Suy ra hoặc hiệu chỉnh từ số liệu có nguồn (có ghi cách tính) |
 | 🔵 | Siêu tham số: khoảng giá trị có nguồn ở cả hai đầu, bắt buộc phân tích độ nhạy |
 | ⚪ | Chưa xử lý, không được còn trong kết quả cuối |
@@ -69,7 +70,7 @@ Kịch bản nhiệm vụ ──► Động học bay (+ gió đo thật, khí q
 
 **Lựa chọn:** viết cân bằng lực theo **vận tốc tương đối với không khí** (V_a, γ_a, ψ), và cộng gió vào phương trình vị trí.
 - **Lý do:** lực khí động phụ thuộc V_a, nên viết theo V_a thì công suất tính đúng khi có gió.
-- **Nguồn:** 🟢 [BM] Beard & McLain Eq. (2.8), (9.8), (9.29). Đây là cách [BM] khuyến nghị cho mô hình chất điểm có gió.
+- **Nguồn:** 🟡 suy thẳng từ định luật II Newton cho chất điểm, viết trong hệ gắn với vận tốc tương đối với không khí.
 - Phương trình lực lấy từ 🟢 G23 Eq. 1–2.
 
 ```
@@ -79,13 +80,13 @@ V̇_a = (T cosα − D − m g sinγ_a) / m
 ψ̇   = (T sinα + L) sinφ / (m V_a cosγ_a)
 ```
 
-- Hạn chế: khi gió đổi theo thời gian hoặc không gian, cân bằng lực theo V_a còn thiếu số hạng đạo hàm của gió. Theo cách làm của [BM] §4.4, gió giật Dryden chỉ được đưa vào V_a và α trong lực khí động (🟢 MIL-F-8785C §3.7.5).
+- Hạn chế: khi gió đổi theo thời gian hoặc không gian, cân bằng lực theo V_a còn thiếu số hạng đạo hàm của gió. Gió giật chỉ được đưa vào V_a và α trong lực khí động: 🟢 MIL-F-8785C §3.7.5 quy định như vậy, [Ma18] §IV.D gọi đây là cách làm thông dụng.
 - **Giới hạn** (🟡 khung của G23 Table 3, thay giá trị vận tốc bằng của EV-350): V_a ∈ [15, 30] m/s; γ ∈ ±20°; φ ∈ ±45°; α ∈ [−5°, 16°]. Riêng ±20° trong G23 là giới hạn của góc chúc ngóc θ = α + γ (Table 3, Eq. 2), không phải của γ; G23 không cho giới hạn riêng cho góc quỹ đạo, nên γ ∈ ±20° là lựa chọn của chúng ta.
 
 **Chế độ dùng cho EMS** (🟡): chuẩn tĩnh cho leo, hạ độ cao và hành trình không gió, như mô tả dưới đây. Hành trình có gió dùng động lực học dọc và bộ điều khiển TECS (§7.1).
 - Với quỹ đạo tham chiếu (V_a, γ_a, ψ̇) cho trước, giải đại số ra (T, α, φ), rồi tính P_load.
 - Lý do 1: Q25 dựng profile công suất theo đúng cách này, từ phương trình bay và dữ liệu motor–cánh quạt (§2.4).
-- Lý do 2: theo [Ma18] §III.D, với mô hình chất điểm chỉ nên cập nhật gió giật ở tần số f ≤ 2V/(60c̄). Với c̄ = b/AR ≈ 0,29 m và V = 21 m/s, f ≈ 2,4 Hz. Thang thời gian của EMS là vài giây đến vài giờ, nên bỏ qua động học góc không làm sai P_load đáng kể.
+- Lý do 2: theo [Ma18] §IV.D, với mô hình chất điểm chỉ nên đưa vào gió giật có bước sóng dọc ≥ 60c̄ (máy bay gọn) hoặc ≥ 120 l_T (máy bay có đuôi). Với c̄ = b/AR ≈ 0,29 m và V = 21 m/s, mốc thứ nhất ứng với tần số cập nhật khoảng 2,4 Hz. Phần gió ngắn hơn hai mốc này có làm đổi kết luận không thì xem §8.4. Thang thời gian của EMS là vài giây đến vài giờ, nên bỏ qua động học góc không làm sai P_load đáng kể.
 - Muốn kiểm tra phản hồi gió thì tích phân đầy đủ hệ trên.
 
 ## 3. Lực khí động
@@ -115,8 +116,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 - **Kiểm chứng độc lập:** C_D0 ≈ 0,045–0,055. Đây là dải nhóm chọn quanh [We24] và UAV 1 của [11], không phải khoảng do [11] đưa ra.
   - [We24] Table 2: C_D0 = 0,050 đo trong hầm gió cho UAV cánh bằng 5,5 kg.
   - [Ti24] Table 1: UAV cánh bằng lai fuel cell + pin 25 kg, AR 13,67, dùng C_D0 = 0,05 và hiệu suất hệ đẩy 0,6, gần với cặp danh nghĩa ở đây. Chỉ là đối chiếu, không phải kiểm chứng, vì bài không nêu cách xác định hai số này.
-  - [Re22] Table 4.3: khung VTOL (boom + rotor dừng) cộng thêm ΔC_D ≈ 0,005–0,01 so với máy bay sạch.
-  - [11] Table 3 (CFD toàn cấu hình, 10 UAV cánh bằng 25–630 kg, có càng và turret): C_D0 = 0,030–0,062, trung bình khoảng 0,043. UAV 1 có cỡ gần nhất (25 kg, S = 1 m², AR 10,9, Re 0,5·10⁶): **C_D0 = 0,052–0,053**. Càng và turret chiếm 36–60% lực cản ký sinh trong [11] (trung bình 47%); chưa rõ EV-350 có mang hai bộ phận này không, nên đây chỉ là đối chiếu về bậc độ lớn. Bài không có cấu hình VTOL và không cho e hay η, nên hai siêu tham số giữ nguyên.
+  - [11] Table 3 (CFD toàn cấu hình, 10 UAV cánh bằng 25–630 kg, có càng và turret): C_D0 = 0,030–0,062, trung bình khoảng 0,043. UAV 1 có cỡ gần nhất (25 kg, S = 1 m², sải 3,3 m, AR 10,9, bay 22,2 m/s, Re 0,5·10⁶), gần như trùng cỡ với EV-350: **C_D0 = 0,052–0,053**. Càng và turret chiếm 36–60% lực cản ký sinh trong [11] (trung bình 47%); chưa rõ EV-350 có mang hai bộ phận này không, nên đây chỉ là đối chiếu về bậc độ lớn. Bài không có cấu hình VTOL và không cho e hay η, nên hai siêu tham số giữ nguyên.
   - Các ô có η_tot = 0,70 và ô η_tot = 0,65, e = 0,77 vượt dải đã chọn. Do đó η_tot gần 0,60–0,65 nhất quán hơn với [We24] và UAV 1. Riêng [11] không loại được η_tot = 0,70, vì 0,058 và 0,062 vẫn nằm trong khoảng 0,030–0,062 của bài.
 - Ở đúng điểm hành trình chuẩn, P_load luôn bằng 690 W bất kể (e, η). Hai siêu tham số chỉ ảnh hưởng khi bay **lệch điểm thiết kế** (đổi tốc độ, leo, vòng). Phân tích độ nhạy tập trung vào các pha đó.
 - Q25 không nói 690 W đã gồm điện tử hay chưa. Nếu đã gồm khoảng 15–45 W (§4), C_D0 giảm khoảng 2–7%; mức này nằm trong khoảng độ nhạy.
@@ -127,9 +127,8 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 ```
 P_prop = T·V_a / η_tot,cr                       (🟡 G23 Eq. 9: P_prop = T·V/(η_prop·η_motor); thêm η_ESC vào η_tot)
 ```
-- Hiệu suất cánh quạt thay đổi theo hệ số tiến J ([BS11] Eq. 4–7; [Da20]). Ở v0.2 coi η_tot là hằng số.
+- Hiệu suất cánh quạt thay đổi theo hệ số tiến J ([Da20]). Ở đây coi η_tot là hằng số.
 - Lý do: không có bản đồ hiệu suất của cánh quạt 21″ đang dùng.
-- Nếu cần, dạng η_ESC phụ thuộc điểm làm việc có trong [RN22] Table 1.
 
 **Pha VTOL** (🟢 lý thuyết động lượng + figure of merit, [R16] mục hover):
 ```
@@ -137,7 +136,7 @@ P_VTOL = T^1.5 / (FM·η_m,ESC·√(2ρA))   ⇒   P_VTOL = P_hover·(T/W)^1.5·
 ```
 - P_hover lấy từ Q25 Fig. 5 (🟡).
 - Kiểm tra (🟡): công suất lý tưởng W^1.5/√(2ρ₀A) = 1874 W, nên FM·η_m,ESC = 0,657.
-  - Giá trị này khớp với FM ≈ 0,70–0,75 ([R16] Fig. 42, đo tới 0,72) nhân η_m+ESC ≈ 0,88–0,90 ([MP24] §3.6, motor U8 + cánh quạt 26″).
+  - Giá trị này khớp với FM ≈ 0,70–0,75 ([R16] Fig. 42, đo tới 0,72) nhân η_m+ESC ≈ 0,87–0,89 ([MP25] §3.6, Fig. 9: motor T-Motor U8, cánh quạt 26 và 29″, vòng quay cao). Motor nhỏ hơn thì kém hơn: [R16] đo 0,72–0,78; nếu động cơ nâng của EV-350 cũng kém như vậy thì công suất treo sẽ vượt cả đầu trên +10% dưới đây.
   - Như vậy dạng mũ 1,5 của v0.1 nay có cơ sở lý thuyết, không chỉ là fit thực nghiệm.
 - **Khoảng dùng khi thử độ nhạy (v1.1): −3 tới +10% quanh 2850 W.** Hai khoảng FM và η ở trên cho −3 tới +7%; đầu trên nới thêm (⚪) cho sai khối lượng và cho việc giữ thăng bằng khi có gió, vì mô phỏng **tính lặng gió ở mọi pha thẳng đứng**: gió giật chỉ tác động lúc hành trình (§7.1).
 - Sai số khi tái tạo Q25 Fig. 5:
@@ -185,8 +184,8 @@ P_load = η_dc·P_fc,net + P_bat,     P_fc,net = V_st·I_st − P_aux,fc        
 | η_dc | 0,97 (873/900) | 🟡 Q25 §2.7 |
 | Số cell mỗi stack | 40 | 🟢 Q25 Eq. 3 |
 | H₂ mang theo | 104 g | 🟢 Q25 Table 5 |
-| P_aux,fc mỗi stack (quạt, van purge, bộ điều khiển) | 🔵 10–30 W, danh nghĩa 10 W | **10 W**: mức tối thiểu đo không tải, Q25 §2.5. **30 W**: tỉ lệ 10% công suất danh định theo H-500 (36,5–52 W trên 500 W, [Om21] §2.2; [Do24] §2). Áp tỉ lệ này cho stack 300 W là giả thiết, nên để ở dạng siêu tham số |
-| H₂ tổn thất do purge / ngắn mạch | 🔵 0–5,6% | **0%**: Q25 không tính. **5,6%**: [DBF26] Table 6 (stack open-cathode 1 kW) |
+| P_aux,fc mỗi stack (quạt, van purge, bộ điều khiển) | 🔵 10–30 W, danh nghĩa 10 W | **10 W**: mức tối thiểu đo không tải, Q25 §2.5. **30 W**: tỉ lệ 10% công suất danh định theo H-500 (36,5 W khi stack ở 23 °C tới 52 W ở 65 °C, trên 500 W; [Om21] §2.2; [Do24] §2). Áp tỉ lệ này cho stack 300 W là giả thiết, nên để ở dạng siêu tham số |
+| H₂ tổn thất do purge / ngắn mạch | 🔵 0–5,6% | **0%**: Q25 không tính. **5,6%**: [DBF26] §5, Fig. 19, mô phỏng một chuyến 25 phút với stack hở catốt 1 kW (riêng xả khí 4,8%, phần còn lại do ngắn mạch). Tác giả ghi rõ con số này **chưa kiểm chứng đủ** vì lưu lượng kế bị trôi. Bài này có dẫn lại một phép đo trên stack 500 W cho thấy tổn thất có thể cao hơn nữa; bài gốc của phép đo đó chưa đọc nên không dùng số |
 
 **Đường phân cực một stack** (🟡):
 - Dạng Larminie–Dicks theo 🟢 [Do24] Eq. 25. Ở đây thay ln(i) bằng ln(1 + i/i₀) để V(0) hữu hạn: dạng gốc phân kỳ khi i → 0, [fc] đã kiểm tra.
@@ -211,7 +210,7 @@ E0 = 34,345 V   A = 2,479 V   i0 = 0,752 A   R = 0 Ω   m = 0,218 V   n = 0,229 
 ```
 I_eff = I·(p₀/p_amb)^γ,   V_st = V_st,0(I_eff),   γ ∈ [1; 2], danh nghĩa 1
 ```
-- **γ = 1:** [13] Eq. 5 và 7 (Butler–Volmer, i₀ ∝ p_O2 với y = 1). Với dạng Tafel, nhân dòng với p₀/p cho kết quả **đúng hoàn toàn** cho tổn thất kích hoạt. Khớp với suy luận từ [At17] Fig. 12.
+- **γ = 1:** [13] Eq. 5 và 7 (Butler–Volmer, i₀ ∝ p_O2 với y = 1). Với dạng Tafel, nhân dòng với p₀/p cho kết quả **đúng hoàn toàn** cho tổn thất kích hoạt. [At17] Fig. 12 ủng hộ cách này: nhân trục dòng với p₀/p thì các đường đo từ 243 tới 3239 m gần như trùng nhau, phần lệch còn lại là do nhiệt độ.
 - **γ = 2:** khi giảm áp từ 101 xuống 70 kPa, mặt đáp ứng ANOVA của [13] (Fig. 2, tại 50 Ω và 9,5 SLPM) cho mức giảm 0,035 V/cell (suy ra từ 15,4 → 14,6 V, 23 cell; bài in nhầm "0,35"). Mức này gấp khoảng 2 lần mức [13] nêu khi giảm cùng áp riêng phần O₂ (33%) bằng nồng độ (15,4 → 15,0 V; 0,017 V/cell), nên đặt đầu trên bằng 2 (🟡; trước v1.0 là 1,8, tính từ một con số không có trong bài). Phần dư được tác giả quy cho khuếch tán Knudsen trong lớp xúc tác. Đầu khoảng này độ tin cậy thấp: chỉ một điểm, ở khoảng 24 mA/cm², trên stack thụ động nhỏ; chính [13] ghi chênh lệch giữa ảnh hưởng của áp suất và của nồng độ còn nằm trong sai số thí nghiệm (tr. 442), nên số liệu này chưa loại trừ γ = 1.
 - **Hạn chế:** cách nhân này áp cả lên tổn thất ohm, trong khi [13] coi R_cell không phụ thuộc áp suất. Vì vậy ở dòng cao, mô hình có thể phạt quá tay.
 - **Độ lớn:** ở 1000 m, p₀/p = 1,13. [13] cho khoảng 1,6% điện áp (ước tính từ ANOVA). Trong vùng 100–1000 m, ảnh hưởng của áp suất nhỏ hơn mức chênh công suất net 4,1–5,3% giữa RH 9% và 75% ở 35 °C ([12] Table 3, đã gồm quạt). Nhưng từ 0 đến 25 °C các điều kiện của [12] chỉ lệch nhau khoảng 1% ở 9 A (đọc từ Fig. 6a), nhỏ hơn ảnh hưởng của áp suất ở 1000 m.
@@ -224,6 +223,7 @@ I_eff = I·(p₀/p_amb)^γ,   V_st = V_st,0(I_eff),   γ ∈ [1; 2], danh nghĩa
 - **Quạt:** [12] Eq. 3: P_fan = 0,415 + 28,23·PWM^2,391 W, tối đa khoảng 28,6 W.
   - Ở 0 °C và 12 °C quạt tốn < 2 W; ở 25 °C tốn < 5 W (khoảng 3,6 W tại 9 A, đọc từ Fig. 7a); ở 35 °C và 9 A tốn 12–15 W, tức 4,5–5,9% công suất thô (Fig. 7a).
   - Giá trị này nằm trong khoảng siêu tham số P_aux,fc = 10–30 W ở bảng trên. Mức tối thiểu 10 W của Q25 còn gồm bộ điều khiển và van. Mức chênh công suất net của [12] đã gồm quạt, nên không vừa giảm k_amb vừa tăng P_aux,fc cho cùng một ngày nóng.
+- **Loại cell khác có thể nhạy với nhiệt độ hơn nhiều:** [At17] đo một cell đơn dạng màng mỏng 10,9 cm², thổi gió 15,4 m/s: công suất lớn nhất 2,73 W ở 5 °C nhưng chỉ 1,30 W ở 55 °C, vì màng bị khô. Stack có điều khiển quạt của [12] không như vậy. k_amb ở trên vì thế chỉ đúng cho stack có quạt điều nhiệt.
 - **Mâu thuẫn chưa giải quyết** (⚪): [DBF26] Eq. 16 cho P_fan ∝ ρ/ρ₀ ở **cùng tốc độ quạt**. Nhưng để giữ cùng lưu lượng khối làm mát, quạt phải quay nhanh hơn khi không khí loãng hơn; theo định luật đồng dạng của quạt, P_fan ∝ (ρ₀/ρ)², tức ×1,22 ở 1000 m. Kết luận này là tính toán của chúng ta, không có trong bài nào đã đọc. Ảnh hưởng chỉ đáng kể khi trời nóng, vì ở ≤ 25 °C quạt tốn < 5 W.
 - **Nhiệt độ stack ở tải cao:** 40–45 °C ([12] Fig. 8a). Dùng nếu cần mô hình nhiệt.
 
@@ -237,7 +237,7 @@ I_eff = I·(p₀/p_amb)^γ,   V_st = V_st,0(I_eff),   γ ∈ [1; 2], danh nghĩa
 | Điện áp sạc tối đa | 4,35 V/cell (LiHV), tức 26,1 V | 🟢 [Tat] (dòng Tattu HV) |
 | C-rate liên tục | 10C | 🟢 [Tat]. Nhà sản xuất không công bố điện trở trong và giới hạn nhiệt độ |
 | SOC ban đầu | 100% | 🟢 Q25 Table 5 |
-| Cấu trúc mô hình | Điện áp hở mạch theo SOC, trừ sụt áp phụ thuộc dòng và nhiệt độ (§5.3) | Dạng V_OC(SOC) trừ sụt áp: 🟢 G23 Eq. 6. Phần nối tiếp không đổi theo SOC, phần chuyển điện tích tăng khi SOC dưới 50% hoặc trên 70% (§5.3); chung cho sạc và xả: 🟡 đơn giản hoá của chúng ta. G23 dùng R phụ thuộc SOC và tách R_dis (xả), R_chg (sạc) (Eq. 6, Fig. 5b). [Sa25] (pack 6S 16 Ah, §3–4) cho R chỉ lệch ≤ 9% quanh trung bình, và V_OC(SOC) là yếu tố quan trọng nhất |
+| Cấu trúc mô hình | Điện áp hở mạch theo SOC, trừ sụt áp phụ thuộc dòng và nhiệt độ (§5.3) | Dạng V_OC(SOC) trừ sụt áp: 🟢 G23 Eq. 6. Phần nối tiếp không đổi theo SOC, phần chuyển điện tích tăng khi SOC dưới 50% hoặc trên 70% (§5.3); chung cho sạc và xả: 🟡 đơn giản hoá của chúng ta. G23 dùng R phụ thuộc SOC và tách R_dis (xả), R_chg (sạc) (Eq. 6, Fig. 5b). |
 
 ```
 SOC(t) = SOC₀ − ∫ η_bat·i_bat dτ / Q(t)                  (🟢 Q25 Eq. 6; η = 1 khi xả, 0,95 khi sạc)
@@ -252,7 +252,7 @@ V_bat = 6·v_OC(SOC) − ΔV(I_bat, T, SOC)                  (ΔV: §5.3; dòng 
   - **Phần cell, 🔵 9–26 mΩ, danh nghĩa 10,7:** cell LiHV cùng loại [Me25] xả liên tục 1C ở SOC 30–40% cho 7,6 mΩ mỗi cell 6,5 Ah, tức 9,3 mΩ cho sáu cell 32 Ah (quy theo tỉ lệ 1/Q). Lúc đo cell ở 28–30 °C; quy về 25 °C và SOC 50% bằng công thức §5.3 thì được 10,7 (từ số đo ở 2C: 10,1). Xung 10 s từ trạng thái đầy cho 7,0 mΩ; quy về cùng 25 °C, SOC 50% thì chỉ bằng 0,59–0,70 lần mức gần ổn định (`ket_qua/khop_dien_ap_pin.txt` mục C).
   - Đầu trên 26 mΩ: cell LiPo 22 Ah của [Tor] có 6,4 mΩ (xung 9 s); quy về 32 Ah rồi nhân 6. Nếu quy tiếp ra mức gần ổn định thì còn cao hơn, nhưng cell đó không phải loại xả dòng cao như pack 10C ở đây.
   - **Phần dây, 🔵 0,5–3 mΩ, danh nghĩa 1,3** (🟡 tính tay): hai dây đồng 8 AWG (2,1 mΩ/m) dài 0,25 m là 1,05 mΩ, cộng đầu nối và mối hàn. Nhà sản xuất không công bố chiều dài dây và loại đầu nối.
-  - Đối chiếu: pack 4S 10 Ah đo được 20,7 mΩ ([DN23] Table 2), quy về 6S 32 Ah là **10 mΩ**; pack 6S2P khoảng 43 Ah có R0 = 17,3 mΩ ([Ho24] Table 8), quy về 32 Ah là **23 mΩ**.
+  - Đối chiếu: pack 4S 10 Ah đo được 20,7 mΩ ([DN23] Table 2), quy về 6S 32 Ah là **10 mΩ**; pack 6S2P của NASA có R0 = 17,3 mΩ ([Ho24] Table 8), dung lượng khoảng 22–26 Ah, quy về 32 Ah là **12–14 mΩ**. Hai pack đo độc lập này nằm sát trị danh nghĩa. *Đính chính 24/12/2026: trước đây ghi pack này 43 Ah và 23 mΩ; 43 Ah là tổng lithium của mô hình điện hoá, còn SOC đầy chỉ bằng 0,6 lần số đó ([Ho24] Eq. 8, A.31).* Cả hai pack đều là LiPo thường, và [DN23] chỉ thử tới 0,8C.
   - Quy đổi theo 1/Q là giả thiết, nên để ở dạng siêu tham số.
 - **Giới hạn SOC_min** (🔵 0,30–0,40):
   - **0,30**: [Ku18] dùng cho UAV cánh bằng Edge 540: SOC lúc **bắt đầu** hạ cánh, để còn đủ ít nhất hai lần bay lại (missed approach) mà không quá dòng, quá nhiệt; xác định bằng thử dưới đất và phán đoán kỹ thuật (tr. 2). **Hạn chế:** Edge 540 hạ cánh trên đường băng; với hạ cánh thẳng đứng thì mức này chưa chắc đủ cho lần hạ thứ hai, vì thứ hết trước là điện áp chứ không phải năng lượng (§8.6). Trong mọi kết quả từ v1.0, "SOC ≥ 0,30" là mức lúc bắt đầu hạ cánh, không phải lúc chạm đất.
@@ -326,8 +326,7 @@ R_ct     = f_ct·R_cell·e^{(E_ct/R_g)(1/T − 1/T_ref)}·[1 + k_SOC·(max(0,5 �
 
 **Hạn chế:**
 - Chưa có bài nào kiểm chứng mô hình nhiệt của **pack LiPo UAV trong lúc bay**.
-  - [TAR24] chỉ có số đo trong buồng nhiệt: pack 3S tăng 22,6 → 36,7 °C trong 5 phút, nhưng không ghi dòng điện.
-  - [Bi23] có nhiệt độ theo profile eVTOL, nhưng là cell trụ 18650 và chỉ có trong bộ dữ liệu.
+  - [Ho24] §8.1 bay thật hai UAV tám cánh quạt: ngày ấm pin đi từ khoảng 31 lên 43 °C; ngày dưới 21 °C thì mô hình không xét nhiệt độ đoán điện áp cao hơn thực tế. Đúng chiều với mô hình ở đây, nhưng bài không cho đủ số để so.
 - Các giá trị h đo trên cell trong phòng thí nghiệm, không đo trên UAV, nên để ở dạng siêu tham số.
 - Mô hình nhiệt của FC: v0.4 chưa thêm. [12] Fig. 8a cho stack ở 40–45 °C khi tải cao; hệ số lão hoá của [7] không có phần phụ thuộc nhiệt độ.
 
@@ -457,16 +456,16 @@ Trong đó ΔV_cell là mức sụt ở **tải trung bình** (3/7–5/7 dòng l
 - [7] Table 1 ghi tốc độ suy giảm điện áp **mỗi cell**: start-stop 13,79 µV/chu kỳ; idling 8,662 µV/h; chuyển tải **0,4185 µV/chu kỳ**; công suất cao 10,00 µV/h.
 - Đơn vị "mỗi chu kỳ" được kiểm chứng qua [7] Eq. 3: 1×13,79 + (13/60)×8,662 + 56×0,4185 + (14/60)×10 = 41,44 µV/h, đúng như bài ghi. Mỗi tốc độ chỉ được thử gần 50 h ([7] §2), nên dùng cho hàng nghìn giờ là ngoại suy tuyến tính.
 - Stack thử nghiệm: 10 kW, 100 A, 100 cell × 274 cm² ([7] §2). Một chu kỳ chuyển tải là idle → công suất định mức → idle ([7] §2; [8] §3.3.3, Fig. 7).
-- Các giá trị 0,0441 µV/ΔkW (F16, xe 4,8 kW, nguồn gốc không giải thích: [De24] §3.3.3), 0,04185 µV/kW ([Hu20] Table II, bằng 0,4185/10 kW) và 1,79 µV/kW ([Sh25] Table III, không ghi nguồn) đều là cách quy đổi về theo kW. Chúng gắn với stack 5–100 kW và mâu thuẫn nhau.
+- Các giá trị 0,0441 µV/ΔkW ([14] Table 2), 0,04185 µV/kW ([Hu20] Table II, bằng 0,4185/10 kW) và 1,79 µV/kW ([Sh25] Table 3, ghi nguồn là [7] nhưng [7] không có số này) đều là cách quy đổi về theo kW. Chúng gắn với stack 5–100 kW và mâu thuẫn nhau.
 - G23 Table 1 dẫn [7] nhưng ghi 0,4815 µV(kW/s) (nguyên văn, thiếu dấu chia; hiểu là µV/(kW/s)) và 8,622 µV/h. [7] không có hai giá trị này, cũng không có đơn vị theo kW/s. Đây là **lỗi chép** của G23 (đảo chữ số 0,4185 và 8,662), **không dùng**.
 
 | Hệ số | Giá trị | Nguồn |
 |---|---|---|
-| v_ss (start-stop) | 🔵 0,164–13,79 µV/chu kỳ, danh nghĩa 13,79 | **13,79**: [7] Table 1, thử với quy trình dừng thông thường: purge H₂ bằng N₂ rồi **chờ điện áp tự về 0**, khi đó điện áp hở mạch còn > 0,8 V/cell trong khoảng 5 phút ([8] §3.3.1, §4, Fig. 11). **0,164**: [8] Fig. 12, khi điện áp dư được xả nhanh sau khi dừng (🟡 suy ra từ 0,0000234 %/chu kỳ × 0,7 V; đường khớp in trên Fig. 12 có độ dốc 1,648·10⁻⁷ V/chu kỳ, tức 0,165). Danh nghĩa 13,79 vì stack open-cathode nhỏ không có quy trình dừng kiểm soát ([SG14]). [Wa19] mô tả giá trị thấp là "có purge", nhưng phép thử thông thường của [8] đã có purge N₂ (§3.3.1); giá trị thấp khác ở chỗ điện áp dư được xả nhanh sau mỗi lần dừng (§4). [8] không nói cách xả, cũng không nói phép thử đó có còn purge N₂ hay không. Với 1–2 lần khởi động mỗi nhiệm vụ, hệ số này ít ảnh hưởng đến EMS. Đầu dưới thực tế không phân biệt được với 0: đường khớp chỉ sụt khoảng 0,04 mV sau 250 chu kỳ, và [8] không cho sai số |
-| v_low (idling) | 8,662 µV/h | 🟢 [7] Table 1. Điều kiện thử: 10 mA/cm², điện áp cell ≤ 0,9 V ([8] §3.3.2), không phải điện áp hở mạch. Chỉ là phần già không hồi phục; phần sụt tạm trong ngày (khoảng 25–30 mV, [8] Fig. 6, đọc từ hình) mô hình không tính. Áp cho vùng P < 0,2·P_max theo [Hu20] |
-| v_high (công suất cao) | 10,00 µV/h | 🟢 [7] Table 1. Điều kiện thử: công suất định mức ở điện áp giới hạn 0,7 V/cell ([8] §3.2, §3.3.4). Áp cho vùng P ≥ 0,8·P_max theo [Hu20] |
-| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | [7] và [8] không đo vùng này. Khoảng lấy từ [De24] Table 3.1 (tổng hợp de Bruijn 2008, Wu 2008). Giá trị 4,881 µV/h của Q25 nằm trong khoảng nhưng **không có nguồn**: hai bài Q25 dẫn là [14] (Table 2 chỉ có 13,79 / 10,00 / 8,66 / 0,0441) và F16 (10,17 / 11,74 / 0,0441 / 23,91) đều không có giá trị này. Ngưỡng P_max/3 của Q25 cũng không có trong hai bài đó |
-| Ngưỡng vùng công suất | 0,2 / 0,8 P_max | 🟢 [Hu20] Table II, [Sh25] Eq. 13–16: đi cùng các tốc độ của [7] |
+| v_ss (start-stop) | 🔵 0,164–13,79 µV/chu kỳ, danh nghĩa 13,79 | **13,79**: [7] Table 1, thử với quy trình dừng thông thường: purge H₂ bằng N₂ rồi **chờ điện áp tự về 0**, khi đó điện áp hở mạch còn > 0,8 V/cell trong khoảng 5 phút ([8] §3.3.1, §4, Fig. 11). **0,164**: [8] Fig. 12, khi điện áp dư được xả nhanh sau khi dừng (🟡 suy ra từ 0,0000234 %/chu kỳ × 0,7 V; đường khớp in trên Fig. 12 có độ dốc 1,648·10⁻⁷ V/chu kỳ, tức 0,165). Danh nghĩa 13,79 vì stack hở catốt nhỏ thường không có quy trình dừng kiểm soát (stack Horizon của [Yo24] tắt không xả khí). [Wa19] mô tả giá trị thấp là "có purge", nhưng phép thử thông thường của [8] đã có purge N₂ (§3.3.1); giá trị thấp khác ở chỗ điện áp dư được xả nhanh sau mỗi lần dừng (§4). [8] không nói cách xả, cũng không nói phép thử đó có còn purge N₂ hay không. Với 1–2 lần khởi động mỗi nhiệm vụ, hệ số này ít ảnh hưởng đến EMS. Đầu dưới thực tế không phân biệt được với 0: đường khớp chỉ sụt khoảng 0,04 mV sau 250 chu kỳ, và [8] không cho sai số |
+| v_low (idling) | 8,662 µV/h | 🟢 [7] Table 1. Điều kiện thử: 10 mA/cm², điện áp cell ≤ 0,9 V ([8] §3.3.2), không phải điện áp hở mạch. Chỉ là phần già không hồi phục; phần sụt tạm trong ngày (khoảng 25–30 mV, [8] Fig. 6, đọc từ hình) mô hình không tính. Áp cho vùng dưới 0,2 theo [Hu20] |
+| v_high (công suất cao) | 10,00 µV/h | 🟢 [7] Table 1. Điều kiện thử: công suất định mức ở điện áp giới hạn 0,7 V/cell ([8] §3.2, §3.3.4). Áp cho vùng từ 0,8 theo [Hu20] |
+| v_mid (0,2 ≤ P/P_max < 0,8) | 🔵 1–6 µV/h, danh nghĩa 3,5 | ⚪ **Giả thiết của đề tài.** [7], [8] và [Hu20] không cho số ở vùng này. Kiểm chéo bằng hai phép thử đã đọc trọn: [Vi20] cả hệ hở catốt mất 11–13 µV/h, đã gồm bật/tắt và phần cất, nên riêng tải trung bình phải thấp hơn; [HNEI10] chạy khoảng 300 giờ không thấy đường phân cực đổi. Sai của hệ số này được k_dung bù một phần, vì k_dung khớp theo tổng của [Vi20]. Giá trị 4,881 µV/h của Q25 nằm trong khoảng nhưng **không có nguồn**: [14] mà Q25 dẫn không có số này |
+| Ngưỡng vùng công suất | 0,2 / 0,8 | 🟢 [Hu20] §II.C, Table II: tính theo **công suất định mức**; [Sh25] §2.3, Eq. 16–17: theo công suất lớn nhất của hệ. Cả hai dùng cùng các tốc độ của [7]. Ở đây so với công suất lớn nhất stack **hiện còn** phát được, vì stack già chạy hết sức là đang ở điện áp thấp như điều kiện thử tải cao của [7] (lựa chọn của đề tài) |
 | Hệ số môi trường k | 🔵 1,0–1,72, danh nghĩa 1,0 | **1,72**: tỉ số suy giảm xe chạy thực tế / phòng thí nghiệm, đo trên xe buýt ([8] §3.2; [7] Eq. 5); chỉ từ một xe và một lần thử 100 h, và độ dốc in trên Fig. 2 của [8] lại cho khoảng 1,84 (🟡). **1,0**: điều kiện phòng thí nghiệm. Tự tính lại từ Table 1 và phổ tải ở Table 2 của [7] (🟡): hai xe buýt cho 32,8 và 34,9 µV/h với k = 1 (56,4 và 60,0 với k = 1,72), trong khi bài in 26,6 và 36,5 µV/h, tức k ≈ 0,81 và 1,05; vì vậy 1,72 chỉ dựa vào phép đo của [8] và là đầu bi quan của khoảng. Shuai et al. 2024 ghi k_p = 1,47 là lỗi chép: 0,00147 là hệ số công suất cao P′₄ của [8] |
 | ΔV_EoL | 10% điện áp cell **tại dòng định mức** = 0,1 × 23,8/40 ≈ **59,5 mV/cell** | 🟡 khớp với 60 mV mà [14] Table 5 dùng. định nghĩa EoL của [8] §3.2 và [7] Table 2 (giảm 10% tại dòng định mức), áp vào điểm 12,2 A, 23,8 V của Q25 Fig. 6. "ΔV = 0,7 V" trong Q25 là lỗi: 0,7 V là điện áp giới hạn của [8], không phải độ giảm. Trong [8], 10% ứng với 70 mV (tính từ 0,70 V/cell); ở đây giữ nguyên các tốc độ µV nhưng dùng 59,5 mV, nên với cùng tốc độ thì tuổi thọ FC ngắn hơn 15% (thiên về an toàn) |
 
@@ -476,7 +475,7 @@ Trong đó ΔV_cell là mức sụt ở **tải trung bình** (3/7–5/7 dòng l
   - Lý do: cả [7] và [8] đều tính tốc độ suy giảm **trên mỗi cell**, và chu kỳ là idle (10 mA/cm²) ↔ công suất định mức ([7] §2; [8] §3.3.2–3.3.3). Điện áp giới hạn 0,7 V/cell là định nghĩa riêng của [8] §3.2; [7] chỉ ghi định mức của cả stack (10 kW, 100 A). Coi chu kỳ không phụ thuộc kích thước stack là suy luận của mình, không phải phát biểu của [7].
   - Giả thiết còn lại: một nửa biên độ thì gây một nửa hư hại (tuyến tính theo biên độ). [7], [8] chỉ thử chu kỳ toàn biên độ. [8] §3.3 nói tốc độ đổi tải cũng làm thay đổi tuổi thọ nhưng không ghi tốc độ đã thử, nên mô hình không thể hiện được lợi ích của việc đổi tải chậm hơn.
 - **Đầu dưới, quy đổi theo kW** (🟢 [14] Eq. 21, Table 2; [Hu20] Eq. 19, Table II): ΔV = v·Σ|ΔP|/(1000·n_cell), với ΔP tính bằng W, nên đơn vị thực chất là kW **trên mỗi cell**.
-  - [14] dùng v = 0,0441 µV/ΔkW, lấy từ F16 (xe 4,8 kW). [Hu20] dùng 0,04185 µV/kW, bằng 0,4185 µV/chu kỳ của [7] chia cho 10 kW.
+  - [14] dùng v = 0,0441 µV/ΔkW. [Hu20] dùng 0,04185 µV/kW, bằng 0,4185 µV/chu kỳ của [7] chia cho 10 kW.
   - Với stack của ta (40 cell, 300 W), một chu kỳ idle ↔ định mức có Σ|ΔP| = 600 W, cho ΔV ≈ 6,6·10⁻⁴ µV. Giá trị này **nhỏ hơn danh nghĩa khoảng 630 lần** (667 lần nếu dùng 0,04185 của [Hu20]; code dùng giá trị này vì truy được về [7]) (🟡 tính từ hai công thức trên).
   - Nhận xét (🟡): stack của [7] có công suất 100 W/cell, nên một chu kỳ của [7] ứng với 0,2 kW mỗi cell, tức khoảng 2,1 µV cho mỗi kW/cell. Hệ số của [Hu20] nhỏ hơn mức này khoảng 50 lần, nên cách quy đổi theo kW **không nhất quán** với chính [7]. Con số 50 chỉ là cỡ độ lớn (khoảng 36–71 lần), vì định mức in trong [7] §2 không khớp nhau: 10 kW ở 100 A với 100 cell cần 1,0 V/cell, trong khi Fig. 3 cho khoảng 0,7 V/cell và Fig. 1 cho dòng tải cao khoảng 200 A, tức khoảng 70–140 W/cell.
   - Vì hai đầu khoảng chênh nhau gần 3 bậc độ lớn, phải quét **theo thang logarit**.
@@ -522,12 +521,14 @@ g(I) = [Zh14] Table 1 theo dòng, chia cho trung bình ở 3–5 A (của stack 
 - **Hai trạng thái của [Zh14]:** vừa lấy ra khỏi kho là 92 µV/cell/ngày; sau 6 tuần chạy lại có xung cao tần còn 61. Bài không có stack đối chứng, nên không biết phần hồi là nhờ xung hay chỉ nhờ màng được làm ẩm lại khi chạy. UAV bay đều gần trạng thái đã phục hồi hơn (suy luận, chưa có số đo), nên lấy 61 làm danh nghĩa.
 - **Sụt theo dòng:** công suất lớn nhất của stack [Zh14] giảm từ khoảng 313 còn 180 W (−42%), sau phục hồi 222 W (−29%) (🟡 tính từ Fig. 4 và Table 1). Trừ đều mọi dòng chỉ cho −26% và −17%, nên phần già do cất phải nhân g(I). Phần già khi chạy vẫn trừ đều vì chưa có số đo theo dòng. Giả thiết yếu nhất: g(I) không đổi theo thời gian; [Zh14] chỉ đo sau 4,5 năm.
 - [Zh25] (stack 3 kW làm mát nước, 1000 h, nghỉ qua đêm) cho thấy điện áp hồi một phần sau mỗi đêm nghỉ và tổng chỉ mất 2,9% ở 0,8 A/cm². Bài không tách được phần già khi nghỉ nên không cấp hệ số.
-- Điện áp trung bình không cho thấy hỏng cục bộ ở vài cell: [Yo24] gặp ở cell đầu và cuối stack, [SG14] ở các cell đầu; [Lu20] gặp chủ yếu quanh cell 11–17 và 25–26, cùng cell 35 và 39 (cell 39 do lỗi của chính nó), không phải ở hai đầu stack.
+- Điện áp trung bình không cho thấy hỏng cục bộ ở vài cell: [Yo24] gặp ở cell đầu và cuối stack; [Lu20] gặp chủ yếu quanh cell 11–17 và 25–26, cùng cell 35 và 39 (cell 39 do lỗi của chính nó), không phải ở hai đầu stack.
 - [Lu20] (40 cell, làm mát khí, trên 74,6 h, bị quá tải và thiếu khí) mất 118 mV/cell trong khi mô hình cho 1–2 mV, tức nhanh hơn khoảng 100 lần. Vận hành sai thì không mô hình đếm giờ nào đúng.
 
 ### 6.2 Lão hoá pin
 
-**Lựa chọn:** thay Wang 2011 (graphite–LFP) bằng **Cordoba-Arenas 2015** ([CA15]).
+> **Mục này là mô hình cũ, trước v0.7.** Chỉ còn trong mã để tái lập kết quả cũ (`bata.model = "CA15"`), không dùng cho kết quả nào từ v1.0 trở đi. Người viết chính chưa tự đọc trọn [CA15].
+
+**Lựa chọn khi đó:** thay Wang 2011 (graphite–LFP) bằng **Cordoba-Arenas 2015** ([CA15]).
 - Cùng dạng Arrhenius theo Ah, nhưng fit trên **cell pouch 15 Ah NMC-LMO/graphite**: hoá học oxit lớp, gần LiPo hơn LFP.
 - Thử với xung xả 5C.
 - Có kèm **luật tăng điện trở** (v0.1 chưa có).
@@ -555,10 +556,6 @@ Q = Q₀(1 − S_loss/100),   R_pack = R₀[1 + (1 − f_dây)·R_inc/100],   SO
   - Table 3: B = 31630 / 21681 / 12934 / 15512 tại C/2, 2C, 6C, 10C (bài gọi là "A values"). Bài không cho hàm B(C), nói khó mô tả quan hệ này bằng một tương quan toán học đơn giản ([9] §3.3); B ở C-rate khác là code nội suy tuyến tính giữa bốn điểm, ngoài C/2–10C thì giữ giá trị biên (🟡).
   - Ah = số chu kỳ × DOD × 2 Ah, tức **chỉ tính throughput xả** trên cell A123 26650 (2,2 Ah, hạ định mức xuống 2 Ah). Quy đổi cho pack (🟡, không có trong [9]): Ah_n = Ah_xả,pack × 2/32.
   - Mô hình fit ở 15–60 °C; số liệu 0 °C bị loại vì cơ chế lão hoá có thể khác ([9] §3.1).
-- **[10] de Hoog 2017 đã đọc, không dùng làm mô hình chính.**
-  - Lý do: không công bố hệ số phần chu kỳ; phương trình phần lưu kho in ra không tái tạo được; không có tăng điện trở; chỉ thử tới 2C, trong khi VTOL khoảng 5,5C; kiểm chứng: sau 17 tháng, dự báo cao hơn số đo khoảng 1,9 lần với WLTC "normal" (6,36% so với 3,32%, Table 7) và khoảng 1,45 lần với WLTC tăng tốc (4,81% so với 3,32%, Table 8); tỉ số suy ra từ hai bảng.
-  - Chỉ dùng làm dẫn chứng cho hai điểm: (a) tách lão hoá thành phần lưu kho cộng phần chu kỳ; (b) C-rate ảnh hưởng không đáng kể trong khoảng C/3–2C, với riêng cell EIG NMC 20 Ah này và ở nhiệt độ không đổi (§3.1.2; Table 4 chỉ cho độ dốc theo dòng sạc, ở 35 °C; phần dòng xả bài chỉ nêu kết luận, không cho số).
-- **Phương án thay thế để phân tích độ nhạy:** mô hình LCO-pouch của [Sx20] Ch. 3 Eq. 3.2. Mô hình NREL ([Sm17]) đầy đủ hơn (lịch + chu kỳ), nhưng cần hàm thế anode U₋(SOC) mà bài không cho. Để dành cho bản sau.
 
 ### 6.3 Lão hoá pin LCO/graphite dạng túi, khớp từ dữ liệu đo (v0.7, mô hình mặc định)
 
@@ -569,7 +566,7 @@ Thay cho [CA15] (§6.2, cell NMC-LMO của xe lai). [CA15] vẫn chọn được
 | Nhãn | Cell | Phép thử | Dùng để |
 |---|---|---|---|
 | [PLN] CALCE | LCO/graphite dạng túi 1,5 Ah, 4,2 V, 144 cell | cất kho ở −40, −5, 25, 50 °C; SOC 0, 50, 100%; khoảng 8 tháng | phần cất giữ |
-| [DOE] CALCE | LCO/graphite dạng túi 3,36 Ah, **4,4 V**, 192 cell | chu kỳ đầy ở 10, 25, 45, 60 °C; xả 0,7C, 1C, 2C; tới 700 chu kỳ | phần chu kỳ, điện trở, điểm gãy |
+| [DOE] CALCE, mô tả trong [Di19b] (bài 37) | LCO/graphite dạng túi 3,36 Ah, **4,4 V**, 192 cell | chu kỳ đầy ở 10, 25, 45, 60 °C; xả 0,7C, 1C, 2C; sạc tới khi dòng còn C/5 hoặc C/40; tới 700 chu kỳ | phần chu kỳ, điện trở, điểm gãy |
 | [PL] CALCE | như [PLN], 16 cell | sạc xả trong một phần dải SOC, 25 °C | độ sâu xả |
 | [Tor] Politecnico di Torino | LiPo LCO/graphite dạng túi **22 Ah**, 4,2 V | chu kỳ đầy 1C, khoảng 24 °C, 1125 chu kỳ | kiểm tra phần dung lượng trước điểm gãy (không dùng để khớp phần này); đồng thời dùng để chọn c_r, q_k và đầu trên của điện trở cell |
 
@@ -587,7 +584,7 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 | Hệ số | Giá trị | Nhãn |
 |---|---|---|
 | k_c; E_a; b; z_cal | 2,358%; 27,8 kJ/mol; 0,45; 0,5 | 🟡 [PLN], RMSE 0,57%. z_cal 🔵: bộ hệ số ứng với 0,75 và 1,0 khớp gần tốt như nhau (0,61 và 0,68%), xem `CAL_SETS`. Bốn số đi thành bộ |
-| k(T) ở 10 / 25 / 45 / 60 °C | 1,75 / 2,18 / 3,56 / 6,45% sau 100 chu kỳ | 🟡 [DOE], RMSE 0,47%. Nội suy theo T, **không** ép Arrhenius: [Di18] cho thấy nó không khớp trên 10–60 °C |
+| k(T) ở 10 / 25 / 45 / 60 °C | 1,75 / 2,18 / 3,56 / 6,45% sau 100 chu kỳ | 🟡 [DOE], RMSE 0,47%. Ứng với **sạc tới khi dòng còn C/5**; sạc kiệt tới C/40 thì nhanh gấp 1,22 lần (`khop_lao_hoa_pin.txt` mục B). Nội suy theo T, **không** ép Arrhenius: [Di18] cho thấy nó không khớp trên 10–60 °C |
 | z_cyc | 0,63 | 🟡 [DOE] |
 | n (độ sâu xả) | 2, khoảng 1–3 | 🔵 suy từ [PL]: sau khi trừ phần cất giữ, xả trong dải 40–60% gần như không gây thêm mất dung lượng |
 | q_k; m | 10% (8–20); 8 lần (4–17) | 🔵 [Tor] gãy ở khoảng 10%; [DOE] gãy sau khi mất 4,5–20% (trung vị 14%) ở 45–60 °C. Số đo có điểm gãy khi sạc xả liên tục, và ở nhóm cất 50 °C, sạc đầy (sau 3–5 tháng trung vị mất 11–49%, mô hình chỉ cho 7–9%: **không dùng mô hình cho pin cất đầy ở chỗ nóng**); ba nhóm cất còn lại chưa gãy trong 7–8 tháng. Mặc định áp cho tổng (cất + sạc xả), thử cả trường hợp chỉ áp cho phần sạc xả (`gay_o`) |
@@ -599,6 +596,20 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 - Giữa hai chuyến, pin cất ở đúng mức sạc lúc hạ cánh (khoảng 35%) rồi sạc đầy ngay trước chuyến sau (`SOC_store = −1`). Cất đầy là một kịch bản riêng.
 
 **Kiểm tra phần dung lượng với [Tor]:** ở chu kỳ 500 / 700 / 900 / 1000, đo được mất 3,7 / 5,1 / 7,5 / 10,4%, mô hình (chưa có điểm gãy) cho 6,0 / 7,4 / 8,7 / 9,3%. Tính trên mọi lần đo, mô hình cao hơn tới khoảng 3,5 điểm % (quanh chu kỳ 350) cho tới chu kỳ khoảng 925, rồi thấp hơn. Sau chu kỳ 1000 cell sụt nhanh (28% ở chu kỳ 1125), đó là lý do phải có điểm gãy.
+
+**Đối chiếu với mô hình của chính tác giả bộ [DOE]** ([Di19b] Eq. 6, Table 3; `scripts/doi_chieu_bai_goc_pin.py`). Cùng số đo, hai cách khớp khác nhau; xả 0,7C, sạc tới C/40:
+
+| 25 °C, chu kỳ | 100 | 200 | 300 | 400 | 500 | 550 | Tới khi mất 20% (ngoại suy) |
+|---|---|---|---|---|---|---|---|
+| Đo (trung vị 8 cell) | 2,7% | 4,3% | 5,4% | 6,9% | 8,6% | 8,5% | |
+| [Di19b], số mũ 0,714 | 2,7% | 4,4% | 5,9% | 7,2% | 8,5% | 9,0% | 1136 chu kỳ |
+| Của mình × 1,22 | 2,7% | 4,1% | 5,3% | 6,4% | 7,3% | 7,8% | 987 chu kỳ |
+
+- Ở 25 °C hai mô hình ra gần như nhau: trong vùng đo, của mình thấp hơn số đo nhiều nhất 1,3 điểm %; ngoại suy tới mức mất 20% thì lệch 13%.
+- Ở 45 °C, sau khi mất 10%, mô hình của mình **quá bi quan**: chu kỳ 500 đo được mất 14,4%, mô hình cho 25,8%, vì nó cho gãy ở 10% còn cell này gãy muộn hơn.
+- **Hai chỗ in lệch trong bài gốc:** Table 3 ghi số mũ b₁ = 0,774, nhưng Fig. 7(b) của bài và số đo đều ứng với khoảng 0,714; dùng 0,774 thì mức mất dung lượng ở 25 °C cao gấp 1,3–1,6 lần số đo. Mình không dùng hệ số nào của bảng này.
+- **Dòng xả tới 2C không làm pin già nhanh hơn theo số chu kỳ ở 10–45 °C** ([Di19b] §4), đúng như phép khớp của mình (số mũ −0,06).
+- **Điểm gãy không phải lúc nào cũng có:** cell cùng loại nhưng dùng chất điện ly polymer dạng gel già nhanh hơn ở 45 và 60 °C mà không gãy, trong phép thử dài khoảng một tháng ([Di19b] Fig. 8). Chưa biết pack Tattu thuộc loại nào, nên §8.7 thử cả trường hợp không có điểm gãy.
 
 **Kiểm tra số chu kỳ với [Sp23]** (cell LCO/graphite dạng túi Melasta 6,55 Ah, 4,2 V; không dùng để khớp; số đọc từ Fig. 14a và Table 2 của bài). Số chu kỳ đầy tới khi mất 15% dung lượng:
 
@@ -629,16 +640,15 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 | Khí quyển 0–11 km | T = 288,15 − 0,0065H; p = 101325·(T/288,15)^5,25588; ρ = p·M₀/(R*T); H = r₀Z/(r₀ + Z) | 🟢 [US76] Table 2, 4; Eq. 18, 23, 33a, 42 (công thức gộp tính từ các phương trình gốc) |
 | Ngày nóng / lạnh | Dịch T ở cùng p | 🔵 lựa chọn mô hình hoá, không thuộc tiêu chuẩn. Dùng làm tham số kịch bản |
 | Gió nền theo độ cao | u_w = u₂₀·ln(h/z₀)/ln(20/z₀), z₀ = 2 ft (0,61 m) | 🟢 MIL-F-8785C §3.7.3.2 |
-| Gió rối | Dryden, bộ lọc H_u, H_v, H_w, rời rạc hoá bằng ZOH | 🟢 MIL-F-8785C §3.7.1.2; [Ma18] Eq. 9, §V.A; [BM] §4.4 |
+| Gió rối | Dryden, bộ lọc H_u, H_v, H_w, rời rạc hoá bằng ZOH | 🟢 MIL-F-8785C §3.7.1.2; [Ma18] Eq. 9, §V.A |
 | Tham số rối, h < 1000 ft AGL (305 m) | L_w = h; L_u = L_v = h/(0,177 + 0,000823h)^1,2 [ft]; σ_w = 0,1·u₂₀; σ_u = σ_v = σ_w/(0,177 + 0,000823h)^0,4 | 🟢 MIL-F-8785C §3.7.3.4, Fig. 10–11 |
 | Cường độ rối | u₂₀ = 15 / 30 / 45 kt (nhẹ / vừa / mạnh) | 🟢 MIL-F-8785C Fig. 9. **Tham số kịch bản** |
 | h > 2000 ft | L = 1750 ft, σ theo Fig. 7 | 🟢 MIL-F-8785C §3.7.2 |
 | 1000–2000 ft | Tiêu chuẩn không quy định; dùng dạng MIL-F-8785B: L_u = L_v = 1750^(2/3)·h^(1/3), không có khoảng trống | 🟢 [Ma18] §III |
-| Tần số cập nhật gió giật | [Ma18] khuyên không quá 2V/(60c̄) ≈ 2,4 Hz với mô hình chất điểm. Ở đây gió vào ở 10 Hz, tích phân 0,05 s, rồi công suất lấy **trung bình mỗi giây** trước khi đưa vào EMS, nên phần nhanh hơn 1 Hz không tới fuel cell | 🟢 [Ma18] §III.D; 🟡 c̄ = 0,29 m |
+| Tần số cập nhật gió giật | [Ma18] khuyên không quá 2V/(60c̄) ≈ 2,4 Hz với mô hình chất điểm. Ở đây gió vào ở 10 Hz, tích phân 0,05 s, rồi công suất lấy **trung bình mỗi giây** trước khi đưa vào EMS, nên phần nhanh hơn 1 Hz không tới fuel cell | 🟢 [Ma18] §IV.D; 🟡 c̄ = 0,29 m. Với máy bay có đuôi, bài khuyên bước sóng ≥ 120 lần khoảng cách cánh–đuôi, chặt hơn nhiều; thử ở §8.4 |
 | Độ cao, nhiệt độ, độ ẩm → FC | xem §5.1 | 🔵 [13], [12], [At17] |
 
 - Khí quyển dùng độ cao so với mực nước biển (MSL); gió rối dùng độ cao so với mặt đất (AGL). Cần phân biệt trong code.
-- Ví dụ (🟡) cho bảng tham chiếu [BM] Table 4.1 (từ Langelaan 2010) ở 50 m: rối nhẹ L_u = 200 m, σ_u = 1,06 m/s, σ_w = 0,7 m/s. Giá trị này khớp với công thức MIL-F-8785C.
 
 ### 7.1 Gió giật, gió đứng và bộ điều khiển bay (v0.10)
 
@@ -680,7 +690,7 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 
 | Chỗ | Lựa chọn | Lý do |
 |---|---|---|
-| Vùng công suất của lão hoá FC | So công suất net mỗi stack với **công suất lớn nhất hiện tại** của stack | 🟡 [Hu20] viết ngưỡng theo P_max; stack già chạy hết sức thì đang ở vùng tải cao (trước v1.0 so với 300 W cố định) |
+| Vùng công suất của lão hoá FC | So công suất net mỗi stack với **công suất lớn nhất hiện tại** của stack | 🟡 lựa chọn của đề tài: stack già chạy hết sức thì đang ở vùng tải cao. [Hu20] viết ngưỡng theo công suất định mức (cách đó là cách dùng trước v1.0, 300 W cố định) |
 | Ba stack | Giống nhau, chia đều công suất, chung một trạng thái lão hoá | 🟡 Q25 không mô tả cách chia |
 | Start-stop | 1 lần mỗi nhiệm vụ, FC luôn bật trong nhiệm vụ | 🟢 [14] §4.3.1, §4.3.3 |
 | Hình dạng pha chuyển tiếp | Giảm tuyến tính từ P_hover về P hành trình | 🟡 đơn giản hoá Q25 Fig. 5b |
@@ -734,6 +744,16 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 | Mốc tối ưu | 3,07 | 3,15 | 4,2 | 7,0 | 3,83 | 3,93 | 4,8 | 7,1 |
 
   In đậm là bản mà quy tắc ở §5.5 tự chọn: khi mới thì giữ đều được, khi già (27 mΩ) thì phải phát hết sức lúc cất và hạ cánh. So với mốc tối ưu, bản đó đắt hơn 2 và 7% (3 µV), 31 và 14% (46 µV), 65 và 29% (164 µV) khi mới và khi già; bám tải thì đắt gấp 2,3 tới 74 lần HS. Nếu đổi tải gần như vô hại thì HS vẫn rẻ hơn bám tải 27% khi mới và 7% khi già.
+- **Gió giật ngắn không quyết định kết luận** (`scripts/nc9_tan_so_gio.py`). Theo [Ma18], mô hình chất điểm chỉ nên nhận gió có bước sóng từ 60 c̄ (17 m với máy bay này) hoặc từ 120 l_T (150 m nếu l_T = 1,25 m; ⚪ giả định, không có bản vẽ máy bay). Các số ở trên dùng hết gió đo được. Lọc bỏ phần ngắn hơn rồi bay lại sáu chuyến:
+
+| USD mỗi chuyến: mới / già vừa / già | Giữ hết gió đo được | Chỉ giữ từ 17 m | Chỉ giữ từ 150 m |
+|---|---|---|---|
+| Bám tải | 5,31 / 5,20 / 4,79 | 5,32 / 5,20 / 4,80 | 5,14 / 5,10 / 4,74 |
+| Pin gánh 220 W + lọc 60 s | 3,22 / 3,58 / 4,03 | 3,24 / 3,60 / 4,06 | 3,24 / 3,61 / 4,08 |
+| HS | 3,08 / 3,33 / 4,10 | 3,09 / 3,34 / 4,12 | 3,10 / 3,36 / 4,14 |
+| **HS rẻ hơn bám tải** | **42 / 36 / 14%** | **42 / 36 / 14%** | **40 / 34 / 13%** |
+
+  Mọi ô đều đạt 6/6 chuyến. Phần gió dài mang gần hết dao động công suất: độ lệch chuẩn khi hành trình 135 W giữ hết gió, 127 W khi chỉ giữ từ 150 m.
 - **Không cần chỉnh thường xuyên, và không cần cho fuel cell phát hết sức lúc cất, hạ cánh.**
   - Với hệ số danh nghĩa, chỉnh mỗi 5 phút hay đặt một lần cho cả chuyến tốn như nhau (chênh dưới 2%). Ở mức 46 µV thì chỉnh mỗi 5 phút tốn hơn đặt một lần 23% khi mới.
   - Chỉnh mỗi 30 phút giữ SOC lúc hạ cánh trong khoảng 1 điểm % quanh mức chừa; đặt một lần cho cả chuyến thì lệch từ −1 tới +6 điểm %. Thêm một lần chỉnh cuối khi còn 10 phút đỡ được 0–1% chi phí với hệ số danh nghĩa; nếu đổi tải hại nhiều (46–164 µV) thì đỡ 5–9% khi mới và già vừa, 2–4% khi già.
@@ -779,7 +799,7 @@ Quãng đường tính trong không khí, gió nền bằng 0. Mọi cách đề
 
 *Viết lại ở v1.1. Kết luận của v1.0 cho phần này sai khi trời mát hoặc lạnh (§8.11).*
 
-**Lúc hạ cánh thường là chỗ điện áp pin thấp nhất** vì pin gần cạn (nếu có sấy trước khi bay thì lúc này pin cũng đã nguội đi). Khi fuel cell còn mới và giữ được pin gần đầy, hoặc khi trời rất lạnh, thì chỗ thấp nhất là lúc cất cánh. **Thứ quyết định là điện trở của pin, không phải dung lượng**, nên giới hạn được tính theo điện trở của cả pack ở 25 °C, SOC 50–70%, dòng nhỏ, xung dài khoảng 30 s (cách đo và quy đổi ở §5.5). Pack mới danh nghĩa là 12 mΩ. R26 cũng thấy điện trở giới hạn pin UAV trước dung lượng (20 trên 21 cell của bộ số liệu [Bi23]); phần thêm ở đây là trị số cho phép theo nhiệt độ.
+**Lúc hạ cánh thường là chỗ điện áp pin thấp nhất** vì pin gần cạn (nếu có sấy trước khi bay thì lúc này pin cũng đã nguội đi). Khi fuel cell còn mới và giữ được pin gần đầy, hoặc khi trời rất lạnh, thì chỗ thấp nhất là lúc cất cánh. **Thứ quyết định là điện trở của pin, không phải dung lượng**, nên giới hạn được tính theo điện trở của cả pack ở 25 °C, SOC 50–70%, dòng nhỏ, xung dài khoảng 30 s (cách đo và quy đổi ở §5.5). Pack mới danh nghĩa là 12 mΩ. [R26] cũng thấy điện trở giới hạn pin UAV trước dung lượng (20 trên 21 cell của bộ số liệu mà bài đó dùng); phần thêm ở đây là trị số cho phép theo nhiệt độ.
 
 **Điều kiện chung của các bảng dưới:** chuyến 2 giờ, **lặng gió cả chuyến, một lần hạ cánh, công suất treo đúng 2850 W**; fuel cell phát hết sức lúc cất và hạ cánh; pin mất 15% dung lượng (mất 0–25% thì giới hạn chỉ đổi 1–2 mΩ); h = 8 W/(m²·K). Gió giật khi hành trình làm pin nóng thêm nên điện áp hạ cánh thật thường cao hơn một chút (§5.5). Số H₂ và số về hỏng một stack lấy từ `nc8`, có gió đo thật khi hành trình.
 
@@ -917,7 +937,8 @@ Lịch thay tối ưu:
 | 15 °C, 13% mỗi 1% ([Wg13] cell B) | 2.989 | 3,1 năm | 14% | 32 mΩ |
 | 15 °C, 23% mỗi 1% ([Wg13] cell C) | 3.084 | 2,5 năm | 9% | 33 mΩ |
 | 15 °C, pin già do sạc xả nhanh gấp 2,5 | 3.172 | 1,8 năm | 20% (trần số đo) | 31 mΩ |
-| 15 °C, điểm gãy của pin chỉ tính phần sạc xả | 2.877 | 7,3 năm | 17% | 29 mΩ |
+| 15 °C, sạc kiệt tới C/40 (già do sạc xả nhanh gấp 1,22) | 2.994 | 3,0 năm | 19% | 30 mΩ |
+| 15 °C, điểm gãy của pin chỉ tính phần sạc xả, hoặc không có điểm gãy | 2.877 | 7,3 năm | 17% | 29 mΩ |
 | 30 °C, cất ở 35 °C | 3.412 | 1,9 năm | 20% (trần số đo) | 32 mΩ |
 | **5 °C** | 3.054 | 3,5 năm | 12% | 24 mΩ |
 | 5 °C, luôn chừa 35% | 3.282 | 1,5 năm | 7% | 19 mΩ |
@@ -928,6 +949,8 @@ Lịch thay tối ưu:
 | −5 °C, điện trở tăng 23% mỗi 1% | 7.594 | 0,2 năm | 2% | 18 mΩ |
 
   - Ở 15 °C, dung lượng lúc thay chạy từ 9 tới 20% và tuổi thọ pin từ 1,8 tới 7,3 năm tuỳ giả thiết lão hoá, nhưng **điện trở lúc thay vẫn là 29–33 mΩ** (trừ luật [DOE], khi trần 20% dung lượng tới trước, và trừ khi fuel cell già theo bộ hệ số bi quan: 22 mΩ, mất 10%, vì lúc đó fuel cell được dùng tới khi mất 36% công suất). Vì vậy nên theo dõi điện trở pin cùng với công suất lớn nhất của fuel cell, không theo dõi dung lượng hay số năm.
+  - **Trong các giả thiết đã thử ở 15 °C, có hay không có điểm gãy làm tuổi thọ pin đổi nhiều nhất, nhưng gần như không đổi chi phí và ngưỡng thay** (phần 6). Không có điểm gãy thì pin dùng được 7,3 thay vì 3,3 năm (mỗi ngày một chuyến), 3,3 thay vì 1,7 năm (mỗi ngày bốn chuyến), 13,3 thay vì 5,5 năm (mỗi tuần một chuyến); chi phí giảm 2–4%, và vẫn thay khi pack ở 28–29 mΩ. Tuổi thọ trên 5 năm là ngoại suy xa ngoài 8 tháng số đo. HS vẫn rẻ hơn bám tải 14–15% trong cả ba trường hợp (thử ở mỗi ngày một chuyến).
+  - **Sạc tới C/5 rồi dừng, thay vì sạc kiệt tới C/40**, giữ được pin lâu hơn khoảng 10–20% khi bay hằng ngày; chi phí chỉ giảm khoảng 1%. Mọi số khác trong mục này tính theo kiểu sạc tới C/5; phần điện nạp được ít hơn một chút khi dừng sớm thì chưa tính. Số đo là của cell [DOE]; hãng sản xuất cell đó khuyến nghị C/40 ([Di19b] §2).
   - **Trời lạnh thì chừa pin theo điện trở làm pin dùng được lâu hơn hẳn:** gấp 2,3 lần ở 5 °C, gấp khoảng 5 lần ở 0 °C so với luôn chừa 35%, và rẻ hơn 7% và 33% mỗi năm.
   - Bay hằng ngày ở −5 °C mà không giữ ấm pin thì vẫn phải thay pin khoảng 9 tháng một lần (hơn 2 tháng một lần nếu điện trở tăng 23% mỗi 1%): nên sấy hoặc giữ ấm (§8.6).
 - **Con số chi phí phụ thuộc nhiều nhất vào giá H₂ và giá fuel cell** (H₂ 10–100 USD/kg: 2.311–4.616 USD mỗi năm; fuel cell 1.500–8.745 USD mỗi bộ: 1.646–3.775). Trong các giả thiết lão hoá thì phần già khi cất kho của fuel cell ảnh hưởng lớn nhất ở 15 °C: hệ số bi quan (vừa lấy ra khỏi kho) cho 3.603 USD mỗi năm và 2,7 năm phải thay; giả sử không già khi cất (trái số đo) thì còn 2.174 USD và 6,7 năm (chạm trần 5165 giờ).
@@ -1073,6 +1096,10 @@ Trong ngoặc: phân vị 5 và 95%.
 | "Cảm biến Hall không chỉnh 0 tệ hơn cả không đo" | Sai, do coi sai số hai chuyến liên tiếp là độc lập. Hall không chỉnh vẫn đạt 99% ở chuyến 2 giờ và 92% ở chuyến 2,5 giờ, còn không đo thì 41% và 42% |
 | "FC êm chỉ cách mốc tối ưu 4–8%" | Mốc cũ cũng dính lỗi. Tính lại: E cách 5–8%, HS cách 0–7% |
 | (v1.0) Cách bay đề xuất: chỉnh lại mỗi 10 phút, fuel cell phát hết sức khi cất và hạ cánh | Chỉnh mỗi 30 phút và giữ đều cả khi cất, hạ cánh thì rẻ bằng hoặc rẻ hơn và bớt một nửa số lần đổi tải; chỉ phát hết sức khi điện áp dự kiến sát ngưỡng (§8.4) |
+| Pack LiPo của NASA ([Ho24]) có dung lượng 43 Ah, nên quy về 32 Ah được 23 mΩ | 43 Ah là tổng lithium trong mô hình điện hoá. Dung lượng pack khoảng 22–26 Ah, quy về được 12–14 mΩ, sát trị danh nghĩa 12 mΩ (§5.2) |
+| H₂ mất 5,6% do xả khí là số đo ([DBF26] Table 6) | Là kết quả mô phỏng ở §5, Fig. 19 của bài; tác giả ghi chưa kiểm chứng đủ (§5.1) |
+| Hai ngưỡng tải 0,2 / 0,8 của [Hu20] tính theo công suất lớn nhất | [Hu20] tính theo công suất định mức; [Sh25] mới tính theo công suất lớn nhất của hệ. Lấy theo công suất lớn nhất **hiện tại** của stack là lựa chọn của đề tài (§6.1) |
+| Tốc độ già ở tải trung bình 1–6 µV/h có nguồn | Là giả thiết của đề tài, mới đối chiếu được gián tiếp (§6.1) |
 | "Thay FC khi sụt 12% điện áp" | Ngưỡng này là mép lưới quét. Tính lại: dùng tới hết vùng có số đo, tức mất khoảng 30% công suất lớn nhất hoặc 5165 giờ chạy; đó cũng là giới hạn của số đo, không phải mức tối ưu đã chứng minh |
 
 ## 9. Những điểm còn mở
