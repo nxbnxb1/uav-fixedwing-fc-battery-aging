@@ -11,7 +11,8 @@ Phần:
  3 = số nhánh, khối lượng DC/DC và mức già của siêu tụ;
  4 = giữ ấm pin bằng khí thải của fuel cell: không khí quanh pin ấm hơn ngoài trời 10–30 °C trong suốt chuyến;
  5 = chừa nhiều pin hơn 35% thì điện trở cho phép tăng bao nhiêu, FC mới và đã già, tốn thêm bao nhiêu H2, kể cả khi phải hạ lần hai; và giới hạn của chính quy tắc cho bay khi mức chừa được chọn tự động (muc_chua);
- 6, 7 = siêu tụ khi mức chừa pin cũng được chọn tốt nhất, ở ngưỡng cho bay: 6 với FC còn mới (chỗ giới hạn là đỉnh tải 10 s lúc cất cánh), 7 với FC đã già (chỗ giới hạn là lúc hạ cánh).
+ 6, 7 = siêu tụ khi mức chừa pin cũng được chọn tốt nhất, ở ngưỡng cho bay: 6 với FC còn mới (chỗ giới hạn là đỉnh tải 10 s lúc cất cánh), 7 với FC đã già (chỗ giới hạn là lúc hạ cánh);
+ 8 = so sấy pin với hai nhánh siêu tụ trong CÙNG điều kiện: cùng cách tính, cùng các mức chừa 35–85%. Tham số: 8 <mới|già>.
 Kết quả: ket_qua/nc4_cat_ha_canh_<phần>.txt
 """
 import re
@@ -228,6 +229,18 @@ def main():
         ht = ke["phase"] == "hanh_trinh"
         h2 = np.diff(r["h2"][ht]).mean()                                                      # g/s
         ra(f"   nhiệt thải của cả ba stack khi hành trình: H2 {60 * h2:.2f} g/phút × 120 kJ/g (nhiệt trị thấp) − {r['P_fc'][ht].mean():.0f} W điện = khoảng {120e3 * h2 - r['P_fc'][ht].mean():.0f} W")
+    elif phan == "8":
+        TT, tt, CH = TT[:6], sys.argv[2], (35, 45, 55, 65, 75, 85)
+        ra.ten += "_moi" if tt == "mới" else "_gia"
+        cau = (("bay luôn", None, "không sấy, không siêu tụ"), ("sấy tới 25 °C", None, "sấy pin tới 25 °C"), ("siêu tụ", (0.52, 0.0, 2), "siêu tụ 2 nhánh, mới"), ("siêu tụ", (0.52, 1.0, 2), "siêu tụ 2 nhánh, cuối tuổi thọ"))
+        viec = [((), T, f"{b}, FC {tt}, chừa {L}%", V_CHO_BAY, c, 15.0) for b, c, _ in cau for L in CH for T in TT]
+        kq = dict(zip(viec, chay_song_song(R_max, viec, 1)))
+        ra(f"FC {tt}, ngưỡng cho bay (≥ {V_CHO_BAY} V/cell lúc hạ, {V_CHO_CAT} lúc cất), chuyến 2 giờ, lặng gió, pin mất 15% dung lượng: điện trở pack lớn nhất cho phép, mΩ ở 25 °C. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
+        for b, c, ten in cau:
+            q = [[kq[((), T, f"{b}, FC {tt}, chừa {L}%", V_CHO_BAY, c, 15.0)] for T in TT] for L in CH]
+            for L, z in zip(CH, q):
+                ra(f"   {ten:32s} chừa {L}%: " + "  ".join(f"{1e3 * x:5.1f}" for x in z))
+            ra(f"   {ten:32s} tốt nhất : " + "  ".join(f"{1e3 * max(q[i][j] for i in range(len(CH))):5.1f} ({max(range(len(CH)), key=lambda i: (q[i][j], -CH[i])) * 10 + 35}%)" for j in range(len(TT))))
     elif phan in ("6", "7"):
         TT, tt, CH = TT[:6], "mới" if phan == "6" else "già", (55, 65, 75) if phan == "6" else (35, 55, 75)
         ra(f"FC {tt}, ngưỡng cho bay (≥ {V_CHO_BAY} V/cell lúc hạ, {V_CHO_CAT} lúc cất): điện trở pack lớn nhất cho phép, mΩ ở 25 °C, khi mức chừa pin chọn tốt nhất trong " + ", ".join(f"{c}" for c in CH) + "% (trong ngoặc) và giới hạn dòng pin của siêu tụ chọn tốt nhất riêng cho lúc cất và lúc hạ. Siêu tụ 10S kèm DC/DC 0,52 kg. Cột: " + ", ".join(f"{T:.0f}" for T in TT) + " °C")
