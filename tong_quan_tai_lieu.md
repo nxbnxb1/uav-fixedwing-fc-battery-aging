@@ -243,7 +243,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 **Các nghiên cứu gần nhất đã làm tới đâu** *(làm lại 24/12/2026: người viết chính đọc lại từng bài, rồi so với một lượt đọc độc lập)*
 
-✓: có; (✓): một phần, tức chỉ cho một trong hai nguồn hoặc chỉ ở dạng đơn giản; –: không. Hai lượt đọc trùng nhau ở 88 trên 90 ô; hai ô lệch (cột 2 của Wa19 và cột 3 của Pa26) đã xem lại bài gốc và chấm theo lượt đọc độc lập.
+✓: có; (✓): một phần, tức chỉ cho một trong hai nguồn hoặc chỉ ở dạng đơn giản; –: không. Hai lượt đọc trùng nhau ở 93 trên 95 ô (19 bài × 5 tiêu chí); hai ô lệch (cột 2 của Wa19 và cột 3 của Pa26) đã xem lại bài gốc và chấm theo lượt đọc độc lập.
 
 | Bài | Đối tượng | Lão hoá cả hai nguồn | Vận hành theo mức già | Đủ sức bay khi đã già | Già khi cất kho | Khi nào thay | Căn cứ |
 |---|---|:-:|:-:|:-:|:-:|:-:|---|
