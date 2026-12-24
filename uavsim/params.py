@@ -117,10 +117,10 @@ class BatThermal:
     E_ct: float = 65470.0       # J/mol, 🟢 [Tr14] Eq. 1; 🔵 50000–70000: [Wg13] tác giả ghi 50–60, tự khớp 56–70 trên cell 40 Ah mới và già
     E_s: float = 9700.0         # J/mol, 🔵 5000–15000: 9,7 đọc từ [Tr14] Fig. 9 trong đoạn −13…25 °C (đoạn 25…55 °C chỉ 5,0); [Wg13] 5 (mới), 9 và 15 (đã già)
     f_day: float = 0.11         # phần dây, mối hàn, đầu nối trong R0 của pack mới: 1,3 / 12 mΩ, 🔵 0,5–3 mΩ; không già, không đổi theo nhiệt độ. 🟡 tính tay: hai dây đồng 8 AWG (2,1 mΩ/m) dài 0,25 m là 1,05, cộng đầu nối và mối hàn
-    f_ct: float = 0.50          # 🔵 0,37–0,79: tỉ phần chuyển điện tích trong điện trở của CELL ở 25 °C: [Wg13] 0,42 (mới), 0,55 (già); [Di18] 0,37; [Me25] 0,59; [Tr14] 0,79
+    f_ct: float = 0.50          # 🔵 0,37–0,79: tỉ phần chuyển điện tích trong điện trở của CELL ở 25 °C: [Wg13] 0,42 (mới), 0,55 (già); [DOE] 0,37; [Me25] 0,59; [Tr14] 0,79
     T_ref: float = 298.15       # K, nhiệt độ tham chiếu của R0 và [Tr14]
     bv: bool = True             # phần chuyển điện tích theo Butler–Volmer (v1.0); False = tỉ lệ thuận với dòng như trước, chỉ đúng khi dòng nhỏ
-    n_bv: float = 4.0           # 🔵 3–5,5: số bậc 2RT/F, khớp số đo (ket_qua/khop_dien_ap_pin.txt): [Wg13] 4,5 (cell mới), 5,2 (cell già), 0–25 °C, tới 4,25C; [Di18] khoảng 3
+    n_bv: float = 4.0           # 🔵 3–5,5: số bậc 2RT/F, khớp số đo (ket_qua/khop_dien_ap_pin.txt): [Wg13] 4,5 (cell mới), 5,2 (cell già), 0–25 °C, tới 4,25C; [DOE] khoảng 3
     k_soc: float = 0.18         # 🔵 0,10–0,27: R_ct tăng thêm bao nhiêu khi SOC đi từ 50% xuống 30%, 🟡 tính từ [Wg13] Fig. 8, 9, 11. Dưới 30% tăng theo bình phương: ở 20% và 10% cho +40% và +72%, số đo trung bình +41% và +75%. Từ 50 tới 70% không đổi
     k_cao: float = 0.38         # 🔵 0–0,86: R_ct tăng thêm bao nhiêu khi SOC đi từ 70% lên 100% (theo bình phương), 🟡 cùng nguồn: trung bình ba cell +16% ở 90%, +38% ở 100%; cell mới gần 0, cell già lúc lạnh tới 0,86
     f_cham: float = 0.0         # phần sụt áp của cell hình thành chậm (phân cực nồng độ), 🔵 0–0,5; 0 = có ngay toàn bộ, thiên về an toàn cho đỉnh ngắn. Chỉ bật cho pin "thật" ở nc3 phần 6–7

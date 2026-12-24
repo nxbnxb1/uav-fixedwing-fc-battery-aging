@@ -1,7 +1,7 @@
 """Rút số đo điện áp pin theo dòng và nhiệt độ từ hai bộ dữ liệu mở, để thay đường OCV và kiểm mô hình điện trở (mo_hinh §5.2, §5.3).
 
 calce    : cell LCO/graphite dạng túi 3,36 Ah, 4,4 V, xả 0,7C / 1C / 2C ở 10, 25, 45, 60 °C (chu kỳ 2–3, cell còn mới).
-           https://calce.umd.edu/battery-accelerated-cycle-life-testing-data ([Di18])
+           https://calce.umd.edu/battery-accelerated-cycle-life-testing-data ([DOE])
 lihv     : cell Melasta SLPBA842124HV 6,5 Ah, LCO/graphite dạng túi, 4,35 V, xả 0,1C tới 9C. doi:10.5281/zenodo.15553919 ([Me25], CC BY 4.0)
 Chỉ lưu bảng rút gọn vào ket_qua/dien_ap_pin_*.csv, không lưu dữ liệu gốc.
 Chạy: python scripts/rut_dien_ap_pin.py calce|lihv

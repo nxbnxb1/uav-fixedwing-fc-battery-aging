@@ -24,7 +24,7 @@ Kết quả tính trước v1.0 đã chuyển vào [_rac/2026-12-23_ket_qua_truo
 
 | Nhãn | Nghĩa |
 |---|---|
-| 🟢 | Lấy trực tiếp từ bài đã đọc toàn văn |
+| 🟢 | Lấy trực tiếp từ bài đã đọc toàn văn (một số bài mới do tác tử phụ đọc, chờ đọc lại: danh sách ở đầu [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md)) |
 | 🟡 | Suy ra hoặc hiệu chỉnh từ số liệu có nguồn (có ghi cách tính) |
 | 🔵 | Siêu tham số: khoảng giá trị có nguồn ở cả hai đầu, bắt buộc phân tích độ nhạy |
 | ⚪ | Chưa xử lý, không được còn trong kết quả cuối |
@@ -99,7 +99,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 
 | Tham số | Danh nghĩa | Khoảng | Nguồn |
 |---|---|---|---|
-| e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 ≈ 0,04–0,05. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32 |
+| e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 = 0,04. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32. *Lưu ý:* với đúng C_D0 = 0,049 của mô hình thì Eq. 39b cho 0,55–0,57, thấp hơn mép dưới đã thử. Tính tay: bay 19 thay vì 21 m/s làm công suất đẩy giảm 14% khi e = 0,70, 12% khi e = 0,60 và 11% khi e = 0,55, nên kết luận về bay chậm không đổi |
 | η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). [Ti22] Table 3 cũng dùng 0,75 × 0,80 cho một UAV cánh bằng 13,5 kg (không nêu nguồn, chỉ để đối chiếu). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
 | C_D0 | 0,049 | 🟡 suy ra từ (e, η_tot) | Ràng buộc: công suất hành trình Q25 ≈ 690 W ở 21 m/s, MTOW (đọc từ Q25 Fig. 5) |
 
@@ -286,8 +286,8 @@ m·c_p·dT/dt = I·ΔV(I, T) − I·T·n_s·(dU/dT) − h·A·(T − T_amb)     
 | E_ct (điện trở chuyển điện tích) | 65,47 kJ/mol, 🔵 50–70 | 🟢 [Tr14] Eq. 1, §4.1: fit Arrhenius R² = 0,999, cell pouch LiPo Kokam 4,8 Ah, 50% SOC, −13 đến 55 °C. [Wg13] trên cell 40 Ah: tác giả ghi 50–60; tự khớp trên −10…25 °C được 68 (mới), 60 và 56 (đã già), và 70 cho cell mới khi đặt n = 4 (🟡) |
 | E_s (điện trở nối tiếp) | 9,7 kJ/mol, 🔵 5–15 | 🟡 [Tr14] không in E_s. Đọc từ Fig. 9: R_s ≈ 2,83 mΩ ở −13 °C, 1,60 ở 25 °C, 1,33 ở 55 °C, tức **9,7 trong đoạn lạnh** (−13…25 °C) và 5,0 trong đoạn nóng. Dùng đoạn lạnh vì đó là chỗ quyết định lúc hạ cánh. [Wg13] Fig. 8: 5 (cell mới), 9 và 15 (cell già) |
 | f_dây (phần dây, mối hàn, đầu nối trong R0 của pack mới) | 1,3 / 12 = 0,11; 🔵 0,5–3 mΩ | 🟡 §5.2. Phần này không già và coi như không đổi theo nhiệt độ |
-| f_ct (tỉ phần R_ct trong điện trở **cell** ở 25 °C) | 🔵 0,37–0,79, danh nghĩa 0,50 | 🟡 Số đo trên bốn cell, với n = 4: [Wg13] 0,42 (mới) và 0,55 (già); [Di18] 0,37; [Me25] 0,59 sau khi trừ phần cell tự ấm lên; [Tr14] Fig. 9: 0,79 |
-| n (Butler–Volmer) | 🔵 3–5,5, danh nghĩa 4 (v1.0: 2) | 🟡 v_T = n·2RT/F, khớp số đo: [Wg13] 4,5 (cell mới) và 5,2 (cell già); [Di18] khoảng 3 khi đặt E_ct = 65 kJ/mol. Hai điện cực nối tiếp với hệ số chuyển 0,5 cho n = 2; n lớn hơn có thể do lớp bề mặt điện cực hoặc do điện cực xốp; ở đây n chỉ là hệ số khớp, không gán ý nghĩa vật lý |
+| f_ct (tỉ phần R_ct trong điện trở **cell** ở 25 °C) | 🔵 0,37–0,79, danh nghĩa 0,50 | 🟡 Số đo trên bốn cell, với n = 4: [Wg13] 0,42 (mới) và 0,55 (già); [DOE] 0,37; [Me25] 0,59 sau khi trừ phần cell tự ấm lên; [Tr14] Fig. 9: 0,79 |
+| n (Butler–Volmer) | 🔵 3–5,5, danh nghĩa 4 (v1.0: 2) | 🟡 v_T = n·2RT/F, khớp số đo: [Wg13] 4,5 (cell mới) và 5,2 (cell già); [DOE] khoảng 3 khi đặt E_ct = 65 kJ/mol. Hai điện cực nối tiếp với hệ số chuyển 0,5 cho n = 2; n lớn hơn có thể do lớp bề mặt điện cực hoặc do điện cực xốp; ở đây n chỉ là hệ số khớp, không gán ý nghĩa vật lý |
 | k_SOC (R_ct tăng khi pin gần cạn) | 🔵 0,10–0,27, danh nghĩa 0,18 | 🟡 Tự tính từ [Wg13] Fig. 8, 9, 11 (ba cell, −10 và 25 °C): so với SOC 50%, R_ct cao hơn 10–27% ở SOC 30%, 24–60% ở 20%, 47–112% ở 10%. Tăng theo bình phương với cùng một hệ số cho 18 / 40 / 72%, đúng trung bình đo được (18 / 41 / 75%); bản tuyến tính trước đó chỉ cho 27 và 36% ở hai mức thấp. |
 | k_cao (R_ct tăng khi pin gần đầy) | 🔵 0–0,86, danh nghĩa 0,38 | 🟡 cùng nguồn: từ SOC 70% trở lên R_ct tăng, trung bình +16% ở 90% và +38% ở 100%; cell mới gần 0 (−2 và +17%), cell già lúc −10 °C tới +86%. Tính theo bình phương của (SOC − 70%)/30%: cho 17 và 38%. Chỉ ảnh hưởng lúc cất cánh; quan trọng khi pin được giữ ấm trong lúc bay, vì khi đó chỗ giới hạn là lúc cất cánh |
 | T_amb | từ khí quyển §7 (+ dT ngày nóng/lạnh) | 🟢 [US76] |
@@ -302,7 +302,7 @@ R_ct     = f_ct·R_cell·e^{(E_ct/R_g)(1/T − 1/T_ref)}·[1 + k_SOC·(max(0,5 �
 ```
 - **Vì sao không tỉ lệ thuận với dòng:** [Tr14] đo R_ct bằng EIS không tải, tức ở dòng gần 0; ở 4–6C sụt áp chỉ tăng theo logarit của dòng. Dùng tỉ lệ thuận phóng đại sụt áp nhiều lần khi trời lạnh.
 - **Phần sụt áp hình thành chậm** (v1.1, `f_cham`, `tau_cham`; mặc định tắt): công thức trên cho ngay toàn bộ sụt áp như sau khoảng 30 s xả, tức thiên về an toàn cho đỉnh tải 10 s lúc cất cánh. Pin thật sụt từ từ, nên điện trở đọc được lúc cất cánh thấp hơn lúc hạ cánh. Khi thử quy tắc cho bay (§8.8 phần 6–7), mỗi pin "thật" có thêm một phần chậm 0–50% với hằng số thời gian 10–40 s (🔵). Hai khoảng này cho điện trở ở giây 10 bằng 0,78–1 lần ở giây 30; số đo trên cell LiHV cùng loại [Me25] là 0,73 / 0,75 / 0,86 / 0,93 ở 1 / 2 / 5 / 9C (`ket_qua/khop_dien_ap_pin.txt` mục C), mà lúc cất, hạ cánh pin chạy khoảng 4–5C.
-- **Đối chiếu với cell khác, mới và già (v1.1):** [Wg13] đo xung 10 s tới 4,25C ở 0, 10, 25 °C trên cell NMC 40 Ah, một cell mới và một cell đã mất 10% dung lượng (điện trở gấp 3,4 cell mới). Dạng công thức có từ v1.0, khi chưa đọc bài này. Với mỗi cell, R_s lấy thẳng từ EIS của bài, chỉ khớp R_ct ở 25 °C và E_ct; giá trị danh nghĩa n = 4 thì chọn theo bài này và [Di18], nên đây không phải kiểm chứng độc lập cho n. Kết quả (`ket_qua/khop_dien_ap_pin.txt` mục D):
+- **Đối chiếu với cell khác, mới và già (v1.1):** [Wg13] đo xung 10 s tới 4,25C ở 0, 10, 25 °C trên cell NMC 40 Ah, một cell mới và một cell đã mất 10% dung lượng (điện trở gấp 3,4 cell mới). Dạng công thức có từ v1.0, khi chưa đọc bài này. Với mỗi cell, R_s lấy thẳng từ EIS của bài, chỉ khớp R_ct ở 25 °C và E_ct; giá trị danh nghĩa n = 4 thì chọn theo bài này và [DOE], nên đây không phải kiểm chứng độc lập cho n. Kết quả (`ket_qua/khop_dien_ap_pin.txt` mục D):
 
 | | Cell mới | Cell già |
 |---|---|---|

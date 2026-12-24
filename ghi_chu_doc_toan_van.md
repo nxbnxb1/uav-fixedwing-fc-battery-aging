@@ -253,7 +253,9 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Mất 50–60% công suất sau 48 h tiếp xúc NaCl.
   - Suy giảm tăng khoảng 30% khi độ ẩm thay đổi theo chu kỳ.
 - Suy giảm theo profile tải (Sec. 3.5.3, theo Han et al.): 100–200 µV/h ở 55 °C; 200–650 µV/h ở 75 °C.
-- Table 5: 13 nghiên cứu định cỡ FC/pin cho UAV cánh bằng, không nghiên cứu nào xét lão hoá hay môi trường.
+- Table 5: 14 nghiên cứu định cỡ FC/pin cho UAV cánh bằng (bản trước ghi nhầm là 13): 13 nghiên cứu không xét lão hoá hay môi trường, một nghiên cứu (Lapeña-Rey 2017) không đưa vào thiết kế nhưng khi bay thử ở 37 °C thấy stack 200 W chỉ phát được dưới 180 W.
+- Dải nhiệt độ cho phép (Sec. 3.4, theo Spectronik): stack hở catốt 0–35 °C, stack kín catốt −10 tới 45 °C. Vì vậy kết quả dưới 0 °C của mô hình chỉ có nghĩa nếu fuel cell được giữ ấm.
+- Đọc lại trọn bản tác giả gửi (39 trang) ngày 24/12/2026.
 - Sec. 5, hướng tương lai số 3: health-aware EMS.
 
 ## L22: Lei et al. 2022, *Aerospace* 9(2):115
@@ -382,7 +384,10 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
   - e = e_theo·k_e,F·k_e,D0·k_e,M (Eq. 39a); k_e,F = 1 − 2(d_F/b)² (Eq. 40); k_e,D0 = 0,804 cho máy bay hàng không chung (Table 3).
   - Dạng Kroo, Eq. 39b: e = 1/(Q + 0,38·C_D0·πA).
   - Raymer, Eq. 32: e = 1,78(1 − 0,045A^0,68) − 0,64, sai số trung bình 15%.
-  - Áp cho AR = 12,25: Eq. 39a cho 0,75–0,77; Eq. 39b cho 0,56–0,67 khi C_D0 = 0,03–0,05; Eq. 32 cho 0,70.
+  - Áp cho AR = 12,25, độ vuốt cánh 0,45–1: Eq. 39a cho 0,73–0,78; Eq. 39b cho 0,55–0,68 khi C_D0 = 0,03–0,05; Eq. 32 cho 0,70.
+  - Sai số trung bình so với e của các máy bay thật ở phụ lục A: dưới 4% với Eq. 39, 15% với Raymer. Không có UAV nào trong phụ lục; máy bay cánh quạt A = 9–11 có e = 0,75–0,80.
+  - K = 0,38 rút từ DC-8 và DC-9 (theo Kroo), các tác giả cho biết khớp cả với máy bay cánh quạt và máy bay hàng không chung.
+  - *Người viết chính đọc lại trọn 19 trang ngày 24/12/2026.*
 - **We24:**
   - FliTePlat 5,5 kg, AR ≈ 7,9.
   - Table 2: hầm gió C_D0 = 0,0503, K = 0,0764; bay lượn tự động C_D0 = 0,0552.
