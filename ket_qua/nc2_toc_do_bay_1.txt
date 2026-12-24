@@ -34,12 +34,12 @@ danh nghĩa (e 0,7; η 0,60): công suất trên bus khi bay êm ở 17 m/s 549 
       22 m/s (1.47 V_thất tốc):  5.09 USD | 100.9 g | 23.7 µV |  0.49 | 3.31 V | 4/4 | gần hết H2, tắt FC sớm 4/4 | tải 772 W, FC lớn nhất 692 W
       24 m/s (1.60 V_thất tốc):  5.49 USD | 100.9 g | 19.1 µV |  0.01 | 2.31 V | 0/4 SOC+V | gần hết H2, tắt FC sớm 4/4 | tải 912 W, FC lớn nhất 692 W
   cùng 2 giờ, nguồn GIÀ, HS
-      17 m/s (1.13 V_thất tốc):  2.68 USD |  50.4 g | 11.3 µV |  0.35 | 3.16 V | 4/4 | tải 549 W, FC lớn nhất 616 W
-      18 m/s (1.20 V_thất tốc):  2.84 USD |  54.8 g | 11.3 µV |  0.35 | 3.16 V | 4/4 | tải 579 W, FC lớn nhất 616 W
-      19 m/s (1.27 V_thất tốc):  3.03 USD |  60.6 g | 11.1 µV |  0.35 | 3.11 V | 4/4 | tải 617 W, FC lớn nhất 616 W
-      20 m/s (1.33 V_thất tốc):  3.40 USD |  68.1 g | 12.8 µV |  0.35 | 3.13 V | 4/4 | tải 661 W, FC lớn nhất 616 W
-      21 m/s (1.40 V_thất tốc):  4.04 USD |  77.2 g | 18.1 µV |  0.35 | 3.14 V | 4/4 | tải 713 W, FC lớn nhất 616 W
-      22 m/s (1.47 V_thất tốc):  4.49 USD |  90.1 g | 18.1 µV |  0.36 | 3.15 V | 4/4 | tải 772 W, FC lớn nhất 616 W
+      17 m/s (1.13 V_thất tốc):  2.71 USD |  52.1 g | 11.3 µV |  0.39 | 3.17 V | 4/4 | tải 549 W, FC lớn nhất 616 W
+      18 m/s (1.20 V_thất tốc):  2.87 USD |  56.7 g | 11.3 µV |  0.39 | 3.17 V | 4/4 | tải 579 W, FC lớn nhất 616 W
+      19 m/s (1.27 V_thất tốc):  3.08 USD |  62.7 g | 11.3 µV |  0.39 | 3.17 V | 4/4 | tải 617 W, FC lớn nhất 616 W
+      20 m/s (1.33 V_thất tốc):  3.58 USD |  70.4 g | 15.0 µV |  0.40 | 3.17 V | 4/4 | tải 661 W, FC lớn nhất 616 W
+      21 m/s (1.40 V_thất tốc):  4.09 USD |  79.5 g | 18.1 µV |  0.39 | 3.17 V | 4/4 | tải 713 W, FC lớn nhất 616 W
+      22 m/s (1.47 V_thất tốc):  4.55 USD |  92.6 g | 18.1 µV |  0.39 | 3.17 V | 4/4 | tải 772 W, FC lớn nhất 616 W
       24 m/s (1.60 V_thất tốc):  6.18 USD |  97.2 g | 18.1 µV | -0.08 | 2.12 V | 0/4 SOC+V | tải 912 W, FC lớn nhất 616 W
   cùng 2 giờ, nguồn GIÀ, A
       17 m/s (1.13 V_thất tốc):  4.62 USD |  77.7 g | 31.0 µV |  0.79 | 3.39 V | 4/4 | tải 549 W, FC lớn nhất 616 W
@@ -82,12 +82,12 @@ danh nghĩa (e 0,7; η 0,60): công suất trên bus khi bay êm ở 17 m/s 549 
       22 m/s (1.47 V_thất tốc):  5.01 USD |  99.8 g | 23.4 µV |  0.59 | 3.34 V | 4/4 | gần hết H2, tắt FC sớm 3/4 | tải 772 W, FC lớn nhất 692 W
       24 m/s (1.60 V_thất tốc):  4.84 USD |  98.6 g | 18.8 µV |  0.35 | 3.32 V | 4/4 | tải 912 W, FC lớn nhất 692 W
   cùng 151 km, nguồn GIÀ, HS
-      17 m/s (1.13 V_thất tốc):  3.35 USD |  67.7 g | 12.1 µV |  0.35 | 3.13 V | 4/4 | tải 549 W, FC lớn nhất 616 W
-      18 m/s (1.20 V_thất tốc):  3.34 USD |  68.1 g | 11.9 µV |  0.35 | 3.14 V | 4/4 | tải 579 W, FC lớn nhất 616 W
-      19 m/s (1.27 V_thất tốc):  3.41 USD |  70.1 g | 11.8 µV |  0.36 | 3.15 V | 4/4 | tải 617 W, FC lớn nhất 616 W
-      20 m/s (1.33 V_thất tốc):  3.59 USD |  72.9 g | 13.2 µV |  0.36 | 3.12 V | 4/4 | tải 661 W, FC lớn nhất 616 W
-      21 m/s (1.40 V_thất tốc):  4.04 USD |  77.2 g | 18.1 µV |  0.35 | 3.14 V | 4/4 | tải 713 W, FC lớn nhất 616 W
-      22 m/s (1.47 V_thất tốc):  4.26 USD |  84.1 g | 17.6 µV |  0.35 | 3.16 V | 4/4 | tải 772 W, FC lớn nhất 616 W
+      17 m/s (1.13 V_thất tốc):  3.44 USD |  72.6 g | 12.2 µV |  0.46 | 3.18 V | 4/4 | tải 549 W, FC lớn nhất 616 W
+      18 m/s (1.20 V_thất tốc):  3.43 USD |  72.4 g | 11.9 µV |  0.44 | 3.18 V | 4/4 | tải 579 W, FC lớn nhất 616 W
+      19 m/s (1.27 V_thất tốc):  3.51 USD |  73.6 g | 12.4 µV |  0.43 | 3.17 V | 4/4 | tải 617 W, FC lớn nhất 616 W
+      20 m/s (1.33 V_thất tốc):  3.91 USD |  76.0 g | 17.5 µV |  0.41 | 3.17 V | 4/4 | tải 661 W, FC lớn nhất 616 W
+      21 m/s (1.40 V_thất tốc):  4.09 USD |  79.5 g | 18.1 µV |  0.39 | 3.17 V | 4/4 | tải 713 W, FC lớn nhất 616 W
+      22 m/s (1.47 V_thất tốc):  4.26 USD |  84.2 g | 17.6 µV |  0.35 | 3.17 V | 4/4 | tải 772 W, FC lớn nhất 616 W
       24 m/s (1.60 V_thất tốc):  5.21 USD |  85.6 g | 16.8 µV |  0.07 | 2.66 V | 0/4 SOC+V | tải 912 W, FC lớn nhất 616 W
   cùng 151 km, nguồn GIÀ, A
       17 m/s (1.13 V_thất tốc):  5.57 USD |  95.4 g | 36.4 µV |  0.76 | 3.38 V | 4/4 | tải 549 W, FC lớn nhất 616 W

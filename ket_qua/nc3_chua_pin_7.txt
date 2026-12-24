@@ -1,9 +1,10 @@
 300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
-5 °C, chuyến 2.5 giờ, gió đo thật khi hành trình, ngưỡng 3.10 V/cell; máy bay và pin thật khác công thức như phần 6. Phép đo nào bị bỏ thì coi linh kiện đó còn mới.
+5 °C, chuyến 2.5 giờ, gió đo thật khi hành trình, ngưỡng 3.15 V/cell lúc hạ, 3.20 lúc cất; máy bay và pin thật khác công thức như phần 6. Phép đo nào bị bỏ thì coi linh kiện đó còn mới.
   phép đo                         | bay hết | trong đó ĐẠT               hỏng vì (một chuyến có thể hỏng nhiều kiểu) | gần hết H2 phải tắt FC sớm | lúc cất dưới 3,0 V/cell, trên mọi lần cất | không bay hoặc quay xuống ngay, trong đó thật ra bay được
-  đo cả ba, kiểm lại lúc cất cánh |   80/300 | 80/80 = 100.0% (95.5–100.0)                          | 1 | 0/93 | 220, 114
-  đo cả ba                        |   93/300 | 93/93 = 100.0% (96.1–100.0)                          | 2 | 0/93 | 207, 101
-  bỏ dung lượng pin               |  125/300 | 90/125 =  72.0% (63.3–79.7) SOC 35 V 4               | 5 | 0/125 | 175, 33
-  bỏ điện trở pin                 |  174/300 | 139/174 =  79.9% (73.2–85.6) SOC 1 V 35               | 8 | 15/174 | 126, 52
-  bỏ công suất fuel cell          |  174/300 | 148/174 =  85.1% (78.9–90.0) SOC 23 V 11              | 42 | 0/174 | 126, 46
-  không đo gì                     |  300/300 | 122/300 =  40.7% (35.1–46.5) SOC 169 V 94             | 45 | 28/300 | 0, 0
+  đo cả ba, tính lại sau khi cất  |   92/300 | 92/92 = 100.0% (96.1–100.0)                          | 4 | 0/102 | 208, 99
+  đo cả ba                        |  102/300 | 102/102 = 100.0% (96.4–100.0)                          | 7 | 0/102 | 198, 89
+  đo cả ba, luôn chừa 35%         |   84/300 | 84/84 = 100.0% (95.7–100.0)                          | 3 | 0/84 | 216, 107
+  bỏ dung lượng pin               |  122/300 | 99/122 =  81.1% (73.1–87.7) SOC 22 V 3               | 8 | 0/122 | 178, 35
+  bỏ điện trở pin                 |  178/300 | 140/178 =  78.7% (71.9–84.4) SOC 1 V 37               | 11 | 13/178 | 122, 43
+  bỏ công suất fuel cell          |  197/300 | 159/197 =  80.7% (74.5–86.0) SOC 34 V 12              | 72 | 0/197 | 103, 25
+  không đo gì                     |  300/300 | 119/300 =  39.7% (34.1–45.4) SOC 176 V 110            | 36 | 27/300 | 0, 0

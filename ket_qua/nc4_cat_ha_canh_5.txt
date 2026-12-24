@@ -1,0 +1,33 @@
+Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) khi chừa nhiều pin hơn lúc bắt đầu hạ cánh, h = 8, bay luôn trừ hai dòng cuối của mỗi khối có sấy pin trước. Cột: -10, -5, 0, 5, 10, 15 °C. FC già (mất 24% công suất) không giữ nổi mức chừa quá cao: xem SOC thật ở dưới
+ ≥ 3.0 V/cell
+   FC mới, chừa 35%                     16     19     23     28     33     39
+   FC mới, chừa 45%                     17     20     24     29     35     41
+   FC mới, chừa 55%                     18     21     26     31     37     43
+   FC mới, chừa 65%                     20     24     28     32     37     43
+   FC mới, chừa 75%                     20     24     28     32     37     43
+   FC già, chừa 35%                     14     17     21     25     30     35
+   FC già, chừa 45%                     15     18     22     26     31     37
+   FC già, chừa 55%                     15     19     23     28     33     39
+   FC già, chừa 65%                     15     19     24     29     35     40
+   FC già, chừa 75%                     15     19     24     29     35     40
+   sấy tới 25 °C, FC già, chừa 35%      17     20     24     28     32     37
+   sấy tới 25 °C, FC già, chừa 65%      20     24     28     33     38     44
+ ≥ 3.15 V/cell lúc hạ, 3.2 lúc cất (ngưỡng cho bay)
+   FC mới, chừa 35%                     10     13     16     20     24     30
+   FC mới, chừa 45%                     11     14     17     21     26     32
+   FC mới, chừa 55%                     12     15     19     23     28     34
+   FC mới, chừa 65%                     14     18     22     26     30     35
+   FC mới, chừa 75%                     15     18     22     26     30     35
+   FC già, chừa 35%                      9     11     14     18     22     27
+   FC già, chừa 45%                     10     12     15     19     24     29
+   FC già, chừa 55%                     10     13     17     21     26     31
+   FC già, chừa 65%                     10     13     17     22     27     33
+   FC già, chừa 75%                     10     13     17     22     27     33
+   sấy tới 25 °C, FC già, chừa 35%      12     14     17     20     24     29
+   sấy tới 25 °C, FC già, chừa 65%      14     17     21     26     30     36
+ Giới hạn của quy tắc cho bay (≥ 3.15 lúc hạ, 3.2 lúc cất), mức chừa tự chọn từ 35% tới 85%; trong ngoặc: mức chừa khi sát giới hạn
+   FC mới                             15 (70%)   18 (68%)   22 (65%)   26 (63%)   30 (62%)   35 (59%)
+   FC mới, sấy tới 25 °C              25 (85%)   30 (85%)   35 (85%)   40 (85%)   46 (85%)   48 (79%)
+   FC già                             10 (55%)   14 (56%)   18 (58%)   22 (59%)   28 (61%)   33 (62%)
+   FC già, sấy tới 25 °C              14 (55%)   17 (56%)   21 (58%)   25 (59%)   30 (61%)   36 (62%)
+ SOC thật lúc bắt đầu hạ cánh và H2 của chuyến 2 giờ, 5 °C, pack 20 mΩ, pin mất 15% dung lượng: FC mới, chừa 35% 0.36, 68.8 g; FC mới, chừa 45% 0.46, 73.0 g; FC mới, chừa 55% 0.56, 77.3 g; FC mới, chừa 65% 0.66, 81.9 g; FC mới, chừa 75% 0.76, 86.8 g; FC già, chừa 35% 0.36, 80.7 g; FC già, chừa 45% 0.46, 87.2 g; FC già, chừa 55% 0.56, 94.9 g; FC già, chừa 65% 0.59, 97.5 g; FC già, chừa 75% 0.59, 97.5 g; sấy tới 25 °C, FC già, chừa 35% 0.36, 80.1 g; sấy tới 25 °C, FC già, chừa 65% 0.60, 97.5 g

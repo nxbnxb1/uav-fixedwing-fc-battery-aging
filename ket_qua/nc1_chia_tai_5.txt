@@ -37,15 +37,15 @@ nguồn GIÀ VỪA
    A                                  5.20 USD | 3 µV:  13.26 | 46 µV: 137.78 | 164 µV: 479.49 | SOC hạ cánh 0.67–0.81 | 3.43 V/cell lúc hạ | H2  98.9 g | đạt 6/6 | số lần đổi   936 /   552 /   197
 
 nguồn GIÀ
-   HS, chỉnh mỗi 5 phút               4.07 USD | 3 µV:   4.20 | 46 µV:   6.09 | 164 µV:  11.30 | SOC hạ cánh 0.37–0.37 | 3.17 V/cell lúc hạ | H2  78.7 g | đạt 6/6 | số lần đổi     8 /     6 /     2
-   HS, chỉnh mỗi 10 phút              4.06 USD | 3 µV:   4.16 | 46 µV:   5.72 | 164 µV:   9.99 | SOC hạ cánh 0.35–0.36 | 3.16 V/cell lúc hạ | H2  77.8 g | đạt 6/6 | số lần đổi     6 /     5 /     1
-   HS, chỉnh mỗi 20 phút              4.04 USD | 3 µV:   4.13 | 46 µV:   5.52 | 164 µV:   9.33 | SOC hạ cánh 0.35–0.36 | 3.16 V/cell lúc hạ | H2  77.7 g | đạt 6/6 | số lần đổi     5 /     3 /     1
-   HS, chỉnh mỗi 30 phút              4.04 USD | 3 µV:   4.13 | 46 µV:   5.48 | 164 µV:   9.19 | SOC hạ cánh 0.35–0.36 | 3.16 V/cell lúc hạ | H2  77.7 g | đạt 6/6 | số lần đổi     5 /     3 /     1
-   HS, chỉnh mỗi 60 phút              4.04 USD | 3 µV:   4.13 | 46 µV:   5.48 | 164 µV:   9.18 | SOC hạ cánh 0.35–0.36 | 3.16 V/cell lúc hạ | H2  77.4 g | đạt 6/6 | số lần đổi     3 /     3 /     1
-   HS, đặt một lần cho cả hành trình  4.06 USD | 3 µV:   4.14 | 46 µV:   5.39 | 164 µV:   8.80 | SOC hạ cánh 0.34–0.41 | 3.15 V/cell lúc hạ | H2  77.8 g | đạt 6/6 | số lần đổi     3 /     3 /     1
-   HS 30 phút, đều cả khi cất, hạ     4.05 USD | 3 µV:   4.11 | 46 µV:   5.03 | 164 µV:   7.55 | SOC hạ cánh 0.35–0.36 | 3.14 V/cell lúc hạ | H2  77.6 g | đạt 6/6 | số lần đổi     3 /     1 /     1
-   như trên, bỏ lần chỉnh cuối        4.06 USD | 3 µV:   4.12 | 46 µV:   5.14 | 164 µV:   7.93 | SOC hạ cánh 0.35–0.36 | 3.16 V/cell lúc hạ | H2  77.6 g | đạt 6/6 | số lần đổi     3 /     1 /     1
-   HS một lần, đều cả khi cất, hạ     4.06 USD | 3 µV:   4.11 | 46 µV:   4.89 | 164 µV:   7.03 | SOC hạ cánh 0.34–0.41 | 3.13 V/cell lúc hạ | H2  77.7 g | đạt 6/6 | số lần đổi     1 /     1 /     1
+   HS, chỉnh mỗi 5 phút               4.12 USD | 3 µV:   4.24 | 46 µV:   6.08 | 164 µV:  11.11 | SOC hạ cánh 0.40–0.41 | 3.18 V/cell lúc hạ | H2  80.8 g | đạt 6/6 | số lần đổi     8 /     6 /     2
+   HS, chỉnh mỗi 10 phút              4.11 USD | 3 µV:   4.21 | 46 µV:   5.74 | 164 µV:   9.94 | SOC hạ cánh 0.39–0.40 | 3.17 V/cell lúc hạ | H2  80.1 g | đạt 6/6 | số lần đổi     6 /     5 /     1
+   HS, chỉnh mỗi 20 phút              4.10 USD | 3 µV:   4.19 | 46 µV:   5.55 | 164 µV:   9.30 | SOC hạ cánh 0.39–0.40 | 3.17 V/cell lúc hạ | H2  79.9 g | đạt 6/6 | số lần đổi     5 /     3 /     1
+   HS, chỉnh mỗi 30 phút              4.10 USD | 3 µV:   4.19 | 46 µV:   5.51 | 164 µV:   9.15 | SOC hạ cánh 0.39–0.40 | 3.17 V/cell lúc hạ | H2  79.9 g | đạt 6/6 | số lần đổi     5 /     3 /     1
+   HS, chỉnh mỗi 60 phút              4.09 USD | 3 µV:   4.18 | 46 µV:   5.50 | 164 µV:   9.13 | SOC hạ cánh 0.39–0.40 | 3.17 V/cell lúc hạ | H2  79.6 g | đạt 6/6 | số lần đổi     3 /     3 /     1
+   HS, đặt một lần cho cả hành trình  4.10 USD | 3 µV:   4.18 | 46 µV:   5.40 | 164 µV:   8.74 | SOC hạ cánh 0.38–0.45 | 3.17 V/cell lúc hạ | H2  80.0 g | đạt 6/6 | số lần đổi     3 /     3 /     1
+   HS 30 phút, đều cả khi cất, hạ     4.10 USD | 3 µV:   4.16 | 46 µV:   5.09 | 164 µV:   7.65 | SOC hạ cánh 0.39–0.40 | 3.15 V/cell lúc hạ | H2  79.8 g | đạt 6/6 | số lần đổi     3 /     1 /     1
+   như trên, bỏ lần chỉnh cuối        4.10 USD | 3 µV:   4.17 | 46 µV:   5.18 | 164 µV:   7.97 | SOC hạ cánh 0.39–0.40 | 3.18 V/cell lúc hạ | H2  79.7 g | đạt 6/6 | số lần đổi     3 /     1 /     1
+   HS một lần, đều cả khi cất, hạ     4.10 USD | 3 µV:   4.15 | 46 µV:   4.95 | 164 µV:   7.13 | SOC hạ cánh 0.38–0.45 | 3.15 V/cell lúc hạ | H2  79.9 g | đạt 6/6 | số lần đổi     1 /     1 /     1
    ECMS                               4.03 USD | 3 µV:   4.12 | 46 µV:   5.43 | 164 µV:   9.03 | SOC hạ cánh 0.35–0.35 | 3.16 V/cell lúc hạ | H2  77.3 g | đạt 6/6 | số lần đổi     3 /     3 /     1
    E                                  4.03 USD | 3 µV:   4.90 | 46 µV:  18.24 | 164 µV:  54.87 | SOC hạ cánh 0.35–0.38 | 3.16 V/cell lúc hạ | H2  80.0 g | đạt 6/6 | số lần đổi   123 /    57 /    12
    A60                                4.60 USD | 3 µV:   4.79 | 46 µV:   7.80 | 164 µV:  16.06 | SOC hạ cánh 0.61–0.68 | 3.29 V/cell lúc hạ | H2  97.1 g | đạt 6/6 | số lần đổi    13 /     7 /     6

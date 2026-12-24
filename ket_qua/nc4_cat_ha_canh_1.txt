@@ -16,17 +16,19 @@ V/cell thấp nhất lúc cất cánh / lúc hạ cánh, chuyến 2 giờ, đi�
    pin mất 10% (pack 22 mΩ): 2.86/2.86  2.98/2.96  3.11/3.03  3.24/3.10  3.37/3.18  3.48/3.26  3.70/3.41  3.86/3.51
    pin mất 20% (pack 32 mΩ): 2.56/2.54  2.67/2.65  2.78/2.77  2.91/2.90  3.06/2.98  3.21/3.07  3.43/3.27  3.64/3.40
 
+Ngưỡng 3.15 V/cell ở các bảng dưới là ngưỡng cho bay: lúc hạ cánh ≥ 3.15, lúc cất cánh ≥ 3.20 V/cell. Các ngưỡng khác áp cho cả hai lúc.
+
 Điện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ 3.0 V/cell; pack mới danh nghĩa 12 mΩ. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
    bay luôn                   14      17      21      25      30      35      48      62
    sấy tới 25 °C              17      20      24      28      32      37      48      62
    sấy + bọc cách nhiệt       41      44      46      48      51      53      52      65
    siêu tụ                    15      19      23      26      31      37      49      62
 
-Điện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ 3.1 V/cell; pack mới danh nghĩa 12 mΩ. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
-   bay luôn                   10      13      16      20      25      30      41      55
-   sấy tới 25 °C              13      16      19      23      27      31      41      55
-   sấy + bọc cách nhiệt       34      36      38      41      43      45      48      61
-   siêu tụ                    11      14      17      22      27      30      43      57
+Điện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ 3.15 V/cell; pack mới danh nghĩa 12 mΩ. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
+   bay luôn                    9      11      14      18      22      27      38      51
+   sấy tới 25 °C              12      14      17      20      24      29      38      51
+   sấy + bọc cách nhiệt       31      33      35      37      39      41      44      57
+   siêu tụ                     9      12      15      19      24      29      39      53
 
 Điện trở lớn nhất của cả pack (mΩ, ở 25 °C, SOC 50%, dòng nhỏ, xung dài cỡ lúc hạ cánh, khoảng 30 s) mà mọi pha còn ≥ 3.2 V/cell; pack mới danh nghĩa 12 mΩ. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
    bay luôn                    7      10      12      16      20      24      35      47
@@ -39,10 +41,10 @@ V/cell thấp nhất lúc cất cánh / lúc hạ cánh, chuyến 2 giờ, đi�
    ≥ 3.0 V/cell, treo nặng +10%               12      15      18      22      26      31      42      55
    ≥ 3.0 V/cell, phải hạ lần hai              10      12      14      17      20      24      32      41
    ≥ 3.0 V/cell, h = 18                       11      14      18      22      26      31      44      58
-   ≥ 3.1 V/cell, treo nặng +5%                10      12      15      19      23      28      39      51
-   ≥ 3.1 V/cell, treo nặng +10%                9      11      14      18      21      26      36      48
-   ≥ 3.1 V/cell, phải hạ lần hai               7       9      11      14      16      20      27      36
-   ≥ 3.1 V/cell, h = 18                        9      11      14      18      22      27      38      51
+   ≥ 3.15 V/cell, treo nặng +5%                 8      10      13      17      20      25      36      48
+   ≥ 3.15 V/cell, treo nặng +10%                8      10      12      16      19      24      34      45
+   ≥ 3.15 V/cell, phải hạ lần hai               6       8      10      12      15      18      25      34
+   ≥ 3.15 V/cell, h = 18                        7      10      12      16      20      24      35      48
    bay luôn, 3.0 V/cell, nếu pin mất 0% thay vì 15%:     16      19      22      26      31      37      49      64
    bay luôn, 3.0 V/cell, nếu pin mất 25% thay vì 15%:     13      16      20      24      29      34      47      61
 
@@ -64,23 +66,23 @@ Quy ra % dung lượng mất khi pack lên tới điện trở đó (≥ 3.0 V/c
    siêu tụ                13.0% mỗi 1% [Wg13] cell B           3       5       8      10      14      18      26      35
    siêu tụ                23.0% mỗi 1% [Wg13] cell C           2       3       5       6       8      10      15      20
 
-Quy ra % dung lượng mất khi pack lên tới điện trở đó (≥ 3.1 V/cell), theo luật tăng điện trở. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
-   bay luôn                3.3% mỗi 1% [DOE]               không       5      13      22      33    > 40    > 40    > 40
-   bay luôn                9.2% mỗi 1% [Tor], danh nghĩa   không       2       5       9      13      18      29    > 40
-   bay luôn               13.0% mỗi 1% [Wg13] cell B       không       2       4       6       9      13      21      30
-   bay luôn               23.0% mỗi 1% [Wg13] cell C       không       1       2       4       5       7      12      17
-   sấy tới 25 °C           3.3% mỗi 1% [DOE]                   6      13      20      29      40    > 40    > 40    > 40
-   sấy tới 25 °C           9.2% mỗi 1% [Tor], danh nghĩa       3       5       8      12      15      19      29    > 40
-   sấy tới 25 °C          13.0% mỗi 1% [Wg13] cell B           2       4       6       8      11      14      21      30
-   sấy tới 25 °C          23.0% mỗi 1% [Wg13] cell C           1       2       3       5       6       8      12      17
+Quy ra % dung lượng mất khi pack lên tới điện trở đó (≥ 3.15 V/cell), theo luật tăng điện trở. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
+   bay luôn                3.3% mỗi 1% [DOE]               không   không       8      16      26    > 40    > 40    > 40
+   bay luôn                9.2% mỗi 1% [Tor], danh nghĩa   không   không       3       7      11      15      26      39
+   bay luôn               13.0% mỗi 1% [Wg13] cell B       không   không       2       5       8      11      19      28
+   bay luôn               23.0% mỗi 1% [Wg13] cell C       không   không       1       3       4       6      11      16
+   sấy tới 25 °C           3.3% mỗi 1% [DOE]               không       8      15      23      33    > 40    > 40    > 40
+   sấy tới 25 °C           9.2% mỗi 1% [Tor], danh nghĩa   không       3       6       9      13      17      26      39
+   sấy tới 25 °C          13.0% mỗi 1% [Wg13] cell B       không       2       4       7       9      12      19      28
+   sấy tới 25 °C          23.0% mỗi 1% [Wg13] cell C       không       1       3       4       5       7      11      16
    sấy + bọc cách nhiệt    3.3% mỗi 1% [DOE]                > 40    > 40    > 40    > 40    > 40    > 40    > 40    > 40
-   sấy + bọc cách nhiệt    9.2% mỗi 1% [Tor], danh nghĩa      21      23      25      28      30      32      36    > 40
-   sấy + bọc cách nhiệt   13.0% mỗi 1% [Wg13] cell B          16      17      19      20      22      23      25      35
-   sấy + bọc cách nhiệt   23.0% mỗi 1% [Wg13] cell C          10      10      11      12      13      14      15      20
-   siêu tụ                 3.3% mỗi 1% [DOE]               không       7      15      25      39    > 40    > 40    > 40
-   siêu tụ                 9.2% mỗi 1% [Tor], danh nghĩa   không       3       6      10      15      18      31    > 40
-   siêu tụ                13.0% mỗi 1% [Wg13] cell B       không       2       5       7      11      13      22      32
-   siêu tụ                23.0% mỗi 1% [Wg13] cell C       không       1       3       4       6       8      13      18
+   sấy + bọc cách nhiệt    9.2% mỗi 1% [Tor], danh nghĩa      18      20      22      24      26      28      32    > 40
+   sấy + bọc cách nhiệt   13.0% mỗi 1% [Wg13] cell B          14      15      16      18      19      21      23      32
+   sấy + bọc cách nhiệt   23.0% mỗi 1% [Wg13] cell C           8       9      10      10      11      12      13      18
+   siêu tụ                 3.3% mỗi 1% [DOE]               không   không       9      19      31    > 40    > 40    > 40
+   siêu tụ                 9.2% mỗi 1% [Tor], danh nghĩa   không   không       4       7      12      17      26    > 40
+   siêu tụ                13.0% mỗi 1% [Wg13] cell B       không   không       3       5       9      12      19      29
+   siêu tụ                23.0% mỗi 1% [Wg13] cell C       không   không       2       3       5       7      11      17
 
 Quy ra % dung lượng mất khi pack lên tới điện trở đó (≥ 3.2 V/cell), theo luật tăng điện trở. Cột: nhiệt độ ngoài trời -10, -5, 0, 5, 10, 15, 25, 35 °C
    bay luôn                3.3% mỗi 1% [DOE]               không   không       3      11      20      33    > 40    > 40

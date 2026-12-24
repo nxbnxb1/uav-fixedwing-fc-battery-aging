@@ -227,7 +227,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
-*Viết lại 22/12/2026 theo mục đích hiện tại: nguồn **đã** già thì vận hành thế nào và khi nào thay linh kiện nào. Cập nhật 23/12/2026 sau khi đọc bài 30–33.*
+*Viết lại 22/12/2026 theo mục đích hiện tại: nguồn **đã** già thì vận hành thế nào và khi nào thay linh kiện nào. Cập nhật 24/12/2026 sau khi đọc bài 30–33 và có kết quả v1.1.*
 
 **Các nghiên cứu gần nhất đã làm tới đâu**
 
@@ -261,7 +261,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 **Khoảng trống cũ vẫn đúng nhưng ngoài phạm vi:** đổi quỹ đạo theo mức già (C25, M24b); kiểm chứng bằng thực nghiệm trên UAV (còn ít; ví dụ L22 có HIL với stack và pin thật, bài 15 có HIL với động cơ và cánh quạt thật nhưng FC nhiều khả năng được giả lập).
 
-**Kết luận về tính mới (23/12/2026; chỉ trong phạm vi các bài đã đọc trọn):**
+**Kết luận về tính mới (24/12/2026; chỉ trong phạm vi các bài đã đọc trọn):**
 
 - **Không được nhận là đóng góp:**
   - **cho fuel cell chạy một mức công suất không đổi, pin gánh phần còn lại** (bài 3: luật có sẵn của mô-đun Intelligent Energy, tốn H₂ hơn ECMS 3%; [HNEI09], [HNEI10] trên stack UAV);
@@ -275,7 +275,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
   - tìm thời điểm thay fuel cell theo chi phí trung bình nhỏ nhất ([7] §4); chi phí vòng đời có số lần thay ([Kv15] §IV); đếm số lần thay theo ngưỡng cố định ([Ag25]).
 - **Vẫn chưa thấy ai làm (trong các bài đã đọc):**
   1. chỉ ra rằng quy tắc rất đơn giản đó, khi mức công suất được **tính từ mức già đo trước chuyến** và chỉnh lại mỗi 30 phút, chỉ đắt hơn mốc tối ưu có tính hao mòn vài phần trăm ở ba mức già, trong gió đo thật (tính khi biết đúng mức già); và riêng với shunt hoặc Hall đã chỉnh điểm 0, sai số cảm biến không làm hỏng chuyến;
-  2. so giá trị của từng phép đo mức già đối với khả năng hoàn thành chuyến, và thử xem bước kiểm lại điện trở pin từ điện áp thấp nhất lúc cất cánh có đáng làm không khi pin và máy bay thật khác mô hình (ý suy mức già từ đầu chuyến thì M24b đã có);
+  2. **chọn mức pin chừa lại cho lúc hạ cánh thẳng đứng theo điện trở pin đo được, nhiệt độ và công suất còn lại của fuel cell** (thêm 24/12/2026; [Ku18] dùng một mức cố định 30%, có cập nhật điện trở theo tuổi để đoán thời gian bay còn lại nhưng không đổi mức chừa), và so giá trị của từng phép đo mức già đối với khả năng hoàn thành chuyến, thử khi pin và máy bay thật khác mô hình;
   3. ngưỡng thay fuel cell theo công suất lớn nhất còn lại và khả năng bay, cùng lúc với pin, có tính phần già khi cất kho;
   4. điện trở pack lớn nhất cho phép **theo nhiệt độ** khi hạ cánh thẳng đứng của máy bay lai fuel cell + pin, kèm khoảng bất định; và siêu tụ giúp được tới đâu khi tính cả khối lượng của nó;
   5. tốc độ bay nên đổi thế nào **khi nguồn đã già** (tối ưu tốc độ khi nguồn còn mới thì [Ti24] đã có; còn ba bài cùng hướng chưa đọc, số 34–36 ở dan_y_bai_bao.md, phải đọc trước khi nhận ý này).

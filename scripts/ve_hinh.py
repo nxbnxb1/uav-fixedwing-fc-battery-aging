@@ -118,10 +118,10 @@ def hinh1():
     # (b) quy trình mỗi chuyến bay
     ax.text(0, 30.5, "(b)", fontsize=9)
     hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất lớn nhất\ncủa fuel cell", co=7.5)
-    hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nmức fuel cell giữ,\nSOC và điện áp pin\nlúc hạ cánh", co=7.5)
+    hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nphải chừa bao nhiêu pin,\nmức fuel cell giữ,\nđiện áp lúc cất, hạ cánh", co=7.2)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
-    hop(76, 19, 23, 12.5, "Cất cánh, suy lại điện trở\npin. Thiếu: quay xuống.\nĐủ: fuel cell chạy đều,\nchỉnh lại mỗi 30 phút", co=7.5)
-    hop(76, 6, 23, 11, "Giữ ấm pin, bay chậm,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
+    hop(76, 19, 23, 12.5, "Bay: fuel cell chạy đều,\nchỉnh lại mỗi 30 phút.\nGần hết H₂: tắt fuel cell,\nbay nốt bằng pin", co=7.5)
+    hop(76, 6, 23, 11, "Sấy pin, bay chậm lại,\nrút ngắn chuyến\nhoặc thay linh kiện", co=7.5)
     mt(22, 20, 28, 20); mt(49, 20, 55, 20)
     ax.plot([69, 72, 72], [22, 22, 25], color="black", lw=0.7); mt(72, 25, 76, 25)
     ax.plot([69, 72, 72], [18, 18, 11.5], color="black", lw=0.7); mt(72, 11.5, 76, 11.5)
@@ -246,7 +246,7 @@ def hinh5():
     for k, T in enumerate((5, -5)):
         a, O = tat[1][k], {}
         for l in doc(f"nc3_chua_pin_6_{T}C.txt").split("\n"):
-            if m := re.match(r"\s+(.+?)\s+3\.10 \|\s+(\d+)/300 \|\s+(\d+)/300 \| (\d+)/(\d+) =", l):
+            if m := re.match(r"\s+(.+?)\s+3\.15 / 3\.20 \|\s+(\d+)/300 \|\s+(\d+)/300 \|\s+(\d+)/(\d+) =", l):
                 O[m[1]] = (int(m[3]), int(m[4]))
         for i, (c, _) in enumerate(CD):
             thanh(a, i, *O[c])
@@ -278,13 +278,15 @@ def hinh6():
     RM[(3.0, "giữ ấm")] = [doi(x) for x in m[1].split()]
     m = re.search(r"≥ 3\.0 V/cell\n(?:.*\n)*?\s+FC già, chừa 65%\s+(.*)$", doc("nc4_cat_ha_canh_5.txt"), re.M)
     RM[(3.0, "chừa 65%")] = [doi(x) for x in m[1].split()]
-    CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("giữ ấm", "Giữ ấm bằng khí thải fuel cell", "#6f9bc4", "-", "^"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("chừa 65%", "Chừa 65% pin thay vì 35%", "#8a7f3c", "-", "v"), ("bay luôn", "Bay luôn, chừa 35%", DEN, "-", "o")]
-    fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.0), gridspec_kw={"wspace": 0.3})
+    m = re.search(r"≥ 3\.0 V/cell, phải hạ lần hai\s+(.*)$", doc("nc4_cat_ha_canh_1.txt"), re.M)
+    RM[(3.0, "hạ lần hai")] = [doi(x) for x in m[1].split()]
+    CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("giữ ấm", "Giữ ấm bằng khí thải fuel cell", "#6f9bc4", "-", "^"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("chừa 65%", "Chừa 65% pin thay vì 35%", "#8a7f3c", "-", "v"), ("bay luôn", "Bay luôn, chừa 35%", DEN, "-", "o"), ("hạ lần hai", "Bay luôn, phải hạ lần hai", DEN, (0, (2, 1.5)), "x")]
+    fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.2), gridspec_kw={"wspace": 0.3})
     a = ax[0]
     for c, ten, mau, net, d in CB:
         a.plot(T[:len(RM[(3.0, c)])], RM[(3.0, c)], color=mau, ls=net, marker=d, ms=3.8, lw=1.1, label=ten)
     a.axhline(12, color="black", lw=0.6, ls=":")
-    a.text(34.5, 13.6, "pack mới (danh nghĩa)", fontsize=7.5, ha="right")
+    a.text(34.5, 7.4, "pack mới (danh nghĩa)", fontsize=7.5, ha="right")
     for t in (-5, 5, 15):                                    # khoảng 10–90% của đường "bay luôn" khi các hệ số chạy trong khoảng của chúng
         v = re.search(r"bay luôn\s+: điện trở pack cho phép.*?: (\S+(?: 100)?) / (\S+(?: 100)?) / (\S+(?: 100)?) mΩ", doc(f"nc4_cat_ha_canh_2_{t}C.txt"))
         x, g, y = (doi(z) for z in v.groups())
@@ -292,7 +294,7 @@ def hinh6():
         for z in (x, y):
             a.plot([t + 0.4, t + 1.6], [z, z], color=DEN, lw=0.8)
         a.plot(t + 1.0, g, "_", color=DEN, ms=7, mew=1.6)
-    a.set(xlim=(-11, 36), ylim=(0, 70), xticks=range(-10, 36, 10), yticks=range(0, 71, 10), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Điện trở pack lớn nhất cho phép (mΩ)")
+    a.set(xlim=(-11, 36), ylim=(0, 84), xticks=range(-10, 36, 10), yticks=range(0, 81, 10), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Điện trở pack lớn nhất cho phép (mΩ)")
     a.legend(loc="upper left", fontsize=7.2, handletextpad=0.5, borderaxespad=0.3)
     a.set_title("(a) giữ ≥ 3,0 V/cell", fontsize=9, pad=4)
     b = ax[1]
@@ -350,8 +352,10 @@ def hinh7():
           ("Điện trở pin tăng 23% mỗi 1%", ("điện trở pin tăng rất nhanh, 23% mỗi 1% ([Wg13] cell C)",)), ("Phần FC già khi chạy nhanh hơn", ("FC: phần khi chạy già nhanh hơn",)),
           ("Mỗi lần dừng thay 0–1.000 USD", ("mỗi lần dừng thay 0 USD", "mỗi lần dừng thay 1000 USD")), ("Pin già do sạc xả gấp 2,5 lần", ("pin già do sạc xả nhanh gấp 2,5",)),
           ("Giá pin 400–1.000 USD", ("pin 400 USD", "pin 1000 USD"))]
+    kh = lambda ks: [N[k] / 1000 for k in ks] + ([goc] if len(ks) == 1 else [])
+    DN.sort(key=lambda d: min(kh(d[1])) - max(kh(d[1])))                                      # ảnh hưởng lớn nhất ở trên
     for i, (ten, ks) in enumerate(DN):
-        v = [N[k] / 1000 for k in ks] + ([goc] if len(ks) == 1 else [])
+        v = kh(ks)
         ax[1].barh(len(DN) - 1 - i, max(v) - min(v), left=min(v), height=0.55, color="#a9c1d9", edgecolor="black")
     ax[1].axvline(goc, color="black", lw=0.8)
     ax[1].set_yticks(range(len(DN)), [t for t, _ in DN][::-1], fontsize=7.5); ax[1].tick_params(axis="y", length=0)
