@@ -106,6 +106,8 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - **Giới hạn của lần đọc:** bài dẫn tới Supplementary material (kiểm tra dòng pin khi gió giật và độ độc lập lưới của DP, cuối Sec. 4.3) nhưng repo chưa có tài liệu này; các nhận xét "không công bố", "thiếu tham số" ở trên chỉ đúng cho bài chính và phụ lục (Table A1).
 
 ## [6] Boukoberine, Donateo, Benbouzid 2022, *IEEE TEC* 37(3):2080 (đã đọc toàn văn; các bảng là ảnh) → liên quan THẤP
+
+*Người viết chính tự đọc trọn phần chữ ngày 24/12/2026; ghi chú dưới đây khớp với bài.*
 - **Nền tảng:** multirotor DJI M100 + module FC Intelligent Energy 650 W. Profile tải lấy từ chuyến bay của hexacopter Y6, lặp 5 lần (khoảng 1000 s). Khi mô phỏng, tác giả thêm hai pin để tăng dung lượng và chỉnh lại profile tải theo khối lượng cất cánh, P_prop = K·m^(3/2) (Sec. V, Eq. 6), nên các số H₂ bên dưới thuộc cấu hình đã sửa này.
 - **EMS:** chia tần số + luật (FSRB). Tham số tối ưu offline bằng thuật toán di truyền đa mục tiêu: H₂ và độ lệch SOC theo các chế độ CS/CD/CI (Eq. 5).
 - **Lão hoá:** **không** mô hình hoá cho cả FC lẫn pin.
@@ -116,6 +118,8 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
   - Con số tiết kiệm €1450 dùng số liệu của Ballard, không phải của module đang thử.
 
 ## [4] Yue, Jemei, Gouriveau, Zerhouni 2018, IEEE VPPC (đã đọc toàn văn) → TRUNG BÌNH
+
+*Người viết chính tự đọc trọn ngày 24/12/2026; ghi chú dưới đây khớp với bài.*
 - **Nền tảng:** xe điện Tazzari Zero, 698 kg. FC 16 kW làm bộ kéo dài tầm hoạt động; pin LiFePO₄ 80 V 40 Ah nằm trên bus là nguồn chính (Table I). Chỉ mô phỏng, chu trình WLTC Class 2.
 - **Dự báo RUL:** particle filter với mô hình hai hàm mũ (Eq. 3; hệ số a, b, c, d không công bố), huấn luyện trên dữ liệu một cell của NASA. EoL pin = mất 30% dung lượng; EoL FC = suy giảm 10% (chỉ định nghĩa, không dùng).
 - **EMS:** mờ Mamdani, đầu vào P_dem, SOC, RUL_bat (0–1500 h); 36 luật (Table II). Mỗi khi RUL tụt một mức (dài → trung bình → ngắn) thì tập mờ dòng FC tăng một bậc (ví dụ low → low1 → low2), tức RUL ngắn cao hơn RUL dài hai bậc; riêng khi SOC cao thì FC luôn tắt, bất kể RUL. RUL chỉ đưa vào **một lần**, tại giờ thứ 200. Sức khoẻ FC không vào EMS.
@@ -128,6 +132,8 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - **Ý tưởng dùng được:** đưa SOH (chuẩn hoá 0–1) của **cả hai** nguồn vào EMS và cập nhật sau mỗi nhiệm vụ.
 
 ## [10] de Hoog et al. 2017, *Applied Energy* 200:47 (đã đọc toàn văn) → không dùng làm mô hình chính
+
+*Người viết chính tự đọc trọn ngày 24/12/2026; ghi chú dưới đây khớp với bài.*
 - **Cell:** pouch NMC/graphite EIG 20 Ah, 3,65 V, tối đa 5C (Table 1). 146 cell, 36 điều kiện chu kỳ và 30 cell lưu kho, khoảng 2,5 năm thử.
 - **Phần chu kỳ** (Eq. 1): mặt đa thức RCD(FEC, DoD) ở 25/35/45 °C. **Không công bố hệ số.** Ảnh hưởng của SOC trung bình chỉ đo ở 35 °C. Bỏ qua C-rate vì chênh lệch nhỏ trong khoảng C/3–2C (Table 4, dòng sạc: độ dốc 0,0090 / 0,0089 / 0,0102). Kết luận này chỉ cho riêng cell này ở nhiệt độ không đổi (§3.1.2), và tác giả nói ma trận thử không có đủ điều kiện dòng khắc nghiệt (§2.1), nên không dùng được cho dòng trên 2C hay khi nhiệt độ cell thay đổi.
 - **Phần lưu kho** (Eq. 4–5, Table 5): f = a·t^b·SOC^c + d·t·SOC. In ra không tái tạo được: t tính bằng ngày, nhưng không ghi đơn vị của T và SOC trong Eq. 4–5, và d3 viết là "001928".
@@ -355,12 +361,16 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 - Giới hạn khi đọc: theo đường vẽ Fig. 16d, LOMPC sụt áp ít hơn ECMS (≈ 0,25 V so với ≈ 0,29 V sau 1000 h, suy ra từ hình), nên các mâu thuẫn trên không phải bằng chứng LOMPC kém hơn; lý do loại là bài không cho phương trình hay tốc độ suy giảm và số liệu tuổi thọ không nhất quán.
 
 ## [16] Yan et al. 2025, *IEEE TTE* 11(1):337 (đã đọc toàn văn) → THẤP
+
+*Người viết chính tự đọc trọn ngày 24/12/2026; ghi chú dưới đây khớp với bài.*
 - Hexacopter, PEMFC Zonetron 1,26 kW hở catốt 24 cell, pin 6S. Trọng tâm là cấu trúc DC/DC chuyển được buck/boost/nối thẳng và chọn cỡ; EMS dựa luật chỉ có trong Fig. 11b.
 - Mô hình suy giảm FC (Eq. 12–14, dẫn Chen 2015 và Quan 2021): 63,2 µV/kW·h (không có ở Chen), 13,79 µV/lần khởi-dừng (đúng), 0,0441 µV/ΔkW (không phải 0,4185 µV/chu kỳ của Chen). EoL 0,066 V/cell. Eq. 12 không có công suất dù đơn vị theo kW·h (sai thứ nguyên). Mẫu số Eq. 12–14 là U_cell_limit·N_cell = 0,066 V × 24, trong khi 13,79 µV của Chen là theo từng cell: chuẩn hoá không nhất quán, không phải sai thứ nguyên.
 - "4,86%" tính từ các phương trình trên cho một profile 40 phút; phần thân (tr. 345) gọi là "tuổi thọ tăng", phần kết luận (tr. 346) gọi là "tốc độ suy giảm chậm hơn". Thử nghiệm trên bàn + Simulink, không bay, không HIL. Hai trường hợp so sánh dùng cùng một EMS (tr. 345), nên 4,86% (cũng như 6,58% H₂ và 14,58% điểm hiệu suất cao) là lợi ích của đổi cấu trúc và cỡ pin/bình H₂, không phải của EMS.
 - Không có lão hoá pin, không có nhiệt, không tích luỹ qua nhiều chuyến. Một số chỗ không nhất quán: dung lượng pin ghi "W" thay vì Wh; 626,9 kJ là kết quả tối ưu, còn pack 177,6 Wh suy ra 639,4 kJ; 7170,56 kJ (tr. 341) bằng 1195,1 W × 100 phút, không nhân k = 1,2 của Eq. 4; 95,97 kJ cho 120 s (tr. 341) chỉ bằng 1599,5 W × 60 s.
 
 ## [17] Cheng et al. 2021, *IJES* 16:210919 (đã đọc toàn văn) → LOẠI
+
+*Người viết chính tự đọc trọn ngày 24/12/2026; ghi chú dưới đây khớp với bài.*
 - UAV cánh cố định, profile tải lấy từ Zhang 2018; PEMFC 1 kW (mô hình Jia 2009), pin mạch PNGV. So sánh mờ, PMP, PMP cải tiến, DP: H₂ tương đương (Table 2) 5,79 / 5,46 / 5,48 / 5,72 g.
 - Không có mô hình lão hoá; "độ bền" là phạt L2 = β1·P_fc + β2·ΔP_fc² (β = 0,0003; 0,0005). Chỉ mô phỏng 1 chuyến.
 - Điểm nghi vấn, chưa chắc là lỗi: DP kém hơn PMP (bài không giải thích; hàm chi phí khác nhau, và chỉ DP bị buộc SoC cuối = SoC đầu).
