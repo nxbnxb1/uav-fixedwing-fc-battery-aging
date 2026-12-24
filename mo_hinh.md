@@ -99,7 +99,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 
 | Tham số | Danh nghĩa | Khoảng | Nguồn |
 |---|---|---|---|
-| e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 ≈ 0,04–0,05. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32 |
+| e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 = 0,04. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32. *Lưu ý:* với đúng C_D0 = 0,049 của mô hình thì Eq. 39b cho 0,55–0,57, thấp hơn mép dưới đã thử. Tính tay: bay 19 thay vì 21 m/s làm công suất đẩy giảm 14% khi e = 0,70, 12% khi e = 0,60 và 11% khi e = 0,55, nên kết luận về bay chậm không đổi |
 | η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). [Ti22] Table 3 cũng dùng 0,75 × 0,80 cho một UAV cánh bằng 13,5 kg (không nêu nguồn, chỉ để đối chiếu). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
 | C_D0 | 0,049 | 🟡 suy ra từ (e, η_tot) | Ràng buộc: công suất hành trình Q25 ≈ 690 W ở 21 m/s, MTOW (đọc từ Q25 Fig. 5) |
 
