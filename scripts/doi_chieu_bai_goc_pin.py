@@ -37,6 +37,8 @@ def doc():
     for dk, cac_cell in D.items():
         z = {}
         for v in cac_cell.values():
+            if 0 not in v:                                               # vài cell không có lần đo ban đầu
+                continue
             for n, q in v.items():
                 if n > 0:
                     z.setdefault(n, []).append(100 * (1 - q / v[0]))
