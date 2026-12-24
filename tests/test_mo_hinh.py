@@ -757,6 +757,28 @@ def test_chua_pin_theo_dien_tro():
     assert cho and r["SOC_ha"] == pytest.approx(0.30 + b[2], abs=0.015) and r["V_ha_min"] / 6 > c.V_CHO_BAY - 0.01
 
 
+def test_sieu_tu_gioi_han_dong_rieng_luc_ha():
+    """C_lim_ha bỏ trống thì như dùng một giới hạn cho cả chuyến; đặt riêng thì chỉ lúc hạ cánh đổi."""
+    from uavsim import with_supercap
+    ho = lambda **k: with_supercap(P, 2, **k)
+    bay = lambda p: run_mission(System(p), build_profile(p, Scenario(t_cruise=1800, h_cruise=100.0, ha_canh="thuc")), ems.ChiaTai(P_pin=600.0, SOC_giu=0.35), record=False)[1]
+    a, b, c = bay(ho(C_lim=3.5)), bay(ho(C_lim=3.5, C_lim_ha=3.5)), bay(ho(C_lim=3.5, C_lim_ha=2.5))
+    assert a["V_ha_min"] == b["V_ha_min"] and a["V_cat_min"] == b["V_cat_min"] == c["V_cat_min"]
+    assert c["V_ha_min"] != a["V_ha_min"]
+
+
+def test_ke_hoach_bay_co_sieu_tu():
+    """Fuel cell mới, pin 5 °C đã mất 15%: có siêu tụ thì phần dư điện áp cho bay lớn hơn không có; pin còn khoẻ thì chừa mức tối thiểu."""
+    import chung as c
+    import nc5_thay_linh_kien as nc5
+    cb = nc5.CanhBay("HS", 1.0, dT=-10.0, sc=(2, 1.0))
+    p = c.Params()
+    y, ke = c.he(p, (0.0, 0.8, 15.0)), c.ho_so(p, None, 2.0, -10.0)
+    khong = c.muc_chua(p, ke, y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())[1]
+    assert nc5.ke_hoach_sc(cb, 0.8, 0.0, 15.0)[3] > khong + 0.02
+    assert nc5.ke_hoach_sc(nc5.CanhBay("HS", 1.0, sc=(2, 0.0)), 0.8, 0.0, 0.0)[2] == 0.05
+
+
 def test_cat_canh_xong_thi_chi_con_xet_luc_ha():
     """Trời lạnh, pack 20 mΩ, fuel cell mới: chưa cất thì không cho bay vì điện áp lúc cất dưới ngưỡng; đã cất xong thì chừa nhiều pin là đủ để hạ."""
     import chung as c

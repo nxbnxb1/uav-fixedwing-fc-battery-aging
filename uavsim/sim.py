@@ -57,7 +57,7 @@ def run_mission(sys_, profile, ems, record=True):
     bat = BatteryPack(p, T_amb=isa(profile["z_msl"][0], dT_day)[0])
     bat.Q, bat.R25 = sys_.bat_aging.Q(), sys_.bat_aging.R()
     sc = SupercapBank(p, sys_.sc_SoA, isa(profile["z_msl"][0], dT_day)[0]) if p.sc.on else None
-    I_lim = p.sc.C_lim * b.Q0
+    I_cat, I_ha = p.sc.C_lim * b.Q0, (p.sc.C_lim_ha or p.sc.C_lim) * b.Q0
     sc_E, t_sc_short = 0.0, 0.0
     P_lp, loc = None, False
     deg = FCDegradation(p)
@@ -127,6 +127,7 @@ def run_mission(sys_, profile, ems, record=True):
             P_bat -= P_sc
             sc_E += max(P_sc, 0.0) * dt / 3600
         elif sc:
+            I_lim = I_cat if SOC_ha is None else I_ha
             P_over = P_bat - bat.V_term(I_lim) * I_lim   # phần vượt giới hạn dòng pin
             P_sc = sc.step(P_over if P_over > 0 else -P_chg, dt, T_kk[k])
             P_bat -= P_sc
