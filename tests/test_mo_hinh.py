@@ -10,7 +10,7 @@ from uavsim import Params, Scenario, build_profile, System, run_mission, ems, ae
 from uavsim.atmosphere import isa, DrydenGust, dryden_low_alt
 from uavsim.fuelcell import FuelCellStack, FCDegradation, G_PER_AS
 from uavsim.battery import v_oc_cell, ca15_aC, BatDegradation, LCODegradation, wang2011_qloss, BatteryPack, arrhenius_T_eq
-from uavsim.sim import apply_aging, dat_nhiem_vu, run_lifetime
+from uavsim.sim import apply_aging, can_H2, dat_nhiem_vu, run_lifetime
 from uavsim import with_supercap
 from uavsim.params import FC_SETS, Q25_SET
 from uavsim.supercap import SupercapBank, rate_SoA
@@ -130,11 +130,16 @@ def test_mission_energy_balance():
 
 def test_R_T_factor():
     b = BatteryPack(P, T_amb=298.15)
-    assert abs(b.R - P.bat.R0) < 1e-12                 # tại T_ref: R = R0
+    b.soc = 0.6
+    assert abs(b.R - P.bat.R0) < 1e-12                 # tại T_ref, SOC 50–70%: R = R0
     b.T = 303.15
-    assert abs(b.R / P.bat.R0 - 0.848) < 0.005         # +5 K, f_ct 0,36 (mo_hinh §5.3)
+    assert abs(b.R / P.bat.R0 - 0.815) < 0.002         # +5 K: 0,11 dây + 0,89 × trung bình của hai phần cell (mo_hinh §5.3)
     b.T = 288.15
-    assert abs(b.R / P.bat.R0 - 1.596) < 0.01          # −10 K
+    assert abs(b.R / P.bat.R0 - 1.733) < 0.002         # −10 K
+    b.T, ct = 298.15, (1 - P.batt.f_day) * P.batt.f_ct
+    for soc, do in ((1.0, 0.38), (0.9, 0.16), (0.7, 0.0), (0.5, 0.0), (0.30, 0.18), (0.20, 0.41), (0.10, 0.75)):   # [Wg13]: R_ct so với 50% SOC, trung bình ba cell ở −10 và 25 °C
+        b.soc = soc
+        assert abs((b.R / P.bat.R0 - 1) / ct - do) < 0.05
     off = BatteryPack(P.with_(**{"batt.on": False}), T_amb=320.0)
     off.T = 330.0
     assert off.R == P.bat.R0                           # tắt nhiệt: R hằng như v0.3
@@ -193,7 +198,7 @@ def test_aged_fc_uses_more_h2_and_empty_battery_flag():
     assert s_aged["H2_g"] > s_new["H2_g"] and s_new["t_bat_empty_s"] == 0.0 and dat_nhiem_vu(P, s_new) == []
     it = P.with_(**{"fc.H2_mass": 5.0})                                    # gần như không có H2: pin phải gánh hết và cạn
     _, c = run_mission(System(it), build_profile(it, Scenario(t_cruise=5400)), ems.LoadFollowing(), record=False)
-    assert c["t_h2_empty_s"] is not None and c["t_bat_empty_s"] > 0 and "H2" in dat_nhiem_vu(it, c) and "SOC" in dat_nhiem_vu(it, c)
+    assert can_H2(c) and c["t_bat_empty_s"] > 0 and "SOC" in dat_nhiem_vu(it, c)
     assert v_oc_cell(-0.5) == pytest.approx(v_oc_cell(0.0))
 
 
@@ -471,11 +476,10 @@ def test_doi_tai_m1_trung_cong_thuc_cu():
 
 def test_vong_doi_dung_khi_khong_bay_duoc():
     """run_lifetime dừng ở lần đầu không bay được nhiệm vụ và ghi lý do, không đếm tiếp các chuyến hỏng."""
-    h = build_profile(P, Scenario(t_cruise=3000))
-    can = run_mission(System(P), h, ems.LoadFollowing(), record=False)[1]["H2_g"]
-    p = P.with_(**{"fc.H2_mass": 1.03 * can})
+    h = build_profile(P, Scenario(t_cruise=7200))
+    p = P.with_(**{"fc.H2_mass": 65.0})                                    # hết H2 giữa chuyến, pin gánh nốt và cạn dần xuống dưới 30%
     y, hist = run_lifetime(p, h, ems.LoadFollowing(), missions_per_block=50)
-    assert "H2" in hist[-1]["ly_do"] and y.SOH_fc > 0
+    assert "SOC" in hist[-1]["ly_do"] and y.SOH_fc > 0
 
 
 def test_ha_canh_thuc():
@@ -532,13 +536,22 @@ def test_lich_thay_som_hon_khi_gia_lam_ton_h2():
     assert max(z[2] for z in lan if z[1] in ("FC", "cả hai")) < 0.95
 
 
-def test_do_muc_mat_dung_luong_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
+def test_do_dien_tro_cho_phep_giu_nguyen_cau_hinh_sieu_tu(monkeypatch):
     """Lỗi đã sửa: tên biến trùng làm khối lượng DC/DC bị ghi đè trong lúc dò."""
     import nc4_cat_ha_canh as nc4
     goi = []
-    monkeypatch.setattr(nc4, "V", lambda v: goi.append(v[5]) or ((3.5, 3.5) if v[2] <= 17.0 else (2.0, 2.0)))
-    assert abs(nc4.cho_phep(((), 5.0, "siêu tụ", 3.0, None)) - 17.0) < 1.5
-    assert {g[1:] for g in goi} == {(0.52, 1.0, 2)}
+    monkeypatch.setattr(nc4, "V", lambda v: goi.append(v[5]) or ((3.5,) * 3 if v[3] <= 0.030 else (2.0,) * 3))
+    assert nc4.R_max(((), 5.0, "siêu tụ", 3.0, nc4.SC, 15.0)) == pytest.approx(0.030, abs=5e-4)
+    assert {g[1:] for g in goi} == {nc4.SC}
+
+
+def test_sieu_tu_do_gioi_han_dong_rieng_cho_luc_cat_va_luc_ha(monkeypatch):
+    """Giới hạn dòng tốt nhất lúc cất và lúc hạ khác nhau và nằm giữa các nấc thô: vẫn phải tìm ra. Lúc cất không đạt ở mức nào thì báo không."""
+    import nc4_cat_ha_canh as nc4
+    monkeypatch.setattr(nc4, "V", lambda v: (3.08 - abs(v[5][0] - 5.3), 3.08 - abs(v[5][0] - 3.45), 0.35, 70.0))
+    assert nc4.sc_dat((), 5.0, 15.0, 0.02, "siêu tụ", nc4.SC, 3.0, 4.0) == 3.5
+    monkeypatch.setattr(nc4, "V", lambda v: (2.0, 3.5, 0.35, 70.0))
+    assert nc4.sc_dat((), 5.0, 15.0, 0.02, "siêu tụ", nc4.SC, 3.0, 4.0) is None
 
 
 def test_moc_toi_uu_khong_dat_hon_cach_khac():
@@ -579,3 +592,177 @@ def test_sieu_tu_duoc_nap_lai_khi_fc_gia():
     o, r = run_mission(y, h, c.dieu_khien("HS", p, h, y)[0])
     k = int(np.argmax(h["phase"] == "chuyen_ve"))
     assert o["V_sc"][k - 1] > 0.99 * p.sc.V_hold * p.sc.n_s
+
+
+# ---- v1.1: sụt áp pin kiểm với cell 40 Ah mới và già [Wg13], điện áp hạ cánh dự kiến ----
+
+def _wg13(hinh, cell, T, soc=50):
+    import csv
+    with open(os.path.join(os.path.dirname(__file__), "..", "ket_qua", "dien_tro_pin_wg13.csv"), encoding="utf-8") as f:
+        return [(float(r["I_A"] or 0), float(r["gia_tri"])) for r in csv.DictReader(f) if (r["hinh"], r["cell"], float(r["T_C"]), float(r["SOC"])) == (hinh, cell, T, soc)]
+
+
+@pytest.mark.parametrize("cell,hinh,E_s,R_ct,E_ct", [("A", "17", 4.1, 0.47, 70.0), ("C", "18", 14.9, 1.89, 59.0)])
+def test_sut_ap_khop_cell_40Ah(cell, hinh, E_s, R_ct, E_ct):
+    """Công thức sụt áp tả được số đo 0–25 °C, tới 4,25C, trên cell mới và cell già; n = 2 của v1.0 đoán thiếu sụt áp khi lạnh."""
+    r0 = _wg13("8", cell, 25)[0][1]
+    lech = {}
+    for n in (2.0, 4.0):
+        p = P.with_(**{"bat.n_series": 1, "bat.R0": 1e-3 * (r0 + R_ct), "batt.f_day": 0.0, "batt.f_ct": R_ct / (r0 + R_ct), "batt.E_s": 1e3 * E_s, "batt.E_ct": 1e3 * E_ct, "batt.n_bv": n})
+        e = []
+        for T in (0, 10, 25):
+            b = BatteryPack(p, T_amb=T + 273.15); b.soc = 0.5
+            e += [1e3 * b.sut_ap(I) / I / R - 1 for I, R in _wg13(hinh, cell, T) if I > 0]
+        lech[n] = float(np.sqrt(np.mean(np.square(e))))
+    assert lech[4.0] < 0.065 and lech[2.0] > 2 * lech[4.0]
+
+
+def test_day_noi_khong_gia():
+    y = System(P)
+    y.bat_aging.R_inc = 100.0
+    assert y.bat_aging.R() == pytest.approx(P.bat.R0 * (1 + (1 - P.batt.f_day)))
+
+
+def test_dien_ap_du_kien():
+    """Công thức đoán điện áp cất và hạ cánh khớp mô phỏng đầy đủ khi bay êm; giới hạn điện trở chặt dần khi trời lạnh."""
+    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien
+    gh = []
+    for T, x, s, tang, sai in ((15.0, 0.0, 0.0, 0.0, 0.005), (15.0, 1.2, 15.0, 120.0, 0.005), (-5.0, 1.2, 10.0, 40.0, 0.01), (-10.0, 1.2, 10.0, 60.0, 0.02)):
+        h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0))
+        y = System(P)
+        y.fc_dV = x * P.fca.dV_EoL
+        y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc = 0.8 * y.fc_dV, s, tang
+        Pm, Q, Rb = P_max_fc(P, y.fc_dV, y.fc_kho), y.bat_aging.Q(), y.bat_aging.R()
+        Pp, L, _, E = P_pin_theo_chuyen(P, h, Q, Pm, R=Rb)
+        ht = h["phase"] == "hanh_trinh"
+        for deu in (False, True):                       # FC phát hết sức, hoặc giữ đều cả trong các pha thẳng đứng
+            r = run_mission(y, h, ems.HangSo(P_tb=float(h["P_load"][ht].mean()), SOC_giu=L, ke_hoach=(h["t"][ht][-1] / 3600, E, 430.0), deu_ca_vtol=deu), record=False)[1]
+            assert V_du_kien(P, h, Q, Rb, Pm, deu_ca_vtol=deu) == pytest.approx((r["V_cat_min"] / 6, r["V_ha_min"] / 6), abs=sai)
+        gh.append(R_cho_phep(P, h, Q, Pm))
+        assert min(V_du_kien(P, h, Q, gh[-1], Pm)) == pytest.approx(3.0, abs=0.01)
+    assert gh[2] < 0.8 * gh[1]
+
+
+def test_giu_am_pin_bang_khi_thai():
+    """Không khí quanh pin ấm hơn thì pin nóng hơn lúc hạ cánh và sụt áp ít hơn; dự đoán trước bay cũng thấy điều đó."""
+    from uavsim.do_muc_gia import V_du_kien
+    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=-20.0))
+    e = ems.ChiaTai(P_pin=200.0, tau=60.0, hoi=True, SOC_giu=0.35)
+    q = P.with_(**{"batt.dT_quanh": 20.0})
+    a, b = (run_mission(System(x), h, e, record=False)[1] for x in (P, q))
+    assert b["T_bat_end_K"] > a["T_bat_end_K"] + 8 and b["V_ha_min"] > a["V_ha_min"] + 0.3
+    assert b["V_cat_min"] == pytest.approx(a["V_cat_min"], abs=0.05)              # lúc cất cánh pin chưa kịp ấm
+    assert V_du_kien(q, h, 30.0, 0.02, 700.0)[1] > V_du_kien(P, h, 30.0, 0.02, 700.0)[1] + 0.05
+
+
+def test_giu_deu_ca_vtol():
+    """Bản giữ đều: FC đổi công suất ít hơn, điện áp pin lúc hạ thấp hơn; pin hụt so với kế hoạch hoặc được yêu cầu thì FC phát hết sức lúc hạ."""
+    h = build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0))
+    ht, ha = h["phase"] == "hanh_trinh", h["phase"] == "ha_canh"
+    k = dict(P_tb=float(h["P_load"][ht].mean()), SOC_giu=0.35, ke_hoach=(h["t"][ht][-1] / 3600, 300.0, 400.0))
+    o = {t: run_mission(System(P), h, ems.HangSo(**k, **z)) for t, z in (("het", {}), ("deu", {"deu_ca_vtol": True}), ("ha", {"deu_ca_vtol": True, "het_suc_ha": True}))}
+    P_ha = {t: float(x[0]["P_fc"][ha].max()) for t, x in o.items()}
+    assert P_ha["deu"] < 0.8 * P_ha["het"] and P_ha["ha"] == pytest.approx(P_ha["het"], rel=0.01)
+    assert o["deu"][1]["fc_breakdown_uV"]["chuyen_tai"] < 0.7 * o["het"][1]["fc_breakdown_uV"]["chuyen_tai"]
+    assert o["deu"][1]["V_ha_min"] <= o["het"][1]["V_ha_min"] and o["deu"][1]["V_cat_min"] < o["het"][1]["V_cat_min"]
+    e = ems.HangSo(**{**k, "SOC_giu": 0.99}, deu_ca_vtol=True)          # đặt mức chừa cao hơn SOC lúc hạ: coi như pin hụt so với kế hoạch
+    assert float(run_mission(System(P), h, e)[0]["P_fc"][ha].max()) == pytest.approx(P_ha["het"], rel=0.01)
+
+
+def test_hs_chuyen_keo_dai():
+    """Hành trình dài hơn dự kiến 30% (gió ngược, phải chờ): HS phải chỉnh tiếp để pin không cạn quá mức chừa; lần chỉnh cuối khi còn 10 phút giữ SOC lúc hạ sát kế hoạch."""
+    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen
+    ke = build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0))
+    ht = ke["phase"] == "hanh_trinh"
+    Pp, L, _, E = P_pin_theo_chuyen(P, ke, P.bat.Q0, P_max_fc(P, 0.0, 0.0), R=P.bat.R0)
+    tb = float(ke["P_load"][ht].mean())
+    for k in (1.0, 1.3):
+        for ck, cuoi, hut in ((1800.0, 600.0, 0.01), (1e9, 0.0, 0.03)):               # đặt một lần thì SOC lúc hạ kém chính xác hơn
+            e = ems.HangSo(P_tb=tb, SOC_giu=L, ke_hoach=(ke["t"][ht][-1] / 3600, E, 0.6 * tb), chu_ky=ck, cuoi=cuoi, deu_ca_vtol=True)
+            r = run_mission(System(P), build_profile(P, Scenario(t_cruise=k * 3600, h_cruise=100.0)), e, record=False)[1]
+            assert L - hut < r["SOC_ha"] < L + 0.06
+
+
+def test_can_h2_giua_chuyen_van_dat_neu_pin_bay_not_duoc():
+    """Bám tải chuyến 2,5 giờ: gần hết H2 thì tắt FC, bình còn 3%, pin bay nốt được nên chuyến vẫn đạt; trước v1.1 bị tính là hỏng."""
+    h = build_profile(P, Scenario(t_cruise=9000, h_cruise=100.0))
+    s = run_mission(System(P), h, ems.LoadFollowing(), record=False)[1]
+    assert can_H2(s) and s["H2_g"] == pytest.approx((1 - P.fc.H2_giu) * P.fc.H2_mass, abs=0.1)
+    assert dat_nhiem_vu(P, s) == [] and s["SOC_ha"] > 0.4
+
+
+def test_sut_ap_cham():
+    """Phần sụt áp chậm: tắt thì đúng công thức gốc; bật thì đỉnh ngắn sụt ít hơn, giữ dòng lâu thì về mức ổn định, và dòng giải ra vẫn cho đúng công suất."""
+    q = P.with_(**{"batt.f_cham": 0.5, "batt.tau_cham": 20.0})
+    a, b = BatteryPack(P, 288.15), BatteryPack(q, 288.15)
+    goc = a.sut_ap(120.0)
+    assert b.sut_ap(120.0) < 0.62 * goc
+    I, ok = b.current_for(2500.0)
+    assert ok and I * b.V_term(I) == pytest.approx(2500.0, rel=1e-6)
+    for _ in range(200):
+        b.step(120.0, 1.0)
+    b.soc, b.T = a.soc, a.T
+    assert b.sut_ap(120.0) == pytest.approx(goc, rel=1e-3)
+
+
+def test_suy_dien_tro_tu_lan_cat_canh():
+    """Điện trở suy từ điện áp thấp nhất lúc cất cánh trả lại đúng điện trở đã dùng; tỉ số xung 10 s / 30 s chỉ chia cho phần cell."""
+    from uavsim.do_muc_gia import P_max_fc, R_tu_cat_canh, V_du_kien
+    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=-10.0))
+    Pm, d = P_max_fc(P, 0.0, 0.0), P.batt.f_day * P.bat.R0
+    V = V_du_kien(P, h, 30.0, 0.022, Pm)[0]
+    assert R_tu_cat_canh(P, h, 30.0, Pm, V) == pytest.approx(0.022, abs=1e-4)
+    assert R_tu_cat_canh(P, h, 30.0, Pm, V, ti_so=0.8) == pytest.approx(d + (0.022 - d) / 0.8, abs=2e-4)
+    nang = P.with_(**{"aero.P_hover": 1.1 * P.aero.P_hover})               # treo nặng hơn dự kiến thì cũng thấy ngay ở lần cất cánh
+    y = System(nang); y.bat_aging.R_inc = 100 * (0.022 / P.bat.R0 - 1) / (1 - P.batt.f_day)
+    e = ems.HangSo(P_tb=700.0, SOC_giu=0.35, ke_hoach=(2.0, 700.0, 400.0))
+    s = run_mission(y, build_profile(nang, Scenario(t_cruise=7200, h_cruise=100.0, dT=-10.0)), e, record=False)[1]
+    assert R_tu_cat_canh(P, h, 32.0, Pm, s["V_cat_min"] / 6) > 0.0235
+
+
+def test_hs_qua_gio_theo_tai_that():
+    """Chuyến kéo dài mà tải thật cao hơn dự kiến 60 W: HS dùng tải vừa đo nên SOC vẫn giữ sát mức chừa."""
+    from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen
+    ke = build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0))
+    ht = ke["phase"] == "hanh_trinh"
+    Pp, L, _, E = P_pin_theo_chuyen(P, ke, P.bat.Q0, P_max_fc(P, 0.0, 0.0), R=P.bat.R0)
+    tb = float(ke["P_load"][ht].mean())
+    h = build_profile(P, Scenario(t_cruise=1.6 * 3600, h_cruise=100.0))
+    h = {**h, "P_load": np.where(h["phase"] == "hanh_trinh", h["P_load"] + 60.0, h["P_load"])}
+    k = dict(P_tb=tb, SOC_giu=L, ke_hoach=(ke["t"][ht][-1] / 3600, E, 0.6 * tb), deu_ca_vtol=True)
+    s, t = (run_mission(System(P), h, ems.HangSo(**k, chinh_tiep=x), record=False)[1]["SOC_ha"] for x in (True, False))
+    assert L - 0.02 < s < L + 0.03 and t < s - 0.10
+
+
+def test_ha_canh_lan_hai():
+    """Phải bỏ lần hạ đầu rồi hạ lại: tốn thêm năng lượng và điện áp pin lúc hạ thấp hơn, SOC lúc bắt đầu hạ không đổi."""
+    a, b = (run_mission(System(P), build_profile(P, Scenario(t_cruise=3600, h_cruise=100.0, ha_canh=x)), ems.ChiaTai(P_pin=300.0, hoi=True, SOC_giu=0.35), record=False)[1] for x in ("thuc", "lai"))
+    assert b["SOC_ha"] == pytest.approx(a["SOC_ha"], abs=1e-9) and b["SOC_end"] < a["SOC_end"] - 0.03 and b["V_ha_min"] < a["V_ha_min"]
+
+
+def test_chua_pin_theo_dien_tro():
+    """Pin càng già hoặc trời càng lạnh thì chừa càng nhiều pin; đủ điện áp thì giữ mức tối thiểu; quá già thì báo không bay được. HS hạ cánh đúng mức đã chọn."""
+    import chung as c
+    p = c.Params()
+    y = c.he(p, "già vừa")
+    Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
+    lanh, mat = c.ho_so(p, None, 2.0, -20.0), c.ho_so(p, None, 2.0, 0.0)
+    b = [c.muc_chua(p, lanh, Q, Pm, R)[0] for R in (0.010, 0.015, 0.017)]
+    assert b[0] == 0.05 < b[1] < b[2] and c.muc_chua(p, mat, Q, Pm, 0.017)[0] == 0.05
+    assert c.du_ap(c.V_du_kien(p, lanh, Q, 0.017, Pm, b[2])) >= 0 > c.du_ap(c.V_du_kien(p, lanh, Q, 0.017, Pm))
+    assert c.muc_chua(p, lanh, Q, Pm, 0.045)[2] is False
+    y = c.he(p, "già vừa", R=0.017)
+    e, cho = c.dieu_khien("HS", p, lanh, y)
+    r = run_mission(y, lanh, e, record=False)[1]
+    assert cho and r["SOC_ha"] == pytest.approx(0.30 + b[2], abs=0.015) and r["V_ha_min"] / 6 > c.V_CHO_BAY - 0.01
+
+
+def test_cat_canh_xong_thi_chi_con_xet_luc_ha():
+    """Trời lạnh, pack 20 mΩ, fuel cell mới: chưa cất thì không cho bay vì điện áp lúc cất dưới ngưỡng; đã cất xong thì chừa nhiều pin là đủ để hạ."""
+    import chung as c
+    p = c.Params()
+    y, lanh = c.he(p, "mới"), c.ho_so(p, None, 2.0, -20.0)
+    Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
+    assert not c.muc_chua(p, lanh, Q, Pm, 0.020)[2]
+    bien, _, ok = c.muc_chua(p, lanh, Q, Pm, 0.020, nguong=(c.V_CHO_BAY, 0.0))
+    assert ok and bien > 0.10

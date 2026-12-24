@@ -22,7 +22,8 @@ class BatteryPack:
     """V = V_oc(SOC) − I·R_s(T) − η_ct(I, T). SOC theo 🟢 Q25 Eq. 6.
 
     η_ct = n_s·v_T·asinh(I·R_ct/(n_s·v_T)), v_T = n_bv·2RT/F (Butler–Volmer đối xứng; dòng nhỏ thì về I·R_ct) khi batt.bv = True.
-    R_s và R_ct chia từ R25 theo f_ct và đổi theo nhiệt độ như §5.3.
+    R25 (cả pack, 25 °C, dòng nhỏ, SOC 50–70%) = phần dây và đầu nối R_day (không già, không đổi theo nhiệt độ) + phần cell; phần cell chia R_s / R_ct theo f_ct,
+    đổi theo nhiệt độ, và R_ct tăng khi SOC < 50% hoặc > 70% (§5.3, khớp với [Wg13]).
     """
 
     def __init__(self, p, T_amb=None):
@@ -30,12 +31,13 @@ class BatteryPack:
         self.th = p.batt
         self.Q = p.bat.Q0          # Ah, giảm theo lão hoá
         self.R25 = p.bat.R0        # Ω ở T_ref, tăng theo lão hoá
+        self.R_day = p.batt.f_day * p.bat.R0 if p.batt.on else 0.0
         self.soc = p.bat.SOC0
         T0 = p.bat.T_cell if T_amb is None else T_amb
         self.T = T0 + p.batt.dT0 if p.batt.on else p.bat.T_cell
         x = np.linspace(0, 1, 1001)
         self._voc = (self.b.n_series * v_oc_cell(x, self.b.ocv)).tolist()
-        self._I = 0.0
+        self.I_cham = 0.0          # A, dòng đã lọc bậc một, cho phần sụt áp hình thành chậm (batt.f_cham)
 
     def _tach(self):
         """(R_s, R_ct, n_s·v_T) ở nhiệt độ hiện tại."""
@@ -43,7 +45,9 @@ class BatteryPack:
         if not th.on:
             return self.R25, 0.0, 1.0
         x = 1.0 / self.T - 1.0 / th.T_ref
-        return (self.R25 * (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x), self.R25 * th.f_ct * math.exp(th.E_ct / R_GAS * x),
+        cell = max(self.R25 - self.R_day, 0.0)
+        rc = cell * th.f_ct * (1.0 + th.k_soc * (max(0.5 - self.soc, 0.0) / 0.2) ** 2 + th.k_cao * (max(self.soc - 0.7, 0.0) / 0.3) ** 2)
+        return (self.R_day + cell * (1 - th.f_ct) * math.exp(th.E_s / R_GAS * x), rc * math.exp(th.E_ct / R_GAS * x),
                 self.b.n_series * th.n_bv * 2 * R_GAS * self.T / 96485.0)
 
     @property
@@ -52,10 +56,19 @@ class BatteryPack:
         rs, rc, _ = self._tach()
         return rs + rc
 
+    def _nhanh(self):
+        """(sụt áp chậm đã có sẵn V, R_s, R_ct, n_s·v_T của phần đáp ứng ngay). f_cham = 0 thì phần chậm bằng 0 và mọi thứ như công thức gốc."""
+        rs, rc, v = self._tach()
+        f = self.th.f_cham
+        if f == 0.0:
+            return 0.0, rs, rc, v
+        s, J = rs - self.R_day, self.I_cham
+        return f * (J * s + (v * math.asinh(J * rc / v) if self.th.bv else J * rc)), self.R_day + (1 - f) * s, (1 - f) * rc, (1 - f) * v
+
     def sut_ap(self, I):
         """Sụt áp của pack (V) ở dòng I (A, dương khi xả)."""
-        rs, rc, v = self._tach()
-        return I * rs + (v * math.asinh(I * rc / v) if self.th.bv else I * rc)
+        d, rs, rc, v = self._nhanh()
+        return d + I * rs + (v * math.asinh(I * rc / v) if self.th.bv else I * rc)
 
     def heat(self, I):
         """Nhiệt sinh (W), I > 0 khi xả: I·(V_oc − V) − I·T·n_s·dU/dT (dạng Bernardi, dấu theo [Sp23])."""
@@ -81,8 +94,8 @@ class BatteryPack:
 
         I·V(I) lõm, nên Newton từ I = P/V_oc (bên trái nghiệm) tiến đơn điệu tới nghiệm, không vọt lố.
         """
-        V0 = self.V_oc()
-        rs, rc, v = self._tach()
+        d0, rs, rc, v = self._nhanh()
+        V0 = self.V_oc() - d0
         if not self.th.bv or rc == 0.0:
             R = rs + rc
             disc = V0 * V0 - 4 * R * P
@@ -109,6 +122,8 @@ class BatteryPack:
     def step(self, I, dt):
         eta = 1.0 if I >= 0 else self.b.eta_charge
         self.soc -= eta * I * dt / (3600 * self.Q)
+        if self.th.f_cham > 0.0:
+            self.I_cham += (I - self.I_cham) * (1.0 - math.exp(-dt / self.th.tau_cham))
 
 
 def ca15_aC(ratio, soc_min):
@@ -133,6 +148,7 @@ class BatDegradation:
     def __init__(self, p):
         self.a = p.bata
         self.b = p.bat
+        self.phan_cell = 1.0 - p.batt.f_day if p.batt.on else 1.0     # dây nối không già (§5.3)
         self.S_loss = 0.0      # %
         self.R_inc = 0.0       # %
 
@@ -161,19 +177,21 @@ class BatDegradation:
         return self.b.Q0 * (1 - self.S_loss / 100)
 
     def R(self):
-        return self.b.R0 * (1 + self.R_inc / 100)
+        """Ω của cả pack ở 25 °C, dòng nhỏ."""
+        return self.b.R0 * (1 + self.phan_cell * self.R_inc / 100)
 
 
 class LCODegradation:
     """§6.3. Lão hoá pin LCO/graphite dạng túi, khớp với dữ liệu đo mở (CALCE PLN, DOE, PL).
 
     q_cal: do cất giữ (thời gian, nhiệt độ, SOC); q_cyc: do sạc xả (EFC, nhiệt độ, độ sâu xả).
-    Hai phần cộng nhau; khi tổng vượt q_knee thì phần tiếp theo nhanh gấp m_knee lần. Điện trở tăng tỉ lệ với mất dung lượng.
+    Hai phần cộng nhau; khi tổng vượt q_knee thì phần tiếp theo nhanh gấp m_knee lần. Điện trở CELL tăng tỉ lệ với mất dung lượng (R_inc, %); dây nối không già.
     Điều kiện đổi giữa các nhiệm vụ: dùng thời gian / EFC tương đương (🟡, như BatDegradation).
     """
 
     def __init__(self, p):
         self.a, self.b = p.bata, p.bat
+        self.phan_cell = 1.0 - p.batt.f_day if p.batt.on else 1.0
         self.q_cal = self.q_cyc = 0.0      # %
         self.S_loss = self.R_inc = 0.0     # %
 

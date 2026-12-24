@@ -1,0 +1,6 @@
+100 bộ hệ số (siêu khối Latin): bat.R0 0.007–0.023; batt.f_ct 0.25–0.8; batt.n_bv 1–4; bata.he_so_r 1–2.4; batt.h 8–18; batt.E_s 5000–8000
+% dung lượng mất lớn nhất còn giữ ≥ 3,0 V/cell: phân vị 10 / 50 / 90%, và tỉ lệ bộ hệ số mà pin mới cũng không đạt
+   bay luôn           -5 °C:      2 /     16 /   ≥ 40 | pin mới không đạt   4% | quyết định nhất: bat.R0 (-0.61), batt.f_ct (+0.58), batt.n_bv (-0.49)
+   sấy tới 25 °C      -5 °C:      4 /     18 /   ≥ 40 | pin mới không đạt   3% | quyết định nhất: bat.R0 (-0.63), batt.f_ct (+0.58), batt.n_bv (-0.44)
+   siêu tụ            -5 °C:      4 /     18 /   ≥ 40 | pin mới không đạt   2% | quyết định nhất: bat.R0 (-0.62), batt.f_ct (+0.57), batt.n_bv (-0.49)
+   -5 °C: siêu tụ cho phép pin già hơn bay luôn (từ 1 điểm % trở lên) ở 76% số bộ, kém hơn ở 4%, còn lại ngang nhau

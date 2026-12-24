@@ -47,7 +47,7 @@ D. ĐIỆN TRỞ THEO MỨC MẤT DUNG LƯỢNG (R đo sau khoảng 120 s xả 0
    45 °C: tăng 5.2% điện trở cho mỗi 1% mất dung lượng (tứ phân vị 4.4–6.1; n = 522)
    60 °C: tăng 7.0% điện trở cho mỗi 1% mất dung lượng (tứ phân vị 6.3–8.1; n = 138)
 
-E. KIỂM TRA ĐỘC LẬP: LiPo LCO 22 Ah, 4,2 V, xả 1C, sạc C/2, khoảng 24 °C (không dùng để khớp)
+E. KIỂM TRA TRÊN CELL KHÁC: LiPo LCO 22 Ah, 4,2 V, xả 1C, sạc C/2, khoảng 24 °C (phần dung lượng không dùng để khớp; tốc độ tăng điện trở và điểm gãy thì có dùng để chọn hệ số)
    chu kỳ  100: đo   0.2% | mô hình chu kỳ  2.2% (đã gồm thời gian của phép thử DOE)
    chu kỳ  300: đo   1.9% | mô hình chu kỳ  4.3% (đã gồm thời gian của phép thử DOE)
    chu kỳ  500: đo   3.7% | mô hình chu kỳ  6.0% (đã gồm thời gian của phép thử DOE)
@@ -57,3 +57,4 @@ E. KIỂM TRA ĐỘC LẬP: LiPo LCO 22 Ah, 4,2 V, xả 1C, sạc C/2, khoảng 
    chu kỳ 1050: đo  14.7% | mô hình chu kỳ  9.5% (đã gồm thời gian của phép thử DOE)
    chu kỳ 1125: đo  28.2% | mô hình chu kỳ 10.0% (đã gồm thời gian của phép thử DOE)
    Điện trở 9 s (mΩ, trung vị theo SOC): 50: 6.4, 100: 6.4, 150: 6.4, 200: 6.4, 250: 6.5, 300: 10.6, 400: 6.6, 500: 11.9, 600: 8.6, 700: 10.2, 800: 9.3, 900: 17.3, 950: 12.7, 1000: 11.6, 1050: 12.6, 1100: 18.8
+   Điện trở tăng cho mỗi 1% dung lượng mất (cùng cách tính với mục D, mức mất 2–15%): trung vị 9.2%, tứ phân vị 7.8–11.5, từ 1.2 tới 23.0; n = 9, một cell

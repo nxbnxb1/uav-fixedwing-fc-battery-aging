@@ -1,7 +1,7 @@
 """Phần dùng chung cho các nghiên cứu nc*.py: trạng thái già, gió, các cách chia tải, mốc tối ưu, chạy song song.
 
 Mỗi chuyến: cất cánh thẳng đứng, leo, hành trình ở 100 m, hạ độ cao, hạ cánh thẳng đứng thật (uavsim/mission.py).
-Đạt nhiệm vụ: còn H2, SOC lúc bắt đầu hạ cánh ≥ 0,30 ([Ku18]), điện áp pin ≥ 3,0 V/cell ở mọi pha.
+Đạt nhiệm vụ: SOC lúc bắt đầu hạ cánh ≥ 0,30 ([Ku18]), điện áp pin ≥ 3,0 V/cell ở mọi pha. Mọi cách bay cùng một luật khi gần hết H2 (bình còn 3%): tắt fuel cell, pin bay nốt; vẫn tính là đạt nếu đủ hai điều trên.
 """
 import functools
 import os
@@ -13,10 +13,10 @@ from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # 
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
-from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, du_tru  # noqa: E402
+from uavsim.do_muc_gia import V_CHO_BAY, V_CHO_CAT, du_ap, P_max_fc, P_pin_theo_chuyen, R_cho_phep, R_tu_cat_canh, V_du_kien, du_tru  # noqa: E402
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
-from uavsim.sim import dat_nhiem_vu  # noqa: E402
+from uavsim.sim import can_H2, dat_nhiem_vu  # noqa: E402
 
 KQ = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
 KT = 0.5144
@@ -25,16 +25,46 @@ TT = {"mới": (0.0, 0.0, 0.0), "già vừa": (0.6, 0.8, 8.0), "già": (1.2, 0.8
 
 
 def r_Q(p):
-    """% tăng điện trở pin cho mỗi 1% mất dung lượng ở 25 °C."""
+    """% tăng điện trở của phần cell cho mỗi 1% mất dung lượng ở 25 °C."""
     return p.bata.he_so_r * float(np.interp(25.0, p.bata.T_cyc, p.bata.r_Q))
 
 
-def he(p, tt, soa=0.0):
-    """Hệ nguồn ở mức già tt = tên trong TT hoặc (x FC, phần do cất, % pin mất)."""
+def _phan_cell(p):
+    return 1 - p.batt.f_day if p.batt.on else 1.0
+
+
+def R_pack(p, tang):
+    """Ω của cả pack ở 25 °C khi phần cell đã tăng `tang` %."""
+    return p.bat.R0 * (1 + _phan_cell(p) * tang / 100)
+
+
+def tang_tu_R(p, R):
+    """Ngược của R_pack: % tăng của phần cell khi cả pack đo được R (Ω)."""
+    return 100 * (R / p.bat.R0 - 1) / _phan_cell(p)
+
+
+# Khoảng của các hệ số pin (mo_hinh §5.2, §5.3), dùng chung cho nc3 phần 6–7, nc4 phần 2 và nc7. R_cell, R_day: Ω của sáu cell và của dây nối khi pack còn mới
+KHOANG_R = {"R_cell": (0.009, 0.026), "R_day": (0.0005, 0.003)}
+KHOANG_V = {"batt.f_ct": (0.37, 0.79), "batt.n_bv": (3.0, 5.5), "batt.E_ct": (50000.0, 70000.0), "batt.E_s": (5000.0, 15000.0), "batt.k_soc": (0.10, 0.27), "batt.k_cao": (0.0, 0.86)}
+# Công suất treo thật so với 2850 W: −3 tới +7% theo khoảng hiệu suất cánh quạt và động cơ (mo_hinh §4), nới đầu trên tới +10% cho sai khối lượng và việc giữ thăng bằng khi có gió (⚪)
+KHOANG_TREO = {"aero.P_hover": (0.97 * 2850.0, 1.10 * 2850.0)}
+# Phần sụt áp hình thành chậm của pin (§5.3): làm điện trở đo được trong đỉnh 10 s lúc cất cánh thấp hơn lúc hạ cánh
+KHOANG_CHAM = {"batt.f_cham": (0.0, 0.5), "batt.tau_cham": (10.0, 40.0)}
+
+
+def dat_R(kw):
+    """Đổi cặp R_cell, R_day trong từ điển tham số thành bat.R0 và batt.f_day."""
+    kw = dict(kw)
+    c, d = kw.pop("R_cell"), kw.pop("R_day")
+    return {**kw, "bat.R0": c + d, "batt.f_day": d / (c + d)}
+
+
+def he(p, tt, soa=0.0, R=None):
+    """Hệ nguồn ở mức già tt = tên trong TT hoặc (x FC, phần do cất, % pin mất). R: đặt thẳng điện trở pack (Ω ở 25 °C) thay cho luật tăng theo dung lượng."""
     x, w, s = TT[tt] if isinstance(tt, str) else tt
     y = System(p)
     y.fc_dV = x * p.fca.dV_EoL
-    y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc, y.sc_SoA = w * y.fc_dV, s, r_Q(p) * s, soa
+    y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc, y.sc_SoA = w * y.fc_dV, s, r_Q(p) * s if R is None else tang_tu_R(p, R), soa
     return y
 
 
@@ -51,11 +81,12 @@ def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     return build_profile(p, Scenario(t_cruise=gio_bay * 3600, h_cruise=h, dT=dT, V_a=V, gio=g, ha_canh=ha))
 
 
-def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0)):
+def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, toc_do=ems.RATE_FRAC, lech=(1.0, 0.0), chu_ky=1800.0, cuoi=600.0, deu_ca_vtol=None, nguong=(V_CHO_BAY, V_CHO_CAT), chinh_tiep=True, tu_chua=True):
     """(chiến lược, có nên bay). ke: hồ sơ dự kiến (bay êm). biet = (Q, P_max, R) mà bộ điều khiển tin; mặc định biết đúng.
 
     A bám tải; A60 bám tải có lọc; B pin gánh đều, không lọc; E = B + lọc ("FC êm"); E* mức gánh tính theo chuyến; E*v tính lại liên tục khi bay;
-    HS công suất không đổi, chỉnh lại mỗi 10 phút; NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
+    HS công suất không đổi, chỉnh lại mỗi chu_ky giây (30 phút) và lần cuối khi còn `cuoi` giây (10 phút); deu_ca_vtol = None: giữ đều cả khi cất và hạ cánh nếu điện áp dự kiến khi làm vậy vẫn đạt nguong = (lúc hạ, lúc cất),
+    không thì FC phát hết sức ở các pha đó; tu_chua: chừa thêm pin khi điện áp hạ cánh dự kiến quá thấp (muc_chua), biên không nhỏ hơn `bien`. NT hai mức có trễ; ECMS thích nghi. Trừ A và A60, mọi cách dùng cùng mức chừa và được nạp lại pin.
     """
     Q, Pm, R = biet or (y.bat_aging.Q(), P_max_fc(p, y.fc_dV, y.fc_kho), y.bat_aging.R())
     k = dict(toc_do=toc_do, sai_Q=lech[0], lech_I=lech[1])
@@ -68,6 +99,8 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
     if ten in ("B", "E"):
         S, bay = du_tru(p, ke, Q, Pm, P_pin=P_co_dinh, bien=bien, R=R)
         return ems.ChiaTai(P_pin=P_co_dinh, tau=tau if ten == "E" else 0.0, hoi=True, SOC_giu=S, **k), bay
+    if ten == "HS" and tu_chua:
+        bien = muc_chua(p, ke, Q, Pm, R, bien, nguong)[0]
     Pp, L, bay, E = P_pin_theo_chuyen(p, ke, Q, Pm, bien=bien, R=R)
     if ten == "E*":
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, SOC_giu=L, **k), bay
@@ -75,7 +108,9 @@ def dieu_khien(ten, p, ke, y, bien=0.05, tau=60.0, biet=None, P_co_dinh=220.0, t
     if ten == "E*v":
         return ems.ChiaTai(P_pin=Pp, tau=tau, hoi=True, **k), bay
     if ten == "HS":
-        return ems.HangSo(P_tb=tb, **k), bay
+        if deu_ca_vtol is None:
+            deu_ca_vtol = du_ap(V_du_kien(p, ke, Q, R, Pm, bien, deu_ca_vtol=True, toc_do=toc_do), nguong) >= 0
+        return ems.HangSo(P_tb=tb, chu_ky=chu_ky, cuoi=cuoi, deu_ca_vtol=deu_ca_vtol, chinh_tiep=chinh_tiep, **k), bay
     if ten == "NT":
         return ems.NguongTre(muc=(max(tb - 2.0 * Pp, 150.0), min(tb, Pm)), **k), bay
     if ten == "ECMS":
@@ -93,9 +128,14 @@ def duong_H2(p, y, n=61):
     return P, np.array([p.fc.n_stack * s.h2_rate(s.current_for(x / p.fc.n_stack)) for x in P])
 
 
+@functools.lru_cache(maxsize=64)
+def _duong_H2(p, x, w):
+    return duong_H2(p, he(p, (x, w, 0.0)))
+
+
 def H2_du_kien(p, ke, P_pin, tt):
     """Gam H2 dự kiến cho cả chuyến (bay êm) nếu FC ở mức già tt = (x, phần do cất) và pin gánh đều P_pin khi hành trình. Dùng để quyết định có bay hay không."""
-    P, h2 = duong_H2(p, he(p, (*tt, 0.0)))
+    P, h2 = _duong_H2(p, *tt)
     ht, dung = ke["phase"] == "hanh_trinh", np.isin(ke["phase"], ems.VTOL)
     leo = ~dung & (np.arange(len(ht)) < np.argmax(ht))
     bay = ht | leo                                            # HS giữ công suất đều từ lúc leo; phần pin dành cho hành trình phải gánh cả phần leo
@@ -113,6 +153,40 @@ def x_tu_P_max(p, P_max, w=0.8):
     """Suy mức già FC từ công suất lớn nhất đo được dưới đất, coi phần do cất chiếm w."""
     X, Y = _bang_P_max(p, w)
     return float(np.interp(-P_max, -Y, X))
+
+
+BIEN_MAX = 0.55                                            # chừa nhiều nhất 85% pin
+
+
+def du_nguon(p, ke, Q, Pm, R, bien):
+    """Chừa SOC 0,30 + bien thì FC có đủ công suất cho phần còn lại và bình có đủ H2 (theo số đo trước chuyến) không."""
+    Pp, _, du, _ = P_pin_theo_chuyen(p, ke, Q, Pm, bien=bien, R=R)
+    return bool(du and H2_du_kien(p, ke, Pp, (round(x_tu_P_max(p, Pm), 4), 0.8)) <= (1 - p.fc.H2_giu) * p.fc.H2_mass)
+
+
+def muc_chua(p, ke, Q, Pm, R, bien=0.05, nguong=(V_CHO_BAY, V_CHO_CAT)):
+    """Biên chừa pin nhỏ nhất, từ `bien` trở lên, để điện áp dự kiến lúc hạ cánh đạt ngưỡng (cộng 0,01 V cho sai số của công thức). Pin già hoặc trời lạnh thì phải chừa nhiều hơn: SOC cao thì điện áp hở mạch
+    cao hơn và điện trở chuyển điện tích thấp hơn. Bị chặn bởi công suất FC và lượng H2; không giúp được lúc cất cánh. Trả (biên, phần dư V/cell lớn nhất có thể đạt, có bay được không)."""
+    D = lambda b: du_ap(V_du_kien(p, ke, Q, R, Pm, b), nguong)
+    d0 = D(bien)
+    if not du_nguon(p, ke, Q, Pm, R, bien):
+        return bien, d0, False
+    if d0 >= 0.15:                                         # dư nhiều: khỏi dò
+        return bien, d0, True
+    a, b = bien, BIEN_MAX
+    if not du_nguon(p, ke, Q, Pm, R, b):
+        for _ in range(7):
+            m = 0.5 * (a + b)
+            a, b = (m, b) if du_nguon(p, ke, Q, Pm, R, m) else (a, m)
+        b = a
+    db = max(D(b), d0)
+    if d0 >= 0 or db < 0:
+        return bien, db, d0 >= 0
+    a, can = bien, min(0.01, db - 1e-4)
+    for _ in range(6):
+        m = 0.5 * (a + b)
+        a, b = (a, m) if D(m) >= can else (m, b)
+    return b, db, True
 
 
 def usd_moi_W(p, T_C=15.0):
@@ -144,6 +218,7 @@ class DP(ems.LoadFollowing):
         b = BatteryPack(p, isa(0.0, h["dT"])[0])
         b.Q, b.R25 = y.bat_aging.Q(), y.bat_aging.R()
         b.T += 3.0                                                                          # pin ấm lên vài độ khi bay
+        b.soc = 0.6                                                                         # giữa hành trình
         self.Rb, self.Q, self.usd_Ah = b.sut_ap(15.0) / 15.0, b.Q, usd_Ah
         self.S = np.linspace(self.soc0, 1.0, nS)
         n = int(np.ceil(len(h["P_load"]) / buoc))

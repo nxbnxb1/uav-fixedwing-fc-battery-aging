@@ -3,13 +3,13 @@
 Tốc độ bay là thứ người vận hành đổi được dễ nhất. Trong mô hình (C_D0 suy từ 690 W ở 21 m/s, hiệu suất chong chóng–động cơ không đổi) bay chậm hơn thì tốn ít công suất hơn.
 Phần:
  1 = quét tốc độ 17–24 m/s cho chuyến 2 giờ (giữ thời gian) và chuyến 151 km (giữ quãng đường), 3 mức già, 4 chuyến gió đo thật;
- 2 = thời gian hành trình dài nhất còn đạt nhiệm vụ, theo mức già × cách chia tải × tốc độ, gió thật;
+ 2 = thời gian hành trình dài nhất còn đạt nhiệm vụ, theo mức già × cách chia tải × tốc độ, gió thật; mọi cách được bay nốt bằng pin sau khi gần hết H2;
  3 = như phần 1 (cùng 2 giờ) với e và hiệu suất đẩy ở hai đầu khoảng, vì kết quả khi lệch điểm thiết kế phụ thuộc hai số này, và với luật hao mòn FC không nhảy bậc.
 Kết quả: ket_qua/nc2_toc_do_bay_<n>.txt
 """
 import sys
 import numpy as np
-from chung import TT, Ghi, Params, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission
+from chung import TT, Ghi, Params, can_H2, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission
 from uavsim import aero
 
 GIO = (3, 4, 11, 17)
@@ -19,7 +19,7 @@ def bay(p, tt, g, cach, T, V):
     y, h, ke = he(p, tt), ho_so(p, g, T, V=V), ho_so(p, None, T, V=V)
     e, cho = dieu_khien(cach, p, ke, y)
     r = run_mission(y, h, e, record=False)[1]
-    return chi_phi_chuyen(p, r)["tong"] + quy_soc(p, r) * (cach != "A"), r["H2_g"], r["fc_dV_uV"], r["SOC_ha"], r["V_bat_min"] / 6, dat_nhiem_vu(p, r), cho, r["P_fc_max_bus"], float(ke["P_load"][ke["phase"] == "hanh_trinh"].mean())
+    return chi_phi_chuyen(p, r)["tong"] + quy_soc(p, r) * (cach != "A"), r["H2_g"], r["fc_dV_uV"], r["SOC_ha"], r["V_bat_min"] / 6, dat_nhiem_vu(p, r), cho, r["P_fc_max_bus"], float(ke["P_load"][ke["phase"] == "hanh_trinh"].mean()), can_H2(r)
 
 
 def mot(v):
@@ -29,11 +29,11 @@ def mot(v):
 def dai_nhat(v):
     kw, tt, g, cach, V = v
     p = Params().with_(**dict(kw))
-    a, b = 0.25, 4.0
+    a, b = 0.25, 5.0
     dat = lambda T: not bay(p, tt, g, cach, T, V)[5]
     if not dat(a):
         return 0.0
-    for _ in range(6):
+    for _ in range(7):
         m = round(0.5 * (a + b), 3)
         a, b = (m, b) if dat(m) else (a, m)
     return a
@@ -44,7 +44,7 @@ def main():
     ra = Ghi(f"nc2_toc_do_bay_{phan}")
     P = Params()
     if phan == "2":
-        ra("THỜI GIAN HÀNH TRÌNH DÀI NHẤT CÒN ĐẠT (giờ; nhỏ nhất trong 4 chuyến gió đo thật; sai số ±0,04 h). HS = FC công suất không đổi, chỉnh lại mỗi 10 phút.")
+        ra("THỜI GIAN HÀNH TRÌNH DÀI NHẤT CÒN ĐẠT (giờ; nhỏ nhất trong 4 chuyến gió đo thật; 15 °C; sai số ±0,04 h). HS = FC công suất không đổi, chỉnh lại mỗi 30 phút. Gần hết H2 thì tắt FC, bay nốt bằng pin tới SOC 0,30. km tính trong không khí, chưa kể gió nền.")
         VS, CA = (18.0, 19.0, 20.0, 21.0), ("A", "E", "HS")
         viec = [((), tt, g, c, V) for tt in TT for c in CA for V in VS for g in GIO]
         kq = dict(zip(viec, chay_song_song(dai_nhat, viec, 1)))
@@ -74,7 +74,7 @@ def main():
                         m = lambda i: float(np.mean([x[i] for x in q]))
                         loi = sorted({n for x in q for n in x[5]})
                         ra(f"    {V:4.0f} m/s ({V / P.plat.V_stall:.2f} V_thất tốc): {m(0):5.2f} USD | {m(1):5.1f} g | {m(2):4.1f} µV | {min(x[3] for x in q):5.2f} | {min(x[4] for x in q):.2f} V | {sum(not x[5] for x in q)}/{len(q)}"
-                           + (" " + "+".join(loi) if loi else "") + f" | tải {m(8):.0f} W, FC lớn nhất {m(7):.0f} W")
+                           + (" " + "+".join(loi) if loi else "") + (f" | gần hết H2, tắt FC sớm {sum(x[9] for x in q)}/{len(q)}" if any(x[9] for x in q) else "") + f" | tải {m(8):.0f} W, FC lớn nhất {m(7):.0f} W")
     ra.luu()
 
 

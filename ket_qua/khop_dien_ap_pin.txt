@@ -5,6 +5,11 @@ A. SỤT ÁP SAU 120 s XẢ TỪ TRẠNG THÁI SẠC NO, cell LCO 3,36 Ah 4,4 V 
    Butler–Volmer n = 1                 : 361 461 768 206 292 566 152 217 434 139 198 397 | RMS 9.9 mV | R_s 63 mΩ (E 6 kJ/mol), R_ct 16 mΩ (E 143 kJ/mol) ở 25 °C
    Butler–Volmer n = 2                 : 357 463 769 206 292 566 151 216 431 140 199 399 | RMS 9.3 mV | R_s 56 mΩ (E 4 kJ/mol), R_ct 22 mΩ (E 88 kJ/mol) ở 25 °C
    Butler–Volmer n = 4                 : 347 462 777 207 294 568 150 214 428 139 198 396 | RMS 9.1 mV | R_s 45 mΩ (E 0 kJ/mol), R_ct 34 mΩ (E 57 kJ/mol) ở 25 °C
+   đặt E_ct = 65 kJ/mol, n = 1  : RMS 23.7 mV | R_s 64 mΩ (E 10 kJ/mol), R_ct 27 mΩ, tỉ phần chuyển điện tích 0.30
+   đặt E_ct = 65 kJ/mol, n = 2  : RMS 15.2 mV | R_s 56 mΩ (E 5 kJ/mol), R_ct 30 mΩ, tỉ phần chuyển điện tích 0.35
+   đặt E_ct = 65 kJ/mol, n = 3  : RMS  9.0 mV | R_s 49 mΩ (E 1 kJ/mol), R_ct 32 mΩ, tỉ phần chuyển điện tích 0.39
+   đặt E_ct = 65 kJ/mol, n = 4.5: RMS 13.8 mV | R_s 48 mΩ (E 0 kJ/mol), R_ct 26 mΩ, tỉ phần chuyển điện tích 0.35
+   đặt E_ct = 65 kJ/mol, n = 6  : RMS 21.0 mV | R_s 49 mΩ (E 0 kJ/mol), R_ct 22 mΩ, tỉ phần chuyển điện tích 0.31
    Điện trở biểu kiến giảm khi dòng tăng, rõ nhất khi lạnh; dạng tỉ lệ thuận không tả được. [HP25] đo xung C/2–8C ở 5, 25, 40 °C trên cell khác cũng thấy vậy.
 
 B. OCV THEO SOC: ngoại suy đường xả 0,7C, 1C, 2C về dòng 0 ở 45 và 60 °C (nhiệt độ có sụt áp nhỏ nhất và gần tuyến tính nhất)
@@ -18,7 +23,70 @@ B. OCV THEO SOC: ngoại suy đường xả 0,7C, 1C, 2C về dòng 0 ở 45 và
 C. CELL LiHV CÙNG LOẠI VỚI PIN MÁY BAY: Melasta SLPBA842124HV, LCO/graphite dạng túi 6,5 Ah, 4,35 V, xả 0,1C–9C, buồng khoảng 26 °C, cell mới ([Me25])
    OCV theo SOC 0; 0,05; …; 1 (đường xả 0,1C): 3.000 3.637 3.689 3.715 3.739 3.757 3.770 3.780 3.793 3.809 3.829 3.856 3.894 3.933 3.964 4.000 4.071 4.110 4.162 4.221 4.332
    điện trở sau 10 s xả từ đầy, đã trừ phần OCV giảm: 1.0C 5.75 mΩ, 2.0C 5.69 mΩ, 5.0C 5.43 mΩ, 9.1C 5.07 mΩ
+   sau 30 s, cùng cách tính: 1.0C 7.92 mΩ, 2.0C 7.58 mΩ, 5.0C 6.33 mΩ, 9.1C 5.42 mΩ; tỉ số giây 10 / giây 30: 0.73, 0.75, 0.86, 0.93 (ở 5C và 9C cell đã tự ấm lên)
    quy về cell 32 Ah theo tỉ lệ dung lượng rồi nhân 6: 7.0 mΩ ở 1C, 6.2 mΩ ở 9C, chưa kể dây, mối hàn, đầu nối
-   Butler–Volmer n = 1: R_s 3.68 mΩ, R_ct 2.11 mΩ, tỉ phần chuyển điện tích f_ct = 0.36, lệch lớn nhất 0.02 mΩ (ở 9C pin đã ấm lên một ít nên f_ct thật nhỏ hơn)
-   Butler–Volmer n = 2: R_s 2.80 mΩ, R_ct 2.96 mΩ, tỉ phần chuyển điện tích f_ct = 0.51, lệch lớn nhất 0.01 mΩ (ở 9C pin đã ấm lên một ít nên f_ct thật nhỏ hơn)
-   Butler–Volmer n = 4: R_s 1.43 mΩ, R_ct 4.31 mΩ, tỉ phần chuyển điện tích f_ct = 0.75, lệch lớn nhất 0.03 mΩ (ở 9C pin đã ấm lên một ít nên f_ct thật nhỏ hơn)
+   Butler–Volmer n = 1  : R_s 3.68 mΩ, R_ct 2.11 mΩ, tỉ phần chuyển điện tích 0.36, lệch lớn nhất 0.02 mΩ
+   Butler–Volmer n = 2  : R_s 2.80 mΩ, R_ct 2.96 mΩ, tỉ phần chuyển điện tích 0.51, lệch lớn nhất 0.01 mΩ
+   Butler–Volmer n = 3  : R_s 2.08 mΩ, R_ct 3.68 mΩ, tỉ phần chuyển điện tích 0.64, lệch lớn nhất 0.02 mΩ
+   Butler–Volmer n = 4.5: R_s 1.13 mΩ, R_ct 4.61 mΩ, tỉ phần chuyển điện tích 0.80, lệch lớn nhất 0.04 mΩ
+   Butler–Volmer n = 6  : R_s 0.30 mΩ, R_ct 5.44 mΩ, tỉ phần chuyển điện tích 0.95, lệch lớn nhất 0.04 mΩ
+   Butler–Volmer n = 1  , trừ phần cell tự ấm lên: R_s 3.83 mΩ, R_ct 1.94 mΩ, tỉ phần chuyển điện tích 0.34, lệch lớn nhất 0.01 mΩ
+   Butler–Volmer n = 2  , trừ phần cell tự ấm lên: R_s 3.18 mΩ, R_ct 2.57 mΩ, tỉ phần chuyển điện tích 0.45, lệch lớn nhất 0.02 mΩ
+   Butler–Volmer n = 3  , trừ phần cell tự ấm lên: R_s 2.71 mΩ, R_ct 3.03 mΩ, tỉ phần chuyển điện tích 0.53, lệch lớn nhất 0.03 mΩ
+   Butler–Volmer n = 4.5, trừ phần cell tự ấm lên: R_s 2.19 mΩ, R_ct 3.54 mΩ, tỉ phần chuyển điện tích 0.62, lệch lớn nhất 0.04 mΩ
+   Butler–Volmer n = 6  , trừ phần cell tự ấm lên: R_s 1.81 mΩ, R_ct 3.92 mΩ, tỉ phần chuyển điện tích 0.68, lệch lớn nhất 0.05 mΩ
+   xả liên tục 1C, SOC 30–40%, cell khoảng 28–30 °C: 7.60 mΩ, tức 9.3 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: 10.7 mΩ
+   xả liên tục 2C, SOC 30–40%, cell khoảng 30–33 °C: 6.40 mΩ, tức 7.8 mΩ cho sáu cell 32 Ah; quy về 25 °C, SOC 50%: 10.1 mΩ
+   xung 10 s so với mức gần ổn định, cùng quy về 25 °C, SOC 50%, 1C: 6.3 mΩ (k_cao = 0.38) hoặc 7.5 mΩ (k_cao = 0) so với 10.7, tức 0.59 hoặc 0.70 lần
+
+D. KIỂM TRA TRÊN CELL KHÁC: Kokam 40 Ah, catốt NMC, A mới (42,5 Ah), B còn 40,0 và C còn 38,0 trên 42,4 Ah ([Wg13], số đo lấy từ hình vector)
+   DCR của bài kéo điện áp về đầu xung nên không gồm khuếch tán. R_ct và E_ct khớp lại cho từng cell; n danh nghĩa của mô hình chọn một phần theo chính bài này.
+   năng lượng kích hoạt, −10…25 °C, R_s (r0, 50% SOC) : A 5, B 9, C 15 kJ/mol
+   năng lượng kích hoạt, −10…25 °C, R_ct (70% SOC)    : A 68, B 60, C 56 kJ/mol
+   năng lượng kích hoạt, −10…25 °C, R_ct (10% SOC)    : A 66, B 63, C 61 kJ/mol
+   điện trở dòng nhỏ so với 25 °C, cell A, −10 / 0 / 10 °C: đo 13.0 / 4.8 / 2.1; R(T) của mô hình (E_s 9.7, E_ct 65.5 kJ/mol của [Tr14], tỉ phần 0.32 của cell này): 11.8 / 4.5 / 2.1
+   điện trở dòng nhỏ so với 25 °C, cell B, −10 / 0 / 10 °C: đo 8.9 / 3.7 / 1.9; R(T) của mô hình (E_s 9.7, E_ct 65.5 kJ/mol của [Tr14], tỉ phần 0.31 của cell này): 11.5 / 4.4 / 2.1
+   điện trở dòng nhỏ so với 25 °C, cell C, −10 / 0 / 10 °C: đo 12.0 / 5.1 / 2.4; R(T) của mô hình (E_s 9.7, E_ct 65.5 kJ/mol của [Tr14], tỉ phần 0.54 của cell này): 18.8 / 6.7 / 2.7
+   cell A (mới), 50% SOC, 0 / 10 / 25 °C, xả 0,25–4,25C, 30 điểm; R_s lấy từ EIS, khớp R_ct ở 25 °C và E_ct:
+      n = 1           : lệch RMS 24.8%, ở dòng lớn nhất lúc 0 °C  -46% | R_ct 0.46 mΩ, E_ct 89 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 2           : lệch RMS 13.5%, ở dòng lớn nhất lúc 0 °C  -29% | R_ct 0.47 mΩ, E_ct 78 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 3           : lệch RMS  6.8%, ở dòng lớn nhất lúc 0 °C  -16% | R_ct 0.47 mΩ, E_ct 73 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 4           : lệch RMS  2.8%, ở dòng lớn nhất lúc 0 °C   -7% | R_ct 0.47 mΩ, E_ct 70 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 4.5         : lệch RMS  2.0%, ở dòng lớn nhất lúc 0 °C   -3% | R_ct 0.47 mΩ, E_ct 69 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 5           : lệch RMS  2.4%, ở dòng lớn nhất lúc 0 °C   +1% | R_ct 0.47 mΩ, E_ct 68 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 6           : lệch RMS  4.2%, ở dòng lớn nhất lúc 0 °C   +6% | R_ct 0.48 mΩ, E_ct 66 kJ/mol, tỉ phần chuyển điện tích 0.42
+      n = 4.5 (tự do) : lệch RMS  2.0%, ở dòng lớn nhất lúc 0 °C   -2% | R_ct 0.47 mΩ, E_ct 69 kJ/mol, tỉ phần chuyển điện tích 0.42
+      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = 2: 0 °C 4.25C -33%; 10 °C 4.25C -21%; 25 °C 4.25C +3%
+      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = 4: 0 °C 4.25C -8%; 10 °C 4.25C -4%; 25 °C 4.25C +6%
+      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = 4.5: 0 °C 4.25C -3%; 10 °C 4.25C -1%; 25 °C 4.25C +6%
+   cell C (già), 50% SOC, 0 / 10 / 25 °C, xả 0,25–4,25C, 27 điểm; R_s lấy từ EIS, khớp R_ct ở 25 °C và E_ct:
+      n = 1           : lệch RMS 25.0%, ở dòng lớn nhất lúc 0 °C  -42% | R_ct 2.39 mΩ, E_ct 100 kJ/mol, tỉ phần chuyển điện tích 0.61
+      n = 2           : lệch RMS 15.3%, ở dòng lớn nhất lúc 0 °C  -31% | R_ct 2.10 mΩ, E_ct 70 kJ/mol, tỉ phần chuyển điện tích 0.58
+      n = 3           : lệch RMS  9.0%, ở dòng lớn nhất lúc 0 °C  -22% | R_ct 1.97 mΩ, E_ct 62 kJ/mol, tỉ phần chuyển điện tích 0.56
+      n = 4           : lệch RMS  5.0%, ở dòng lớn nhất lúc 0 °C  -15% | R_ct 1.89 mΩ, E_ct 59 kJ/mol, tỉ phần chuyển điện tích 0.55
+      n = 4.5         : lệch RMS  3.8%, ở dòng lớn nhất lúc 0 °C  -11% | R_ct 1.86 mΩ, E_ct 57 kJ/mol, tỉ phần chuyển điện tích 0.55
+      n = 5           : lệch RMS  3.2%, ở dòng lớn nhất lúc 0 °C   -9% | R_ct 1.83 mΩ, E_ct 56 kJ/mol, tỉ phần chuyển điện tích 0.55
+      n = 6           : lệch RMS  3.8%, ở dòng lớn nhất lúc 0 °C   -4% | R_ct 1.80 mΩ, E_ct 54 kJ/mol, tỉ phần chuyển điện tích 0.54
+      n = 5.2 (tự do) : lệch RMS  3.2%, ở dòng lớn nhất lúc 0 °C   -8% | R_ct 1.83 mΩ, E_ct 56 kJ/mol, tỉ phần chuyển điện tích 0.55
+      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = 2: 0 °C 2.75C -35%; 10 °C 4.25C -26%; 25 °C 4.25C -11%
+      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = 4: 0 °C 2.75C -17%; 10 °C 4.25C -7%; 25 °C 4.25C +2%
+      từ điện trở ở 0,25C đoán ở dòng lớn nhất, n = 4.5: 0 °C 2.75C -13%; 10 °C 4.25C -3%; 25 °C 4.25C +4%
+   thử ngoài mẫu, 10 °C, SOC 100 / 70 / 30 / 10%: từ 0,25C đoán ở dòng lớn nhất, lệch với n = 2 / 4 / 4,5
+      cell A: 4.25C -15% / -1% / +1%; 4.25C -17% / -1% / +2%; 4.25C -21% / -5% / -2%; 1.25C -12% / -4% / -3%
+      cell C: 4.25C -28% / -10% / -6%; 4.25C -28% / -10% / -6%; 4.25C -27% / -10% / -6%; 1.75C -31% / -14% / -11%
+   điện trở tăng theo tuổi, 25 °C, cho mỗi 1% dung lượng mất (so với cell A; bài không cho điện trở lúc mới của B và C, nên gồm cả chênh lệch giữa các cell):
+      cell B, mất 5.7%: R_s gấp 1.78 (14% mỗi 1%); R_ct gấp 1.69 (12% mỗi 1%); tổng, dòng nhỏ gấp 1.75 (13% mỗi 1%)
+      cell C, mất 10.4%: R_s gấp 2.32 (13% mỗi 1%); R_ct gấp 5.74 (46% mỗi 1%); tổng, dòng nhỏ gấp 3.43 (23% mỗi 1%); xung, SOC 50%, xả 0.75C gấp 3.06 (20% mỗi 1%); xung, SOC 50%, xả 4.25C gấp 2.72 (17% mỗi 1%)
+      so sánh: LCO 4,4 V [DOE] 3,3% mỗi 1% (120 s); LiPo LCO 22 Ah [Tor] trung vị 9,2% mỗi 1% (9 s), xem khop_lao_hoa_pin.txt mục E
+   R_ct ở 100% SOC so với 50%: A 25 °C -2%, A -10 °C +17%, B 25 °C +30%, B -10 °C +59%, C 25 °C +37%, C -10 °C +86%; mô hình: +38%
+   R_ct ở 90% SOC so với 50%: A 25 °C -12%, A -10 °C +3%, B 25 °C +10%, B -10 °C +22%, C 25 °C +26%, C -10 °C +46%; mô hình: +17%
+   R_ct ở 20% SOC so với 50%: A 25 °C +37%, A -10 °C +31%, B 25 °C +48%, B -10 °C +60%, C 25 °C +24%, C -10 °C +44%; mô hình: +40%
+   R_ct ở 10% SOC so với 50%: A 25 °C +66%, A -10 °C +62%, B 25 °C +83%, B -10 °C +112%, C 25 °C +47%, C -10 °C +77%; mô hình: +72%
+   R_ct ở 30% SOC so với 50%: A 25 °C +19%, A -10 °C +13%, B 25 °C +19%, B -10 °C +27%, C 25 °C +10%, C -10 °C +19%; trung bình +18%
+
+E. ĐO ĐIỆN TRỞ Ở NHIỆT ĐỘ KHÁC RỒI QUY VỀ 25 °C BẰNG CÔNG THỨC DANH NGHĨA: điện trở thật ở 25 °C lệch bao nhiêu so với số quy đổi (dương là thật cao hơn, tức phía nguy hiểm)
+   1000 bộ hệ số dạng sụt áp chạy trong khoảng ở §5.3 (KHOANG_V của scripts/chung.py), xung 1,5C, SOC 60%, pack 30 mΩ
+   đo ở 25 °C: phân vị 5 / 95% -1 / +6%, lớn nhất -2 / +10%
+   đo ở 20 °C: phân vị 5 / 95% -4 / +8%, lớn nhất -7 / +14%
+   đo ở 10 °C: phân vị 5 / 95% -12 / +23%, lớn nhất -21 / +37%
+   đo ở 0 °C: phân vị 5 / 95% -22 / +45%, lớn nhất -34 / +78%

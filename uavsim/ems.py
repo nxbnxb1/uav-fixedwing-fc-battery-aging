@@ -96,27 +96,45 @@ class ChiaTai(LoadFollowing):
 
 @dataclass
 class HangSo(ChiaTai):
-    """FC giữ công suất không đổi khi hành trình, chỉnh lại mỗi chu_ky giây từ tải trung bình vừa bay, SOC và thời gian còn lại."""
-    chu_ky: float = 600.0
+    """FC giữ công suất không đổi khi hành trình, chỉnh lại mỗi chu_ky giây từ tải trung bình vừa bay, SOC và thời gian còn lại; lần cuối khi còn `cuoi` giây."""
+    chu_ky: float = 1800.0
+    cuoi: float = 600.0         # s; 0 = không có lần chỉnh cuối này
+    chinh_tiep: bool = True     # quá giờ dự kiến mà vẫn đang hành trình thì chỉnh tiếp mỗi 10 phút; False chỉ để thử xem bỏ đi thì sao
     P_tb: float = 700.0         # W, tải hành trình dự kiến dùng cho chu kỳ đầu
+    # True: giữ mức đó cả khi cất và hạ cánh, pin gánh hết đỉnh tải: ít đổi tải nhất nhưng điện áp pin thấp hơn. Nếu tới lúc hạ cánh mà pin hụt hơn 2 điểm % so với kế hoạch thì FC vẫn phát hết sức
+    deu_ca_vtol: bool = False
+    het_suc_ha: bool = False    # chỉ có nghĩa khi deu_ca_vtol: FC phát hết sức riêng lúc hạ cánh (điện áp dự kiến tính lại sau khi cất cánh thấp quá)
     name: str = "hang_so_chinh_lai"
 
     def reset(self):
         super().reset()
-        self._dat, self._tong, self._n, self._ke = None, 0.0, 0, 0.0
+        self._dat, self._tong, self._n, self._ke, self._het = None, 0.0, 0, 0.0, None
 
     def __call__(self, P_load, soc, P_prev, dt, P_rated_total, eta_dc, pha=None, P_max=None):
         soc = self._soc_doc(soc, dt)
         if pha in VTOL:
-            self._dat = None
-            return self._gioi_han(P_load / eta_dc, P_prev, dt, P_rated_total)
+            if self._dat is not None and self._het is None:                    # bắt đầu hạ cánh
+                self._het = self.het_suc_ha or soc < self.SOC_giu - 0.02
+            if not self.deu_ca_vtol or self._het:
+                return self._gioi_han(P_load / eta_dc, P_prev, dt, P_rated_total)
+            T_het, E, tran = self.ke_hoach
+            truoc = max(self.P_tb - min((0.95 - self.SOC_giu) * E / T_het, tran), 0.0) / eta_dc          # trước khi vào hành trình: mức dự kiến
+            return self._gioi_han(truoc if self._dat is None else self._dat, P_prev, dt, P_rated_total)
         self._tong += P_load
         self._n += 1
-        if self._dat is None or self._t >= self._ke:
-            tb = self.P_tb if self._n * dt < 0.5 * self.chu_ky else self._tong / self._n
-            T_het, E, tran = self.ke_hoach
-            P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 0.1), -self.P_hoi), tran)
-            self._dat, self._ke, self._tong, self._n = max(tb - P_b, 0.0) / eta_dc, self._t + self.chu_ky / 3600, 0.0, 0
+        T_het, E, tran = self.ke_hoach
+        con = 3600 * (T_het - self._t)                                         # s còn lại theo kế hoạch
+        # còn dưới 1 phút thì thôi chỉnh (chỉ thêm một lần đổi tải ngay trước khi hạ cánh); quá giờ mà vẫn đang hành trình thì phải chỉnh tiếp, nếu không pin cạn quá mức chừa
+        if self._dat is None or self._t >= self._ke and (con > 60 or self.chinh_tiep and con < -60 and pha in (None, "hanh_trinh")):
+            tb = self.P_tb if self._n * dt < 300.0 else self._tong / self._n             # chưa đủ 5 phút số đo thì dùng tải dự kiến
+            P_b = min(max((soc - self.SOC_giu) * E / max(T_het - self._t, 1 / 6), -self.P_hoi), tran)
+            self._dat, self._tong, self._n = max(tb - P_b, 0.0) / eta_dc, 0.0, 0
+            if con > self.cuoi + 60 and self.cuoi > 0:
+                self._ke = min(self._t + self.chu_ky / 3600, T_het - self.cuoi / 3600)
+            elif con > 60:
+                self._ke = min(self._t + self.chu_ky / 3600, T_het + 1 / 60)
+            else:                                                              # quá giờ: chỉnh mỗi 10 phút
+                self._ke = self._t + 1 / 6
         return self._gioi_han(self._dat, P_prev, dt, P_rated_total)
 
 

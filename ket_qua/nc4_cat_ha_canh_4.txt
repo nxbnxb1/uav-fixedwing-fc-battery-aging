@@ -1,0 +1,18 @@
+Điện trở pack lớn nhất cho phép (mΩ ở 25 °C) để giữ ≥ 3,0 V/cell khi không khí quanh pin ấm hơn ngoài trời ΔT suốt lúc fuel cell chạy; lúc cất cánh pin vẫn lạnh bằng ngoài trời, trừ dòng có sấy. Cột: -10, -5, 0, 5, 10, 15 °C
+   bay luôn       h =  8 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    14     17     21     25     30     35
+   bay luôn       h =  8 W/m²K, ΔT = 10 °C (pin nhận tối đa   8 W):    19     22     26     30     35     40
+   bay luôn       h =  8 W/m²K, ΔT = 20 °C (pin nhận tối đa  15 W):    19     22     26     30     35     41
+   bay luôn       h =  8 W/m²K, ΔT = 30 °C (pin nhận tối đa  23 W):    19     22     26     31     35     41
+   sấy tới 25 °C  h =  8 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    17     20     24     28     32     37
+   sấy tới 25 °C  h =  8 W/m²K, ΔT = 10 °C (pin nhận tối đa   8 W):    25     29     33     38     43     49
+   sấy tới 25 °C  h =  8 W/m²K, ΔT = 20 °C (pin nhận tối đa  15 W):    34     39     44     50     54     53
+   sấy tới 25 °C  h =  8 W/m²K, ΔT = 30 °C (pin nhận tối đa  23 W):    46     51     55     54     54     53
+   bay luôn       h = 18 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    11     14     18     22     26     31
+   bay luôn       h = 18 W/m²K, ΔT = 10 °C (pin nhận tối đa  17 W):    18     22     26     30     35     41
+   bay luôn       h = 18 W/m²K, ΔT = 20 °C (pin nhận tối đa  34 W):    19     22     26     31     35     41
+   bay luôn       h = 18 W/m²K, ΔT = 30 °C (pin nhận tối đa  52 W):    19     23     26     31     35     41
+   sấy tới 25 °C  h = 18 W/m²K, ΔT =  0 °C (pin nhận tối đa   0 W):    12     15     18     22     27     32
+   sấy tới 25 °C  h = 18 W/m²K, ΔT = 10 °C (pin nhận tối đa  17 W):    19     23     27     33     38     45
+   sấy tới 25 °C  h = 18 W/m²K, ΔT = 20 °C (pin nhận tối đa  34 W):    28     33     39     46     53     53
+   sấy tới 25 °C  h = 18 W/m²K, ΔT = 30 °C (pin nhận tối đa  52 W):    40     47     54     54     54     53
+   nhiệt thải của cả ba stack khi hành trình: H2 0.64 g/phút × 120 kJ/g (nhiệt trị thấp) − 566 W điện = khoảng 724 W
