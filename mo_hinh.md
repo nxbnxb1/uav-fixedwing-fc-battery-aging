@@ -181,7 +181,7 @@ P_load = η_dc·P_fc,net + P_bat,     P_fc,net = V_st·I_st − P_aux,fc        
 
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
-| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5 |
+| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5. Loại **hở catốt** là suy luận (🟡): Q25 chỉ ghi "PEM fuel cell 300 W", nhưng số liệu H₂ của bài lấy từ hãng Spectronik; theo M24, stack dưới 1000 W của hãng này là loại hở catốt, làm mát bằng quạt |
 | η_dc | 0,97 (873/900) | 🟡 Q25 §2.7 |
 | Số cell mỗi stack | 40 | 🟢 Q25 Eq. 3 |
 | H₂ mang theo | 104 g | 🟢 Q25 Table 5 |
@@ -279,7 +279,7 @@ m·c_p·dT/dt = I·ΔV(I, T) − I·T·n_s·(dU/dT) − h·A·(T − T_amb)     
 | m | 3,42 kg | 🟢 [Tat] |
 | A | 0,0955 m² (toàn bộ bề mặt hộp 218 × 121 × 63 mm) | 🟡 tính từ [Tat]. Phần mặt tiếp xúc giá đỡ sẽ làm A thực nhỏ hơn |
 | c_p | 🔵 912–1168 J/(kg·K), danh nghĩa 1100 | [St22] Table 6, Fig. 4a (tổng hợp các phép đo): **1168** là trung vị cell pouch (12 phép đo); **912** là trung vị cell trụ; cell pouch LCO duy nhất đo được **1091 ± 45**. Danh nghĩa 1100 gần giá trị LCO pouch. Đối chiếu độc lập: [Ma99] Table III đo cell 18650 LCO bằng nhiệt lượng kế đoạn nhiệt được **1040 ± 34** ở 3,75 V và **960 ± 18** ở 2,75 V (từ nhiệt độ phòng đến khoảng 315 K ≈ 42 °C; bài không đo c_p theo nhiệt độ), nằm trong khoảng trên. Chênh khoảng 8% theo SOC nhỏ hơn bề rộng khoảng, nên chưa đưa c_p(SOC) vào |
-| h trong thân, ít gió | 🔵 8–18 W/(m²·K), danh nghĩa 8 | **8,09**: đối lưu tự nhiên, đã tách bức xạ ([Al18] §7.1). **18**: buồng có thông gió ([Sp23] §3.1) |
+| h trong thân, ít gió | 🔵 8–18 W/(m²·K), danh nghĩa 8 | **8,09**: đối lưu tự nhiên, đã tách bức xạ ([Al18] §7.1); nếu gộp cả bức xạ thì cùng phép đo đó cho **13,0**, nên trị số danh nghĩa làm pin nguội hơi chậm, có lợi cho lúc hạ cánh khi trời lạnh. **18**: buồng có thông gió ([Sp23] §3.1). Lấy h = 18 thay cho 8 thì điện trở pack cho phép giảm 3–4 mΩ (§8.6) |
 | h khi có luồng gió cưỡng bức | ≈ 48 W/(m²·K) | 🟢 [Al18] §7.2 (có quạt). Dùng nếu pack đặt ở chỗ có luồng gió cánh quạt. Vị trí pin trên Mugin là **tham số kịch bản** |
 | dU/dT mỗi cell | 🔵 −1,0 đến +0,3 mV/K theo SOC | 🟢 [Sp23] §4.1, Fig. 4 (cell pouch LCO 6,55 Ah): âm mạnh ở SOC thấp, khoảng 0 quanh 60%, dương ở 70–80% |
 | ΔV(I, T), sụt áp | công thức Butler–Volmer bên dưới bảng; T_ref = 298,15 K | R0 là điện trở pack ở 25 °C của §5.2 |
@@ -600,6 +600,19 @@ q     = q_k + m·(q_cal + q_cyc − q_k)    khi vượt điểm gãy q_k
 
 **Kiểm tra phần dung lượng với [Tor]:** ở chu kỳ 500 / 700 / 900 / 1000, đo được mất 3,7 / 5,1 / 7,5 / 10,4%, mô hình (chưa có điểm gãy) cho 6,0 / 7,4 / 8,7 / 9,3%. Tính trên mọi lần đo, mô hình cao hơn tới khoảng 3,5 điểm % (quanh chu kỳ 350) cho tới chu kỳ khoảng 925, rồi thấp hơn. Sau chu kỳ 1000 cell sụt nhanh (28% ở chu kỳ 1125), đó là lý do phải có điểm gãy.
 
+**Kiểm tra số chu kỳ với [Sp23]** (cell LCO/graphite dạng túi Melasta 6,55 Ah, 4,2 V; không dùng để khớp; số đọc từ Fig. 14a và Table 2 của bài). Số chu kỳ đầy tới khi mất 15% dung lượng:
+
+| Nhiệt độ | 5 °C | 15 °C | 25 °C | 35 °C | 45 °C |
+|---|---|---|---|---|---|
+| Đo, sạc 1C | 417 | 1646 | 1177–1468 | 751 | 331 |
+| Đo, sạc 2C | 219 | 1315 | 907–941 | 432–518 | |
+| Đo, sạc 3C | | 745 | 797 | 432 | |
+| Mô hình | ngoài vùng khớp | 1545 | 1236 | 799 | 567 |
+
+- Từ 15 tới 35 °C, sạc 1C: mô hình khớp trong khoảng 10%.
+- Ở 45 °C mô hình quá lạc quan. **Ở 5 °C cell hỏng nhanh gấp 3–4 lần** so với 15 °C, điều mà mô hình không tả được, nên phải sạc khi pin ấm. Sạc nhanh hơn 1C cũng làm cell già nhanh hơn, và mô hình cũng không tính.
+- **Điện trở lúc mất 15% dung lượng** so với lúc mới: 1,28 lần (5 °C), 1,97 (15 °C), 2,95 (25 °C), 4,0 (35 °C), tức từ khoảng 2 tới 20% cho mỗi 1% dung lượng **trên cùng một loại cell**. Đây là bằng chứng mạnh nhất cho việc không suy được điện trở từ dung lượng.
+
 **Hạn chế:**
 - Phần cất giữ chỉ có 8 tháng số đo. Tuổi thọ vài năm là **ngoại suy**.
 - Ở 50 °C và SOC 100% cell hỏng hẳn sau khoảng 5 tháng (còn 43–63% dung lượng); mô hình không tả được trường hợp này, nó cho kết quả quá tốt.
@@ -836,25 +849,26 @@ Hình: [ket_qua/hinh_6_ha_canh_khi_pin_gia.png](ket_qua/hinh_6_ha_canh_khi_pin_g
   - Hệ số quyết định là hệ số n của Butler–Volmer (§5.3) và hai năng lượng kích hoạt khi lạnh, tỉ phần chuyển điện tích và công suất treo ở 15 °C. Các hệ số của dạng sụt áp mới đối chiếu được trên cell khác loại (§5.3).
 - **Giữ ấm pin bằng khí thải của fuel cell** (kịch bản, chưa thử thật; khối lượng ống dẫn chưa tính). Ba stack bỏ đi khoảng 700 W nhiệt khi hành trình (nguồn đã già); nếu dẫn một phần khí thải qua khoang pin để không khí quanh pin ấm hơn ngoài trời 10 °C thì pin chỉ nhận vào khoảng 8–17 W (h = 8–18 W/(m²·K)). Khi đó điện trở cho phép tăng khoảng 5 mΩ nếu h = 8, 7–10 mΩ nếu h = 18. So với chừa thêm pin thì ngang nhau ở 10–15 °C, còn từ 5 °C trở xuống thì giữ ấm hơn 1–4 mΩ; ấm hơn nữa thì gần như không thêm được vì chỗ giới hạn chuyển sang lúc cất cánh. Sấy trước rồi mới giữ ấm thì thêm 11–14 mΩ nếu ấm hơn 10 °C, 18–25 mΩ nếu ấm hơn 20 °C. Chưa tính: ngày nóng phải chuyển hướng luồng khí này để pin không già nhanh, độ ẩm của khí thải, khối lượng và lực cản của ống dẫn. Dùng nhiệt thải fuel cell trên UAV đã được tính cho việc sấy khí nạp của chính fuel cell ([Ja25]); chưa thấy bài nào dùng cho pin, nhưng chưa tìm kỹ.
 
-**c) Siêu tụ chỉ có ích khi fuel cell còn khoẻ mà pin đã già.** Bảng dưới là điện trở pack cho phép (mΩ) theo ngưỡng cho bay, mức chừa pin chọn tốt nhất cho từng ô, giới hạn dòng pin chọn tốt nhất riêng cho lúc cất và lúc hạ, siêu tụ nạp đầy lại khi hành trình; mỗi ô có siêu tụ ghi *siêu tụ mới / siêu tụ đã già hết mức*:
+**c) Siêu tụ chỉ có ích khi fuel cell còn khoẻ mà pin đã già.** Bảng dưới là điện trở pack cho phép (mΩ) theo ngưỡng cho bay, mức chừa pin chọn tốt nhất cho từng ô (hàng "2 nhánh" và hàng sấy pin: dò 35–85%, phần 8; các hàng còn lại: 55–75% khi fuel cell mới, 35–75% khi đã già), giới hạn dòng pin chọn tốt nhất riêng cho lúc cất và lúc hạ, siêu tụ nạp đầy lại khi hành trình; mỗi ô có siêu tụ ghi *siêu tụ mới / siêu tụ đã già hết mức*:
 
 | Ngoài trời | −10 °C | −5 | 0 | 5 | 10 | 15 |
 |---|---|---|---|---|---|---|
 | **Fuel cell mới**, không siêu tụ | 14,7 | 18,0 | 21,6 | 25,9 | 30,5 | 35,5 |
 | 1 nhánh (+1,1 kg) | 17,0 / 16,2 | 20,9 / 19,9 | 24,9 / 23,9 | 29,7 / 28,4 | 34,9 / 33,4 | 40,7 / 39,0 |
-| **2 nhánh (+1,7 kg)** | 18,9 / 17,8 | 23,6 / 22,4 | 28,6 / 27,6 | **34,5 / 33,2** | 42,0 / 39,2 | **49,4 / 45,5** |
+| **2 nhánh (+1,7 kg)** | 18,9 / 17,8 | 23,6 / 22,4 | 31,3 / 28,2 | **37,0 / 33,4** | 43,6 / 39,2 | **50,5 / 45,5** |
 | 3 nhánh (+2,3 kg) | 20,5 / 19,1 | 25,3 / 23,8 | 31,6 / 29,0 | 38,2 / 35,5 | 45,3 / 42,2 | 53,0 / 49,7 |
 | 4 nhánh (+2,9 kg) | 19,7 / 17,4 | 26,1 / 24,7 | 34,2 / 31,3 | 40,7 / 37,4 | 48,0 / 44,5 | 56,5 / 52,3 |
-| *so sánh: sấy pin, không siêu tụ (bảng a)* | *25* | *30* | *35* | *40* | *46* | *48* |
+| *so sánh: sấy pin tới 25 °C, không siêu tụ* | *25,9* | *30,3* | *35,3* | *40,7* | *46,5* | *48,0* |
 | **Fuel cell đã già**, không siêu tụ | 10,3 | 13,4 | 17,4 | 22,0 | 27,4 | 33,4 |
 | 1 nhánh | 10,1 / 10,1 | 13,0 / 13,0 | 16,6 / 16,4 | 20,9 / 20,5 | 25,9 / 25,3 | 31,5 / 30,9 |
 | **2 nhánh** | 10,5 / 9,9 | 13,5 / 13,0 | 17,2 / 16,4 | **21,4 / 20,7** | 27,0 / 25,5 | **32,6 / 31,5** |
+| *so sánh: sấy pin tới 25 °C, không siêu tụ* | *13,9* | *17,4* | *21,3* | *25,7* | *30,5* | *35,9* |
 | 3 nhánh | 10,9 / 10,3 | 13,9 / 13,2 | 18,2 / 16,6 | 22,6 / 21,3 | 27,8 / 26,1 | 33,6 / 31,6 |
 | 4 nhánh | 11,6 / 10,3 | 15,1 / 13,4 | 18,9 / 17,0 | 23,6 / 21,3 | 28,8 / 26,3 | 35,7 / 31,8 |
 
-- **Fuel cell còn mới: hai nhánh thêm được 3–14 mΩ.** Lúc đó pin được giữ gần đầy nên lúc hạ không đáng ngại, chỗ giới hạn là đỉnh tải 10 s lúc cất cánh, đúng loại đỉnh mà siêu tụ đỡ được. Trời càng ấm càng được nhiều. Từ nhánh thứ ba, mỗi nhánh thêm 2–4 mΩ, và ở −10 °C nhánh thứ tư làm giảm vì khối lượng. Fuel cell già vừa thì chưa tính.
+- **Fuel cell còn mới: hai nhánh thêm được 4–15 mΩ (siêu tụ mới) hoặc 3–10 mΩ (cuối tuổi thọ).** Lúc đó pin được giữ gần đầy nên lúc hạ không đáng ngại, chỗ giới hạn là đỉnh tải 10 s lúc cất cánh, đúng loại đỉnh mà siêu tụ đỡ được. Trời càng ấm càng được nhiều. Từ nhánh thứ ba, mỗi nhánh thêm 2–4 mΩ, và ở −10 °C nhánh thứ tư làm giảm vì khối lượng. Fuel cell già vừa thì chưa tính.
 - **Fuel cell đã già: siêu tụ không giúp gì, có khi hại** (hai nhánh: từ −2 tới +0,2 mΩ). Chỗ giới hạn là lúc hạ cánh, kéo dài 25–35 s, và khối lượng thêm làm fuel cell không giữ nổi pin đầy: ở 5 °C, SOC lúc hạ tụt từ 0,59 xuống 0,46 với hai nhánh, mất đúng phần siêu tụ góp được.
-- **Trời lạnh thì sấy pin trước khi bay được ngang hoặc hơn siêu tụ mà không nặng thêm** (từ 10 °C trở xuống, fuel cell còn mới). Vì vậy siêu tụ chỉ đáng xét khi không sấy được pin, hoặc khi trời ấm mà pin đã rất già.
+- **Trời lạnh thì sấy pin trước khi bay hơn hai nhánh siêu tụ còn mới 3–7 mΩ mà không nặng thêm** (từ 10 °C trở xuống, fuel cell còn mới); ở 15 °C thì siêu tụ hơn 2–3 mΩ. *Bản trước so khi mức chừa của siêu tụ chỉ được dò tới 75% còn sấy pin tới 85%; phần 8 dò lại cả hai trên cùng khoảng 35–85%, kết luận không đổi.* Vì vậy siêu tụ chỉ đáng xét khi không sấy được pin, hoặc khi trời ấm mà pin đã rất già.
 - **Cái giá:** một / hai / ba / bốn nhánh tốn thêm khoảng 5–7 / 8–12 / 11–16 / 14–21% H₂ cho chuyến 2 giờ. Nặng thêm còn làm giảm khả năng chịu hỏng một stack: ở 15 °C, nguồn đã già và pin mất 10% thì không siêu tụ và 1–2 nhánh về được, 3–4 nhánh thì không (3 nhánh trượt ở ngay mép ngưỡng tự đặt).
 - **Mang pin nhỏ hơn rồi dùng siêu tụ bù cũng không lợi** (pin 12–32 Ah, 0–2 nhánh). Pin nhỏ hơn tốn H₂ hơn dù nhẹ hơn (24 Ah: +8–10%), vì điện sạc dưới đất phải thay bằng H₂; và khi nguồn già thì hỏng một stack ở giữa chuyến là không về được dù ở 15 °C.
 - **Về tiền thì lắp siêu tụ suốt không lợi ở nhiệt độ nào** (15 tới −5 °C, một chuyến mỗi ngày): đắt hơn 2–12% mỗi năm, chưa kể tiền siêu tụ; còn sấy pin thì rẻ hơn 7% ở 0 °C và 24% ở −5 °C (§8.7).

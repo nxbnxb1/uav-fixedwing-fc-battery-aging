@@ -326,7 +326,7 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 - Quadcopter 5,8 kg, PEMFC 500 W, LiPo 4S 8 Ah.
 - **MPC** (Eq. 16): trọng số 1 / 0,25 / 0,08 / 0,15; tầm dự báo Np = 10; ramp FC 20 W/s.
-- **Độ nhạy lão hoá** (Sec. 4.6): sau 100 chu kỳ, điện áp giảm 3,2%, thời gian bay còn hơn 97% so với ban đầu.
+- **Độ nhạy lão hoá** (Sec. 4.6): mức sụt điện áp là **giả thiết** (300 µV mỗi cell mỗi chuyến, hoặc dạng phi tuyến, giảm 3,2% sau 100 chuyến); thời gian bay từ 220–224 còn 215,6 phút, bài ghi còn hơn 97%. Bộ điều khiển không được báo mức già; không xét pin già, cất kho hay thay linh kiện. *(Tự đọc trọn ngày 24/12/2026, bản trên PubMed Central.)*
 - ⚠️ Bảng 5 không cân bằng năng lượng. Tải đỉnh 704,5 W vượt quá khả năng FC + pin mà vẫn báo "không thiếu công suất". Đơn vị tốc độ lão hoá không rõ ràng.
 
 ## M24b: Montazeri, Kulkarni, Fink 2024, arXiv:2404.08497
@@ -417,6 +417,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **[St22] Steinhardt 2022 (§2–2.4):** c_p toàn cell 795–1720 J/(kg·K) trên mọi dạng cell; trung vị pouch 1168 (12 phép đo), trụ 912, lăng trụ 1041; LCO pouch 1091 ± 45 (Table 6, No. 41). c_p tăng khoảng 0,2%/K; SOC làm đổi −4 đến +7%.
 - **[Al18] Allafi 2018:** cell lăng trụ LFP 10 Ah trong buồng nhiệt. h = 8,09 W/(m²·K) khi mô hình hoá bức xạ riêng (ε = 0,70), 13,0 nếu gộp bức xạ vào h (§7.1). Có quạt: h ≈ 48, đỉnh 52 (§7.2, Fig. 7D). Mô hình một khối được kiểm chứng bằng đo đạc.
 - **[Sp23] Spitthoff 2023:** cell pouch LCO Melasta 6,55 Ah. dU/dT ≈ −1,0 đến +0,3 mV/K theo SOC (Fig. 4). Ở đầu đời, nhiệt thuận nghịch (khoảng 2 kJ mỗi lần xả) lớn hơn nhiệt không thuận nghịch ở 1C; ở 2C chỉ khi 15–45 °C (Fig. 5). h buồng thông gió 18 (bài ghi nhầm đơn vị W/mK).
+  - *Đọc lại trọn bài ngày 24/12/2026:* số chu kỳ tới khi còn 85% dung lượng (Fig. 14a, Table 2; đọc trên hình): sạc 1C 417 (5 °C), 1646 (15), 1177–1468 (25, bốn cell), 751 (35), 331 (45); sạc 2C 219, 1315, 907–941, 432–518; sạc 3C 745 (15), 797 (25), 432 (35). Điện trở trong lúc đó so với lúc mới (2,52 mΩ): ×1,28 (5 °C), ×1,97 (15), ×2,95 (25), ×4,0 (35). Dùng ở mo_hinh.md §6.3 để kiểm tra mô hình lão hoá pin.
 - **[TAR24] Shcherban & Eremenko 2024:** kiểm định thống kê mô hình xả (ISO 5725). Pack LiPo 3S trong buồng 25 °C, bề mặt 22,6 → 36,7 °C trong 5 phút rồi giảm còn 34,7 °C ở phút 8 (Table 3, 9). Không có dòng điện, dung lượng, tham số nhiệt.
 - **[Bi23] (đọc lại):** cell VTC6 18650, 22 cell, 21.392 chu kỳ; dừng khi < 2,5 V hoặc > 70 °C; nghỉ đến < 27 °C sau xả. Nhiệt độ chỉ có trong Fig. 7 và bộ dữ liệu (CC BY 4.0, doi:10.1184/R1/14226830). Có thể dùng bộ dữ liệu để **kiểm chứng định tính** mô hình nhiệt + lão hoá trên profile kiểu VTOL.
 
