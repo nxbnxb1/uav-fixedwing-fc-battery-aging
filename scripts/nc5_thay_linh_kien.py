@@ -12,13 +12,17 @@ Phần:
  1 = bản đồ quyết định và lịch thay cho cách bay HS, E, A; 1 và 4 chuyến mỗi ngày, 1 chuyến mỗi tuần;
  2 = độ nhạy: giá, tiền công mỗi lần thay, bộ hệ số lão hoá FC, tuổi thọ pin bi quan, nhiệt độ, biên an toàn, tốc độ bay;
  3 = so các chính sách: tối ưu, thay cùng lúc, theo ngưỡng thông dụng (sụt 10% điện áp ở dòng định mức, pin mất 20%), ở vài mức giá fuel cell; và thay cùng lúc phí bao nhiêu nếu bỏ trần số đo;
- 4 = như phần 3 nhưng đòi thêm: hỏng một stack ở giữa chuyến (phút 60) thì vẫn phải về được (SOC > 0,10 lúc hạ cánh, ≥ 3,0 V/cell) trong cả ba chuyến gió.
+ 4 = như phần 3 nhưng đòi thêm: hỏng một stack ở giữa chuyến (phút 60) thì vẫn phải về được (SOC > 0,10 lúc hạ cánh, ≥ 3,0 V/cell) trong cả ba chuyến gió;
+ 5 = lắp siêu tụ, hoặc sấy pin trước khi bay, có làm lịch thay rẻ hơn không. HS, 1 chuyến mỗi ngày. Tham số: 5 <nhiệt độ ngoài trời>. Có siêu tụ thì kế hoạch bay (mức chừa pin, giới hạn dòng pin
+     riêng cho lúc cất và lúc hạ) được dò bằng chính mô phỏng bay êm, cùng hai ngưỡng cho bay.
 Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 """
+import functools
 import sys
 from dataclasses import dataclass
 import numpy as np
 from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, V_CHO_CAT, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, du_ap, muc_chua, he, ho_so, r_Q, run_mission
+from uavsim import with_supercap
 from uavsim.battery import LCODegradation
 from uavsim.chi_phi import GIA_DIEN, GIA_SC
 from uavsim.fuelcell import FuelCellStack
@@ -44,6 +48,7 @@ class CanhBay:
     pin_kem: float = 1.0                              # nhân hệ số chu kỳ của pin (bi quan)
     hong_stack: bool = False                          # đòi chịu được hỏng một stack ở phút 60
     tu_chua: bool = True                              # HS chừa nhiều pin hơn 35% khi điện áp hạ cánh dự kiến quá thấp
+    sc: tuple = ()                                    # siêu tụ: (số nhánh 10S, mức già SoA); () là không lắp
     trong_do: bool = True                             # chỉ dùng linh kiện trong vùng có số đo (FC x ≤ 1,7 và chạy ≤ 5165 giờ; pin mất ≤ 20%); False = ngoại suy tới khi không bay được
 
 
@@ -56,12 +61,70 @@ class Gia:
     lai: float = 0.05
 
 
+def chuyen_sc(cb, w, x, s, a, b, bien, gio_bay, g=None):
+    """Bay một chuyến có siêu tụ. a, b: giới hạn dòng pin (C) lúc cất và lúc hạ; FC phát hết sức lúc cất, hạ cánh."""
+    nen = with_supercap(Params().with_(**dict(cb.kw)), cb.sc[0])                          # hồ sơ tải chỉ phụ thuộc khối lượng: dùng chung cho mọi giới hạn dòng
+    p = with_supercap(nen, cb.sc[0], C_lim=float(a), C_lim_ha=float(b))
+    y, ke = he(p, (x, w, s), soa=cb.sc[1]), ho_so(nen, None, gio_bay, cb.dT, cb.V)
+    return run_mission(y, ke if g is None else ho_so(nen, g, gio_bay, cb.dT, cb.V), dieu_khien("HS", p, ke, y, bien=bien, tu_chua=False, deu_ca_vtol=False)[0], record=False)[1]
+
+
+@functools.lru_cache(maxsize=2)
+def ke_hoach_sc(cb, w, x, s):
+    """Kế hoạch bay khi có siêu tụ: (giới hạn dòng lúc cất, lúc hạ, biên chừa pin, phần dư điện áp lớn nhất đạt được so với ngưỡng cho bay).
+
+    Lúc cất không phụ thuộc phần sau của chuyến nên dò trên chuyến ngắn. Mức chừa: nhỏ nhất đạt ngưỡng, dò 35, 50, 65, 80% rồi chia đôi một lần, như tinh thần của muc_chua.
+    """
+    du = lambda r, k, V0: -1.0 if r["t_bat_infeasible_s"] > 0 else r[k] / 6 - V0
+    a, d_cat = max(((c, du(chuyen_sc(cb, w, x, s, c, c, 0.05, 0.02), "V_cat_min", V_CHO_CAT)) for c in np.arange(3.0, 7.01, 0.25)), key=lambda z: z[1])
+    tot = {}
+
+    def ha(bien):
+        z = {}
+        thu = lambda c: z.setdefault(c, du(chuyen_sc(cb, w, x, s, a, c, bien, 2.0), "V_ha_min", V_CHO_BAY))
+        for c in ((3.0, 3.5, 4.0, 4.5) if not tot else (tot[max(tot)][1],)):
+            thu(c)
+        for k in (0.25, 0.125):
+            c0 = max(z, key=z.get)
+            thu(c0 - k); thu(c0 + k)
+        c0 = max(z, key=z.get)
+        tot[bien] = (z[c0], c0)
+        return z[c0]
+
+    if d_cat < 0:
+        ha(0.35)
+        return a, tot[0.35][1], 0.05, min(d_cat, tot[0.35][0])
+    truoc = None
+    for bien in (0.05, 0.20, 0.35, 0.50):
+        if ha(bien) >= (0.0 if bien == 0.05 else 0.01):
+            if truoc is not None and ha(0.5 * (truoc + bien)) >= 0.01:
+                bien = 0.5 * (truoc + bien)
+            return a, tot[bien][1], bien, min(d_cat, max(z for z, _ in tot.values()))
+        truoc = bien
+    bien = max(tot, key=lambda k: tot[k][0])
+    return a, tot[bien][1], bien, min(d_cat, tot[bien][0])
+
+
+def nut_sc(v):
+    """Như nut, khi có siêu tụ."""
+    cb, w, x, s, g = v
+    a, b, bien, d = ke_hoach_sc(cb, w, x, s)
+    r, du = chuyen_sc(cb, w, x, s, a, b, bien, 2.0, g), [1.0] * len(DK)
+    if g is None:
+        du[0], du[1] = r["SOC_ha"] - 0.34, d
+    else:
+        du[2], du[3] = r["SOC_ha"] - 0.30, (2.0 if r["t_bat_infeasible_s"] > 0 else r["V_bat_min"] / 6) - 3.0
+    return (r["H2_g"], r["fc_dV_uV"], r["Ah_throughput"] + r["Ah_nap"], r["SOC_min"], r["T_eq_S_K"], r["SOC_end"], r["Ah_nap"]), du
+
+
 def nut(v):
     """Một nút của bảng. g = None: chuyến dự kiến, bay êm, để quyết định có cho bay; còn lại là chuyến gió đo thật.
 
     Trả (các đại lượng của chuyến, phần dư của từng điều kiện trong DK: dương là đạt; 1 nếu không áp dụng).
     """
     cb, w, x, s, g = v
+    if cb.sc:
+        return nut_sc(v)
     p = Params().with_(**dict(cb.kw))
     y, ke = he(p, (x, w, s)), ho_so(p, None, 2.0, cb.dT, cb.V)
     h = ke if g is None else ho_so(p, g, 2.0, cb.dT, cb.V)
@@ -232,6 +295,14 @@ def main():
             ra(f"  {ten}")
             for c in ("HS",) if k.get("tu_chua") is False else ("HS", "A"):
                 q = BaiToan(CanhBay(c, 1.0, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")
+    elif phan == "5":
+        T = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
+        ra.ten += f"_{T:.0f}C"
+        ra(f"\nHS, 1 chuyến/ngày, 21 m/s, bay ở {T:.0f} °C, cất ở 25 °C, chỉ trong vùng có số đo. Siêu tụ 10S kèm DC/DC 0,52 kg; chưa tính tiền cell ({GIA_SC:.0f} USD cho 2 nhánh, dùng 5,8–22 năm) và tiền DC/DC. Sấy pin: điện dưới đất, không nặng thêm.")
+        for ten, k in (("không biện pháp nào", {}), ("sấy pin tới 25 °C trước khi bay", dict(kw=(("batt.dT0", max(25.0 - T, 0.0)),))), ("siêu tụ 1 nhánh, già hết mức", dict(sc=(1, 1.0))),
+                       ("siêu tụ 2 nhánh, mới", dict(sc=(2, 0.0))), ("siêu tụ 2 nhánh, già hết mức", dict(sc=(2, 1.0)))):
+            ra(f"  {ten}")
+            q = BaiToan(CanhBay("HS", 1.0, dT=T - 15.0, **k)); ta(q, q.giai(g0)[1], g0, ra)
     else:
         CB = [("HS", None)] if phan == "3" else [("HS", None), ("HS", 19.0), ("A", None), ("A", 19.0)]
         for ngay, tn in TS:

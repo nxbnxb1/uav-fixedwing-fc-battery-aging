@@ -209,6 +209,7 @@ class Supercap:
     m_dcdc: float = 0.52        # kg, 🔵 0–1; [Vic]: 0,520 kg cho bộ 1400 W có vỏ IP65 (bộ này chỉ chạy một chiều, bộ hai chiều cùng cỡ chưa có datasheet ghi khối lượng)
     P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
     C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
+    C_lim_ha: float = None      # C, như C_lim nhưng cho lúc hạ cánh; None: dùng C_lim cho cả chuyến
     # Lão hoá, 🟢 [Kv15] Table II (cất giữ) và Table III (k_rms, tau_rms)
     T_ref_life: float = 1470.0  # h ở 2,7 V, 65 °C
     theta_ref: float = 65.0     # °C

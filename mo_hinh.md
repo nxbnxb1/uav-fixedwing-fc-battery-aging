@@ -100,7 +100,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 | Tham số | Danh nghĩa | Khoảng | Nguồn |
 |---|---|---|---|
 | e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 ≈ 0,04–0,05. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32 |
-| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
+| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). [Ti22] Table 3 cũng dùng 0,75 × 0,80 cho một UAV cánh bằng 13,5 kg (không nêu nguồn, chỉ để đối chiếu). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
 | C_D0 | 0,049 | 🟡 suy ra từ (e, η_tot) | Ràng buộc: công suất hành trình Q25 ≈ 690 W ở 21 m/s, MTOW (đọc từ Q25 Fig. 5) |
 
 **Cách suy ra C_D0** (🟡):
@@ -758,6 +758,7 @@ Quãng đường tính trong không khí, gió nền bằng 0. Mọi cách đề
 - **Lợi ích lớn này là cho nhiệm vụ tính theo thời gian** (quan sát, tuần tra). Tính theo cùng quãng đường 151 km khi gió nền bằng 0 thì 19 m/s chỉ rẻ hơn 21 m/s 4% khi mới, 5% khi già vừa, 14% khi già. Với quãng đường ngắn hơn, tính tay cho thấy lợi thế của bay chậm mất đi khi gió nền ngược quá khoảng 6–7 m/s (mới, già vừa) hoặc 11–13 m/s (già) (🟡); còn 151 km trong gió ngược cỡ đó thì đã sát hoặc vượt sức bay.
 - Mức lợi khi già không phải do luật hao mòn nhảy bậc: cho luật này chuyển dần trong ±0,1 thì vẫn rẻ hơn 22%.
 - Tốc độ 19 m/s bằng 1,27 lần tốc độ thất tốc. Giữ trên mức nào là đủ an toàn phải do người vận hành quyết định; cột 17 m/s (1,13 lần) chỉ để thấy xu hướng, không phải khuyến nghị.
+- **Phần không mới và phần mới:** tối ưu tốc độ bay cùng việc chia công suất trên UAV cánh bằng đã có khi nguồn còn mới ([Ti24]; [Ti23] còn cho lời giải bay khoảng 15 m/s, sát giới hạn dưới của bài toán đó). Phần thêm ở đây là nguồn **đã già**: lợi ích của bay chậm lớn dần theo mức già, và chỉ có khi fuel cell được chạy đều.
 - **Với bám tải thì không như vậy:** khi nguồn đã già, bay 19 m/s tốn ngang 21 m/s (4,81 so với 4,79 USD cho cùng 2 giờ) và đắt hơn 10% cho cùng 151 km. Bay chậm khi đó chỉ kéo dài được thời gian bay.
 - Kết quả dựa trên đường lực cản suy từ một điểm công suất của Q25 với hệ số Oswald 0,60–0,77; hướng của kết luận cho chuyến 2 giờ không đổi trong cả khoảng này, còn phần cùng quãng đường và hành trình dài nhất thì chưa thử lại.
 
@@ -856,7 +857,7 @@ Hình: [ket_qua/hinh_6_ha_canh_khi_pin_gia.png](ket_qua/hinh_6_ha_canh_khi_pin_g
 - **Trời lạnh thì sấy pin trước khi bay được ngang hoặc hơn siêu tụ mà không nặng thêm** (từ 10 °C trở xuống, fuel cell còn mới). Vì vậy siêu tụ chỉ đáng xét khi không sấy được pin, hoặc khi trời ấm mà pin đã rất già.
 - **Cái giá:** một / hai / ba / bốn nhánh tốn thêm khoảng 5–7 / 8–12 / 11–16 / 14–21% H₂ cho chuyến 2 giờ. Nặng thêm còn làm giảm khả năng chịu hỏng một stack: ở 15 °C, nguồn đã già và pin mất 10% thì không siêu tụ và 1–2 nhánh về được, 3–4 nhánh thì không (3 nhánh trượt ở ngay mép ngưỡng tự đặt).
 - **Mang pin nhỏ hơn rồi dùng siêu tụ bù cũng không lợi** (pin 12–32 Ah, 0–2 nhánh). Pin nhỏ hơn tốn H₂ hơn dù nhẹ hơn (24 Ah: +8–10%), vì điện sạc dưới đất phải thay bằng H₂; và khi nguồn già thì hỏng một stack ở giữa chuyến là không về được dù ở 15 °C.
-- Chưa tính: siêu tụ có làm lịch thay pin rẻ hơn không (tức pin dùng thêm được bao lâu, đổi với H₂ tốn thêm và tiền siêu tụ, DC/DC).
+- **Về tiền thì lắp siêu tụ suốt không lợi ở nhiệt độ nào** (15 tới −5 °C, một chuyến mỗi ngày): đắt hơn 2–12% mỗi năm, chưa kể tiền siêu tụ; còn sấy pin thì rẻ hơn 7% ở 0 °C và 24% ở −5 °C (§8.7).
 
 ### 8.7 Khi nào thay linh kiện nào (`scripts/nc5_thay_linh_kien.py`)
 
@@ -916,6 +917,22 @@ Lịch thay tối ưu:
   - Bay hằng ngày ở −5 °C mà không giữ ấm pin thì vẫn phải thay pin khoảng 9 tháng một lần (hơn 2 tháng một lần nếu điện trở tăng 23% mỗi 1%): nên sấy hoặc giữ ấm (§8.6).
 - **Con số chi phí phụ thuộc nhiều nhất vào giá H₂ và giá fuel cell** (H₂ 10–100 USD/kg: 2.311–4.616 USD mỗi năm; fuel cell 1.500–8.745 USD mỗi bộ: 1.646–3.775). Trong các giả thiết lão hoá thì phần già khi cất kho của fuel cell ảnh hưởng lớn nhất ở 15 °C: hệ số bi quan (vừa lấy ra khỏi kho) cho 3.603 USD mỗi năm và 2,7 năm phải thay; giả sử không già khi cất (trái số đo) thì còn 2.174 USD và 6,7 năm (chạm trần 5165 giờ).
 - **HS rẻ hơn bám tải ở cả 16 trường hợp đã thử**, từ 9 tới 22% (một chuyến mỗi ngày).
+- **Trời lạnh thì sấy pin trước khi bay là cách rẻ nhất; lắp siêu tụ thì đắt hơn ở mọi nhiệt độ đã thử** (phần 5; HS, 21 m/s, một chuyến mỗi ngày, siêu tụ lắp suốt, kế hoạch bay có siêu tụ được dò riêng cho từng mức già). USD mỗi năm, trong ngoặc là so với không làm gì; dòng dưới là số năm dùng được của pin:
+
+| Bay ở | Không biện pháp | Sấy pin tới 25 °C | Siêu tụ 1 nhánh, đã già | Siêu tụ 2 nhánh, mới / đã già |
+|---|---|---|---|---|
+| 15 °C | 2.968 | 2.967 (0%) | 3.053 (+3%) | 3.087 / 3.090 (+4%) |
+| | pin 3,3 năm | 3,3 | 3,4 | 3,5 / 3,4 |
+| 5 °C | 3.054 | 3.020 (−1%) | 3.132 (+3%) | 3.161 / 3.183 (+4%) |
+| | 3,5 | 3,2 | 3,2 | 3,0 / 2,7 |
+| 0 °C | 3.299 | **3.071 (−7%)** | 3.499 (+6%) | 3.444 / 3.478 (+4 / +5%) |
+| | 1,8 | **3,6** | 1,7 | 1,7 / 1,7 |
+| −5 °C | 4.366 | **3.320 (−24%)** | 4.911 (+12%) | 4.448 / 4.809 (+2 / +10%) |
+| | 0,7 | **1,8** | 0,6 | 0,7 / 0,6 |
+
+  - Các số này **chưa cộng** tiền cell siêu tụ (10–37 USD mỗi năm cho hai nhánh) và tiền DC/DC, nên siêu tụ thật ra còn bất lợi hơn. Sấy pin tốn vài xu điện mỗi chuyến, chưa tính vào.
+  - Siêu tụ nâng giới hạn khi fuel cell còn mới (§8.6c) mà vẫn không giúp pin dùng lâu hơn, vì pin còn phải qua giai đoạn fuel cell đã già: lúc đó siêu tụ không đỡ được gì mà vẫn tốn thêm H₂ vì khối lượng.
+  - Chưa thử: chỉ lắp siêu tụ khi fuel cell vừa thay mà pin đã già, rồi tháo ra khi fuel cell già đi; các tần suất bay khác. Mức chừa pin khi có siêu tụ được dò thô hơn (nấc 7,5 điểm %), có thể tính thừa cỡ 1% chi phí.
 - **Siêu tụ (nếu lắp)** thay theo thời gian cất, không theo số chuyến: 5,8–22 năm khi giữ 2,52 V ở 25 °C, tuỳ dùng số đo của [Ko10] hay luật [Kv15], khoảng 10–37 USD tiền cell mỗi năm cho hai nhánh (20 cell), chưa kể DC/DC và H₂ tốn thêm vì khối lượng; ở 40 °C chỉ còn 1,9–5,8 năm.
 - **Chưa tính:** hỏng đột ngột (thủng màng, đảo cực một cell), nguy cơ này tăng theo tuổi mà chưa có số liệu; công kiểm tra; giá trị còn lại của linh kiện cũ. Phần dư của từng điều kiện được nội suy trên lưới (0,2 theo x tới x = 2, sau đó 0,4; 1,25–2,5% theo dung lượng tới 20%, sau đó 5%), nên các mốc chỉ đúng tới cỡ đó, và các số khi bỏ trần thì thô hơn.
 

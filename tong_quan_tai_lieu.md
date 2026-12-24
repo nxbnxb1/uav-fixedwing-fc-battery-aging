@@ -107,6 +107,9 @@ Bài tải đợt 13/12/2026 (đã đọc hết):
 | 31 | Pahon E., Jemei S., Yousfi Steiner N., Hissel D. (2019). Effect of load cycling on the performance of fuel cell stacks. IEEE VPPC. doi:10.1109/VPPC46532.2019.8952418 | **Đã đọc** | Hại do đổi tải: đầu bi quan của khoảng (mo_hinh §6.1) |
 | 32 | Guo Z., Tian C., Gong K. et al. (2024). Experimental study on the dynamic response of voltage and temperature of an open-cathode air-cooled PEMFC. *Int. J. Hydrogen Energy* 57:601. doi:10.1016/j.ijhydene.2024.01.045 | **Đã đọc** | Stack hở catốt 40 cell: bao lâu thì điện áp ổn định sau khi đổi tải (§5.5) |
 | 33 | Waag W., Käbitz S., Sauer D.U. (2013). Experimental investigation of the lithium-ion battery impedance characteristic at various conditions and aging states and its influence on the application. *Appl. Energy* 102:885. doi:10.1016/j.apenergy.2012.09.030 | **Đã đọc** | Đối chiếu dạng sụt áp pin theo dòng, nhiệt độ, tuổi trên cell khác loại (§5.3); luật tăng điện trở (§6.3) |
+| 34 | Tian W., Liu L., Zhang X., Yang D. (2022). Double-layer fuzzy adaptive NMPC coordinated control method of energy management and trajectory tracking for hybrid electric fixed wing UAVs. *Int. J. Hydrogen Energy* 47:39239. doi:10.1016/j.ijhydene.2022.09.083 | **Đã đọc** 24/12/2026 ([Ti22]) | UAV cánh bằng 13,5 kg có pin mặt trời, bám quỹ đạo cho trước, dùng pin trước rồi mới tới fuel cell; không có lão hoá, gió, chọn tốc độ |
+| 35 | Yao Y., Wang J., Zhou Z., Li H., Liu H., Li T. (2023). Grey Markov prediction-based hierarchical model predictive control energy management for fuel cell/battery hybrid unmanned aerial vehicles. *Energy* 262:125405. doi:10.1016/j.energy.2022.125405 | **Đã đọc** 24/12/2026 ([Ya23]) | UAV bốn cánh quạt 6 kg; hao mòn là chi phí trong một chuyến, tuổi thọ fuel cell đặt cố định; không xét nguồn đã già |
+| 36 | Tian W., Liu L., Zhang X., Shao J., Ge J. (2024, lên mạng 11/2023). A coordinated optimization method of energy management and trajectory optimization for hybrid electric UAVs with PV/fuel cell/battery. *Int. J. Hydrogen Energy* 50:1110. doi:10.1016/j.ijhydene.2023.11.030 | **Đã đọc** 24/12/2026 ([Ti23]): LIÊN QUAN GẦN | UAV cánh bằng 25 kg; tối ưu trước đường bay và tốc độ khi nguồn còn mới, lời giải bay sát tốc độ thấp nhất cho phép; không có lão hoá, gió |
 
 Từng định đọc nhưng không có hoặc không còn cần (không đánh số): Pan L. et al. (2024). Design of ECMS for Hydrogen UAV. *J. Taiyuan Univ. Technol.* 55(4):670. doi:10.16355/j.tyut.1007-9432.20230090; Diao W., Saxena S., Pecht M. (2019). Accelerated cycle life testing and capacity degradation modeling of LiCoO₂-graphite cells. *J. Power Sources* 435:226830. doi:10.1016/j.jpowsour.2019.226830; Yoo và cộng sự (2022). *Korean Chem. Eng. Res.* 60(1):12 (tiếng Hàn), doi:10.9713/kcer.2022.60.1.12 (DOI chưa xác minh được qua Crossref).
 
@@ -227,7 +230,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 ## D. Khoảng trống nghiên cứu (rút từ các bài đã đọc toàn văn)
 
-*Viết lại 22/12/2026 theo mục đích hiện tại: nguồn **đã** già thì vận hành thế nào và khi nào thay linh kiện nào. Cập nhật 24/12/2026 sau khi đọc bài 30–33 và có kết quả v1.1.*
+*Viết lại 22/12/2026 theo mục đích hiện tại: nguồn **đã** già thì vận hành thế nào và khi nào thay linh kiện nào. Cập nhật 24/12/2026 sau khi đọc bài 30–36 và có kết quả v1.1.*
 
 **Các nghiên cứu gần nhất đã làm tới đâu**
 
@@ -239,6 +242,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Yu26 (UAV, 600 s) | có, là chi phí trong một chuyến | không | không | không | không |
 | De26 (UAV bốn cánh quạt, 360 s, có siêu tụ) | chỉ có chỉ số phạt cho FC, không phải hao mòn đo được | không | không | không | không |
 | Ti24 (UAV cánh bằng 25 kg, 11 phút; tối ưu trước cả đường bay, tốc độ và công suất fuel cell) | không | không | không | không | không |
+| Ti22, Ti23 (UAV cánh bằng 13,5 và 25 kg có thêm pin mặt trời; bám quỹ đạo cho trước, hoặc tối ưu trước cả đường bay và tốc độ) | không | không | không | không | không |
+| Ya23 (UAV bốn cánh quạt, 190 s) | là chi phí trong một chuyến; tuổi thọ fuel cell đặt cố định | không | không | không | không |
 | Pa26 (UAV, không nêu loại) | có, là chi phí | **có**: MPC cập nhật mức già, thử một mức già (không nêu bao nhiêu) | không | không | không |
 | HNEI09 (stack của UAV cánh bằng Ion Tiger, thử trên bàn) | FC đã suy giảm thật sau hơn 150 h | so ba cách lai, không tự đổi | **có**: không lai thì không đáp ứng nổi công suất đỉnh, lai một phần thì xong nhiệm vụ | không | không |
 | M24b, S21 (máy bay chỉ dùng pin) | chỉ có pin | **có** | M24b phạt khi cạn pin | không | không |
@@ -247,7 +252,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 **Khoảng trống mà đề tài nhắm tới** *(viết lại 24/12/2026 theo kết quả v1.1)*
 
-1. **Nguồn đã già thì còn bay được không, bay thế nào.** Trong các bài EMS cho UAV fuel cell + pin đã đọc, chỉ [Pa26] cho bộ điều khiển biết mức già (một mức, không nêu bao nhiêu). [HNEI09] đã thấy bằng thực nghiệm rằng lai một phần giúp stack đã suy giảm vẫn hoàn thành nhiệm vụ; K26 tính thời gian bay khi điện áp fuel cell đã sụt. Trong các bài đó, chưa bài nào xét phải chừa bao nhiêu pin, đo gì trước chuyến, còn hạ cánh được không, hay nên đổi tốc độ bay thế nào **khi nguồn đã già**. Khi nguồn còn mới thì [Ti24] đã tối ưu tốc độ cùng công suất fuel cell. Với UAV chỉ chạy pin thì [Ku18] đã có mức chừa cố định 30%. Đề tài trả lời ở mo_hinh §8.4–8.6.
+1. **Nguồn đã già thì còn bay được không, bay thế nào.** Trong các bài EMS cho UAV fuel cell + pin đã đọc, chỉ [Pa26] cho bộ điều khiển biết mức già (một mức, không nêu bao nhiêu). [HNEI09] đã thấy bằng thực nghiệm rằng lai một phần giúp stack đã suy giảm vẫn hoàn thành nhiệm vụ; K26 tính thời gian bay khi điện áp fuel cell đã sụt. Trong các bài đó, chưa bài nào xét phải chừa bao nhiêu pin, đo gì trước chuyến, còn hạ cánh được không, hay nên đổi tốc độ bay thế nào **khi nguồn đã già**. Khi nguồn còn mới thì [Ti24] và [Ti23] đã tối ưu tốc độ bay cùng việc chia công suất. Với UAV chỉ chạy pin thì [Ku18] đã có mức chừa cố định 30%. Đề tài trả lời ở mo_hinh §8.4–8.6.
 2. **Phải đo mức già nào trước chuyến.** Chưa thấy bài UAV nào so giá trị của từng phép đo (§8.8).
 3. **Fuel cell già mất công suất lớn nhất nhiều hơn mất điện áp ở tải trung bình** ([Zh14]), và **già cả khi cất kho**: hai điều này gần như vắng mặt trong các bài EMS cho UAV đã đọc, trong khi UAV nằm kho nhiều hơn bay (§6.1, §8.7).
 4. **Khi nào thay linh kiện nào** theo khả năng hoàn thành nhiệm vụ, cho hai linh kiện cùng lúc và có phần già khi cất kho: chưa thấy ở UAV fuel cell (§8.7). Tìm thời điểm thay fuel cell theo chi phí nhỏ nhất thì đã có ([7] §4).
@@ -257,6 +262,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 **Chỗ phải bàn kỹ trong bài báo:**
 - [HNEI09] thấy lai một phần bay lâu hơn fuel cell chạy đều ("lai hoàn toàn") 30%, tức **chạy đều ngắn hơn khoảng 23%**, ngược với kết quả ở đây. Khác biệt cần giải thích: ở đó pin được fuel cell nạp lại trong chuyến, còn ở đây pin sạc đầy dưới đất và cạn dần tới 35%, nên fuel cell được chạy ở mức thấp hơn tải trung bình; số của [HNEI09] ngoại suy từ thử 20 phút.
 - [Wa19] kết luận fuel cell càng già càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần. Đề tài này thấy ngược lại: giữ công suất không đổi (ngang với ECMS) vẫn rẻ hơn bám tải ở cả ba mức già, nhưng **khi già thì chỉ hơn ít** và có một phần nhỏ số bộ hệ số cho kết quả ngược (§8.10). Hai kết luận vì vậy không mâu thuẫn gay gắt. Khác biệt còn lại do pin ở đây được sạc dưới đất nên gánh được một phần tải.
+- **So H₂ thì phải cùng SOC cuối.** [Ti22], [Ti23] và [Ti24] đều so H₂ khi SOC cuối khác nhau; tính tay cho thấy phần lớn mức bớt H₂ ở hai bài đầu tương đương phần pin xả thêm (ghi_chu, đợt 24/12/2026). Đề tài so ở cùng mức chừa và quy đổi phần dùng lố (mo_hinh §8.4).
 - Phần già khi cất kho của fuel cell được lấy tuyến tính theo thời gian. Đây là **giả thiết**: so hai stack khác hãng, mỗi stack một thời điểm (745 và 1660 ngày), ra số mũ 0,91 nếu coi hai stack già như nhau; chưa có stack nào được đo nhiều thời điểm khi cất ở nhiệt độ phòng, nên chưa loại được khả năng già chậm dần (§6.1).
 
 **Khoảng trống cũ vẫn đúng nhưng ngoài phạm vi:** đổi quỹ đạo theo mức già (C25, M24b); kiểm chứng bằng thực nghiệm trên UAV (còn ít; ví dụ L22 có HIL với stack và pin thật, bài 15 có HIL với động cơ và cánh quạt thật nhưng FC nhiều khả năng được giả lập).
@@ -267,10 +273,10 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
   - **cho fuel cell chạy một mức công suất không đổi, pin gánh phần còn lại** (bài 3: luật có sẵn của mô-đun Intelligent Energy, tốn H₂ hơn ECMS 3%; [HNEI09], [HNEI10] trên stack UAV);
   - cho fuel cell chạy êm bằng cách tách tần số ([De26], P23, [6]);
   - **trải đều phần pin tới cuối chuyến** (**UAV cánh bằng fuel cell + pin [Ti24]**; xe hybrid sạc ngoài [Tu09]; máy bay hybrid [DS20]);
-  - đưa hao mòn của fuel cell và pin vào hàm chi phí (G23, [Yu26], [Pa26]); cho EMS biết mức già ([Pa26], [Wa19]; M24b, S21 cho máy bay chỉ dùng pin);
+  - đưa hao mòn của fuel cell và pin vào hàm chi phí (G23, [Yu26], [Pa26], [Ya23]); cho EMS biết mức già ([Pa26], [Wa19]; M24b, S21 cho máy bay chỉ dùng pin);
   - để pin gánh đỉnh thì stack đã già vẫn bay được ([HNEI09]);
   - **suy mức già của pin (gồm cả điện trở) từ những giây đầu của chuyến bay để quyết định bay tiếp thế nào** (M24b, máy bay chỉ dùng pin);
-  - **tối ưu đồng thời tốc độ, đường bay và công suất fuel cell** trên UAV cánh bằng khi nguồn còn mới ([Ti24]);
+  - **tối ưu tốc độ và đường bay cùng với chia công suất** trên UAV cánh bằng khi nguồn còn mới ([Ti24], [Ti23]); lời giải của [Ti23] cũng bay sát tốc độ thấp nhất cho phép;
   - **điện trở giới hạn pin UAV trước dung lượng** (R26, trên số liệu [Bi23]); cập nhật cả dung lượng lẫn điện trở của pin theo tuổi ([Ku18], M24b);
   - tìm thời điểm thay fuel cell theo chi phí trung bình nhỏ nhất ([7] §4); chi phí vòng đời có số lần thay ([Kv15] §IV); đếm số lần thay theo ngưỡng cố định ([Ag25]).
 - **Vẫn chưa thấy ai làm (trong các bài đã đọc):**
@@ -278,5 +284,5 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
   2. **chọn mức pin chừa lại cho lúc hạ cánh thẳng đứng theo điện trở pin đo được, nhiệt độ và công suất còn lại của fuel cell** (thêm 24/12/2026; [Ku18] dùng một mức cố định 30%, có cập nhật điện trở theo tuổi để đoán thời gian bay còn lại nhưng không đổi mức chừa), và so giá trị của từng phép đo mức già đối với khả năng hoàn thành chuyến, thử khi pin và máy bay thật khác mô hình;
   3. ngưỡng thay fuel cell theo công suất lớn nhất còn lại và khả năng bay, cùng lúc với pin, có tính phần già khi cất kho;
   4. điện trở pack lớn nhất cho phép **theo nhiệt độ** khi hạ cánh thẳng đứng của máy bay lai fuel cell + pin, kèm khoảng bất định; và siêu tụ giúp được tới đâu khi tính cả khối lượng của nó;
-  5. tốc độ bay nên đổi thế nào **khi nguồn đã già** (tối ưu tốc độ khi nguồn còn mới thì [Ti24] đã có; còn ba bài cùng hướng chưa đọc, số 34–36 ở dan_y_bai_bao.md, phải đọc trước khi nhận ý này).
+  5. tốc độ bay nên đổi thế nào **khi nguồn đã già** (tối ưu tốc độ khi nguồn còn mới thì [Ti24], [Ti23] đã có). Đã đọc trọn cả ba bài 34–36 ngày 24/12/2026 để kiểm ý này: không bài nào xét nguồn đã già. Phần mới là *lợi ích của bay chậm tăng theo mức già*, và *chỉ đúng khi fuel cell chạy đều, không đúng với bám tải* (mo_hinh §8.5).
 - **Đã chốt với [Ti24] (đọc trọn 23/12/2026):** bài này có đường SOC định trước giảm gần đều trên UAV cánh bằng, nên ý "trải đều phần pin" không còn mới. Điểm 1 ở trên vẫn đứng vì phần mới là *đưa mức già đo được vào*, *so với mốc tối ưu có tính hao mòn ở ba mức già* và *trong gió đo thật*; [Ti24] không có phần nào trong ba phần đó.
