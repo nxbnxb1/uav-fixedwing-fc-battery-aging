@@ -34,3 +34,4 @@ B. SIÊU TỤ BCAP0350 ([Ko10] Fig. 9, giờ tới khi mất 20% điện dung)
   Tuổi thọ khi giữ 2.52 V, 25 °C: [Kv15]  22.3 năm | khớp [Ko10]   5.8 năm
   Tuổi thọ khi giữ 2.52 V, 40 °C: [Kv15]   5.8 năm | khớp [Ko10]   1.9 năm
   Tuổi thọ khi giữ 2.30 V, 25 °C: [Kv15]  83.7 năm | khớp [Ko10]  22.1 năm
+  Nếu lấy 1600 h (phần chữ của bài) cho 2,5 V, 70 °C: ở điều kiện đó [Kv15] lệch 2.44 lần; khớp lại 8 điểm thì tuổi thọ khi giữ 2,52 V còn 4.0 năm ở 25 °C, 1.4 năm ở 40 °C

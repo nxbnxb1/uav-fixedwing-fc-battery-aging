@@ -91,4 +91,9 @@ ra(f"  Khớp riêng cho 8 điểm đo: T_ref = {np.exp(s.x[0]):.0f} h (2,7 V, 6
 for V, T in ((2.52, 25), (2.52, 40), (2.3, 25)):
     b = np.exp(s.x[0] - (T - 65) / s.x[1] * np.log(2) - (V - 2.7) / s.x[2] * np.log(2)) / 8766
     ra(f"  Tuổi thọ khi giữ {V:.2f} V, {T} °C: [Kv15] {1 / rate_SoA(sc, V, T) / 8766:5.1f} năm | khớp [Ko10] {b:5.1f} năm")
+# Phần chữ của [Ko10] (mục 3 và kết luận) ghi khoảng 1600 h cho 2,5 V, 70 °C, khác điểm khoảng 2500 h trên Fig. 9 của chính bài đó: tính cả hai
+X[(X[:, 0] == 2.5) & (X[:, 1] == 70), 2] = 1600
+s = least_squares(f, [7, 10, 0.1])
+b = [np.exp(s.x[0] - (T - 65) / s.x[1] * np.log(2) - (2.52 - 2.7) / s.x[2] * np.log(2)) / 8766 for T in (25, 40)]
+ra(f"  Nếu lấy 1600 h (phần chữ của bài) cho 2,5 V, 70 °C: ở điều kiện đó [Kv15] lệch {1 / rate_SoA(sc, 2.5, 70) / 1600:.2f} lần; khớp lại 8 điểm thì tuổi thọ khi giữ 2,52 V còn {b[0]:.1f} năm ở 25 °C, {b[1]:.1f} năm ở 40 °C")
 open(os.path.join(os.path.dirname(__file__), "..", "ket_qua", "kiem_lao_hoa_fc_sieu_tu.txt"), "w", encoding="utf-8").write("\n".join(L) + "\n")
