@@ -281,7 +281,7 @@ def hinh6():
     m = re.search(r"≥ 3\.0 V/cell, phải hạ lần hai\s+(.*)$", doc("nc4_cat_ha_canh_1.txt"), re.M)
     RM[(3.0, "hạ lần hai")] = [doi(x) for x in m[1].split()]
     CB = [("sấy + bọc cách nhiệt", "Sấy và bọc cách nhiệt", XANH, "-", "D"), ("giữ ấm", "Giữ ấm bằng khí thải fuel cell", "#6f9bc4", "-", "^"), ("siêu tụ", "Lắp siêu tụ 10S2P", DO, (0, (5, 1.5)), "s"), ("chừa 65%", "Chừa 65% pin thay vì 35%", "#8a7f3c", "-", "v"), ("bay luôn", "Bay luôn, chừa 35%", DEN, "-", "o"), ("hạ lần hai", "Bay luôn, phải hạ lần hai", DEN, (0, (2, 1.5)), "x")]
-    fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.2), gridspec_kw={"wspace": 0.3})
+    fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.4), gridspec_kw={"wspace": 0.3})
     a = ax[0]
     for c, ten, mau, net, d in CB:
         a.plot(T[:len(RM[(3.0, c)])], RM[(3.0, c)], color=mau, ls=net, marker=d, ms=3.8, lw=1.1, label=ten)
@@ -294,7 +294,7 @@ def hinh6():
         for z in (x, y):
             a.plot([t + 0.4, t + 1.6], [z, z], color=DEN, lw=0.8)
         a.plot(t + 1.0, g, "_", color=DEN, ms=7, mew=1.6)
-    a.set(xlim=(-11, 36), ylim=(0, 84), xticks=range(-10, 36, 10), yticks=range(0, 81, 10), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Điện trở pack lớn nhất cho phép (mΩ)")
+    a.set(xlim=(-11, 36), ylim=(0, 92), xticks=range(-10, 36, 10), yticks=range(0, 91, 10), xlabel="Nhiệt độ ngoài trời (°C)", ylabel="Điện trở pack lớn nhất cho phép (mΩ)")
     a.legend(loc="upper left", fontsize=7.2, handletextpad=0.5, borderaxespad=0.3)
     a.set_title("(a) giữ ≥ 3,0 V/cell", fontsize=9, pad=4)
     b = ax[1]
