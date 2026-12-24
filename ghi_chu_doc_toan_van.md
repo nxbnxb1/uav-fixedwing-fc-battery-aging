@@ -317,7 +317,7 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 ## C25: Çinar, Ignatyev, Zolotas 2025, *Aeronautical J.* 129:1468
 
-- Chỉ 4 nghiên cứu kết hợp EMS với lập đường bay: Tian 2022 (IJHE), Yao 2023 (Energy), Tian 2024 (IJHE), Tian 2024 (AST). Tian 2024 (AST) là bài 30 [Ti24], đã đọc trọn 23/12/2026. Ba bài kia **chưa đọc**; phải đọc trước khi nhận ý "dùng tốc độ bay để bù cho nguồn đã già" là mới.
+- Chỉ 4 nghiên cứu kết hợp EMS với lập đường bay: Tian 2022 (IJHE), Yao 2023 (Energy), Tian 2024 (IJHE), Tian 2024 (AST). Tian 2024 (AST) là bài 30 [Ti24], đã đọc trọn 23/12/2026. Ba bài kia là bài 34 [Ti22], 35 [Ya23] và 36 [Ti23], đã đọc trọn 24/12/2026: không bài nào xét nguồn đã già.
 - Chưa có nghiên cứu thực nghiệm nào về lập đường bay theo năng lượng cho UAV hydro (Table 6).
 
 ## K26: Kayaoğlu et al. 2026, *Materials* 19(12):2548. Dùng thận trọng
