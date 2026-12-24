@@ -15,6 +15,8 @@ Phần:
  4 = như phần 3 nhưng đòi thêm: hỏng một stack ở giữa chuyến (phút 60) thì vẫn phải về được (SOC > 0,10 lúc hạ cánh, ≥ 3,0 V/cell) trong cả ba chuyến gió;
  5 = lắp siêu tụ, hoặc sấy pin trước khi bay, có làm lịch thay rẻ hơn không. HS, 1 chuyến mỗi ngày. Tham số: 5 <nhiệt độ ngoài trời>. Có siêu tụ thì kế hoạch bay (mức chừa pin, giới hạn dòng pin
      riêng cho lúc cất và lúc hạ) được dò bằng chính mô phỏng bay êm, cùng hai ngưỡng cho bay.
+ 6 = pin sạc đầy hơn (tới khi dòng còn C/40 thay vì C/5: già do sạc xả nhanh gấp 1,22 lần, [DOE], khop_lao_hoa_pin.txt mục B) và pin không có điểm gãy ([Di19b] Fig. 8: cell cùng loại dùng điện giải gel
+     không gãy trong phép thử một tháng).
 Kết quả: ket_qua/nc5_thay_linh_kien_<phần>.txt
 """
 import functools
@@ -295,6 +297,13 @@ def main():
             ra(f"  {ten}")
             for c in ("HS",) if k.get("tu_chua") is False else ("HS", "A"):
                 q = BaiToan(CanhBay(c, 1.0, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")
+    elif phan == "6":
+        ra("\n21 m/s, 15 °C, chỉ trong vùng có số đo")
+        for ngay, tn in TS:
+            for ten, k in (("danh nghĩa (sạc tới C/5, điểm gãy 10%)", {}), ("sạc tới C/40", dict(pin_kem=1.22)), ("không có điểm gãy", dict(kw=(("bata.m_knee", 1.0),)))):
+                ra(f"  {tn}, {ten}")
+                for c in ("HS", "A") if ngay == 1.0 else ("HS",):
+                    q = BaiToan(CanhBay(c, ngay, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")
     elif phan == "5":
         T = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
         ra.ten += f"_{T:.0f}C"

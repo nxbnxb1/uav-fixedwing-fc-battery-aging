@@ -56,7 +56,7 @@ def FM_eta(p):
 
 
 def rhs_3dof(p, state, T, CL, phi, rho, wind=(0.0, 0.0, 0.0)):
-    """Vế phải đầy đủ của §2 (🟢 G23 Eq. 1–2; [BM] Eq. 2.8, 9.8, 9.29), dùng khi cần kiểm tra phản hồi gió.
+    """Vế phải đầy đủ của §2 (🟢 G23 Eq. 1–2; thêm gió nền theo tam giác vận tốc), dùng khi cần kiểm tra phản hồi gió.
 
     state = (x, y, h, V_a, γ_a, ψ); điều khiển (T, C_L, φ) với giả thiết α nhỏ như quasi_static.
     wind = (w_n, w_e, w_d) gió nền, m/s.

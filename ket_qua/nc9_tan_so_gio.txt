@@ -1,0 +1,52 @@
+Chuyến 2 giờ, 21 m/s, 15 °C, sáu chuyến gió đo thật; hại do đổi tải danh nghĩa. USD mỗi chuyến, trung bình sáu chuyến.
+
+giữ hết gió đo được (như các kết quả khác)
+  nguồn MỚI; công suất trên bus khi hành trình 704 W, độ lệch chuẩn 135 W
+   A    bám tải                   5.31 USD | H2  90.6 g | FC già 34.9 µV (đổi tải 18.9) | đạt 6/6 | HS rẻ hơn 42%
+   A60  bám tải có lọc 60 s       4.58 USD | H2  90.8 g | FC già 22.6 µV (đổi tải  5.4) | đạt 6/6 | HS rẻ hơn 33%
+   E    gánh 220 W + lọc          3.22 USD | H2  61.7 g | FC già 13.4 µV (đổi tải  2.2) | đạt 6/6 | HS rẻ hơn 5%
+   HS   FC công suất không đổi    3.08 USD | H2  61.0 g | FC già 11.2 µV (đổi tải  0.2) | đạt 6/6
+  nguồn GIÀ VỪA; công suất trên bus khi hành trình 704 W, độ lệch chuẩn 135 W
+   A    bám tải                   5.20 USD | H2  98.9 g | FC già 27.7 µV (đổi tải 10.6) | đạt 6/6 | HS rẻ hơn 36%
+   A60  bám tải có lọc 60 s       4.76 USD | H2 100.9 g | FC già 18.9 µV (đổi tải  1.8) | đạt 6/6 | HS rẻ hơn 30%
+   E    gánh 220 W + lọc          3.58 USD | H2  70.7 g | FC già 14.2 µV (đổi tải  1.9) | đạt 6/6 | HS rẻ hơn 7%
+   HS   FC công suất không đổi    3.33 USD | H2  68.3 g | FC già 11.2 µV (đổi tải  0.1) | đạt 6/6
+  nguồn GIÀ; công suất trên bus khi hành trình 704 W, độ lệch chuẩn 135 W
+   A    bám tải                   4.79 USD | H2  92.6 g | FC già 23.9 µV (đổi tải  6.2) | đạt 6/6 | HS rẻ hơn 14%
+   A60  bám tải có lọc 60 s       4.60 USD | H2  97.1 g | FC già 18.2 µV (đổi tải  0.3) | đạt 6/6 | HS rẻ hơn 11%
+   E    gánh 220 W + lọc          4.03 USD | H2  80.0 g | FC già 16.5 µV (đổi tải  1.1) | đạt 6/6 | HS rẻ hơn -2%
+   HS   FC công suất không đổi    4.10 USD | H2  79.9 g | FC già 18.1 µV (đổi tải  0.1) | đạt 6/6
+
+chỉ giữ bước sóng từ 17 m (60 c̄)
+  nguồn MỚI; công suất trên bus khi hành trình 707 W, độ lệch chuẩn 135 W
+   A    bám tải                   5.32 USD | H2  90.9 g | FC già 34.9 µV (đổi tải 18.8) | đạt 6/6 | HS rẻ hơn 42%
+   A60  bám tải có lọc 60 s       4.60 USD | H2  91.3 g | FC già 22.7 µV (đổi tải  5.4) | đạt 6/6 | HS rẻ hơn 33%
+   E    gánh 220 W + lọc          3.24 USD | H2  62.1 g | FC già 13.4 µV (đổi tải  2.2) | đạt 6/6 | HS rẻ hơn 5%
+   HS   FC công suất không đổi    3.09 USD | H2  61.4 g | FC già 11.2 µV (đổi tải  0.2) | đạt 6/6
+  nguồn GIÀ VỪA; công suất trên bus khi hành trình 707 W, độ lệch chuẩn 135 W
+   A    bám tải                   5.20 USD | H2  99.0 g | FC già 27.7 µV (đổi tải 10.5) | đạt 6/6 | HS rẻ hơn 36%
+   A60  bám tải có lọc 60 s       4.75 USD | H2 100.9 g | FC già 18.8 µV (đổi tải  1.7) | đạt 6/6 | HS rẻ hơn 30%
+   E    gánh 220 W + lọc          3.60 USD | H2  71.1 g | FC già 14.2 µV (đổi tải  1.9) | đạt 6/6 | HS rẻ hơn 7%
+   HS   FC công suất không đổi    3.34 USD | H2  68.8 g | FC già 11.2 µV (đổi tải  0.1) | đạt 6/6
+  nguồn GIÀ; công suất trên bus khi hành trình 707 W, độ lệch chuẩn 135 W
+   A    bám tải                   4.80 USD | H2  92.8 g | FC già 23.8 µV (đổi tải  6.1) | đạt 6/6 | HS rẻ hơn 14%
+   A60  bám tải có lọc 60 s       4.60 USD | H2  97.1 g | FC già 18.2 µV (đổi tải  0.2) | đạt 6/6 | HS rẻ hơn 10%
+   E    gánh 220 W + lọc          4.06 USD | H2  80.2 g | FC già 16.6 µV (đổi tải  1.1) | đạt 6/6 | HS rẻ hơn -2%
+   HS   FC công suất không đổi    4.12 USD | H2  80.4 g | FC già 18.1 µV (đổi tải  0.1) | đạt 6/6
+
+chỉ giữ bước sóng từ 150 m (120 l_T)
+  nguồn MỚI; công suất trên bus khi hành trình 710 W, độ lệch chuẩn 127 W
+   A    bám tải                   5.14 USD | H2  91.8 g | FC già 31.4 µV (đổi tải 15.2) | đạt 6/6 | HS rẻ hơn 40%
+   A60  bám tải có lọc 60 s       4.58 USD | H2  91.8 g | FC già 21.9 µV (đổi tải  4.7) | đạt 6/6 | HS rẻ hơn 32%
+   E    gánh 220 W + lọc          3.24 USD | H2  62.5 g | FC già 13.2 µV (đổi tải  1.9) | đạt 6/6 | HS rẻ hơn 4%
+   HS   FC công suất không đổi    3.10 USD | H2  61.8 g | FC già 11.1 µV (đổi tải  0.1) | đạt 6/6
+  nguồn GIÀ VỪA; công suất trên bus khi hành trình 710 W, độ lệch chuẩn 127 W
+   A    bám tải                   5.10 USD | H2  99.5 g | FC già 25.6 µV (đổi tải  8.5) | đạt 6/6 | HS rẻ hơn 34%
+   A60  bám tải có lọc 60 s       4.73 USD | H2 100.9 g | FC già 18.4 µV (đổi tải  1.4) | đạt 6/6 | HS rẻ hơn 29%
+   E    gánh 220 W + lọc          3.61 USD | H2  71.6 g | FC già 14.0 µV (đổi tải  1.7) | đạt 6/6 | HS rẻ hơn 7%
+   HS   FC công suất không đổi    3.36 USD | H2  69.3 g | FC già 11.2 µV (đổi tải  0.1) | đạt 6/6
+  nguồn GIÀ; công suất trên bus khi hành trình 710 W, độ lệch chuẩn 127 W
+   A    bám tải                   4.74 USD | H2  93.1 g | FC già 22.6 µV (đổi tải  4.9) | đạt 6/6 | HS rẻ hơn 13%
+   A60  bám tải có lọc 60 s       4.60 USD | H2  97.1 g | FC già 18.2 µV (đổi tải  0.2) | đạt 6/6 | HS rẻ hơn 10%
+   E    gánh 220 W + lọc          4.08 USD | H2  80.6 g | FC già 16.8 µV (đổi tải  1.1) | đạt 6/6 | HS rẻ hơn -2%
+   HS   FC công suất không đổi    4.14 USD | H2  81.1 g | FC già 18.1 µV (đổi tải  0.1) | đạt 6/6

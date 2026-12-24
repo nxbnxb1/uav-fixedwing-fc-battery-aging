@@ -73,7 +73,7 @@ def phan_tai_cao(a, r):
 class FCDegradation:
     """§6.1: ΔV_cell = k·(v_ss·N_ss + v_low·t_low + v_mid·t_mid + v_high·t_high + đổi tải) + v_ss_tho·N_ss, k = k_env·k_dung·f_T.
 
-    Vùng công suất: P_net / mốc, mốc là công suất net lớn nhất HIỆN TẠI của stack (v1.0, [Hu20]); stack già chạy hết sức là tải cao.
+    Vùng công suất: P_net / mốc, mốc là công suất net lớn nhất HIỆN TẠI của stack (v1.0; hai ngưỡng từ [Hu20]); stack già chạy hết sức là tải cao.
     Đổi tải: mỗi đoạn công suất tăng hoặc giảm liên tục có biên độ a gây hại 0,5·v_chg·(a/P_rated)^m; m = 1 trùng với Σ|ΔP| như trước.
     """
 
