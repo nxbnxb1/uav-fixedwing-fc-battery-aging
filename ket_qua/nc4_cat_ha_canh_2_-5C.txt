@@ -3,6 +3,6 @@
                      quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): không / không / 5% | pack mới đã không đạt ở 69% số bộ, chạm giới hạn trước khi mất 20% ở 100%
    sấy tới 25 °C   : điện trở pack cho phép, phân vị 10 / 50 / 90%: 12 / 17 / 23 mΩ | quyết định nhất: batt.n_bv (-0.69), batt.E_s (-0.47), batt.h (-0.47), batt.E_ct (-0.34)
                      quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): không / không / 7% | pack mới đã không đạt ở 62% số bộ, chạm giới hạn trước khi mất 20% ở 100%
-   siêu tụ         : điện trở pack cho phép, phân vị 10 / 50 / 90%: 12 / 16 / 23 mΩ | quyết định nhất: batt.n_bv (-0.73), batt.E_s (-0.51), batt.E_ct (-0.35), batt.h (-0.32)
-                     quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): không / không / 5% | pack mới đã không đạt ở 65% số bộ, chạm giới hạn trước khi mất 20% ở 100%
-   siêu tụ so với bay luôn, cùng bộ hệ số: điện trở cho phép thêm +0.4 / +0.8 / +1.3 mΩ (phân vị 10 / 50 / 90%); cao hơn từ 1 mΩ ở 26% số bộ, thấp hơn từ 1 mΩ ở 0%
+   siêu tụ         : điện trở pack cho phép, phân vị 10 / 50 / 90%: 12 / 17 / 23 mΩ | quyết định nhất: batt.n_bv (-0.72), batt.E_s (-0.52), batt.E_ct (-0.34), batt.h (-0.33)
+                     quy ra % dung lượng mất (cả điện trở lúc mới lẫn luật tăng đều chạy trong khoảng): không / không / 6% | pack mới đã không đạt ở 61% số bộ, chạm giới hạn trước khi mất 20% ở 100%
+   siêu tụ so với bay luôn, cùng bộ hệ số: điện trở cho phép thêm +0.8 / +1.2 / +1.5 mΩ (phân vị 10 / 50 / 90%); cao hơn từ 1 mΩ ở 72% số bộ, thấp hơn từ 1 mΩ ở 0%

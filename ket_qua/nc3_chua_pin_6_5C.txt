@@ -1,5 +1,5 @@
 300 chuyến mỗi dòng, mỗi chuyến một mức già và một chuỗi gió riêng; khoảng tin cậy 95% Clopper–Pearson.
-5 °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin.
+5 °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin; riêng dòng cuối đo pin mà không đo fuel cell.
 Máy bay và pin thật khác công thức ở: batt.f_ct 0.37–0.79; batt.n_bv 3–5.5; batt.E_ct 50000–70000; batt.E_s 5000–15000; batt.k_soc 0.1–0.27; batt.k_cao 0–0.86; batt.h 8–18; aero.P_hover 2764.5–3135; batt.f_cham 0–0.5; batt.tau_cham 10–40; R_day 0.0005–0.003; điện trở cell tăng 3,3–23% cho mỗi 1% dung lượng mất (đều theo thang log)
 Đo trước chuyến: xung 30 s ở 25 °C, sai số ±10%. Cho cất cánh khi điện áp dự kiến lúc cất và lúc hạ đều từ ngưỡng trở lên. Chừa theo điện trở: SOC lúc hạ nâng từ 35% lên tới mức điện áp hạ dự kiến đạt ngưỡng, trong giới hạn công suất FC và lượng H2.
 Tính lại: suy điện trở từ điện áp thấp nhất lúc cất (±10 mV/cell), chia phần cell cho tỉ số điện trở 10 s / 30 s đo dưới đất (±3%); lập lại kế hoạch với điện trở đó, không mức chừa nào đủ thì quay xuống ngay.
@@ -10,4 +10,5 @@ Nếu cứ bay hết 300 chuyến theo kế hoạch của cách không đo: đ�
   suy từ dung lượng, 23% mỗi 1%                3.15 / 3.20 |   83/300 |   83/300 | 82/83 =  98.8% (93.5–100.0) V 1            | 0/83 | 0, 0 | 217, 166 | -0.162 / -0.074 / +0.285 / +0.741 (0) | 44%, 65%; 74.4 g
   đo trước chuyến, luôn chừa 35%               3.15 / 3.20 |  129/300 |  129/300 | 129/129 = 100.0% (97.2–100.0)                | 0/129 | 0, 0 | 171, 120 | -0.129 / -0.057 / +0.050 / +0.204 (0) | 35%, 35%; 70.0 g
   đo trước chuyến, chừa theo điện trở          3.15 / 3.20 |  203/300 |  203/300 | 203/203 = 100.0% (98.2–100.0)                | 0/203 | 0, 0 | 97, 47 | -0.129 / -0.055 / +0.055 / +0.204 (0) | 42%, 66%; 75.2 g
-  như trên, tính lại sau khi cất cánh          3.15 / 3.20 |  203/300 |  186/300 | 186/186 = 100.0% (98.0–100.0)                | 0/203 | 17, 0 | 114, 63 | -0.075 / -0.042 / +0.041 / +0.120 (0) | 40%, 64%; 73.8 g
+  như trên, tính lại sau khi cất cánh          3.15 / 3.20 |  203/300 |  194/300 | 194/194 = 100.0% (98.1–100.0)                | 0/203 | 9, 0 | 106, 57 | -0.077 / -0.038 / +0.042 / +0.125 (0) | 41%, 78%; 74.5 g
+  chỉ đo pin, coi fuel cell như mới            3.15 / 3.20 |  219/300 |  219/300 | 218/219 =  99.5% (97.5–100.0) V 1            | 0/219 | 0, 0 | 81, 35 | -0.159 / -0.087 / +0.027 / +0.158 (0) | 40%, 64%; 74.7 g
