@@ -8,7 +8,7 @@
 - Cách bay đề xuất: fuel cell giữ một mức cả khi cất và hạ cánh nếu điện áp cho phép, chỉnh lại mỗi 30 phút (§5.5, §8.4).
 - Hại do đổi tải: thêm hai phép đo khác, gấp khoảng 14 lần và tới khoảng 750 lần mức danh nghĩa của mô hình (§6.1, §8.4).
 - Thử thêm điều kiện khó: công suất treo khác dự kiến, phải hạ lần hai, pin đặt chỗ thoáng gió (§8.6, §8.8).
-- *Bổ sung cuối ngày 24/12:* đọc trọn bài 37 và đọc lại từ bài gốc mọi nguồn tham số trước đây chỉ do tác tử phụ đọc. Vài chỗ ghi sai đã sửa (§8.11), không hệ số danh nghĩa nào phải đổi. Thêm bốn phép thử: đối chiếu mô hình pin với mô hình của chính tác giả bộ dữ liệu (§6.3), bỏ gió giật ngắn (§8.4), pin sạc tới C/40 hoặc không có điểm gãy (§8.7), và tính sẵn lần hạ cánh thứ hai trong quy tắc cho bay (§8.8d).
+- *Bổ sung cuối ngày 24/12:* đọc trọn bài 37 và đọc lại từ bài gốc mọi nguồn tham số trước đây chỉ do tác tử phụ đọc. Vài chỗ ghi sai đã sửa (§8.11), không hệ số danh nghĩa nào phải đổi. Thêm bốn phép thử: đối chiếu mô hình pin với mô hình của chính tác giả bộ dữ liệu (§6.3), bỏ gió giật ngắn (§8.4), pin sạc tới C/40 hoặc không có điểm gãy (§8.7), và tính sẵn lần hạ cánh thứ hai trong quy tắc cho bay (§8.8e).
 
 ***v1.0** (23/12/2026): rà soát toàn bộ mô hình, sửa lõi mô phỏng và chạy lại mọi kết quả.* Thay đổi chính:
 - Pin: đường điện áp hở mạch đo trên cell LiHV cùng loại; sụt áp theo Butler–Volmer thay cho tỉ lệ thuận với dòng (§5.2, §5.3); lần sạc lại dưới đất được tính vào số chu kỳ (§6.3).
@@ -825,7 +825,7 @@ Hình: [ket_qua/hinh_6_ha_canh_khi_pin_gia.png](ket_qua/hinh_6_ha_canh_khi_pin_g
 | Fuel cell đã già, chừa hết mức (55–60%) | 7 | 10 | 12 | 15 | 19 | 23 |
 | Fuel cell đã già, chừa 35% | 6 | 8 | 10 | 12 | 15 | 18 |
 
-  Tức mất thêm 3–10 mΩ, và từ 0 °C trở xuống với fuel cell đã già thì ngay pack mới (12 mΩ) cũng không còn dư. **Quy tắc ở §5.5 chỉ tính một lần hạ**; đưa sẵn lần hạ thứ hai vào quy tắc thì an toàn hơn bao nhiêu và mất gì, xem §8.8d. Đây là điều kiện khó nhất trong các điều kiện đã thử.
+  Tức mất thêm 3–10 mΩ, và từ 0 °C trở xuống với fuel cell đã già thì ngay pack mới (12 mΩ) cũng không còn dư. **Quy tắc ở §5.5 chỉ tính một lần hạ**; đưa sẵn lần hạ thứ hai vào quy tắc thì an toàn hơn bao nhiêu và mất gì, xem §8.8e. Đây là điều kiện khó nhất trong các điều kiện đã thử.
 
 **b) So các biện pháp**, điện trở lớn nhất (mΩ) để điện áp còn từ 3,0 V/cell (ngưỡng do đề tài đặt, §5.2; không có phần dư cho sai số), fuel cell đã già, chừa 35% trừ khi ghi khác:
 
@@ -1035,7 +1035,7 @@ Hình: [ket_qua/hinh_7_thay_linh_kien.png](ket_qua/hinh_7_thay_linh_kien.png).
 - **Chừa nhiều hơn không phải lúc nào cũng an toàn hơn:** biên 15% với chuyến dài thêm 20% vẫn có 11/299 chuyến hỏng, vì chừa nhiều pin thì tốn H₂ và phải tắt fuel cell sớm (48 chuyến).
 - H₂ thật thấp hơn dự kiến trung bình khoảng 2 g. Phân vị 5–95% là −5,6 tới −0,1 g khi biết đúng mức già (2,5 giờ), và −6,1 tới +1,2 g khi đo bằng shunt (2 giờ), tức vẫn có chuyến tốn hơn dự kiến một chút. Quy tắc cho bay nghiêng về phía thận trọng: ở 2,5 giờ, đo cả hai, trong 106 chuyến bị từ chối có 73 chuyến thật ra bay được.
 
-**d) Tính sẵn cho lần hạ cánh thứ hai** (`scripts/nc10_ha_lan_hai.py`). Cùng 300 chuyến ngẫu nhiên của bảng c, chuyến 2 giờ, cùng hai ngưỡng 3,15 và 3,20 V/cell. Mỗi chuyến được lập kế hoạch theo hai cách, rồi bay thử cả khi hạ được ngay lẫn khi phải bỏ lần hạ đầu: vọt lên 10 s (lực nâng 1,25 lần trọng lượng), treo 10 s, hạ lại từ 30 m.
+**e) Tính sẵn cho lần hạ cánh thứ hai** (`scripts/nc10_ha_lan_hai.py`). Cùng 300 chuyến ngẫu nhiên của bảng c, chuyến 2 giờ, cùng hai ngưỡng 3,15 và 3,20 V/cell. Mỗi chuyến được lập kế hoạch theo hai cách, rồi bay thử cả khi hạ được ngay lẫn khi phải bỏ lần hạ đầu: vọt lên 10 s (lực nâng 1,25 lần trọng lượng), treo 10 s, hạ lại từ 30 m.
 
 | Đạt / được cho bay | 15 °C | 5 °C | −5 °C |
 |---|---|---|---|
@@ -1135,7 +1135,7 @@ Trong ngoặc: phân vị 5 và 95%.
 | 10 | Vị trí đặt pin trên máy bay (hệ số toả nhiệt h) | Pin nguội nhanh hay chậm khi bay lạnh (§8.6) | Tham số kịch bản; h quét 8–18 W/(m²·K) |
 | 11 | DC/DC hai chiều có ghi khối lượng, khung và mạch cân bằng siêu tụ | Chỉ làm siêu tụ bất lợi thêm, không đổi kết luận (§8.6) | Datasheet |
 | 12 | Cất và hạ cánh khi có gió; công suất treo thật của máy bay | Mọi pha thẳng đứng tính lặng gió. Công suất treo cao hơn 5–10% là điện trở pin cho phép giảm rõ (§8.6) | Đọc công suất và dòng lúc cất, hạ cánh trong log bay ở vài mức gió |
-| 13 | Phải bỏ lần hạ đầu, hạ lần hai | Các giới hạn điện trở tính cho một lần hạ cánh, không chờ, không bay lại; đã thử đưa lần hạ thứ hai vào quy tắc (§8.8d), nhưng quy tắc mặc định vẫn tính một lần | Quyết định của người vận hành: có tính sẵn lần hạ thứ hai hay không |
+| 13 | Phải bỏ lần hạ đầu, hạ lần hai | Các giới hạn điện trở tính cho một lần hạ cánh, không chờ, không bay lại; đã thử đưa lần hạ thứ hai vào quy tắc (§8.8e), nhưng quy tắc mặc định vẫn tính một lần | Quyết định của người vận hành: có tính sẵn lần hạ thứ hai hay không |
 | 14 | Fuel cell dưới 0 °C: khởi động lạnh, đóng băng | Mô hình coi stack chạy như ngày ấm; số đo môi trường của stack hở catốt chỉ có từ 0 °C ([12]), và [Pa21] thấy stack qua chu kỳ đóng băng già nhanh hơn | Số đo khởi động lạnh của stack hở catốt |
 | 15 | Ngưỡng 3,0 V/cell và lực của động cơ nâng khi pack còn 18 V | Quyết định mọi giới hạn hạ cánh (§5.2, §8.6) | Hỏi hãng pin; datasheet động cơ và bộ điều tốc |
 | 16 | Gió nền | Lợi ích của bay chậm tính cho nhiệm vụ theo thời gian; nhiệm vụ theo quãng đường mà ngược gió thì khác (§8.5) | Thử tốc độ bay theo gió ngược |

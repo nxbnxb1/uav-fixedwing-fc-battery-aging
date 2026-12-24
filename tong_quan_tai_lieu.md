@@ -8,8 +8,8 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 **Ai đã đọc (đính chính ngày 24/12/2026).** Tài liệu này từng ghi chung là "đã đọc toàn văn". Rà lại nhật ký làm việc thì thấy có hai loại khác nhau:
 
-- **Người viết chính (Claude) đã tự đọc trọn:** [1]–[37], tức mọi bài trong `papers/`; Q25, M24, M24b, R26, We24, NS12, Ku18, JR20, Wa19, K26, Al18, Sp23, St22, R16, Da18, Da20, Do24, Hu20, Sh25, Om21, DBF26, At17, Ma18, MP25, DN23, Ho24; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới. Hai tiêu chuẩn dài chỉ đọc trọn phần dùng tới: MIL-F-8785C §3.7 kèm hình và bảng của mục đó; US76 phần 1, mục 1.0–1.3.5.
-- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** L22, P23, Z21, C25, F16, B24, A25, C17, S21, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3], [15] và [17]; ở mục E: Re22, He19, BS11, RN22, CA15, CR06, Sa25, ZZL19, TD09, Sm17, Sx20, TAR24, Bi23, De24, Al17, SG14, BM.
+- **Người viết chính (Claude) đã tự đọc trọn:** [1]–[37], tức mọi bài trong `papers/`; Q25, M24, M24b, S21, R26, We24, NS12, Ku18, JR20, Wa19, K26, Al18, Sp23, St22, R16, Da18, Da20, Do24, Hu20, Sh25, Om21, DBF26, At17, Ma18, MP25, DN23, Ho24; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới. Hai tiêu chuẩn dài chỉ đọc trọn phần dùng tới: MIL-F-8785C §3.7 kèm hình và bảng của mục đó; US76 phần 1, mục 1.0–1.3.5.
+- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** L22, P23, Z21, C25, F16, B24, A25, C17, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3], [15] và [17]; ở mục E: Re22, He19, BS11, RN22, CA15, CR06, Sa25, ZZL19, TD09, Sm17, Sx20, TAR24, Bi23, De24, Al17, SG14, BM.
 
 Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **không được trích trong bài báo và không được cấp hệ số cho mô hình** cho tới khi đọc lại. **Từ 24/12/2026 mô hình mặc định không còn dựa vào bài nào trong số đó:** những chỗ trước đây dựa vào chúng đã được đọc lại từ bài gốc hoặc đổi nguồn. Còn hai ngoại lệ, chỉ để tái lập kết quả cũ và số của Q25: [CA15] (mô hình lão hoá pin cũ, [mo_hinh.md](mo_hinh.md) §6.2) và [CR06] (đường điện áp hở mạch cũ, §5.2). Khi đọc lại đã sửa vài chỗ ghi sai, xem §8.11 của [mo_hinh.md](mo_hinh.md).
 
@@ -46,7 +46,7 @@ Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **kh
 
 | Mã | Tài liệu | Ý dùng được |
 |---|---|---|
-| S21 | Sharma P., Atkins E. (2021). Prognostics-Informed Battery Reconfiguration in a Multi-Battery sUAS. arXiv:2103.01883 | Chọn nguồn theo lớp sức khoẻ bằng MDP |
+| S21 | Sharma P., Atkins E. (2021). Prognostics-Informed Battery Reconfiguration in a Multi-Battery sUAS. arXiv:2103.01883 | Chọn dùng pack nào theo hạng sức khoẻ bằng MDP; hai pack đều yếu thì chuyến bay hỏng. Có trong bảng ở mục D |
 | K26b | Kim J. et al. (2026). Motion-Specific Battery Health Assessment for Quadrotors. arXiv:2603.12791 | Dòng quá độ (chứ không chỉ năng lượng tiêu thụ) làm pin lão hoá nhanh hơn, là luận cứ cho việc làm trơn dòng pin |
 | A24 | Alcibar J. et al. (2024). Hybrid Probabilistic Battery Health Management for Inspection Drones. arXiv:2405.00055 | Giám sát sức khoẻ pin có ước lượng bất định |
 | G16 | Goebel K., Saha B. Prognostics Applied to Electric Propulsion UAV. NASA NTRS 20160009528 | Dự báo EOD trực tuyến bằng particle filter trên UAV cánh bằng Edge 540T |
@@ -67,7 +67,7 @@ Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **kh
 | Ma R. et al. (2023), bài 15 | Không có mô hình lão hoá; FC nhiều khả năng được giả lập; kết quả tuổi thọ không nhất quán giữa phần chữ, hình và bảng số liệu |
 | Cheng Z. et al. (2021), bài 17 | Không có mô hình lão hoá; chỉ có số hạng phạt P_fc, ΔP_fc² và dải SoC trong PMP; nhiều lỗi |
 | Rostami M., Farajollahi A. et al. (2025). Power management of hybrid FC fixed-wing UAVs using fuzzy RL optimized with meta-heuristic methods. *Sci. Rep.* doi:10.1038/s41598-025-32313-2 | UAV cánh bằng nhưng **không có mô hình lão hoá** FC hay pin. Ảnh hưởng gió, nhiệt độ, độ ẩm là hệ số tuyến tính đặt tuỳ ý "trong code" (Eq. 29). H₂ tiêu thụ 0,947 kg cho một chuyến 3 h, không hợp lý với UAV cỡ này |
-| [3] Boukoberine M.N. et al. (2021). *Energy Conv. Manag.* 236:113987 | Quadcopter, không có mô hình lão hoá. Số liệu mâu thuẫn: phần mô tả ghi FC cấp liên tục 800 W trong khi công suất liên tục tối đa chỉ 650 W, còn mô phỏng chạy khoảng 585 W (đọc từ Fig. 13a); profile tải lấy từ drone khác |
+| [3] Boukoberine M.N. et al. (2021). *Energy Conv. Manag.* 236:113987. doi:10.1016/j.enconman.2021.113987 | Quadcopter, không có mô hình lão hoá. Số liệu mâu thuẫn: phần mô tả ghi FC cấp liên tục 800 W trong khi công suất liên tục tối đa chỉ 650 W, còn mô phỏng chạy khoảng 585 W (đọc từ Fig. 13a); profile tải lấy từ drone khác |
 
 ## C. Bài trong thư mục `papers/` (số thứ tự = tên file trong thư mục `papers/`; thư mục này chỉ nằm trên máy, không đẩy lên GitHub)
 
@@ -241,23 +241,43 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 *Viết lại 22/12/2026 theo mục đích hiện tại: nguồn **đã** già thì vận hành thế nào và khi nào thay linh kiện nào. Cập nhật 24/12/2026 sau khi đọc bài 30–36 và có kết quả v1.1.*
 
-**Các nghiên cứu gần nhất đã làm tới đâu**
+**Các nghiên cứu gần nhất đã làm tới đâu** *(làm lại 24/12/2026: người viết chính đọc lại từng bài, rồi so với một lượt đọc độc lập)*
 
-| Bài | Lão hoá FC + pin | Chiến lược đổi khi nguồn già | Còn bay/chạy được không khi già | Già khi cất kho | Khi nào thay |
-|---|---|---|---|---|---|
-| Q25 (UAV VTOL cánh bằng, cùng máy bay) | có, chỉ để đánh giá | không | không | không | không |
-| G23 (UAV cánh bằng) | có, là chi phí trong một chuyến | không (SOH không nằm trong trạng thái) | không | không | không |
-| K26 (UAV bốn cánh quạt) | FC sụt điện áp qua 100 chu kỳ | không | một phần (thời gian bay) | không | không |
-| Yu26 (UAV, 600 s) | có, là chi phí trong một chuyến | không | không | không | không |
-| De26 (UAV bốn cánh quạt, 360 s, có siêu tụ) | chỉ có chỉ số phạt cho FC, không phải hao mòn đo được | không | không | không | không |
-| Ti24 (UAV cánh bằng 25 kg, 11 phút; tối ưu trước cả đường bay, tốc độ và công suất fuel cell) | không | không | không | không | không |
-| Ti22, Ti23 (UAV cánh bằng 13,5 và 25 kg có thêm pin mặt trời; bám quỹ đạo cho trước, hoặc tối ưu trước cả đường bay và tốc độ) | không | không | không | không | không |
-| Ya23 (UAV bốn cánh quạt, 190 s) | là chi phí trong một chuyến; tuổi thọ fuel cell đặt cố định | không | không | không | không |
-| Pa26 (UAV, không nêu loại) | có, là chi phí | **có**: MPC cập nhật mức già, thử một mức già (không nêu bao nhiêu) | không | không | không |
-| HNEI09 (stack của UAV cánh bằng Ion Tiger, thử trên bàn) | FC đã suy giảm thật sau hơn 150 h | so ba cách lai, không tự đổi | **có**: không lai thì không đáp ứng nổi công suất đỉnh, lai một phần thì xong nhiệm vụ | không | không |
-| M24b, S21 (máy bay chỉ dùng pin) | chỉ có pin | **có** | M24b phạt khi cạn pin | không | không |
-| Wa19 (xe buýt) | có, cả vòng đời | **có** | không | không | tính tới hết đời, không tối ưu ngưỡng |
-| Ag25 (tàu hoả) | có, 20 năm | không | có (ngưỡng SOC) | có, chỉ cho pin | đếm số lần thay, ngưỡng cố định |
+✓: có; (✓): một phần, tức chỉ cho một trong hai nguồn hoặc chỉ ở dạng đơn giản; –: không. Hai lượt đọc trùng nhau ở 88 trên 90 ô; hai ô lệch (cột 2 của Wa19 và cột 3 của Pa26) đã xem lại bài gốc và chấm theo lượt đọc độc lập.
+
+| Bài | Đối tượng | Lão hoá cả hai nguồn | Vận hành theo mức già | Đủ sức bay khi đã già | Già khi cất kho | Khi nào thay | Căn cứ |
+|---|---|:-:|:-:|:-:|:-:|:-:|---|
+| ***UAV dùng fuel cell và pin*** | | | | | | | |
+| HNEI09 (2016) | stack 500 W của UAV Ion Tiger, thử HIL | (✓) | – | (✓) | – | – | stack đã suy giảm thật sau hơn 150 giờ; không lai thì không cấp nổi đỉnh tải, lai một phần thì xong nhiệm vụ (chương 1.1.2, tr. 49) |
+| Ti22, Ti23, Ti24 [34, 36, 30] | UAV cánh bằng 13,5 và 25 kg | – | – | – | – | – | "sức khoẻ pin" ở đây chỉ là tránh sạc, xả quá mức |
+| G23 [1] | UAV cánh bằng 40 kg | ✓ | – | – | – | – | hao mòn nằm trong hàm thưởng (Eq. 13–16); trạng thái của bộ điều khiển không có SOH (§3.2) |
+| Ma23 [15] | UAV, chuyến 17 phút, thử HIL | (✓) | – | – | – | – | mục tiêu là tổn hao nội bộ; điện áp fuel cell sau 1000 giờ chỉ ước lượng sau (§V.B); không có hao mòn pin |
+| Ya23 [35] | UAV bốn cánh quạt 6 kg | (✓) | – | – | – | – | tuổi thọ fuel cell đặt cố định (§3.2); pin đếm chu kỳ (Eq. 18) |
+| Q25 | UAV cánh bằng VTOL 22 kg | ✓ | – | – | – | – | chỉ dùng để đánh giá (§2.5–2.6); bộ mờ chỉ nhận tải và SOC (§2.7); Table 6 ước lượng tuổi thọ còn lại, không tính lúc thay; có nhắc số đo sau 5 tháng để không nhưng không nêu kết quả (§2.5) |
+| Ya25 [16] | UAV sáu cánh quạt 10 kg | (✓) | – | – | – | – | chỉ fuel cell, tính sau khi bay (Eq. 12–14) |
+| De26 [5] | UAV bốn cánh quạt, có siêu tụ | (✓) | – | – | – | – | chỉ số ứng suất của fuel cell, tác giả nói rõ không phải mô hình lão hoá (§2.4); mỗi chuyến tính lại từ 0 |
+| K26 | UAV bốn cánh quạt 5,8 kg | (✓) | – | (✓) | – | – | chỉ fuel cell: điện áp sụt cho sẵn qua 100 chuyến, rồi tính lại thời gian bay (§4.6) |
+| Pa26 [29] | UAV, không nêu loại, chuyến khoảng 1,5 giờ | ✓ | ✓ | (✓) | – | – | MPC dùng mức già cập nhật (§5), nhưng không nêu cập nhật gì và già bao nhiêu; hệ đã già bay hết chuyến trong mô phỏng, có trường hợp pin về 0 (Table 3) mà không bàn tới |
+| Yu26 [27] | UAV, chuyến 10 phút | ✓ | – | – | – | – | hao mòn nằm trong hàm thưởng; đầu vào không có SOH (§2.3.2) |
+| ***Máy bay chỉ dùng pin*** | | | | | | | |
+| S21 | UAV sáu cánh quạt, hai pack pin | (✓) | ✓ | ✓ | – | – | ba hạng sức khoẻ (Table II, IV); chính sách chọn theo hạng (Fig. 9); hai pack đều yếu thì chuyến bay hỏng (Fig. 16) |
+| M24b | taxi bay nhiều cánh quạt | (✓) | ✓ | ✓ | – | – | mức già suy từ 20 giây đầu (§2.3); phạt khi cạn pin (Eq. 3) |
+| ***Xe và tàu hoả*** | | | | | | | |
+| Ch15 [7] | fuel cell của xe buýt, không có pin | (✓) | – | – | – | ✓ | thời gian dùng cho chi phí trung bình nhỏ nhất, 5581 giờ (§4) |
+| Yu18 [4] | xe điện nhỏ 698 kg | (✓) | (✓) | – | – | – | tuổi thọ còn lại của pin là đầu vào của bộ mờ (Table II) |
+| Wa19 | xe buýt | ✓ | (✓) | – | – | – | tính lại chiến lược tối ưu ở các mốc 100–4000 giờ, nhưng chỉ cập nhật đường đặc tính của fuel cell (Fig. 8–9); chỉ tính tuổi thọ tới ngưỡng 10% |
+| Ag25 | tàu hoả, 20 năm | ✓ | – | – | (✓) | (✓) | phần già theo thời gian chỉ có ở pin (Eq. 30); đếm số lần thay theo ngưỡng cố định (Tables 8–10) |
+| **Đề tài này** | **UAV cánh bằng 22 kg** | ✓ | ✓ | ✓ | ✓ | ✓ | chỉ mô phỏng; phần già khi cất kho của fuel cell lấy tuyến tính theo thời gian (giả thiết) |
+
+Cách chấm:
+- **Lão hoá cả hai nguồn:** có tính hoặc đo hao mòn của fuel cell lẫn pin.
+- **Vận hành theo mức già:** cách vận hành đổi theo mức già **đã có từ trước chuyến**. Phạt phần hao mòn phát sinh trong chuyến thì không tính.
+- **Đủ sức bay khi đã già:** xét hệ đã già còn làm được nhiệm vụ không. Chỉ kiểm tra khi nguồn còn mới thì không tính.
+- **Già khi cất kho:** có trong mô hình hoặc trong số đo được dùng. Chỉ nhắc tới thì không tính.
+- **Khi nào thay:** tính thời điểm hoặc số lần thay. Chỉ ước lượng tuổi thọ tới một ngưỡng cố định, hoặc dùng giá thay để quy hao mòn ra tiền, thì không tính.
+- Máy bay chỉ dùng pin, và fuel cell của xe buýt không có pin, được xét theo nguồn duy nhất của chúng, trừ cột lão hoá.
+
+*Đính chính bảng cũ:* [Ag25] không xét tàu còn chạy được không khi nguồn đã già; bài chỉ loại các cấu hình mà pin cạn khi nguồn còn mới. Thêm ba bài bảng cũ bỏ sót: [15], [16] và S21.
 
 **Khoảng trống mà đề tài nhắm tới** *(viết lại 24/12/2026 theo kết quả v1.1)*
 

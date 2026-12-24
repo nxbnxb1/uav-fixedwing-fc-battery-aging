@@ -487,7 +487,7 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **Wa19:**
   - Eq. 7: T_f = ΔP/[k_p(P1n1 + P2n2 + P3t1 + P4t2)], ΔP = 10%, k_p = 1,72.
   - Chia P1 cho 120 kW, vì chu kỳ của Pei lên tới 60 kW rồi về. 60 kW là công suất cả hệ FC trên xe buýt ([8] Fig. 1), gồm 5 stack ([8] §3.3), suy ra khoảng 12 kW mỗi stack, nên không mâu thuẫn với định mức 10 kW mỗi stack mà De24 ghi. Nhưng P1 được đo trên một stack trong phòng thí nghiệm, nên chia cho 120 kW là không đúng đối tượng.
-  - Start-stop có purge: 0,0000234 %/chu kỳ ≈ 0,16 µV ([8] §4, Fig. 12). Bản ghi trước viết 0,000234 %; chưa đối chiếu lại được là Wa19 in như vậy hay do chép sót một số 0.
+  - Start-stop có purge: 0,0000234 %/chu kỳ ≈ 0,16 µV ([8] §4, Fig. 12). Wa19 in 0,000234 % và 0,16 µV, hai số không khớp nhau (0,000234 % của 0,7 V là 1,6 µV), nên dùng số của [8] *(đối chiếu lại 24/12/2026)*.
   - Công suất cao: V < 0,7 V.
 - **Hu20** *(tự đọc trọn ngày 24/12/2026, bản ở kho Chalmers)*: xe buýt, 100 kW, 1000 cell, stack luôn bật.
   - §II.C, Table II: 10,00 µV/h khi P ≥ 80% **công suất định mức**; 8,662 µV/h khi P < 20% **định mức**; 0,04185 µV/kW khi đổi tải. Vùng giữa không có số nào.
@@ -829,3 +829,21 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - **Dùng:** (1) tối ưu cả đường bay lẫn tốc độ trên UAV cánh bằng có fuel cell đã có từ [Ti23], khi nguồn còn mới; (2) với nhiệm vụ tính theo quãng đường, lời giải ít năng lượng nhất cũng bay gần tốc độ thấp nhất cho phép, cùng hướng với mo_hinh §8.5.
 
 **Điều rút ra chung cho bài báo:** ba bài của nhóm này ([Ti22], [Ti23], [Ti24]) đều so H₂ khi SOC cuối khác nhau. Muốn so công bằng thì phải so ở cùng SOC cuối hoặc quy đổi phần pin dùng lệch, như mo_hinh §8.4.
+
+# Đợt đọc lại 24/12/2026 (tối): bảng "Các nghiên cứu gần nhất đã làm tới đâu"
+
+Người viết chính đọc lại từng bài trong bảng ở [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D: Q25, [1], [4], [5], [7], [15], [16], [27], [29], [30], [34], [35], [36], K26, M24b, Wa19, Ag25, HNEI09 (chương 1.1.2) và đọc trọn thêm S21. Sau đó ba lượt đọc độc lập chấm lại mà không biết kết quả trước. Những điều sửa hoặc rõ hơn:
+
+- **[Ag25]:** câu "không khả thi" trong bài dành cho cấu hình có pin cạn trong một hành trình với cỡ nguồn danh định, tức nguồn còn mới. Bài **không** xét nguồn đã già còn chạy được không; bảng cũ ghi "có" là sai. Phần già theo thời gian chỉ có ở pin (Eq. 30).
+- **[Wa19]:** chiến lược được tính lại theo tuổi, nhưng bài chỉ nói cập nhật đường đặc tính của fuel cell; không nói dung lượng pin đã mất có được đưa vào hay không. Vì vậy chấm một phần.
+- **[Pa26]:** hệ đã già bay hết chuyến trong mô phỏng, và khi bù bằng pin thì SOC cuối về 0 (0,17 trước khi già, Table 3), nhưng bài không bàn tới. Không nêu bộ điều khiển nhận thông tin già nào.
+- **Q25:** §2.5 nhắc có số đo sau năm tháng để không, nhưng không có đường, số hay số hạng nào cho phần đó; mở đầu nói chiến lược dùng "sức khoẻ nguồn", còn bộ mờ thật chỉ nhận tải và SOC (Table 4).
+- **[15] Ma 2023:** điện áp fuel cell sau 1000 giờ chỉ là ước lượng sau; "27,72 V" trong chữ có vẻ in nhầm vì hình cho khoảng 25,71 V.
+- **HNEI09:** báo cáo ra tháng 5/2016. Chương này không nói Ion Tiger là loại máy bay gì.
+
+### [S21] Sharma, Atkins 2021, arXiv:2103.01883 — người viết chính đọc trọn (10 trang) ngày 24/12/2026
+- UAV sáu cánh quạt, hai pack LiPo 3S mắc song song, có công tắc chọn dùng pack 1, pack 2 hoặc cả hai. Tham số pin (OCV, R0 5,5–6 mΩ mỗi cell, 3,03 Ah) đo trên một pack 3S 3000 mAh ở 1C.
+- Mức già cho trước, ba hạng: khoẻ, trung bình (dung lượng × 0,8 **hoặc** R0 × 2), yếu (cả hai) (Table II, IV). Không mô hình pin già thêm.
+- Chính sách MDP tính riêng cho từng tổ hợp sức khoẻ và nhiệt độ (trên hay dưới 50 °F), rồi tra bảng khi bay (Fig. 9). Chuyển động và gió Dryden mô phỏng Monte Carlo.
+- **Kết quả liên quan:** một pack khoẻ, một pack yếu mà cứ dùng cả hai thì không bay hết chuyến; cả hai pack đều yếu thì hỏng chắc. Tác giả kết luận phải có bộ lập kế hoạch đổi nhiệm vụ khi pin không đủ (§VII).
+- Không có: fuel cell, già khi cất kho, lúc thay pin (chỉ dẫn ngưỡng 20% của ASTM F3005). Chỉ mô phỏng.
