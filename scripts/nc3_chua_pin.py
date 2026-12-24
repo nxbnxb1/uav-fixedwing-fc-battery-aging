@@ -167,7 +167,7 @@ def phan6(ra, N, chon=False):
         ra("CHỌN NGƯỠNG trên bộ chuyến riêng (hạt giống 0–299), chừa pin theo điện trở.")
     viec = [(i, T, c, n) for i in chuyen(N) for c, n in CA]
     kq = dict(zip(viec, chay_song_song(mot6, viec, len(CA))))
-    ra(f"{T:.0f} °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin; riêng dòng cuối đo pin mà không đo fuel cell.")
+    ra(f"{T:.0f} °C, chuyến 2 giờ, gió đo thật khi hành trình, lặng gió khi cất và hạ cánh. Mọi cách đều đo dung lượng pin và công suất fuel cell, chỉ khác cách biết điện trở pin" + ("." if chon else "; riêng dòng cuối đo pin mà không đo fuel cell."))
     ra("Máy bay và pin thật khác công thức ở: " + "; ".join(f"{k} {a:g}–{b:g}" for k, (a, b) in {**KHOANG_V, "batt.h": (8.0, 18.0), **KHOANG_TREO, **KHOANG_CHAM, **KHOANG_R}.items() if k != "R_cell") + "; điện trở cell tăng 3,3–23% cho mỗi 1% dung lượng mất (đều theo thang log)")
     ra(f"Đo trước chuyến: xung 30 s ở 25 °C, sai số ±{100 * SAI_R:.0f}%. Cho cất cánh khi điện áp dự kiến lúc cất và lúc hạ đều từ ngưỡng trở lên. Chừa theo điện trở: SOC lúc hạ nâng từ 35% lên tới mức điện áp hạ dự kiến đạt ngưỡng, trong giới hạn công suất FC và lượng H2.")
     ra(f"Tính lại: suy điện trở từ điện áp thấp nhất lúc cất (±{1e3 * SAI_V:.0f} mV/cell), chia phần cell cho tỉ số điện trở 10 s / 30 s đo dưới đất (±{100 * SAI_TI_SO:.0f}%); lập lại kế hoạch với điện trở đó, không mức chừa nào đủ thì quay xuống ngay.")
