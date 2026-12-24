@@ -15,14 +15,15 @@
 
 ## Đóng góp dự kiến
 
-*Đã đối chiếu ở [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D. **Không** phải đóng góp mới: cho fuel cell chạy một mức công suất không đổi (bài 3, [HNEI09], [HNEI10]); trải đều phần pin tới cuối chuyến ([Ti24] trên UAV cánh bằng fuel cell + pin; [Tu09], [DS20]); tách tần số ([De26]); đưa hao mòn vào hàm chi phí (G23, [Yu26], [Pa26]); điện trở giới hạn pin UAV trước dung lượng (R26); suy mức già của pin từ đầu chuyến (M24b); tìm thời điểm thay fuel cell theo chi phí nhỏ nhất ([7] §4).*
+*Đã đối chiếu ở [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md) mục D. **Không** phải đóng góp mới: cho fuel cell chạy một mức công suất không đổi (bài 3, [HNEI09], [HNEI10]); trải đều phần pin tới cuối chuyến ([Ti24] trên UAV cánh bằng fuel cell + pin; [Tu09], [DS20]); tối ưu tốc độ bay khi nguồn còn mới ([Ti24], [Ti23]); tách tần số ([De26]); đưa hao mòn vào hàm chi phí (G23, [Yu26], [Pa26]); điện trở giới hạn pin UAV trước dung lượng (R26); suy mức già của pin từ đầu chuyến (M24b); tìm thời điểm thay fuel cell theo chi phí nhỏ nhất ([7] §4).*
 
 1. **Mô hình lão hoá đúng loại linh kiện, có cả phần già khi cất kho,** đối chiếu với số đo. Dạng sụt áp pin theo dòng và nhiệt độ thì đối chiếu trên cell khác loại (NMC 40 Ah), mới và đã già: lệch trung bình 3% và 5% khi khớp lại điện trở và năng lượng kích hoạt của phần chuyển điện tích cho từng cell, hệ số n chọn một phần theo chính bộ số đo này; chỉ biết điện trở ở dòng nhỏ rồi đoán ở dòng lớn lúc 0 °C thì còn thiếu 8% và 17%.
 2. **Quy tắc cho bay và chừa pin theo điện trở pin, nhiệt độ và mức già của fuel cell** cho UAV lai fuel cell + pin hạ cánh thẳng đứng, thử với pin và máy bay "thật" khác mô hình của quy tắc. Đây là đóng góp chính.
 3. **Quy tắc công suất không đổi, với mức công suất tính từ mức già đo trước chuyến, là gần tối ưu ở cả ba mức già đã thử** (tính khi biết đúng mức già, 15 °C): đắt hơn mốc biết trước toàn bộ tải 0–7% với hệ số danh nghĩa (tới 10% nếu fuel cell già nhanh hơn khi chạy), 2–7% khi đổi tải hại gấp 14 lần (stack hở catốt, tải kiểu drone); với số đo xấu nhất, gấp 750 lần, thì đắt hơn 65% khi mới, 29% khi già, vẫn rẻ hơn bám tải hơn 30 lần.
-4. **Giá trị của từng phép đo mức già** đối với khả năng hoàn thành chuyến, thử trong cùng một điều kiện (5 °C, 2,5 giờ): bỏ phép đo nào thì xuất hiện đúng kiểu hỏng tương ứng.
-5. **Điện trở pack lớn nhất cho phép theo nhiệt độ khi cất và hạ cánh thẳng đứng,** kèm khoảng bất định, thay cho ngưỡng "mất 20% dung lượng"; và **khi nào siêu tụ có ích**: chỉ khi fuel cell còn khoẻ, vì mức già của fuel cell quyết định chỗ yếu nằm ở lúc cất hay lúc hạ cánh.
-6. **Lịch thay theo khả năng bay:** mở rộng bài toán tuổi thọ kinh tế của [7] cho hai linh kiện, có ràng buộc còn bay được nhiệm vụ, phần già khi cất kho, và cả trường hợp phải chịu được hỏng một stack; so với ngưỡng thông dụng.
+4. **Tốc độ bay khi nguồn đã già:** với cách chạy đều, lợi ích của việc bay chậm lại lớn dần theo mức già (21 xuống 19 m/s, chuyến 2 giờ: rẻ hơn 14% khi mới, 25% khi già), và nguồn già bay ở 19 m/s đi được lâu ngang nguồn mới bay ở 21 m/s. Với bám tải thì không có lợi ích này khi nguồn đã già. Đã đối chiếu với bài 30, 34, 35, 36: không bài nào xét nguồn đã già.
+5. **Giá trị của từng phép đo mức già** đối với khả năng hoàn thành chuyến, thử trong cùng một điều kiện (5 °C, 2,5 giờ): bỏ phép đo nào thì xuất hiện đúng kiểu hỏng tương ứng.
+6. **Điện trở pack lớn nhất cho phép theo nhiệt độ khi cất và hạ cánh thẳng đứng,** kèm khoảng bất định, thay cho ngưỡng "mất 20% dung lượng"; và **khi nào siêu tụ có ích**: chỉ khi fuel cell còn khoẻ, vì mức già của fuel cell quyết định chỗ yếu nằm ở lúc cất hay lúc hạ cánh.
+7. **Lịch thay theo khả năng bay:** mở rộng bài toán tuổi thọ kinh tế của [7] cho hai linh kiện, có ràng buộc còn bay được nhiệm vụ, phần già khi cất kho, và cả trường hợp phải chịu được hỏng một stack; so với ngưỡng thông dụng.
 
 ## Cấu trúc
 
@@ -97,4 +98,4 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu.
 2. Nếu có thiết bị: đo điện trở pack LiHV lúc mới và khi đã dùng (chốt mức 26 / 35 mΩ ứng với bao lâu), đọc điện áp và dòng lúc cất, hạ cánh trong log bay, hoặc đo đường phân cực của một stack hở catốt đã cất lâu.
 3. Xin báo giá stack rời và H₂ (hai số ảnh hưởng nhiều nhất tới Hình 7).
 4. Tra tài liệu về giữ ấm pin bằng nhiệt thải fuel cell trên UAV trước khi nhận đó là ý mới.
-5. Đọc trọn ba bài tối ưu đồng thời đường bay và năng lượng trước khi nhận ý "dùng tốc độ bay để bù cho nguồn đã già" là mới (chưa đọc nên chưa được trích): số 34, doi 10.1016/j.ijhydene.2022.09.083; số 35, doi 10.1016/j.energy.2022.125405; số 36, doi 10.1016/j.ijhydene.2023.11.030.
+5. ~~Đọc trọn ba bài 34, 35, 36~~: đã đọc 24/12/2026 ([Ti22], [Ya23], [Ti23]). Không bài nào xét nguồn đã già, nên đóng góp 4 vẫn đứng, trong phạm vi các bài đã đọc.

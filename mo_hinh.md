@@ -100,7 +100,7 @@ Không có số liệu khí động công bố nào cho Mugin (đã tìm, xem [a
 | Tham số | Danh nghĩa | Khoảng | Nguồn |
 |---|---|---|---|
 | e (hệ số Oswald) | 0,70 | 🔵 0,60–0,77 | **0,77**: [NS12] Eq. 39a (e_theo·k_e,F·k_e,D0, Table 3, d_F/b = 0,059). **0,60**: [NS12] Eq. 39b với C_D0 ≈ 0,04–0,05. **0,70** (danh nghĩa): công thức Raymer cho cánh thẳng, [NS12] Eq. 32 |
-| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
+| η_tot,cr = η_prop·η_motor·η_ESC khi hành trình | 0,60 | 🔵 0,60–0,70 | **0,70**: [We24] §3.2 (VTOL drone CASCADE). **0,60**: η_prop ≈ 0,75 ([Da20], cánh quạt 13–16″ gần J thiết kế) × η_m+ESC ≈ 0,80–0,87 ([R16] Fig. 35; [MP24] §3.6). [Ti22] Table 3 cũng dùng 0,75 × 0,80 cho một UAV cánh bằng 13,5 kg (không nêu nguồn, chỉ để đối chiếu). Danh nghĩa 0,60 vì cho C_D0 nằm trong khoảng kiểm chứng độc lập bên dưới |
 | C_D0 | 0,049 | 🟡 suy ra từ (e, η_tot) | Ràng buộc: công suất hành trình Q25 ≈ 690 W ở 21 m/s, MTOW (đọc từ Q25 Fig. 5) |
 
 **Cách suy ra C_D0** (🟡):
@@ -758,6 +758,7 @@ Quãng đường tính trong không khí, gió nền bằng 0. Mọi cách đề
 - **Lợi ích lớn này là cho nhiệm vụ tính theo thời gian** (quan sát, tuần tra). Tính theo cùng quãng đường 151 km khi gió nền bằng 0 thì 19 m/s chỉ rẻ hơn 21 m/s 4% khi mới, 5% khi già vừa, 14% khi già. Với quãng đường ngắn hơn, tính tay cho thấy lợi thế của bay chậm mất đi khi gió nền ngược quá khoảng 6–7 m/s (mới, già vừa) hoặc 11–13 m/s (già) (🟡); còn 151 km trong gió ngược cỡ đó thì đã sát hoặc vượt sức bay.
 - Mức lợi khi già không phải do luật hao mòn nhảy bậc: cho luật này chuyển dần trong ±0,1 thì vẫn rẻ hơn 22%.
 - Tốc độ 19 m/s bằng 1,27 lần tốc độ thất tốc. Giữ trên mức nào là đủ an toàn phải do người vận hành quyết định; cột 17 m/s (1,13 lần) chỉ để thấy xu hướng, không phải khuyến nghị.
+- **Phần không mới và phần mới:** tối ưu tốc độ bay cùng việc chia công suất trên UAV cánh bằng đã có khi nguồn còn mới ([Ti24]; [Ti23] còn cho lời giải bay khoảng 15 m/s, sát giới hạn dưới của bài toán đó). Phần thêm ở đây là nguồn **đã già**: lợi ích của bay chậm lớn dần theo mức già, và chỉ có khi fuel cell được chạy đều.
 - **Với bám tải thì không như vậy:** khi nguồn đã già, bay 19 m/s tốn ngang 21 m/s (4,81 so với 4,79 USD cho cùng 2 giờ) và đắt hơn 10% cho cùng 151 km. Bay chậm khi đó chỉ kéo dài được thời gian bay.
 - Kết quả dựa trên đường lực cản suy từ một điểm công suất của Q25 với hệ số Oswald 0,60–0,77; hướng của kết luận cho chuyến 2 giờ không đổi trong cả khoảng này, còn phần cùng quãng đường và hành trình dài nhất thì chưa thử lại.
 

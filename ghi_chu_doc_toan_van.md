@@ -758,3 +758,33 @@ Cả năm bài đọc từ đầu đến hết phần kết luận, kèm xem tr�
 - Tuổi thọ giảm khi điện áp sạc tăng: 290 / 209 / 198 / 134 chu kỳ ở 4,2 / 4,3 / 4,4 / 4,5 V (Table I).
 - **Dùng:** thêm một số đo trên đúng hoá học LCO cho thấy quan hệ điện trở – dung lượng rất khác nhau giữa các cell và cách đo. Không mở rộng khoảng trong mô hình: xung 100 ms chỉ thấy phần thuần trở và một phần chuyển điện tích, và 28,7 mΩ cho cell 5 Ah là lớn bất thường (có thể gồm cả điện trở tiếp xúc), nên 1,1% là cận dưới.
 - **Hạn chế:** mỗi mức điện áp một cell; các mức trên 4,2 V là sạc quá so với thiết kế của cell, khác cell LiHV thiết kế cho 4,35 V.
+
+# Đợt đọc 24/12/2026 (bài 34–36): đã có ai đổi tốc độ bay khi nguồn đã già chưa
+
+**Trả lời ngắn:** chưa, trong ba bài này. Cả ba coi nguồn còn mới. Hai bài cùng nhóm với [Ti24] phối hợp chuyển động bay với chia công suất; bài còn lại có tính hao mòn nhưng chỉ là chi phí trong một chuyến ngắn, và đặt tuổi thọ fuel cell là một hằng số.
+
+### 34 [Ti22] Tian, Liu, Zhang, Yang 2022, *Int. J. Hydrogen Energy* 47:39239–39254 — đọc trọn (16 trang)
+- UAV cánh bằng kiểu Aerosonde 13,5 kg, sải 2,9 m, lai pin mặt trời + fuel cell + pin (22,2 V 6 Ah, 0,04 Ω). Hiệu suất cánh quạt 0,75 và động cơ 0,80 (Table 3), tức 0,60 cho cả hai; bài không nói tới bộ điều tốc và không nêu nguồn.
+- Hai tầng MPC phi tuyến: tầng trên bám **quỹ đạo cho trước** sao cho tận dụng pin mặt trời; tầng dưới chia công suất để H₂ quy đổi nhỏ nhất. Luật mờ chỉnh tầm dự báo theo mức cơ động và hệ số quy đổi theo SOC.
+- Kết quả là **dùng pin trước, fuel cell sau:** ở quỹ đạo xoắn, pin gánh hết phần tải mà pin mặt trời không đủ, tới khi SOC còn 61% (khoảng giây 420), rồi fuel cell mới phát khoảng 400 W (Fig. 6e, f). Tốc độ gần như không đổi, 25 m/s, do quỹ đạo quy định (Fig. 6c). Nhiệm vụ khoảng 640 s.
+- So với luật mờ máy trạng thái: bớt 13,3% H₂ (xoắn) và 56,9% (tứ giác). Nhưng SOC cuối khác nhau (61 so với 68%; 61 so với 77%) và bài không quy đổi. 🟡 Tính tay cho quỹ đạo xoắn: pin xả thêm 9,3 Wh, còn lượng H₂ bớt được chỉ đáng khoảng 4,5 Wh điện (hiệu suất fuel cell suy từ Fig. 6 khoảng 24%, đã gồm xả khí). Vậy kết quả đó chưa chứng tỏ là tiết kiệm năng lượng.
+- Chỗ lệch trong bài: chữ ghi chu kỳ quỹ đạo xoắn 100 s nhưng hình cho 300 s (300 s mới khớp với 25 m/s); phần bàn luận nói chiều tác dụng của hệ số quy đổi ngược với phần phương pháp.
+- **Không có:** lão hoá; gió giật và ảnh hưởng của nhiệt độ lên fuel cell (tác giả ghi rõ là bỏ qua); chọn tốc độ; mức chừa pin cho hạ cánh; thay linh kiện. Chỉ mô phỏng.
+- **Dùng:** ví dụ về cách "dùng pin trước, fuel cell sau" trên UAV cánh bằng, ngược với cách trải đều; đối chiếu hiệu suất 0,60.
+
+### 35 [Ya23] Yao, Wang, Zhou, Li, Liu, Li 2023, *Energy* 262:125405 — đọc trọn (14 trang)
+- UAV **bốn cánh quạt** 6 kg, fuel cell 500 W, pin 14,8 V 1,2 Ah. Chuyến mô phỏng khoảng 190 s, bay vòng bán kính 1–3 m vừa đi vừa nhấp nhô (Fig. 6, 7). Chữ "trajectory" trong bài là **đường SOC**, không phải đường bay.
+- Tầng trên tìm đường SOC có chi phí nhỏ nhất: H₂ (cả phần quy đổi từ pin), chi phí vận hành fuel cell, **hao mòn fuel cell và hao mòn pin** (Eq. 17). Nhưng **tuổi thọ fuel cell được đặt là một hằng số**, vì theo tác giả còn thiếu nghiên cứu về tuổi thọ fuel cell trên UAV; tức hao mòn fuel cell không phụ thuộc cách chạy. Tuổi thọ pin đếm theo độ sâu xả (Eq. 18). Bài không cho các giá và tuổi thọ đã dùng. Tầng dưới là MPC 5 bước, mỗi bước 0,1 s.
+- Dự báo tải bằng mô hình xám ghép Markov, sai số trung bình 0,75%. H₂ quy đổi 1,136 g so với 1,178 g (ECMS) và 1,180 g (luật mờ), tức bớt 3,5–3,8%; kém bản biết trước tải 0,6%. Thử phần cứng trong vòng lặp ở tỉ lệ khoảng 1/17 (fuel cell tới 30 W, pin 7,4 V 350 mAh): kém bản biết trước tải 1,8%.
+- **Không có:** nguồn đã già, đổi theo mức già, gió, tốc độ bay, mức chừa pin, thay linh kiện.
+- **Dùng:** thêm một bài đưa hao mòn vào hàm chi phí trong một chuyến; và một nhận xét độc lập rằng tuổi thọ fuel cell trên UAV còn ít được nghiên cứu.
+
+### 36 [Ti23] Tian, Liu, Zhang, Shao, Ge, *Int. J. Hydrogen Energy* 50 (2024):1110–1121, lên mạng 10/11/2023 — đọc trọn (12 trang)
+- Cùng nhóm và cùng máy bay 25 kg với [Ti24], thêm 120 cell pin mặt trời. C_D0 = 0,05, hiệu suất hệ đẩy 0,6 (Table 1, không nêu nguồn). Pin 22,2 V 6 Ah.
+- Tầng ngoài, tính trước khi bay, tối ưu lồi **đường bay, tốc độ (15–25 m/s) và thời gian bay** để phần năng lượng còn phải cấp (tải trừ pin mặt trời) nhỏ nhất, từ điểm đầu tới điểm đích cách khoảng 14 km, tránh hai vật cản. Tầng trong chia công suất bằng MPC bậc hai lồi, bám SOC 60%.
+- **Lời giải bay chậm gần hết mức cho phép:** 948 s cho quãng đường khoảng 14,3 km (🟡 đo trên Fig. 8b), trung bình khoảng 15 m/s, đúng giới hạn dưới đặt cho bài toán; công suất gần như không đổi, khoảng 705 W (Fig. 8d). Nguồn coi như mới.
+- H₂ 108,5 L so với 111,6 L (MPC phi tuyến) và 127,1 L (luật mờ); SOC cuối 64,4 / 65,8 / 71,7%, phần mô phỏng không quy đổi. 🟡 Tính tay: khoảng 70–85% mức bớt H₂ đó tương đương phần pin xả thêm. Phần trăm in trong bài (3,1 và 16,3%) hơi lệch so với tính lại từ chính số của bài theo cách chia bài nêu (2,9 và 17,1%). Có thử phần cứng trong vòng lặp, tải và pin mặt trời giả lập.
+- **Không có:** lão hoá, gió, mức chừa pin cho hạ cánh, đo mức già, thay linh kiện.
+- **Dùng:** (1) tối ưu cả đường bay lẫn tốc độ trên UAV cánh bằng có fuel cell đã có từ [Ti23], khi nguồn còn mới; (2) với nhiệm vụ tính theo quãng đường, lời giải ít năng lượng nhất cũng bay gần tốc độ thấp nhất cho phép, cùng hướng với mo_hinh §8.5.
+
+**Điều rút ra chung cho bài báo:** ba bài của nhóm này ([Ti22], [Ti23], [Ti24]) đều so H₂ khi SOC cuối khác nhau. Muốn so công bằng thì phải so ở cùng SOC cuối hoặc quy đổi phần pin dùng lệch, như mo_hinh §8.4.
