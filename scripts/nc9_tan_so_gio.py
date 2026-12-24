@@ -35,7 +35,7 @@ def mot(v):
     r = run_mission(y, h, e, record=False)[1]
     P = h["P_load"][h["phase"] == "hanh_trinh"]
     return (chi_phi_chuyen(p, r)["tong"] + quy_soc(p, r) * (cach not in ("A", "A60")), r["H2_g"], r["fc_dV_uV"], r["fc_breakdown_uV"]["chuyen_tai"], float(P.std()), float(P.mean()),
-            float(not dat_nhiem_vu(p, r)))
+            float(bool(dat_nhiem_vu(p, r))))                       # dat_nhiem_vu trả danh sách điều kiện bị hỏng; rỗng là đạt
 
 
 def main():
@@ -49,8 +49,9 @@ def main():
             q = {c: np.mean([kq[tt, g, lam, c] for g in GIO], axis=0) for c, _ in CACH}
             ra(f"  nguồn {tt.upper()}; công suất trên bus khi hành trình {q['A'][5]:.0f} W, độ lệch chuẩn {q['A'][4]:.0f} W")
             for c, mo in CACH:
-                ra(f"   {c:4s} {mo:24s} {q[c][0]:5.2f} USD | H2 {q[c][1]:5.1f} g | FC già {q[c][2]:4.1f} µV (đổi tải {q[c][3]:4.1f}) | không đạt {sum(kq[tt, g, lam, c][6] for g in GIO):.0f}/{len(GIO)}"
+                ra(f"   {c:4s} {mo:24s} {q[c][0]:5.2f} USD | H2 {q[c][1]:5.1f} g | FC già {q[c][2]:4.1f} µV (đổi tải {q[c][3]:4.1f}) | đạt {len(GIO) - sum(kq[tt, g, lam, c][6] for g in GIO):.0f}/{len(GIO)}"
                    + (f" | HS rẻ hơn {100 * (1 - q['HS'][0] / q[c][0]):.0f}%" if c != "HS" else ""))
+    ra.luu()
 
 
 if __name__ == "__main__":
