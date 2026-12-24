@@ -8,8 +8,8 @@ Chi tiết từng bài (mô hình, phương trình, tham số, kết quả kèm 
 
 **Ai đã đọc (đính chính ngày 24/12/2026).** Tài liệu này từng ghi chung là "đã đọc toàn văn". Rà lại nhật ký làm việc thì thấy có hai loại khác nhau:
 
-- **Người viết chính (Claude) đã tự đọc trọn:** [1], [3]–[37]; Q25, M24, M24b, R26, We24, NS12, Ku18, JR20, Wa19, K26, Al18, Sp23, St22, R16, Da18, Da20, Do24, Hu20, Sh25, Om21, DBF26, At17, Ma18, MP25, DN23, Ho24; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới. Hai tiêu chuẩn dài chỉ đọc trọn phần dùng tới: MIL-F-8785C §3.7 kèm hình và bảng của mục đó; US76 phần 1, mục 1.0–1.3.5.
-- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** [2] (tổng quan chung về UAV năm 2019, không dùng); L22, P23, Z21, C25, F16, B24, A25, C17, S21, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3] và [15]; ở mục E: Re22, He19, BS11, RN22, CA15, CR06, Sa25, ZZL19, TD09, Sm17, Sx20, TAR24, Bi23, De24, Al17, SG14, BM.
+- **Người viết chính (Claude) đã tự đọc trọn:** [1]–[37], tức mọi bài trong `papers/`; Q25, M24, M24b, R26, We24, NS12, Ku18, JR20, Wa19, K26, Al18, Sp23, St22, R16, Da18, Da20, Do24, Hu20, Sh25, Om21, DBF26, At17, Ma18, MP25, DN23, Ho24; các bộ dữ liệu, datasheet và những nguồn thêm từ ngày 21/12 trở đi không có tên ở dòng dưới. Hai tiêu chuẩn dài chỉ đọc trọn phần dùng tới: MIL-F-8785C §3.7 kèm hình và bảng của mục đó; US76 phần 1, mục 1.0–1.3.5.
+- **Mới chỉ do tác tử phụ đọc trọn rồi ghi lại, người viết chính chưa tự đọc:** L22, P23, Z21, C25, F16, B24, A25, C17, S21, K26b, A24, G16, W25, S25; các bài ở mục B trừ [3] và [15]; ở mục E: Re22, He19, BS11, RN22, CA15, CR06, Sa25, ZZL19, TD09, Sm17, Sx20, TAR24, Bi23, De24, Al17, SG14, BM.
 
 Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **không được trích trong bài báo và không được cấp hệ số cho mô hình** cho tới khi đọc lại. **Từ 24/12/2026 mô hình mặc định không còn dựa vào bài nào trong số đó:** những chỗ trước đây dựa vào chúng đã được đọc lại từ bài gốc hoặc đổi nguồn. Còn hai ngoại lệ, chỉ để tái lập kết quả cũ và số của Q25: [CA15] (mô hình lão hoá pin cũ, [mo_hinh.md](mo_hinh.md) §6.2) và [CR06] (đường điện áp hở mạch cũ, §5.2). Khi đọc lại đã sửa vài chỗ ghi sai, xem §8.11 của [mo_hinh.md](mo_hinh.md).
 
@@ -73,7 +73,7 @@ Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **kh
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–37, liền mạch (28 trùng với 5); ai đã đọc bài nào thì xem đầu tài liệu. Bài tiếp theo: **38**.
+**Thư mục `papers/` hiện có:** 1–37, liền mạch (28 trùng với 5); người viết chính đã tự đọc trọn tất cả. Bài tiếp theo: **38**.
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 

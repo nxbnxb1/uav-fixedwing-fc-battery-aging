@@ -215,6 +215,8 @@ Mỗi mục ghi lại nội dung đã kiểm tra trong bài đầy đủ. Số l
 
 ## [2] B19: Boukoberine, Zhou, Benbouzid 2019, *Applied Energy* 255:113823 (bản HAL, 56 trang, đã đọc toàn văn) → liên quan THẤP–TRUNG BÌNH
 
+*Người viết chính tự đọc trọn phần chữ ngày 24/12/2026; ghi chú dưới đây khớp với bài.*
+
 - Review rộng, chủ yếu mô tả. Khoảng 1/4 thân bài nói về phân loại và ứng dụng UAV. Trong 176 tài liệu tham khảo, chỉ khoảng 11 bài thực sự về EMS cho UAV.
 - **Kiến trúc** (Sec. 3.3.1, Sec. 4, Table 11):
   - FC có hằng số thời gian cỡ giây; tải thay đổi nhanh gây thiếu nhiên liệu, ảnh hưởng tuổi thọ (trích [147]).
