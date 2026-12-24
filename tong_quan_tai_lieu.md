@@ -245,9 +245,9 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Wa19 (xe buýt) | có, cả vòng đời | **có** | không | không | tính tới hết đời, không tối ưu ngưỡng |
 | Ag25 (tàu hoả) | có, 20 năm | không | có (ngưỡng SOC) | có, chỉ cho pin | đếm số lần thay, ngưỡng cố định |
 
-**Khoảng trống mà đề tài nhắm tới** *(viết lại 23/12/2026 theo kết quả v1.1)*
+**Khoảng trống mà đề tài nhắm tới** *(viết lại 24/12/2026 theo kết quả v1.1)*
 
-1. **Nguồn đã già thì còn bay được không, bay thế nào.** Trong các bài EMS cho UAV fuel cell + pin đã đọc, chỉ [Pa26] cho bộ điều khiển biết mức già (một mức, không nêu bao nhiêu). [HNEI09] đã thấy bằng thực nghiệm rằng lai một phần giúp stack đã suy giảm vẫn hoàn thành nhiệm vụ; K26 tính thời gian bay khi điện áp fuel cell đã sụt. Trong các bài đó, chưa bài nào xét phải chừa bao nhiêu pin, đo gì trước chuyến, còn hạ cánh được không, hay nên đổi tốc độ bay thế nào **khi nguồn đã già**. Ngoài nhóm đó thì đã có: mức chừa cho UAV chạy pin ([Ku18]), tối ưu tốc độ cùng công suất fuel cell khi nguồn còn mới ([Ti24]). Đề tài trả lời ở mo_hinh §8.4–8.6.
+1. **Nguồn đã già thì còn bay được không, bay thế nào.** Trong các bài EMS cho UAV fuel cell + pin đã đọc, chỉ [Pa26] cho bộ điều khiển biết mức già (một mức, không nêu bao nhiêu). [HNEI09] đã thấy bằng thực nghiệm rằng lai một phần giúp stack đã suy giảm vẫn hoàn thành nhiệm vụ; K26 tính thời gian bay khi điện áp fuel cell đã sụt. Trong các bài đó, chưa bài nào xét phải chừa bao nhiêu pin, đo gì trước chuyến, còn hạ cánh được không, hay nên đổi tốc độ bay thế nào **khi nguồn đã già**. Khi nguồn còn mới thì [Ti24] đã tối ưu tốc độ cùng công suất fuel cell. Với UAV chỉ chạy pin thì [Ku18] đã có mức chừa cố định 30%. Đề tài trả lời ở mo_hinh §8.4–8.6.
 2. **Phải đo mức già nào trước chuyến.** Chưa thấy bài UAV nào so giá trị của từng phép đo (§8.8).
 3. **Fuel cell già mất công suất lớn nhất nhiều hơn mất điện áp ở tải trung bình** ([Zh14]), và **già cả khi cất kho**: hai điều này gần như vắng mặt trong các bài EMS cho UAV đã đọc, trong khi UAV nằm kho nhiều hơn bay (§6.1, §8.7).
 4. **Khi nào thay linh kiện nào** theo khả năng hoàn thành nhiệm vụ, cho hai linh kiện cùng lúc và có phần già khi cất kho: chưa thấy ở UAV fuel cell (§8.7). Tìm thời điểm thay fuel cell theo chi phí nhỏ nhất thì đã có ([7] §4).
@@ -257,7 +257,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 **Chỗ phải bàn kỹ trong bài báo:**
 - [HNEI09] thấy lai một phần bay lâu hơn fuel cell chạy đều ("lai hoàn toàn") 30%, tức **chạy đều ngắn hơn khoảng 23%**, ngược với kết quả ở đây. Khác biệt cần giải thích: ở đó pin được fuel cell nạp lại trong chuyến, còn ở đây pin sạc đầy dưới đất và cạn dần tới 35%, nên fuel cell được chạy ở mức thấp hơn tải trung bình; số của [HNEI09] ngoại suy từ thử 20 phút.
 - [Wa19] kết luận fuel cell càng già càng nên chạy **bám tải**, vì diện tích xúc tác mất chậm dần. Đề tài này thấy ngược lại: giữ công suất không đổi (ngang với ECMS) vẫn rẻ hơn bám tải ở cả ba mức già, nhưng **khi già thì chỉ hơn ít** và có một phần nhỏ số bộ hệ số cho kết quả ngược (§8.10). Hai kết luận vì vậy không mâu thuẫn gay gắt. Khác biệt còn lại do pin ở đây được sạc dưới đất nên gánh được một phần tải.
-- Số đo của hai stack hở catốt cho phần già khi cất kho gần tuyến tính theo thời gian, không chậm dần (§6.1).
+- Phần già khi cất kho của fuel cell được lấy tuyến tính theo thời gian. Đây là **giả thiết**: so hai stack khác hãng, mỗi stack một thời điểm (745 và 1660 ngày), ra số mũ 0,91 nếu coi hai stack già như nhau; chưa có stack nào được đo nhiều thời điểm khi cất ở nhiệt độ phòng, nên chưa loại được khả năng già chậm dần (§6.1).
 
 **Khoảng trống cũ vẫn đúng nhưng ngoài phạm vi:** đổi quỹ đạo theo mức già (C25, M24b); kiểm chứng bằng thực nghiệm trên UAV (còn ít; ví dụ L22 có HIL với stack và pin thật, bài 15 có HIL với động cơ và cánh quạt thật nhưng FC nhiều khả năng được giả lập).
 
@@ -265,7 +265,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 - **Không được nhận là đóng góp:**
   - **cho fuel cell chạy một mức công suất không đổi, pin gánh phần còn lại** (bài 3: luật có sẵn của mô-đun Intelligent Energy, tốn H₂ hơn ECMS 3%; [HNEI09], [HNEI10] trên stack UAV);
-  - cho fuel cell chạy êm bằng cách tách tần số ([De26], P23, L22);
+  - cho fuel cell chạy êm bằng cách tách tần số ([De26], P23, [6]);
   - **trải đều phần pin tới cuối chuyến** (**UAV cánh bằng fuel cell + pin [Ti24]**; xe hybrid sạc ngoài [Tu09]; máy bay hybrid [DS20]);
   - đưa hao mòn của fuel cell và pin vào hàm chi phí (G23, [Yu26], [Pa26]); cho EMS biết mức già ([Pa26], [Wa19]; M24b, S21 cho máy bay chỉ dùng pin);
   - để pin gánh đỉnh thì stack đã già vẫn bay được ([HNEI09]);
@@ -274,7 +274,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
   - **điện trở giới hạn pin UAV trước dung lượng** (R26, trên số liệu [Bi23]); cập nhật cả dung lượng lẫn điện trở của pin theo tuổi ([Ku18], M24b);
   - tìm thời điểm thay fuel cell theo chi phí trung bình nhỏ nhất ([7] §4); chi phí vòng đời có số lần thay ([Kv15] §IV); đếm số lần thay theo ngưỡng cố định ([Ag25]).
 - **Vẫn chưa thấy ai làm (trong các bài đã đọc):**
-  1. chỉ ra rằng quy tắc rất đơn giản đó, khi mức công suất được **tính từ mức già đo trước chuyến** và chỉnh lại mỗi 30 phút, chỉ đắt hơn mốc tối ưu có tính hao mòn vài phần trăm ở ba mức già, trong gió đo thật (tính khi biết đúng mức già); và riêng với shunt hoặc Hall đã chỉnh điểm 0, sai số cảm biến không làm hỏng chuyến;
+  1. chỉ ra rằng quy tắc rất đơn giản đó, khi mức công suất được **tính từ mức già đo trước chuyến** và chỉnh lại mỗi 30 phút, chỉ đắt hơn mốc tối ưu có tính hao mòn vài phần trăm ở ba mức già, trong gió đo thật (tính khi biết đúng mức già); và ở chuyến 2 giờ, 15 °C, sai số của shunt hoặc Hall đã chỉnh điểm 0 không làm hỏng chuyến nào (ở chuyến 2,5 giờ thì hỏng 1% và 4%);
   2. **chọn mức pin chừa lại cho lúc hạ cánh thẳng đứng theo điện trở pin đo được, nhiệt độ và công suất còn lại của fuel cell** (thêm 24/12/2026; [Ku18] dùng một mức cố định 30%, có cập nhật điện trở theo tuổi để đoán thời gian bay còn lại nhưng không đổi mức chừa), và so giá trị của từng phép đo mức già đối với khả năng hoàn thành chuyến, thử khi pin và máy bay thật khác mô hình;
   3. ngưỡng thay fuel cell theo công suất lớn nhất còn lại và khả năng bay, cùng lúc với pin, có tính phần già khi cất kho;
   4. điện trở pack lớn nhất cho phép **theo nhiệt độ** khi hạ cánh thẳng đứng của máy bay lai fuel cell + pin, kèm khoảng bất định; và siêu tụ giúp được tới đâu khi tính cả khối lượng của nó;

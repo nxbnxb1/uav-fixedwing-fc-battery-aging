@@ -763,6 +763,6 @@ def test_cat_canh_xong_thi_chi_con_xet_luc_ha():
     p = c.Params()
     y, lanh = c.he(p, "mới"), c.ho_so(p, None, 2.0, -20.0)
     Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
-    assert c.muc_chua(p, lanh, Q, Pm, 0.020)[2] is False
+    assert not c.muc_chua(p, lanh, Q, Pm, 0.020)[2]
     bien, _, ok = c.muc_chua(p, lanh, Q, Pm, 0.020, nguong=(c.V_CHO_BAY, 0.0))
     assert ok and bien > 0.10
