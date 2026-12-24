@@ -99,6 +99,7 @@ python scripts/nc6_su_co.py                   # hỏng một stack giữa chuy�
 python scripts/nc7_do_nhay.py 300             # đổi cùng lúc 29 hệ số (§8.10)
 python scripts/nc8_pin_nho_sieu_tu.py         # pin nhỏ hơn kèm siêu tụ (§8.6)
 python scripts/nc9_tan_so_gio.py              # bỏ gió giật ngắn thì kết luận có đổi không (§8.4)
+python scripts/nc10_ha_lan_hai.py 300 5       # tính sẵn cho lần hạ cánh thứ hai (§8.8e); số cuối là nhiệt độ
 python scripts/ve_hinh.py                     # vẽ các hình của bài báo
 python scripts/rut_du_lieu_gio.py RAAVEN      # rút lại gió đo thật: RAAVEN | BLUECAT5 (tải dữ liệu gốc, chạy trên Actions)
 python scripts/rut_du_lieu_pin.py calce       # rút lại số đo lão hoá pin: calce | polito | pln | pl

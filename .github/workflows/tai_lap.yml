@@ -60,6 +60,9 @@ jobs:
           - nc7_do_nhay 300
           - nc8_pin_nho_sieu_tu
           - nc9_tan_so_gio
+          - nc10_ha_lan_hai 300 15
+          - nc10_ha_lan_hai 300 5
+          - nc10_ha_lan_hai 300 -5
           - doi_chieu_bai_goc_pin
     steps:
       - uses: actions/checkout@v4

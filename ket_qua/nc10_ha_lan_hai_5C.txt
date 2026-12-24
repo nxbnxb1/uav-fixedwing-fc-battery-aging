@@ -1,0 +1,9 @@
+5 °C, chuyến 2 giờ, cùng 300 chuyến ngẫu nhiên với nc3 phần 6; ngưỡng điện áp dự kiến 3.15 V/cell lúc hạ, 3.20 lúc cất
+  kế hoạch bay            bay thật       | được cho bay | ĐẠT trong số được bay           hỏng vì | điện áp thấp nhất lúc hạ, các chuyến được bay: nhỏ nhất, phân vị 5% | mức chừa trung bình, cao nhất; H2 trung bình
+  tính cho một lần hạ     hạ được ngay   |  203/300     | 203/203 = 100.0% (98.2–100.0)          | 3.06, 3.13 | 42%, 66%; 75.2 g
+  tính cho một lần hạ     phải hạ lại    |  203/300     | 155/203 =  76.4% (69.9–82.0) V 48     | 2.86, 2.91 | 42%, 66%; 75.7 g
+  tính cả lần hạ thứ hai  hạ được ngay   |  135/300     | 135/135 = 100.0% (97.3–100.0)          | 3.17, 3.24 | 58%, 83%; 83.6 g
+  tính cả lần hạ thứ hai  phải hạ lại    |  135/300     | 135/135 = 100.0% (97.3–100.0)          | 3.01, 3.07 | 58%, 83%; 84.2 g
+  Trên 135 chuyến mà cả hai kế hoạch đều cho bay và hạ được ngay: tính cả lần hạ thứ hai tốn thêm trung bình 13.2 g H2 (19%), nhiều nhất 30.8 g
+  68 chuyến chỉ kế hoạch một lần hạ cho bay: nếu phải hạ lại thì 24 chuyến hỏng
+  Kế hoạch tính cả lần hạ thứ hai từ chối 165 chuyến; nếu cứ bay và phải hạ lại thì 29 trong số đó vẫn đạt (từ chối thừa)

@@ -2,6 +2,7 @@
 
 Chỉ cần ket_qua/du_lieu_pin_calce.csv (bảng rút gọn đã lưu), không tải gì thêm.
 [Di19b]: mất dung lượng = K1·N^b1 + K2·N^b2, xả 0,7C, sạc tới khi dòng còn C/40. Table 3 in b1 = 0,774; Fig. 7(b) của bài (K1·N^b1 ở N = 1000) và số đo ứng với khoảng 0,714.
+K2, b2 in trong Table 3 cũng không cho lại Fig. 7(c) của chính bài, nên mức mất 20% của [Di19b] đọc thẳng từ đường khớp ở Fig. 7(a), không tính từ bảng.
 Mô hình của mình khớp với điều kiện sạc tới C/5; sạc tới C/40 thì nhân 1,22 (khop_lao_hoa_pin.txt mục B).
 """
 import csv
@@ -16,6 +17,7 @@ K1 = {10: 7.25e-4, 25: 1.0e-3, 45: 1.6e-3, 60: 2.3e-3}                   # 🟢 
 K2 = {10: 4.98e-59, 25: 2.68e-44, 45: 1.17e-24, 60: 7.78e-15}
 B2 = {10: 18.14, 25: 13.83, 45: 8.09, 60: 3.78}
 B1_BANG, B1_HINH = 0.774, 0.714                                          # số in trong Table 3; số suy từ Fig. 7(b)
+MUC20_HINH = {10: 1210, 25: 1030, 45: 615, 60: 150}                      # 🟢 chu kỳ mà đường khớp ở Fig. 7(a) cắt mức 0,8; sai số đọc khoảng ±15
 KEM_C40 = 1.22                                                           # khop_lao_hoa_pin.txt mục B
 CAP = {10: (1, 2), 25: (7, 8), 45: (13, 14), 60: (19, 20)}               # điều kiện 0,7C: (sạc tới C/5, sạc tới C/40), Table 2 của bài
 
@@ -56,14 +58,15 @@ def main():
             if n in M[dk]:
                 ra(f"   chu kỳ {n}: đo {M[dk][n]:5.1f} | [Di19b] với b1 = 0,714: {bai_goc(T, n, B1_HINH):5.1f}, với b1 = 0,774 như in trong Table 3: {bai_goc(T, n, B1_BANG):5.1f}"
                    f" | của mình × 1,22: {cua_minh(a, T, n, KEM_C40):5.1f}")
-    ra("\nSố chu kỳ tới khi mất 10% / 20% dung lượng (sau 550–700 chu kỳ là ngoại suy)")
+    ra("   (Ở 60 °C số hạng hai tính theo K2, b2 của Table 3 gần bằng 0, trong khi Fig. 7(c) cho khoảng 0,14 ở chu kỳ 150: cột [Di19b] ở 60 °C không dùng được.)")
+    ra("\nSố chu kỳ tới khi mất 20% dung lượng (sau 550–750 chu kỳ là ngoại suy, trừ 45 và 60 °C)")
     N = np.arange(50, 4000)
 
     def toi(y, muc):
         return int(N[np.argmax(y >= muc)])
     for T in CAP:
         b, m40, m5 = bai_goc(T, N, B1_HINH), cua_minh(a, T, N, KEM_C40), cua_minh(a, T, N)
-        ra(f"   {T} °C: [Di19b] (b1 = 0,714) {toi(b, 10)} / {toi(b, 20)} | của mình, sạc tới C/40: {toi(m40, 10)} / {toi(m40, 20)}; sạc tới C/5: {toi(m5, 10)} / {toi(m5, 20)}")
+        ra(f"   {T} °C: [Di19b] đọc từ Fig. 7(a): khoảng {MUC20_HINH[T]} (nếu tính bằng K2, b2 in trong Table 3 thì ra {toi(b, 20)}) | của mình, sạc tới C/40: {toi(m40, 20)}; sạc tới C/5: {toi(m5, 20)}")
     ra("\nSạc tới C/40 mất nhiều hơn sạc tới C/5, ở chu kỳ 500 (điểm %, xả 0,7C)")
     for T in (10, 25, 45):
         d5, d40 = CAP[T]
