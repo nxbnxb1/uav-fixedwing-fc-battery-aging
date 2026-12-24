@@ -450,10 +450,10 @@ Mỗi bài dưới đây đã được đọc toàn văn, hoặc đọc toàn b�
 - **[Di19b] Diao, Saxena, Pecht 2019 (bài 37)** *(tự đọc trọn ngày 24/12/2026, xem cả 8 hình)*, *J. Power Sources* 435:226830: bài gốc của bộ dữ liệu [DOE].
   - 192 cell LCO/graphite dạng túi, 3,36 Ah, 3,0–4,4 V, dòng liên tục lớn nhất 2C; 24 điều kiện × 8 cell: 10, 25, 45, 60 °C; xả 0,7C, 1C, 2C; sạc ngắt khi dòng còn C/5 hoặc C/40 (C/40 là khuyến nghị của hãng). Sạc hai bậc: 1,5C tới 4,2 V rồi 1C tới 4,4 V.
   - **Dòng xả không ảnh hưởng** tới mức mất dung lượng theo chu kỳ, từ 10 tới 45 °C và tới 2C (§4); ở 60 °C, 2C thì nhanh hơn hẳn. Khớp với phép khớp của mình (mũ −0,06).
-  - **Sạc kiệt hơn thì già nhanh hơn:** C/40 so với C/5 ở chu kỳ 500 mất thêm 2,13 điểm % (10 °C) và 2,76 điểm % (25 °C), nhiều hơn nữa khi nóng (§5). Tính lại từ bảng rút gọn của mình cho đúng 2,76 ở 25 °C.
+  - **Sạc tới dòng nhỏ hơn thì già nhanh hơn, nhưng ít:** C/40 so với C/5 ở chu kỳ 500 mất thêm 2,13 điểm % (10 °C) và 2,76 điểm % (25 °C); tác giả kết luận ảnh hưởng này là rất nhỏ ở hai nhiệt độ đó, và chỉ lớn khi nóng (§5). Tính lại từ bảng rút gọn của mình cho đúng 2,76 ở 25 °C, còn ở 10 °C chỉ được 1,73.
   - Điểm gãy: 60 °C khoảng chu kỳ 250 (C/5), 45 °C khoảng 550 (C/40); 10 và 25 °C chưa gãy khi dừng thử, nhưng tác giả cho rằng rồi cũng gãy (§3).
-  - Mô hình hai số hạng luỹ thừa (Eq. 6, Table 3), ngoại suy ra mức mất 20% ở 25 °C sau khoảng 1030 chu kỳ khi sạc tới C/40 (đọc Fig. 7a). **Chỗ lệch trong bài:** Table 3 ghi số mũ b₁ = 0,774, nhưng Fig. 7(b) và chính số đo ứng với khoảng 0,71.
-  - **Cell cùng loại dùng điện giải polymer gel** (18 cell, khoảng một tháng): ở 25 °C già như cell thường; ở 45 và 60 °C già nhanh hơn nhưng **không có điểm gãy** (Fig. 8). Nên điểm gãy của pin LiPo là điều chưa chắc.
+  - Mô hình hai số hạng luỹ thừa (Eq. 6, Table 3), ngoại suy ra mức mất 20% ở 25 °C sau khoảng 1030 chu kỳ khi sạc tới C/40 (đọc Fig. 7a). Ở 10, 45 và 60 °C là khoảng 1210, 615 và 150 chu kỳ. **Chỗ lệch trong bài:** Table 3 ghi số mũ b₁ = 0,774, nhưng Fig. 7(b) và chính số đo ứng với khoảng 0,71; K₂, b₂ trong bảng cũng không cho lại Fig. 7(c).
+  - **Cell cùng loại dùng điện giải polymer gel** (18 cell, khoảng một tháng): ở 25 °C già như cell thường; ở 45 °C (250 chu kỳ) và 60 °C (150–200 chu kỳ, đã mất 25–31%) già nhanh hơn nhưng **chưa có điểm gãy** (Fig. 8). Nên chưa chắc pin LiPo nào cũng gãy; bằng chứng nặng nhất là phép thử 60 °C.
   - Không chọn dưới 10 °C vì sợ mạ lithium khi sạc lạnh (§2).
 - **CR06:**
   - Cell PL-383562, 850 mAh.
