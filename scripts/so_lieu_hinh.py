@@ -6,13 +6,15 @@ Phần:
      điện trở hiệu dụng của pin theo nhiệt độ và dòng;
  2 = mức pin phải chừa theo nhiệt độ ngoài trời và điện trở pack. Tham số: 2 <mức già FC x> [say] (say: sấy pin tới 25 °C trước khi bay);
  3 = bản đồ quyết định thay linh kiện và diễn biến mức già theo thời gian. Tham số: 3 <số ngày giữa hai chuyến>;
- 4 = từng mẫu của nc7_do_nhay (không chỉ phân vị). Tham số: 4 <số bộ>.
+ 4 = từng mẫu của nc7_do_nhay (không chỉ phân vị). Tham số: 4 <số bộ>;
+ 5 = chuỗi thời gian của mốc tối ưu (quy hoạch động) trong đúng chuyến gió của phần 1, nguồn mới và già.
 Kết quả: ket_qua/so_lieu_hinh_<phần>.npz (không lưu vào repo, chạy lại là có).
 """
 import os
 import sys
 import numpy as np
-from chung import KQ, Params, P_max_fc, V_du_kien, chay_song_song, dieu_khien, gio_ngau_nhien, he, ho_so, muc_chua, run_mission
+from chung import DP, GIA_PIN, KQ, Params, P_max_fc, V_du_kien, chay_song_song, chi_phi_chuyen, dieu_khien, gio_ngau_nhien, he, ho_so, muc_chua, pin_gia, q_tho, run_mission
+from uavsim import ems
 from uavsim.battery import BatteryPack
 from uavsim.fuelcell import FuelCellStack
 
@@ -133,6 +135,26 @@ def phan4(N):
     luu("4", X=X, R=R, he_so=np.array(list(K)), muc=np.array(list(TT)), cot=np.array(["USD", "dat", "H2_g", "SOC_ha", "tat_FC_som"]))
 
 
+def toi_uu(tt):
+    """Như chung.bay_dp (thử ba mức giá cho mỗi Ah quay vòng của pin, giữ lời giải rẻ nhất còn đạt), nhưng ghi lại chuỗi thời gian."""
+    p, san = Params(), 0.35
+    h, y = ho_so(p, 3, 2.0), he(p, tt)
+    r0 = run_mission(y, h, ems.ChiaTai(P_pin=200.0, tau=60.0, hoi=True, SOC_giu=san), record=False)[1]
+    c0 = pin_gia(p, r0) / q_tho(p.bata) * GIA_PIN / max(r0["Ah_throughput"], 1.0)
+    kq = [(m, run_mission(y, h, DP(p, y, h, san, m * c0), record=False)[1]) for m in (0.5, 1.0, 1.5)]
+    m = min([x for x in kq if x[1]["SOC_ha"] >= san - 0.006] or kq, key=lambda x: chi_phi_chuyen(p, x[1])["tong"])[0]
+    o, r = run_mission(y, h, DP(p, y, h, san, m * c0))
+    print("   mốc tối ưu", tt, f"hệ số giá pin {m}", {q: round(float(r[q]), 3) for q in ("H2_g", "SOC_ha", "V_cat_min", "V_ha_min", "fc_dV_uV")}, f"{chi_phi_chuyen(p, r)['tong']:.3f} USD", flush=True)
+    return {f"{tt}|DP|{k}": o[k].astype(F) for k in ("P_fc", "P_bat", "soc", "V_bat", "T_bat", "h2")}
+
+
+def phan5():
+    S = {}
+    for d in chay_song_song(toi_uu, ("mới", "già"), 1):
+        S.update(d)
+    luu("5", **S)
+
+
 if __name__ == "__main__":
     ph = sys.argv[1] if len(sys.argv) > 1 else "1"
     if ph == "1":
@@ -141,5 +163,7 @@ if __name__ == "__main__":
         phan2(float(sys.argv[2]), "say" in sys.argv[3:])
     elif ph == "3":
         phan3(float(sys.argv[2]))
+    elif ph == "5":
+        phan5()
     else:
         phan4(int(sys.argv[2]) if len(sys.argv) > 2 else 300)
