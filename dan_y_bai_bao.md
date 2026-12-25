@@ -29,14 +29,14 @@
 
 | Mục | Nội dung chính | Bằng chứng (mo_hinh) |
 |---|---|---|
-| 1. Mở đầu | UAV nằm kho nhiều hơn bay; phần lớn EMS cho UAV không xét lão hoá, vài bài gần đây coi lão hoá là chi phí trong một chuyến (G23, [Yu26], [Pa26]); trong các bài EMS cho UAV fuel cell + pin đã đọc chỉ [Pa26] cho bộ điều khiển biết mức già; [HNEI09] đã thấy bằng thực nghiệm lai một phần giúp stack già vẫn bay được. Chưa bài nào xét chừa bao nhiêu pin, đo gì trước chuyến và khi nào thay | tong_quan mục D |
+| 1. Mở đầu | UAV nằm kho nhiều hơn bay; phần lớn EMS cho UAV không xét lão hoá, vài bài gần đây coi lão hoá là chi phí trong một chuyến (G23, [Yu26], [Pa26]); trong các bài EMS cho UAV fuel cell + pin đã đọc chỉ [Pa26] cho bộ điều khiển biết mức già; [HNEI09] đã thấy bằng thực nghiệm lai một phần giúp stack già vẫn bay được. Chưa bài nào xét chừa bao nhiêu pin, đo gì trước chuyến và khi nào thay. **Phần mở đầu và Bảng 1 chỉ xét các nghiên cứu về UAV** (quyết định 25/12/2026): không đưa xe, tàu hoả hay máy bay chở người vào | tong_quan mục D |
 | 2. Mô hình | Mugin EV-350, fuel cell, pin LiHV, gió đo thật, hạ cánh thẳng đứng | §1–5, §7 |
 | 3. Lão hoá và đối chiếu số đo | Fuel cell, pin, siêu tụ | §5.3, §5.4, §6 |
-| 4. Cách vận hành | Các cách chia tải; công thức mức gánh; đo trước bay; quy tắc cho bay và chừa pin | §5.5 |
+| 4. Cách vận hành | Các cách chia tải; công thức mức gánh; đo trước bay; quy tắc cho bay và chừa pin. Ghi nguồn các ý lấy từ lĩnh vực khác: trải đều phần pin ([Tu09], [DS20]), thời gian dùng theo chi phí nhỏ nhất ([7]) | §5.5 |
 | 5. Kết quả: bay thế nào | So với mốc tối ưu; tốc độ bay; đo gì trước chuyến; hỏng một stack | §8.4, §8.5, §8.8, §8.9 |
 | 6. Kết quả: pin già và lúc hạ cánh | Điện trở cho phép theo nhiệt độ; chừa thêm pin, sấy, bọc cách nhiệt, giữ ấm bằng khí thải, siêu tụ, pin nhỏ hơn; hạ lần hai | §8.6 |
 | 7. Kết quả: khi nào thay | Lịch tối ưu, thay cùng lúc, ngưỡng thông dụng, độ nhạy; sấy pin và siêu tụ có làm rẻ hơn không | §8.7 |
-| 8. Bàn luận | Điều gì đứng vững khi đổi 29 hệ số; vì sao khác [Wa19] và [HNEI09]; hạn chế | §8.10, §9 |
+| 8. Bàn luận | Điều gì đứng vững khi đổi 29 hệ số; vì sao khác [Wa19] và [HNEI09]; các nghiên cứu ngoài UAV chỉ so ở đây ([Wa19], [Yu18], M24b, [7], [Ag25]); hạn chế | §8.10, §9 |
 
 ## Hình chính
 

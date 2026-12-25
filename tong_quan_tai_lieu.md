@@ -276,6 +276,7 @@ Cách chấm:
 - **Già khi cất kho:** có trong mô hình hoặc trong số đo được dùng. Chỉ nhắc tới thì không tính.
 - **Khi nào thay:** tính thời điểm hoặc số lần thay. Chỉ ước lượng tuổi thọ tới một ngưỡng cố định, hoặc dùng giá thay để quy hao mòn ra tiền, thì không tính.
 - Máy bay chỉ dùng pin, và fuel cell của xe buýt không có pin, được xét theo nguồn duy nhất của chúng, trừ cột lão hoá.
+- **Trong bài báo, Bảng 1 chỉ lấy hai nhóm UAV** (quyết định 25/12/2026: phần mở đầu chỉ xét phạm vi UAV; riêng M24b là máy bay chở người nên cũng không lấy). Nhóm xe, tàu hoả và M24b chỉ được so ở phần bàn luận; nguồn của các ý lấy từ lĩnh vực khác ([Tu09], [DS20], [7]) ghi ở mục cách vận hành.
 
 *Đính chính bảng cũ:* [Ag25] không xét tàu còn chạy được không khi nguồn đã già; bài chỉ loại các cấu hình mà pin cạn khi nguồn còn mới. Thêm ba bài bảng cũ bỏ sót: [15], [16] và S21.
 
