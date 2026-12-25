@@ -840,6 +840,10 @@ Người viết chính đọc lại từng bài trong bảng ở [tong_quan_tai_
 - **Q25:** §2.5 nhắc có số đo sau năm tháng để không, nhưng không có đường, số hay số hạng nào cho phần đó; mở đầu nói chiến lược dùng "sức khoẻ nguồn", còn bộ mờ thật chỉ nhận tải và SOC (Table 4).
 - **[15] Ma 2023:** điện áp fuel cell sau 1000 giờ chỉ là ước lượng sau; "27,72 V" trong chữ có vẻ in nhầm vì hình cho khoảng 25,71 V.
 - **HNEI09:** báo cáo ra tháng 5/2016. Chương này không nói Ion Tiger là loại máy bay gì.
+- **M24b** *(xem lại bản arXiv ngày 25/12/2026)*: bộ dự báo (Dynaformer) suy ra mức già từ 20 giây đầu rồi **dự báo đường điện áp của cả chuyến** (§2.2); bộ điều khiển chọn điểm đến và độ cao, và bị phạt nặng nếu điện áp xuống dưới ngưỡng hết điện trước khi tới nơi. Bài có bản tạp chí: *Reliab. Eng. Syst. Saf.* 259 (2025) 110897, doi:10.1016/j.ress.2025.110897; bản đó chưa đọc, bài báo đang trích bản arXiv đã đọc trọn.
+- **Ku18:** dung lượng và điện trở của từng pack được nhận dạng lại trước các chuyến bay thử (tr. 4) để dự đoán thời gian bay còn lại; mức chừa 30% thì giữ cố định.
+- **R26:** ngày 24–25/12 trang của nhà xuất bản báo lỗi nên chưa mở lại được toàn văn. Câu trong bài báo chỉ dùng những gì vừa có trong ghi chú cũ vừa có trong tóm tắt của bài: 22 cell chạy theo chu trình tải kiểu hàng không, đánh giá sức khoẻ pin bằng cả dung lượng lẫn điện trở, ở lần đo cuối 20/21 cell bị giới hạn bởi điện trở. Bài chưa được chấm theo năm tiêu chí nên không có trong bảng.
+- **Q25:** phần mở đầu của bài viết rằng chiến lược dùng dữ liệu về sức khoẻ của nguồn; bộ điều khiển mờ thật chỉ nhận công suất yêu cầu và SOC. Bài báo của mình nêu rõ điều này khi nói "chỉ [Pa26] thử một trường hợp nguồn đã già".
 
 ### [S21] Sharma, Atkins 2021, arXiv:2103.01883 — người viết chính đọc trọn (10 trang) ngày 24/12/2026
 - UAV sáu cánh quạt, hai pack LiPo 3S mắc song song, có công tắc chọn dùng pack 1, pack 2 hoặc cả hai. Tham số pin (OCV, R0 5,5–6 mΩ mỗi cell, 3,03 Ah) đo trên một pack 3S 3000 mAh ở 1C.
