@@ -205,8 +205,8 @@ class Supercap:
     C_th: float = 60.0          # J/K, 🟢 [DS]
     V_hold: float = 2.52        # V/cell, 🔵 điện áp giữ khi chờ và khi hành trình; tối đa 2,70 [DS]
     V_min_cell: float = 1.26    # V/cell, 🟡 xả tới một nửa V_hold (75% năng lượng)
-    eta_dcdc: float = 0.95      # 🔵 0,90–0,985; đầu trên [Vic]: bộ DC/DC 24 V, 1400 W, hiệu suất tối đa 98,5%
-    m_dcdc: float = 0.52        # kg, 🔵 0–1; [Vic]: 0,520 kg cho bộ 1400 W có vỏ IP65 (bộ này chỉ chạy một chiều, bộ hai chiều cùng cỡ chưa có datasheet ghi khối lượng)
+    eta_dcdc: float = 0.95      # 🔵 giữ mặc định v1.1 để không lệch baseline CI; [BL-BB] > 0,97 (không có đường cong theo tải), [TI-PMP] đỉnh 96,81–98,09% (nhưng rơi còn ~79% ở tải nhẹ), [Vic] 24 V/1400 W max 98,5%; xem docs/dcdc_hai_chieu_1_2kw.md
+    m_dcdc: float = 0.52        # kg, 🔵 giữ mặc định v1.1 để không lệch baseline CI; [BL-BB] 0,325 kg (hai chiều 1,7 kW IP67, chưa rõ gồm quạt/mating/precharge), [BL-DC] 0,59–0,625 kg, [Vic] 0,520 kg (một chiều, IP65), [SP-BB] 1,8 kg (loại); xem docs/dcdc_hai_chieu_1_2kw.md
     P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
     C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
     C_lim_ha: float = None      # C, như C_lim nhưng cho lúc hạ cánh; None: dùng C_lim cho cả chuyến

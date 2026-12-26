@@ -228,7 +228,11 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | Ba20 | Bailey et al. (2020). *Earth Syst. Sci. Data* 12:1759. doi:10.5194/essd-12-1759-2020 (đọc bản thảo mở essd-2020-84); dữ liệu doi:10.5281/zenodo.3701845 | Gió đo bằng UAV cánh bằng BLUECAT5 |
 | Cl22 | Cleary et al. (2022). *Earth Syst. Sci. Data* 14:2129. doi:10.5194/essd-14-2129-2022; dữ liệu doi:10.5281/zenodo.5142491 | Gió đo bằng UAV cánh bằng RAAVEN |
 | PX4 | PX4 Autopilot v1.15.4: `src/lib/tecs/TECS.cpp`, tham số mặc định FW_T_*, VT_B_TRANS_DUR, MPC_Z_V_AUTO_DN, MPC_LAND_* | Bộ điều khiển độ cao, tốc độ và ga; trình tự hạ cánh thẳng đứng |
-| Vic | Victron Energy, datasheet Orion XS (12/12-50A, 1400, 12/12-70A) (đọc trọn) | Khối lượng và hiệu suất DC/DC 1400 W |
+| Vic | Victron Energy, datasheet Orion XS (12/12-50A, 1400, 12/12-70A) (đọc trọn) | Khối lượng và hiệu suất DC/DC 1400 W (một chiều, tham khảo cũ trước `[BL-BB]`) |
+| BL-BB | BrightLoop Converters (ABB Group), datasheet BB SP, V21.01 (3 trang, đọc trọn) | **Chọn làm nguồn DC/DC hai chiều chính hãng** 1,7 kW, 10–62 VDC, ±60/±90 A, >97%, 325 g, IP67 (`docs/dcdc_hai_chieu_1_2kw.md`) |
+| BL-DC | BrightLoop Converters, datasheet DCDC SP, V22.02 (3 trang, đọc trọn) | Đối chiếu và loại: HV 250–950 V cách ly, 590–625 g, >94%, LV↔LV giới hạn 650 W/kênh |
+| TI-PMP | Texas Instruments, PMP15035 / TIDT004, *1000-W Bidirectional 12-V to 12-V Converter Reference Design* (May 2018, 13 trang, đọc trọn) | Tham khảo đường cong hiệu suất theo tải/điện áp (Table 2–4), ảnh nhiệt (p. 6), kích thước PCB (p. 7) |
+| SP-BB | Sterling Power Products, Handbook BB1224120 (© 2023, 12 trang, đọc trọn) | Đối chiếu và loại: 1,8 kg, 270×130×73 mm, đầu vào 9–16 V, không IP67, không CAN |
 | Tu09 | Tulpule P., Marano V., Rizzoni G. (2009). Effects of different PHEV control strategies on vehicle performance. *ACC 2009*, 3950–3955. doi:10.1109/ACC.2009.5160595 | Trải đều phần pin tới cuối chuyến (đã có ở xe hybrid sạc ngoài) |
 | DS20 | Doff-Sotta M., Cannon M., Bacic M. (2020). Optimal energy management for hybrid electric aircraft. *IFAC-PapersOnLine*. doi:10.1016/j.ifacol.2020.12.1672 (đọc bản arXiv:2004.02582) | Trải đều phần pin gần tối ưu ở máy bay hybrid |
 | Ja25 | Jang J., Choi J., Choi S.-J., Kim S.-G. (2025). Designing a waste heat recovery heat exchanger for PEMFC operation in medium-altitude UAVs. *Energies* 18:3262. doi:10.3390/en18133262 | Dùng nhiệt thải fuel cell trên UAV để sấy khí nạp (không phải pin); so sánh cho ý giữ ấm pin ở mo_hinh §8.6 |

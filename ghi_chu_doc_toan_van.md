@@ -851,3 +851,26 @@ Người viết chính đọc lại từng bài trong bảng ở [tong_quan_tai_
 - Chính sách MDP tính riêng cho từng tổ hợp sức khoẻ và nhiệt độ (trên hay dưới 50 °F), rồi tra bảng khi bay (Fig. 9). Chuyển động và gió Dryden mô phỏng Monte Carlo.
 - **Kết quả liên quan:** một pack khoẻ, một pack yếu mà cứ dùng cả hai thì không bay hết chuyến; cả hai pack đều yếu thì hỏng chắc. Tác giả kết luận phải có bộ lập kế hoạch đổi nhiệm vụ khi pin không đủ (§VII).
 - Không có: fuel cell, già khi cất kho, lúc thay pin (chỉ dẫn ngưỡng 20% của ASTM F3005). Chỉ mô phỏng.
+
+# Đợt đọc datasheet DC/DC hai chiều 1–2 kW (25/12/2026)
+
+Chi tiết so sánh, quy đổi công suất trên cấu hình UAV 6S/10S và kiểm tra độ nhạy khối lượng xem tại [docs/dcdc_hai_chieu_1_2kw.md](docs/dcdc_hai_chieu_1_2kw.md).
+
+### `[BL-BB]` BrightLoop ABB BB SP (V21.01, 3 trang) — đọc trọn
+- Buck-boost hai chiều không cách ly, 1,7 kW; hai phía 10–62 VDC; Low side ±60 A, High side ±90 A; global efficiency >97%; 325 g; IP67; FA (−20…40 °C, quạt 80×80 mm) / LC (−20…80 °C); `Inrush current limitation: Not included`; đầu nối Souriau 8STA (`01235PN`, `01035PN`, `00205PN`); CAN 125 Kbps–1 Mbps.
+- **Khoảng trống / khác biệt so với UAV:** không có đường cong hiệu suất theo tải/áp; chưa rõ 325 g đã tính quạt/đầu nối chưa; bản FA chỉ định mức môi trường đến 40 °C; không có hạn dòng khởi động; chưa có báo giá.
+
+### `[BL-DC]` BrightLoop DCDC SP (V22.02, 3 trang) — đọc trọn, **loại**
+- Cách ly tỉ số cố định 22:1, HV 250–950 VDC ↔ LV 0–56 VDC, 1,9 kW (105 A Single) hoặc Dual 70 A + 35 A (650 W/kênh), >94%, 590 g (LC) / 625 g (FA). Không chọn vì nặng gần gấp đôi BB SP và tối ưu cho bus HV 800 V.
+
+### `[TI-PMP]` TI PMP15035 / TIDT004 (May 2018, 13 trang) — đọc trọn, **tham khảo đường cong**
+- 1000 W, 2× LM5170-Q1 (`V_mid = 18 V`), 100 kHz, DC 9–18 V → 12 V (đo thực 12,336–12,352 V).
+- Table 2 (9 V): 79,48% → đỉnh 96,81% (30,696 A) → 94,34% (77,792 A).
+- Table 3 (12 V): 79,66% → đỉnh 97,29% (29,934 A) → 95,50% (84,915 A).
+- Table 4 (18 V, p. 5): 79,01% (0,890 A) → đỉnh 98,09% (30,411 A) → 97,04% (85,058 A).
+- Ảnh nhiệt ở 84 A liên tục (p. 6): 92,6/86 °C (9 V), 77,8/73,2 °C (12 V), 71,4/61,6 °C (18 V). PCB 4,6×5,6 in (p. 7). Đảo chiều `DIR` (>2 V: B→A, <1 V: A→B, p. 11). Bode plot (12 V, 84 A, p. 12): boost crossover 2,06 kHz (PM 54,917°), buck crossover 11,40 kHz (PM 55,836°).
+- **Khác biệt so với UAV:** dải áp 9–18 V không phủ bus 6S/10S; board trần không vỏ IP, không ghi khối lượng.
+
+### `[SP-BB]` Sterling Power BB1224120 Handbook (© 2023, 12 trang) — đọc trọn, **loại**
+- Sạc hai chiều 12 V ↔ 24 V (9–16 V vào, 130 A định mức vào; sạc 24 V), 95%–97%, 5 mA nghỉ, −20…60 °C, 270×130×73 mm, **1,8 kg**, không IP67, không CAN.
+- **Lỗi in ấn / lưu ý nguồn:** bảng p. 3 ghi `60A at 14.4V` (lệch so với sạc 24 V ở p. 1 và p. 9) và có lớp văn bản ẩn từ manual khác; chỉ dùng các thông số BB1224120 hiển thị rõ trên p. 2–3.
