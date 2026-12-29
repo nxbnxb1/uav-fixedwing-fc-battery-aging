@@ -82,6 +82,7 @@ class FuelCell:
     m_conc: float = 0.218
     n_conc: float = 0.229
     I_max: float = 12.2         # A, biên số liệu Fig. 6
+    V_min: float = 24.0         # V mỗi stack, 🟢 [Pro300] §3.3: không kéo dưới 24 V hoặc quá 300 W; bộ điều khiển tự ngắt ở 22 V (§2.1). 🔵 22–24; 0 = bỏ giới hạn, như trước 29/12/2026
     P_aux: float = 10.0         # W mỗi stack, 🔵 10–30, Q25 §2.5; [Om21]; [Do24]
     k_purge: float = 0.0        # 🔵 0–0,056, Q25; [DBF26] §5, Fig. 19 (mô phỏng, chưa kiểm chứng đủ)
     gamma_alt: float = 1.0      # 🔵 1–2, đầu trên 🟡 từ [13] Pratt 2007 (0,8 V đo được / 0,4 V động học thuần)
@@ -273,7 +274,7 @@ FC_SETS = {
     "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0, "fca.vung": "P_dm"},
 }
 # Cấu hình để tái tạo Q25 (dùng cùng Scenario(ha_canh="Q25")): pin đẳng nhiệt 25 °C, OCV LiPo, điện trở hằng, lão hoá như v0.3
-Q25_SET = {"fc.H2_giu": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
+Q25_SET = {"fc.H2_giu": 0.0, "fc.V_min": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
 # Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 µV mỗi lần bật/tắt,
 # tính từ [Yo24] Fig. 1: 82 và 123 (tải không đổi), 96 (tải đổi kiểu drone); xem ket_qua/kiem_lao_hoa_fc_sieu_tu.txt
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)

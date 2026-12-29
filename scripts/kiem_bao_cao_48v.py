@@ -60,7 +60,7 @@ def dat_24V(bat):
 
 
 def cau_hinh(tu=True, C_lim=4.0):
-    p = Params()
+    p = Params().with_(**{"fc.V_min": 0.0})             # giới hạn 24 V bật tắt riêng bằng dat_24V
     return replace(p, sc=replace(p.sc, on=tu, n_p=2, C_cell=350.0 / 0.95, I_max_cell=45.0, eta_dcdc=ETA, m_dcdc=0.0, C_lim=C_lim))
 
 

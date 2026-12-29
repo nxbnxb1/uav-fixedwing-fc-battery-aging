@@ -236,10 +236,11 @@ class BaiToan:
         return tong / mau, lan
 
     def P_mat(self, x):
-        """% công suất lớn nhất đã mất và % điện áp sụt ở dòng định mức khi FC ở mức x."""
+        """% công suất dùng được đã mất (theo giới hạn điện áp của hãng), % điện áp sụt ở dòng định mức, và % công suất lớn nhất đã mất nếu bỏ giới hạn đó, khi FC ở mức x."""
         p = self.p; y = he(p, (x, self.w, 0.0))
         s = FuelCellStack(p)
-        return 100 * (1 - P_max_fc(p, y.fc_dV, y.fc_kho) / P_max_fc(p, 0, 0)), 100 * y.dV_dinh_muc * 1e-6 / (float(s.V0(p.fc.I_max)) / p.fc.n_cell)
+        mat = lambda q: 100 * (1 - P_max_fc(q, y.fc_dV, y.fc_kho) / P_max_fc(q, 0, 0))
+        return mat(p), 100 * y.dV_dinh_muc * 1e-6 / (float(s.V0(p.fc.I_max)) / p.fc.n_cell), mat(p.with_(**{"fc.V_min": 0.0}))
 
 
 def ta(bt, D, g, ra, le="   "):
@@ -249,8 +250,8 @@ def ta(bt, D, g, ra, le="   "):
     F, B = [z for z in lan if z[1] in ("FC", "cả hai")], [z for z in lan if z[1] in ("pin", "cả hai")]
     nam = lambda z: float(np.mean(np.diff([0.0] + [q[0] for q in z]))) if z else np.nan      # khoảng cách trung bình giữa hai lần thay
     tb = lambda z, k: float(np.mean([q[k] for q in z])) if z else np.nan
-    Pm, dV = bt.P_mat(tb(F, 2)) if F else (np.nan, np.nan)
-    ra(le + f"{c:6.0f} USD/năm ({c / 365 * bt.cb.ngay:.2f} USD/chuyến) | FC dùng {nam(F):.1f} năm ({np.interp(tb(F, 2), bt.X, bt.gio):.0f} giờ chạy), thay khi mất {Pm:.0f}% công suất lớn nhất (x = {tb(F, 2):.2f}, sụt {dV:.0f}% điện áp ở dòng định mức)"
+    Pm, dV, Pt = bt.P_mat(tb(F, 2)) if F else (np.nan,) * 3
+    ra(le + f"{c:6.0f} USD/năm ({c / 365 * bt.cb.ngay:.2f} USD/chuyến) | FC dùng {nam(F):.1f} năm ({np.interp(tb(F, 2), bt.X, bt.gio):.0f} giờ chạy), thay khi mất {Pm:.0f}% công suất dùng được (x = {tb(F, 2):.2f}, sụt {dV:.0f}% điện áp ở dòng định mức, mất {Pt:.0f}% công suất lớn nhất nếu không có giới hạn 24 V)"
        f" | pin dùng {nam(B):.1f} năm, thay khi mất {tb(B, 3):.0f}% dung lượng, pack {1e3 * R_pack(bt.p, r_Q(bt.p) * tb(B, 3)):.0f} mΩ | thay cùng lúc {sum(z[1] == 'cả hai' for z in lan)}/{len(lan)} lần")
     return c
 
@@ -258,7 +259,7 @@ def ta(bt, D, g, ra, le="   "):
 def ban_do(bt, D, ra):
     KH = "·BFX"
     b = [int(np.argmin(np.abs(bt.S - s))) for s in (0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28)]
-    ra("      bản đồ quyết định (· giữ, B thay pin, F thay FC, X thay cả hai); hàng: FC mất % công suất lớn nhất; cột: pin mất " + " ".join(f"{bt.S[k]:.0f}" for k in b) + " %")
+    ra("      bản đồ quyết định (· giữ, B thay pin, F thay FC, X thay cả hai); hàng: FC mất % công suất dùng được; cột: pin mất " + " ".join(f"{bt.S[k]:.0f}" for k in b) + " %")
     for x in np.arange(0, 3.01, 0.25):
         i = int(round(x / (bt.X[1] - bt.X[0])))
         ra(f"      {bt.P_mat(x)[0]:4.0f}%  " + "  ".join(KH[int(D[i, k])] for k in b))

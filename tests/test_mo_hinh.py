@@ -45,7 +45,7 @@ def test_turn_needs_more_power():
 
 
 def test_polarization_and_h2():
-    fc = FuelCellStack(P.with_(**{"fc.P_aux": 0.0}))
+    fc = FuelCellStack(P.with_(**{"fc.P_aux": 0.0, "fc.V_min": 0.0}))
     assert abs(fc.build_table() - 289) < 1.5                            # §5.1: P_max ≈ 289 W
     I = fc.current_for(237)
     assert abs(I - 9.03) < 0.05 and abs(float(fc.V(I)) - 26.25) < 0.05  # §8.1
@@ -344,7 +344,7 @@ def test_bay_ngang_dryden_is_bounded():
 def test_fc_cat_kho_sut_theo_dong():
     """[Zh14] Table 1 và Fig. 4: mức sụt theo dòng sau 39840 h; công suất cực đại đo được mất 42% (vừa lấy ra) và 29% (sau phục hồi)."""
     for ten, tb, do in (("vua_ra_kho", (98, 126, 198, 198, 228, 296, 459, 871), 0.42), ("chuan", (68, 48, 110, 123, 168, 193, 228, 419), 0.29)):
-        p = P.with_(**{**FC_SETS[ten], "fc.P_aux": 0.0})
+        p = P.with_(**{**FC_SETS[ten], "fc.P_aux": 0.0, "fc.V_min": 0.0})
         s = FuelCellStack(p)
         I = np.arange(8) / 7 * P.fc.I_max
         v0, P0_ = s.V(I) / P.fc.n_cell, s.build_table()
@@ -788,3 +788,28 @@ def test_cat_canh_xong_thi_chi_con_xet_luc_ha():
     assert not c.muc_chua(p, lanh, Q, Pm, 0.020)[2]
     bien, _, ok = c.muc_chua(p, lanh, Q, Pm, 0.020, nguong=(c.V_CHO_BAY, 0.0))
     assert ok and bien > 0.10
+
+
+def test_gioi_han_dien_ap_stack():
+    """[Pro300] §3.3: mọi điểm trong bảng công suất có điện áp ≥ 24 V và công suất ≤ 300 W; stack càng già thì công suất dùng được càng thấp."""
+    from uavsim.do_muc_gia import P_max_fc
+    Pm = []
+    for x in np.linspace(0, 3.2, 17):
+        s = FuelCellStack(P)
+        s.dV_cell_uV, s.dV_kho_uV = x * P.fca.dV_EoL, 0.8 * x * P.fca.dV_EoL
+        s.build_table()
+        I = s._table[1]
+        U = s.V(I)
+        assert U.min() > 24.0 - 1e-3 and (U * I).max() <= 300.0 + 1e-3 and s.P_net_max >= 0
+        Pm.append(P_max_fc(P, s.dV_cell_uV, s.dV_kho_uV))
+    assert np.all(np.diff(Pm) < 0) and Pm[0] == pytest.approx(793, abs=3) and Pm[6] == pytest.approx(500, abs=5)
+    bo, thap = P.with_(**{"fc.V_min": 0.0}), P.with_(**{"fc.V_min": 22.0})
+    gia = (1.2 * P.fca.dV_EoL, 0.96 * P.fca.dV_EoL)
+    assert P_max_fc(P, *gia) < P_max_fc(thap, *gia) < P_max_fc(bo, *gia) == pytest.approx(616, abs=3)
+
+
+def test_mo_phong_khong_keo_stack_duoi_24V():
+    y = System(P); y.fc_dV, y.fc_kho = 1.2 * P.fca.dV_EoL, 0.96 * P.fca.dV_EoL
+    o, _ = run_mission(y, build_profile(P, Scenario(t_cruise=1200)), ems.LoadFollowing())
+    chay = o["I_fc"] > 0
+    assert o["V_fc"][chay].min() > 23.9
