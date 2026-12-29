@@ -1,6 +1,6 @@
 """Tính lại độc lập các số trong báo cáo của bạn Quốc Anh (cấu hình bus 48 V, pin và siêu tụ đều qua DC/DC), vì mã của cấu hình đó chưa có trên repo.
 
-Khác bản chuẩn: công suất pin đi qua hai bộ DC/DC song song (hiệu suất 0,97; tối đa min(3400 W, 180 A × U_pin × 0,97) phía bus), siêu tụ 10S2P 70 F / 16 mΩ qua một bộ (tối đa 1700 W phía bus, 0,97),
+Khác bản chuẩn: công suất pin đi qua hai bộ DC/DC song song (hiệu suất 0,97; tối đa min(3400 W, 180 A × U_pin × 0,97) phía bus), siêu tụ 10S2P 70 F / 16 mΩ qua một bộ (tối đa 1700 W phía bus và 90 A phía tụ, 0,97),
 khối lượng giữ 22 kg cho mọi trường hợp. Bộ lập kế hoạch trước chuyến giữ nguyên như bản chuẩn, chưa biết tới giới hạn DC/DC. Tuỳ chọn: giới hạn mỗi stack ở ≥ 24 V và ≤ 300 W tổng.
 Tham số: <phần> [nhiệt độ]. Kết quả: ket_qua/kiem_bao_cao_48v_<phần>.txt
 """
@@ -15,6 +15,7 @@ from uavsim.battery import BatteryPack
 from uavsim.gio import bay_ngang, gio_ngau_nhien
 from uavsim.atmosphere import isa
 
+GIO = (3, 4, 8, 11, 17, 23)                              # như nc1
 ETA, P_PIN, I_PIN, P_TU = 0.97, 3400.0, 180.0, 1700.0
 
 
@@ -60,7 +61,7 @@ def dat_24V(bat):
 
 def cau_hinh(tu=True, C_lim=4.0):
     p = Params()
-    return replace(p, sc=replace(p.sc, on=tu, n_p=2, C_cell=350.0 / 0.95, eta_dcdc=ETA, m_dcdc=0.0, C_lim=C_lim))
+    return replace(p, sc=replace(p.sc, on=tu, n_p=2, C_cell=350.0 / 0.95, I_max_cell=45.0, eta_dcdc=ETA, m_dcdc=0.0, C_lim=C_lim))
 
 
 def mot(v):
@@ -97,9 +98,9 @@ def phan1(ra):
     V = [("HS", "già", None, 3, T, True, 4.0, False, 0) for T in (15.0, 5.0, -5.0)] + [("A", "già", None, 3, 15.0, True, 4.0, False, 0)]
     for v, r in zip(V, chay_song_song(mot, V, 1)):
         ra(f"  {v[0]:3s} {v[4]:4.0f} °C: {dong([r])}")
-    ra("\nSáu chuyến gió 0–5, nguồn già (NC1, NC2, NC8)")
+    ra("\nSáu chuyến gió như nc1, nguồn già (NC1, NC2, NC8)")
     for ten, v in {"A, 21 m/s": ("A", None, True), "HS, 21 m/s": ("HS", None, True), "HS, 19 m/s": ("HS", 19.0, True), "HS, 21 m/s, tắt tụ": ("HS", None, False), "A, 21 m/s, tắt tụ": ("A", None, False)}.items():
-        ra(f"  {ten:20s} {dong(chay_song_song(mot, [(v[0], 'già', v[1], g, 15.0, v[2], 4.0, False, 0) for g in range(6)], 1))}")
+        ra(f"  {ten:20s} {dong(chay_song_song(mot, [(v[0], 'già', v[1], g, 15.0, v[2], 4.0, False, 0) for g in GIO], 1))}")
     ra("\nGiới hạn FC ≥ 24 V và ≤ 300 W mỗi stack (Bảng 5, Hình A bên phải); bộ lập kế hoạch cũng biết công suất FC đã bị giới hạn")
     dat_24V(True)
     ra(f"  công suất net lớn nhất của ba stack trên bus: mới {P_max_fc(p, 0, 0):.0f} W, già {P_max_fc(p, y.fc_dV, y.fc_kho):.0f} W")
@@ -107,10 +108,10 @@ def phan1(ra):
     ra(f"  không giới hạn: mới {P_max_fc(p, 0, 0):.0f} W, già {P_max_fc(p, y.fc_dV, y.fc_kho):.0f} W")
     for T in (15.0, 5.0, -5.0):
         for V in (17.0, 18.0, 19.0, 20.0, 21.0):
-            ra(f"  {T:4.0f} °C, {V:.0f} m/s: {dong(chay_song_song(mot, [('HS', 'già', V, g, T, True, 4.0, True, 0) for g in range(6)], 1))}")
+            ra(f"  {T:4.0f} °C, {V:.0f} m/s: {dong(chay_song_song(mot, [('HS', 'già', V, g, T, True, 4.0, True, 0) for g in GIO], 1))}")
     ra("\n  Thêm đỉnh 5.264 W (cộng 25 W điện tử) ở đầu chuyển tiếp, 19 m/s, 15 °C")
     for ten, d, c in (("1 s, ngưỡng 128 A", 1, 4.0), ("1 s, ngưỡng 145 A", 1, 145 / 32), ("5 s, ngưỡng 145 A", 5, 145 / 32), ("5 s, ngưỡng 128 A", 5, 4.0)):
-        ra(f"  {ten}: {dong(chay_song_song(mot, [('HS', 'già', 19.0, g, 15.0, True, c, True, d) for g in range(6)], 1))}")
+        ra(f"  {ten}: {dong(chay_song_song(mot, [('HS', 'già', 19.0, g, 15.0, True, c, True, d) for g in GIO], 1))}")
 
 
 def phan2(ra):
@@ -132,6 +133,58 @@ def phan2(ra):
             ra(f"  chuyến {n:4d}: FC sụt {y.fc_dV / 1e3:5.1f} mV/cell, Q {y.bat_aging.Q():.2f} Ah, R {1e3 * y.bat_aging.R():.1f} mΩ, SoA tụ {100 * y.sc_SoA:.1f}%, U_FC thấp nhất {U:.2f} V, {dat_nhiem_vu(p, s) or 'đạt'}")
         S.apply_aging(y, s, B)
     ra(f"  sau 1200 chuyến: FC sụt {y.fc_dV / 1e3:.1f} mV/cell, Q {y.bat_aging.Q():.2f} Ah, R {1e3 * y.bat_aging.R():.1f} mΩ, SoA tụ {100 * y.sc_SoA:.1f}%")
+
+
+def mot4(v):
+    """Điện trở pack lớn nhất (mΩ) để điện áp đạt 3,20 lúc cất, 3,15 lúc hạ; bay êm, HS, 15 °C, FC già."""
+    L, tu, c1, c2 = v
+    p = cau_hinh(tu, c1); p = replace(p, sc=replace(p.sc, C_lim_ha=c2))
+    ke = ho_so(p, None, 2.0)
+
+    def dat(R):
+        y = he(p, (1.2, 0.8, 15.0), soa=1.0, R=R / 1e3)
+        e, cho = dieu_khien("HS", p, ke, y, bien=L - 0.30, tu_chua=False)
+        s = bay(y, ke, e, record=True)[1]
+        return cho and s["t_bat_infeasible_s"] == 0 and s["SOC_ha"] >= 0.30 and s["V_cat_min"] / 6 >= 3.20 and s["V_ha_min"] / 6 >= 3.15
+    a, b = 12.0, 60.0
+    if not dat(a):
+        return 0.0
+    for _ in range(8):
+        m = 0.5 * (a + b); a, b = (m, b) if dat(m) else (a, m)
+    return a
+
+
+def mot5(v):
+    from nc6_su_co import KhanCap
+    tt, V, g, hong, tu = v
+    p = cau_hinh(tu)
+    y, ke = he(p, tt, soa=1.0), ho_so(p, None, 2.0, V=V)
+    h = dict(ho_so(p, g, 2.0, V=V))
+    e, _ = dieu_khien("HS", p, ke, y)
+    if hong:
+        t0 = h["t"][np.argmax(h["phase"] == "hanh_trinh")] + 3600.0
+        h["su_co"] = (t0, 2); e = KhanCap(e, t0)
+    s = bay(y, h, e, record=True)[1]
+    return s["SOC_ha"], s["V_ha_min"] / 6, s["t_bat_infeasible_s"]
+
+
+def phan4(ra):
+    ra("NC4: điện trở pack lớn nhất cho phép (mΩ ở 25 °C), 15 °C, FC già, siêu tụ già hết mức, ngưỡng 3,20 / 3,15 V/cell")
+    V = [(L, False, 4.0, 4.0) for L in (0.35, 0.45, 0.55, 0.65, 0.75)] + [(L, True, a, b) for L in (0.35, 0.55, 0.75) for a in (3.0, 4.0, 5.0) for b in (1.5, 2.0, 2.5, 3.0, 4.0)]
+    kq = dict(zip(V, chay_song_song(mot4, V, 1)))
+    for tu in (False, True):
+        k = [v for v in V if v[1] == tu]; m = max(k, key=kq.get)
+        ra(f"  {'bật' if tu else 'tắt'} tụ: tốt nhất {kq[m]:.1f} (chừa {100 * m[0]:.0f}%, giới hạn dòng lúc cất {m[2]}C, lúc hạ {m[3]}C); chừa 35%: {max(kq[v] for v in k if v[0] == 0.35):.1f}")
+    ra("NC6: hỏng một FC ở phút 60, 15 °C, HS, xấu nhất trong ba chuyến gió (3, 11, 17)")
+    for tt in ("già",):
+        for v in (None, 19.0):
+            q = chay_song_song(mot5, [(tt, v, g, True, True) for g in (3, 11, 17)], 1)
+            ra(f"  nguồn {tt}, {v or 21.0:.0f} m/s: SOC hạ {100 * min(x[0] for x in q):.1f}%, {min(x[1] for x in q):.2f} V/cell, thiếu công suất {max(x[2] for x in q):.0f} s")
+    ra("NC8: 15 °C, FC già, pin mất 20%, bay êm")
+    for tu in (True, False):
+        for hong in (False, True):
+            x = mot5(((1.2, 0.8, 20.0), None, None, hong, tu))
+            ra(f"  {'bật' if tu else 'tắt'} tụ, {'hỏng một FC' if hong else 'không hỏng'}: SOC hạ {100 * x[0]:.1f}%, {x[1]:.2f} V/cell, thiếu công suất {x[2]:.0f} s")
 
 
 def mot3(v):
@@ -170,5 +223,5 @@ def phan3(ra):
 if __name__ == "__main__":
     ph = sys.argv[1]
     ra = Ghi(f"kiem_bao_cao_48v_{ph}")
-    {"1": phan1, "2": phan2, "3": phan3}[ph](ra)
+    {"1": phan1, "2": phan2, "3": phan3, "4": phan4}[ph](ra)
     ra.luu()
