@@ -143,7 +143,7 @@ def mot4(v):
 
     def dat(R):
         y = he(p, (1.2, 0.8, 15.0), soa=1.0, R=R / 1e3)
-        e, cho = dieu_khien("HS", p, ke, y, bien=L - 0.30, tu_chua=False)
+        e, cho = dieu_khien("HS", p, ke, y, bien=L - 0.30, tu_chua=False, deu_ca_vtol=False)            # FC phát hết sức khi cất và hạ, như nc4
         s = bay(y, ke, e, record=True)[1]
         return cho and s["t_bat_infeasible_s"] == 0 and s["SOC_ha"] >= 0.30 and s["V_cat_min"] / 6 >= 3.20 and s["V_ha_min"] / 6 >= 3.15
     a, b = 12.0, 60.0
@@ -158,9 +158,9 @@ def mot5(v):
     from nc6_su_co import KhanCap
     tt, V, g, hong, tu = v
     p = cau_hinh(tu)
-    y, ke = he(p, tt, soa=1.0), ho_so(p, None, 2.0, V=V)
+    y, ke = he(p, (1.2, 0.8, 20.0) if tt == "già35" else tt, soa=1.0), ho_so(p, None, 2.0, V=V)
     h = dict(ho_so(p, g, 2.0, V=V))
-    e, _ = dieu_khien("HS", p, ke, y)
+    e, _ = dieu_khien("HS", p, ke, y, **({"tu_chua": False, "deu_ca_vtol": False} if tt == "già35" else {}))
     if hong:
         t0 = h["t"][np.argmax(h["phase"] == "hanh_trinh")] + 3600.0
         h["su_co"] = (t0, 2); e = KhanCap(e, t0)
@@ -170,7 +170,7 @@ def mot5(v):
 
 def phan4(ra):
     ra("NC4: điện trở pack lớn nhất cho phép (mΩ ở 25 °C), 15 °C, FC già, siêu tụ già hết mức, ngưỡng 3,20 / 3,15 V/cell")
-    V = [(L, False, 4.0, 4.0) for L in (0.35, 0.45, 0.55, 0.65, 0.75)] + [(L, True, a, b) for L in (0.35, 0.55, 0.75) for a in (3.0, 4.0, 5.0) for b in (1.5, 2.0, 2.5, 3.0, 4.0)]
+    V = [(L, False, 4.0, 4.0) for L in (0.35, 0.45, 0.55, 0.65, 0.75)] + [(L, True, a, b) for L in (0.35, 0.55, 0.75) for a in (3.0, 3.5, 4.0, 4.5, 5.0) for b in (1.5, 2.0, 2.5, 3.0, 3.5, 4.0)]
     kq = dict(zip(V, chay_song_song(mot4, V, 1)))
     for tu in (False, True):
         k = [v for v in V if v[1] == tu]; m = max(k, key=kq.get)
@@ -183,8 +183,9 @@ def phan4(ra):
     ra("NC8: 15 °C, FC già, pin mất 20%, bay êm")
     for tu in (True, False):
         for hong in (False, True):
-            x = mot5(((1.2, 0.8, 20.0), None, None, hong, tu))
-            ra(f"  {'bật' if tu else 'tắt'} tụ, {'hỏng một FC' if hong else 'không hỏng'}: SOC hạ {100 * x[0]:.1f}%, {x[1]:.2f} V/cell, thiếu công suất {x[2]:.0f} s")
+          for tt in ((1.2, 0.8, 20.0), "già35"):
+            x = mot5((tt, None, None, hong, tu))
+            ra(f"  {'chừa 35%, FC hết sức khi cất hạ' if tt == 'già35' else 'chừa theo điện trở'}, {'bật' if tu else 'tắt'} tụ, {'hỏng một FC' if hong else 'không hỏng'}: SOC hạ {100 * x[0]:.1f}%, {x[1]:.2f} V/cell, thiếu công suất {x[2]:.0f} s")
 
 
 def mot3(v):
