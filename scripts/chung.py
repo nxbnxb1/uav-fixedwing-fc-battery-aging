@@ -68,10 +68,13 @@ def he(p, tt, soa=0.0, R=None):
     return y
 
 
+V_BAY = float(os.environ.get("V_BAY", 0)) or None       # tốc độ bay khi nghiên cứu không tự đặt V; mặc định là tốc độ của Q25, 21 m/s
+
+
 @functools.lru_cache(maxsize=24)
 def ho_so(p, gio=None, gio_bay=2.0, dT=0.0, V=None, h=100.0, ha="thuc"):
     """Hồ sơ tải. gio: None = êm; số nguyên = hạt giống chọn ngẫu nhiên một chuyến đo thật; ("Dryden", u20 kt, hạt giống)."""
-    n = int(gio_bay * 36000) + 10
+    V, n = V or V_BAY, int(gio_bay * 36000) + 10
     if gio is None:
         g = None
     elif isinstance(gio, tuple):

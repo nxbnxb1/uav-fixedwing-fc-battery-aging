@@ -4,6 +4,11 @@ name: Tái lập toàn bộ kết quả
 # Phần nào đỏ là phần có số đã đổi: tải file đính kèm, xem lại kết luận, rồi mới cập nhật ket_qua/ và mo_hinh.md §8.
 on:
   workflow_dispatch:
+    inputs:
+      v_bay:
+        description: "Tốc độ bay (m/s) khi nghiên cứu không tự đặt; để trống = như kết quả đã lưu"
+        required: false
+        default: ""
 
 defaults:
   run:
@@ -76,6 +81,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Chạy
+        env:
+          V_BAY: ${{ inputs.v_bay || '0' }}
         run: |
           set -- ${{ matrix.viec }}
           s=$1; shift
