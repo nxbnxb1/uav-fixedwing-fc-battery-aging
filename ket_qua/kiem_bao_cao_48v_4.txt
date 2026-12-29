@@ -1,0 +1,15 @@
+NC4: điện trở pack lớn nhất cho phép (mΩ ở 25 °C), 15 °C, FC già, siêu tụ già hết mức, ngưỡng 3,20 / 3,15 V/cell
+  tắt tụ: tốt nhất 30.2 (chừa 55%, giới hạn dòng lúc cất 4.0C, lúc hạ 4.0C); chừa 35%: 25.9
+  bật tụ: tốt nhất 39.6 (chừa 55%, giới hạn dòng lúc cất 4.5C, lúc hạ 3.0C); chừa 35%: 34.1
+NC6: hỏng một FC ở phút 60, 15 °C, HS, xấu nhất trong ba chuyến gió (3, 11, 17)
+  nguồn già, 21 m/s: SOC hạ 13.5%, 3.05 V/cell, thiếu công suất 0 s
+  nguồn già, 19 m/s: SOC hạ 27.5%, 3.11 V/cell, thiếu công suất 0 s
+NC8: 15 °C, FC già, pin mất 20%, bay êm
+  chừa theo điện trở, bật tụ, không hỏng: SOC hạ 57.4%, 3.13 V/cell, thiếu công suất 0 s
+  chừa 35%, FC hết sức khi cất hạ, bật tụ, không hỏng: SOC hạ 35.7%, 3.03 V/cell, thiếu công suất 0 s
+  chừa theo điện trở, bật tụ, hỏng một FC: SOC hạ 18.7%, 3.00 V/cell, thiếu công suất 0 s
+  chừa 35%, FC hết sức khi cất hạ, bật tụ, hỏng một FC: SOC hạ 8.5%, 2.85 V/cell, thiếu công suất 0 s
+  chừa theo điện trở, tắt tụ, không hỏng: SOC hạ 57.4%, 3.13 V/cell, thiếu công suất 10 s
+  chừa 35%, FC hết sức khi cất hạ, tắt tụ, không hỏng: SOC hạ 35.7%, 3.03 V/cell, thiếu công suất 2 s
+  chừa theo điện trở, tắt tụ, hỏng một FC: SOC hạ 18.7%, 2.93 V/cell, thiếu công suất 10 s
+  chừa 35%, FC hết sức khi cất hạ, tắt tụ, hỏng một FC: SOC hạ 8.1%, 2.60 V/cell, thiếu công suất 2 s

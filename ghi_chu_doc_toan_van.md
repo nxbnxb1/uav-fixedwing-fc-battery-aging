@@ -851,3 +851,19 @@ Người viết chính đọc lại từng bài trong bảng ở [tong_quan_tai_
 - Chính sách MDP tính riêng cho từng tổ hợp sức khoẻ và nhiệt độ (trên hay dưới 50 °F), rồi tra bảng khi bay (Fig. 9). Chuyển động và gió Dryden mô phỏng Monte Carlo.
 - **Kết quả liên quan:** một pack khoẻ, một pack yếu mà cứ dùng cả hai thì không bay hết chuyến; cả hai pack đều yếu thì hỏng chắc. Tác giả kết luận phải có bộ lập kế hoạch đổi nhiệm vụ khi pin không đủ (§VII).
 - Không có: fuel cell, già khi cất kho, lúc thay pin (chỉ dẫn ngưỡng 20% của ASTM F3005). Chỉ mô phỏng.
+
+# Đợt đọc 29/12/2026: stack thật của Mugin EV-350
+
+### [QH24] Quintana Hernández 2024, luận văn thạc sĩ, Universidad de Sevilla (tiếng Tây Ban Nha, 167 trang PDF) — đọc trọn
+- Cùng tác giả và cùng máy bay với Q25. Bạn Quốc Anh tìm ra tài liệu này.
+- **Stack là Spectronik Protium-300**, 40 cell, 300 W (Table 6.1, trang 54 của PDF). Mức H₂ 0,3143 g/phút ở 300 W (Eq. 8.3) trùng với Q25.
+- Hai cấu hình thử: một stack + hai pack 32 Ah, hoặc hai stack + một pack (chương 11). Q25 dùng ba stack + một pack.
+- Khối lượng (Table 6.1–6.3, 6.6): stack 0,77 kg, bộ điều khiển FLY 3.1 0,11 kg, bình 1,85 kg, bộ điều áp 0,27 kg, pack Tattu 32 Ah **3,58 kg** (trang của Grepow ghi 3,42), bộ quản lý pin 0,50 kg, DC/DC Cerebral-55 1,46 kg, khung 6,2 kg (Q25 ghi 6,7). Hướng dẫn của hãng trong phụ lục lại ghi stack 0,93 kg và bộ điều khiển 0,24 kg (FLY 3.0).
+- Công suất theo chế độ bay (Table 6.5, trang 59 của PDF): cất cánh tối đa 4230 W, **chuyển tiếp 5264 W**, hạ cánh 3450 W, hành trình tối đa 800 W, ở 46–50 V. Không ghi thời gian giữ và nguồn của số liệu; luận văn ghi rõ chưa bay thử (§6.7). Mô hình ở đây lấy cất cánh khoảng 4,0 kW và hạ cánh 2,9 kW theo Q25, thấp hơn bảng này.
+- Mô hình lão hoá giống Q25 (cùng hệ số). Stack để không trên 6 tháng bị sụt, chạy bình thường thì hồi lại (Fig. 8.7), không cho số.
+
+### [Pro300] Spectronik Protium-300 User Guide V5.0 (8/2022), trong phụ lục [QH24] — đọc trọn
+- 300 W (12,5 A ở 24 V), 24–36 V, hiệu suất 48% theo LHV, môi trường 1–40 °C, ngắt ở 65 °C và ở **22 V** (§2.1). Hai quạt 12 V vừa làm mát vừa cấp không khí.
+- **Không được kéo điện áp dưới 24 V hoặc lấy quá 300 W** (§3.3). Tăng tải không quá 25 W/s khi điều khiển công suất, 1 A/s khi điều khiển dòng.
+- Cứ 15–30 s stack tự ngắt khoảng 100 ms để giữ ẩm màng; nguồn đệm phải gánh được toàn bộ tải trong lúc đó (§3.3).
+- Không dùng thì nên chạy lại mỗi tháng một giờ ở 24 V (§5.1).
