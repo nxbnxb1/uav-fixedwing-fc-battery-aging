@@ -8,6 +8,8 @@ import inspect
 import sys
 from dataclasses import replace
 import numpy as np
+import os
+os.environ.setdefault("V_BAY", "21")                      # báo cáo bay 21 m/s khi không ghi tốc độ
 from chung import Ghi, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, P_max_fc  # đặt đầu tiên: chung.py thêm thư mục gốc vào đường dẫn
 import uavsim.sim as S
 import uavsim.fuelcell as F

@@ -23,7 +23,7 @@ import functools
 import sys
 from dataclasses import dataclass
 import numpy as np
-from chung import GIA_FC, GIA_H2, GIA_PIN, V_CHO_BAY, V_CHO_CAT, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, du_ap, muc_chua, he, ho_so, r_Q, run_mission
+from chung import GIA_FC, GIA_H2, GIA_PIN, V_BAY, V_CHO_BAY, V_CHO_CAT, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, du_ap, muc_chua, he, ho_so, r_Q, run_mission
 from uavsim import with_supercap
 from uavsim.battery import LCODegradation
 from uavsim.chi_phi import GIA_DIEN, GIA_SC
@@ -274,9 +274,9 @@ def main():
     if phan == "1":
         for ngay, tn in TS:
             ra(f"\n{tn}")
-            for cach, V, td in (("HS", None, True), ("HS", None, False), ("HS", 19.0, True), ("HS", 19.0, False), ("E", None, True), ("A", None, True), ("A", None, False), ("A", 19.0, True)):
+            for cach, V, td in (("HS", None, True), ("HS", None, False), ("HS", 21.0, True), ("HS", 21.0, False), ("E", None, True), ("A", None, True), ("A", None, False), ("A", 21.0, True)):
                 bt = BaiToan(CanhBay(cach, ngay, V=V, trong_do=td)); W, D, _ = bt.giai(g0)
-                ra(f"  {cach}{f', bay {V:.0f} m/s' if V else ', bay 21 m/s'}{', chỉ trong vùng có số đo' if td else ', ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2)'} (phần FC già do cất kho {100 * bt.w:.0f}%)")
+                ra(f"  {cach}, bay {V or V_BAY:.0f} m/s{', chỉ trong vùng có số đo' if td else ', ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2)'} (phần FC già do cất kho {100 * bt.w:.0f}%)")
                 ta(bt, D, g0, ra)
                 if cach in ("HS", "A") and ngay == 1.0 and not td and V is None:
                     ban_do(bt, D, ra)
@@ -284,7 +284,7 @@ def main():
         ra(f"\nSiêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§5.4), tức {GIA_SC / 22:.0f}–{GIA_SC / 5.8:.0f} USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.")
     elif phan == "2":
         bt = BaiToan(CanhBay()); 
-        ra("\nHS, 1 chuyến/ngày, 21 m/s. Chỉ đổi giá (không phải mô phỏng lại):")
+        ra(f"\nHS, 1 chuyến/ngày, {V_BAY:.0f} m/s. Chỉ đổi giá (không phải mô phỏng lại):")
         for ten, g in [("danh nghĩa", g0)] + [(f"FC {k:.0f} USD", Gia(FC=k)) for k in (1500.0, 3000.0, 8745.0)] + [(f"pin {k:.0f} USD", Gia(PIN=k)) for k in (400.0, 1000.0)] + \
                       [(f"H2 {k:.0f} USD/kg", Gia(H2=k / 1e3)) for k in (10.0, 100.0, 200.0)] + [(f"mỗi lần dừng thay {k:.0f} USD", Gia(cong=k)) for k in (0.0, 300.0, 1000.0)] + [("không chiết khấu", Gia(lai=1e-3))]:
             ra(f"  {ten}"); ta(bt, bt.giai(g)[1], g, ra)
@@ -299,7 +299,7 @@ def main():
             for c in ("HS",) if k.get("tu_chua") is False else ("HS", "A"):
                 q = BaiToan(CanhBay(c, 1.0, **k)); ta(q, q.giai(g0)[1], g0, ra, f"   {c:2s} ")
     elif phan == "6":
-        ra("\n21 m/s, 15 °C, chỉ trong vùng có số đo")
+        ra(f"\n{V_BAY:.0f} m/s, 15 °C, chỉ trong vùng có số đo")
         for ngay, tn in TS:
             for ten, k in (("danh nghĩa (sạc tới C/5, điểm gãy 10%)", {}), ("sạc tới C/40", dict(pin_kem=1.22)), ("không có điểm gãy", dict(kw=(("bata.m_knee", 1.0),)))):
                 ra(f"  {tn}, {ten}")
@@ -308,17 +308,17 @@ def main():
     elif phan == "5":
         T = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
         ra.ten += f"_{T:.0f}C"
-        ra(f"\nHS, 1 chuyến/ngày, 21 m/s, bay ở {T:.0f} °C, cất ở 25 °C, chỉ trong vùng có số đo. Siêu tụ 10S kèm DC/DC 0,52 kg; chưa tính tiền cell ({GIA_SC:.0f} USD cho 2 nhánh, dùng 5,8–22 năm) và tiền DC/DC. Sấy pin: điện dưới đất, không nặng thêm.")
+        ra(f"\nHS, 1 chuyến/ngày, {V_BAY:.0f} m/s, bay ở {T:.0f} °C, cất ở 25 °C, chỉ trong vùng có số đo. Siêu tụ 10S kèm DC/DC 0,52 kg; chưa tính tiền cell ({GIA_SC:.0f} USD cho 2 nhánh, dùng 5,8–22 năm) và tiền DC/DC. Sấy pin: điện dưới đất, không nặng thêm.")
         for ten, k in (("không biện pháp nào", {}), ("sấy pin tới 25 °C trước khi bay", dict(kw=(("batt.dT0", max(25.0 - T, 0.0)),))), ("siêu tụ 1 nhánh, già hết mức", dict(sc=(1, 1.0))),
                        ("siêu tụ 2 nhánh, mới", dict(sc=(2, 0.0))), ("siêu tụ 2 nhánh, già hết mức", dict(sc=(2, 1.0)))):
             ra(f"  {ten}")
             q = BaiToan(CanhBay("HS", 1.0, dT=T - 15.0, **k)); ta(q, q.giai(g0)[1], g0, ra)
     else:
-        CB = [("HS", None)] if phan == "3" else [("HS", None), ("HS", 19.0), ("A", None), ("A", 19.0)]
+        CB = [("HS", None)] if phan == "3" else [("HS", None), ("HS", 21.0), ("A", None), ("A", 21.0)]
         for ngay, tn in TS:
             for cach, V in CB:
                 bt = BaiToan(CanhBay(cach, ngay, V=V, hong_stack=phan == "4"))
-                ra(f"\n{cach}, {tn}" + (f", bay {V or 21.0:.0f} m/s, chịu được hỏng một stack" if phan == "4" else ""))
+                ra(f"\n{cach}, {tn}" + (f", bay {V or V_BAY:.0f} m/s, chịu được hỏng một stack" if phan == "4" else ""))
                 for cg in (0.0, 100.0, 300.0, 1000.0) if phan == "3" else (100.0,):
                     g = Gia(cong=cg)
                     ra(f"  mỗi lần dừng thay {cg:.0f} USD")

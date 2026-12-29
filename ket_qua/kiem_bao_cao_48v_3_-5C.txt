@@ -1,0 +1,10 @@
+-5 °C, 300 chuyến, có siêu tụ đã già, DC/DC 48 V
+  kế hoạch thuc bay thuc: cho bay 93, đạt 92, trượt 1, trong đó thiếu công suất 0
+  kế hoạch thuc bay lai : cho bay 93, đạt 80, trượt 13, trong đó thiếu công suất 11
+  kế hoạch lai  bay thuc: cho bay 30, đạt 30, trượt 0, trong đó thiếu công suất 0
+  kế hoạch lai  bay lai : cho bay 30, đạt 24, trượt 6, trong đó thiếu công suất 6
+-5 °C, 300 chuyến, tắt siêu tụ, DC/DC 48 V
+  kế hoạch thuc bay thuc: cho bay 93, đạt 55, trượt 38, trong đó thiếu công suất 38
+  kế hoạch thuc bay lai : cho bay 93, đạt 21, trượt 72, trong đó thiếu công suất 70
+  kế hoạch lai  bay thuc: cho bay 30, đạt 20, trượt 10, trong đó thiếu công suất 10
+  kế hoạch lai  bay lai : cho bay 30, đạt 16, trượt 14, trong đó thiếu công suất 13

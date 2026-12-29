@@ -68,7 +68,9 @@ def he(p, tt, soa=0.0, R=None):
     return y
 
 
-V_BAY = float(os.environ.get("V_BAY", 0)) or None       # tốc độ bay khi nghiên cứu không tự đặt V; mặc định là tốc độ của Q25, 21 m/s
+# Tốc độ bay khi nghiên cứu không tự đặt V. 19 m/s = 1,27 lần tốc độ thất tốc. Trước 29/12/2026 dùng 21 m/s của Q25; từ khi áp giới hạn 24 V của stack, nguồn đã già (x = 1,2)
+# không bay nổi 2 giờ ở 21 m/s dù chia tải kiểu nào (nc1 phần 6, nc2, nc11), nên mọi so sánh ở nguồn già phải làm ở tốc độ còn bay được.
+V_BAY = float(os.environ.get("V_BAY") or 0) or 19.0
 
 
 @functools.lru_cache(maxsize=24)
