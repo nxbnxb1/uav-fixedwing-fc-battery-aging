@@ -1,0 +1,41 @@
+Gió hạt 3: chuyến đo RAAVEN_20210525_132707; w thấp nhất -2.73, cao nhất 3.21 m/s
+RMS lệch độ cao 1.91 m, lệch tốc độ 0.71 m/s
+Nguồn già: FC 71.4 mV/cell, pin 27.2 Ah, điện trở pack 26.8 mΩ
+
+Một chuyến, gió hạt 3, nguồn già, có siêu tụ (Hình 4)
+  HS    15 °C: H2  80.9 g | SOC hạ thấp nhất  39.0% | V/cell thấp nhất: cất 3.540, hạ 3.200 | dòng pin lớn nhất 128 A | tụ 747 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 703 W | đạt 1/1
+  HS     5 °C: H2  81.1 g | SOC hạ thấp nhất  35.1% | V/cell thấp nhất: cất 3.331, hạ 3.028 | dòng pin lớn nhất 128 A | tụ 833 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 711 W | đạt 1/1
+  HS    -5 °C: H2  84.2 g | SOC hạ thấp nhất  35.1% | V/cell thấp nhất: cất 3.113, hạ 2.886 | dòng pin lớn nhất 128 A | tụ 925 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 721 W | đạt 0/1
+  A     15 °C: H2  89.9 g | SOC hạ thấp nhất  51.3% | V/cell thấp nhất: cất 3.540, hạ 3.229 | dòng pin lớn nhất 128 A | tụ 747 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 703 W | đạt 1/1
+
+Sáu chuyến gió như nc1, nguồn già (NC1, NC2, NC8)
+  A, 21 m/s            H2  92.7 g | SOC hạ thấp nhất  45.7% | V/cell thấp nhất: cất 3.540, hạ 3.201 | dòng pin lớn nhất 128 A | tụ 747 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 704 W | đạt 6/6
+  HS, 21 m/s           H2  81.2 g | SOC hạ thấp nhất  39.0% | V/cell thấp nhất: cất 3.540, hạ 3.154 | dòng pin lớn nhất 128 A | tụ 747 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 704 W | đạt 6/6
+  HS, 19 m/s           H2  64.1 g | SOC hạ thấp nhất  38.8% | V/cell thấp nhất: cất 3.540, hạ 3.154 | dòng pin lớn nhất 128 A | tụ 747 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 610 W | đạt 6/6
+  HS, 21 m/s, tắt tụ   H2  81.2 g | SOC hạ thấp nhất  39.0% | V/cell thấp nhất: cất 3.365, hạ 3.157 | dòng pin lớn nhất 173 A | tụ 0 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 704 W | đạt 6/6
+  A, 21 m/s, tắt tụ    H2  92.7 g | SOC hạ thấp nhất  45.6% | V/cell thấp nhất: cất 3.365, hạ 3.204 | dòng pin lớn nhất 173 A | tụ 0 W | thiếu công suất 0 s | U_FC thấp nhất 21.4 V | tải tb 704 W | đạt 6/6
+
+Giới hạn FC ≥ 24 V và ≤ 300 W mỗi stack (Bảng 5, Hình A bên phải); bộ lập kế hoạch cũng biết công suất FC đã bị giới hạn
+  công suất net lớn nhất của ba stack trên bus: mới 793 W, già 500 W
+  không giới hạn: mới 808 W, già 616 W
+    15 °C, 17 m/s: H2  56.9 g | SOC hạ thấp nhất  46.9% | V/cell thấp nhất: cất 3.540, hạ 3.160 | dòng pin lớn nhất 128 A | tụ 865 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 542 W | đạt 6/6
+    15 °C, 18 m/s: H2  61.6 g | SOC hạ thấp nhất  46.8% | V/cell thấp nhất: cất 3.540, hạ 3.159 | dòng pin lớn nhất 128 A | tụ 865 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 572 W | đạt 6/6
+    15 °C, 19 m/s: H2  67.5 g | SOC hạ thấp nhất  45.3% | V/cell thấp nhất: cất 3.540, hạ 3.158 | dòng pin lớn nhất 128 A | tụ 906 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 610 W | đạt 6/6
+    15 °C, 20 m/s: H2  69.1 g | SOC hạ thấp nhất  33.6% | V/cell thấp nhất: cất 3.540, hạ 3.120 | dòng pin lớn nhất 128 A | tụ 865 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 654 W | đạt 6/6
+    15 °C, 21 m/s: H2  71.4 g | SOC hạ thấp nhất  20.1% | V/cell thấp nhất: cất 3.540, hạ 3.058 | dòng pin lớn nhất 128 A | tụ 865 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 704 W | đạt 0/6
+     5 °C, 17 m/s: H2  51.7 g | SOC hạ thấp nhất  35.0% | V/cell thấp nhất: cất 3.332, hạ 2.956 | dòng pin lớn nhất 128 A | tụ 950 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 541 W | đạt 2/6
+     5 °C, 18 m/s: H2  56.7 g | SOC hạ thấp nhất  35.1% | V/cell thấp nhất: cất 3.332, hạ 2.956 | dòng pin lớn nhất 128 A | tụ 950 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 573 W | đạt 2/6
+     5 °C, 19 m/s: H2  63.1 g | SOC hạ thấp nhất  34.5% | V/cell thấp nhất: cất 3.332, hạ 2.957 | dòng pin lớn nhất 128 A | tụ 950 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 613 W | đạt 2/6
+     5 °C, 20 m/s: H2  70.2 g | SOC hạ thấp nhất  32.2% | V/cell thấp nhất: cất 3.332, hạ 2.953 | dòng pin lớn nhất 128 A | tụ 950 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 660 W | đạt 2/6
+     5 °C, 21 m/s: H2  71.4 g | SOC hạ thấp nhất  15.9% | V/cell thấp nhất: cất 3.332, hạ 2.885 | dòng pin lớn nhất 128 A | tụ 950 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 713 W | đạt 0/6
+    -5 °C, 17 m/s: H2  52.3 g | SOC hạ thấp nhất  34.9% | V/cell thấp nhất: cất 3.115, hạ 2.805 | dòng pin lớn nhất 128 A | tụ 1041 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 541 W | đạt 0/6
+    -5 °C, 18 m/s: H2  57.7 g | SOC hạ thấp nhất  35.1% | V/cell thấp nhất: cất 3.115, hạ 2.806 | dòng pin lớn nhất 128 A | tụ 1041 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 575 W | đạt 0/6
+    -5 °C, 19 m/s: H2  64.4 g | SOC hạ thấp nhất  33.9% | V/cell thấp nhất: cất 3.115, hạ 2.807 | dòng pin lớn nhất 128 A | tụ 1041 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 618 W | đạt 0/6
+    -5 °C, 20 m/s: H2  71.0 g | SOC hạ thấp nhất  29.9% | V/cell thấp nhất: cất 3.115, hạ 2.804 | dòng pin lớn nhất 128 A | tụ 1041 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 667 W | đạt 0/6
+    -5 °C, 21 m/s: H2  71.4 g | SOC hạ thấp nhất  10.5% | V/cell thấp nhất: cất 3.115, hạ 2.731 | dòng pin lớn nhất 128 A | tụ 1041 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 723 W | đạt 0/6
+
+  Thêm đỉnh 5.264 W (cộng 25 W điện tử) ở đầu chuyển tiếp, 19 m/s, 15 °C
+  1 s, ngưỡng 128 A: H2  67.6 g | SOC hạ thấp nhất  45.3% | V/cell thấp nhất: cất 3.379, hạ 3.158 | dòng pin lớn nhất 173 A | tụ 1280 W | thiếu công suất 1 s | U_FC thấp nhất 24.0 V | tải tb 610 W | đạt 0/6
+  1 s, ngưỡng 145 A: H2  67.6 g | SOC hạ thấp nhất  45.3% | V/cell thấp nhất: cất 3.411, hạ 3.150 | dòng pin lớn nhất 165 A | tụ 1541 W | thiếu công suất 0 s | U_FC thấp nhất 24.0 V | tải tb 610 W | đạt 6/6
+  5 s, ngưỡng 145 A: H2  67.9 g | SOC hạ thấp nhất  45.2% | V/cell thấp nhất: cất 3.386, hạ 3.152 | dòng pin lớn nhất 173 A | tụ 1541 W | thiếu công suất 4 s | U_FC thấp nhất 24.0 V | tải tb 610 W | đạt 0/6
+  5 s, ngưỡng 128 A: H2  67.8 g | SOC hạ thấp nhất  45.3% | V/cell thấp nhất: cất 3.379, hạ 3.160 | dòng pin lớn nhất 173 A | tụ 1280 W | thiếu công suất 5 s | U_FC thấp nhất 24.0 V | tải tb 610 W | đạt 0/6

@@ -180,7 +180,8 @@ P_load = η_dc·P_fc,net + P_bat,     P_fc,net = V_st·I_st − P_aux,fc        
 
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
-| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5. Loại **hở catốt** là suy luận (🟡): Q25 chỉ ghi "PEM fuel cell 300 W", nhưng số liệu H₂ của bài lấy từ hãng Spectronik; theo M24, stack dưới 1000 W của hãng này là loại hở catốt, làm mát bằng không khí |
+| Số stack × công suất | 3 × 300 W | 🟢 Q25 §2.5. Q25 không nêu mã. Luận văn của tác giả đầu [QH24] (Bảng 6.1) ghi **Spectronik Protium-300**, 40 cell, cùng mức H₂ 0,3143 g/phút ở 300 W như Q25; stack làm mát bằng quạt, không khí vào thẳng catốt ([Pro300] §2.1) |
+| Giới hạn của hãng cho Protium-300 | 24–36 V; không kéo dưới 24 V hoặc quá 300 W; tự ngắt ở 22 V; môi trường 1–40 °C; tăng tải không quá 25 W/s; mỗi 15–30 s tự ngắt khoảng 0,1 s | 🟢 [Pro300] §2.1, §3.3. **Mô hình chưa áp giới hạn 24 V:** stack già (x = 1,2) chạy hết sức thì xuống 21,4 V. Áp giới hạn này thì công suất lớn nhất của ba stack trên bus là 793 W (mới) và 500 W (già), thay cho 808 và 616 W (`ket_qua/kiem_bao_cao_48v_1.txt`) |
 | η_dc | 0,97 (873/900) | 🟡 Q25 §2.7 |
 | Số cell mỗi stack | 40 | 🟢 Q25 Eq. 3 |
 | H₂ mang theo | 104 g | 🟢 Q25 Table 5 |
@@ -1139,3 +1140,4 @@ Trong ngoặc: phân vị 5 và 95%.
 | 14 | Fuel cell dưới 0 °C: khởi động lạnh, đóng băng | Mô hình coi stack chạy như ngày ấm; số đo môi trường của stack hở catốt chỉ có từ 0 °C ([12]), và [Pa21] thấy stack qua chu kỳ đóng băng già nhanh hơn | Số đo khởi động lạnh của stack hở catốt |
 | 15 | Ngưỡng 3,0 V/cell và lực của động cơ nâng khi pack còn 18 V | Quyết định mọi giới hạn hạ cánh (§5.2, §8.6) | Hỏi hãng pin; datasheet động cơ và bộ điều tốc |
 | 16 | Gió nền | Lợi ích của bay chậm tính cho nhiệm vụ theo thời gian; nhiệm vụ theo quãng đường mà ngược gió thì khác (§8.5) | Thử tốc độ bay theo gió ngược |
+| 17 | **Giới hạn 24 V của Protium-300 ([Pro300] §3.3) chưa có trong các kết quả ở §8** | Khi stack già chạy hết sức, mô hình cho điện áp xuống 21,4 V, dưới cả mức tự ngắt 22 V. Áp giới hạn thì công suất lớn nhất khi già còn 500 W thay cho 616 W trên bus; ở 21 m/s, 15 °C, không chuyến nào trong sáu chuyến gió đạt, ở 19 m/s cả sáu đạt (cấu hình bus 48 V, `ket_qua/kiem_bao_cao_48v_1.txt`). Các giới hạn và lịch thay ở §8.4–8.9 với nguồn già vì vậy đang lạc quan | Thêm giới hạn vào `uavsim/fuelcell.py`, chạy lại nc1–nc10 |

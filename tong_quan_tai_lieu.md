@@ -200,6 +200,8 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 | Mã | Tài liệu | Dùng cho |
 |---|---|---|
+| QH24 | Quintana Hernández J.A. (2024). *Estrategias de Gestión de Energía en Aeronaves Cero Emisiones con Pilas de Combustible de Hidrógeno*. Luận văn ThS, Universidad de Sevilla. https://idus.us.es/server/api/core/bitstreams/42a22be7-6cea-4b27-9952-34d1c0ad85f0/content (đọc trọn 29/12/2026; bạn Quốc Anh tìm ra) | Mã stack, khối lượng và công suất của Mugin EV-350; cùng tác giả với Q25 |
+| Pro300 | Spectronik (2022). *Protium-300 Fuel Cell System User Guide*, V5.0. In lại trong phụ lục của [QH24], trang 112–127 của PDF (đọc trọn) | Giới hạn của stack: 24–36 V, 300 W, 1–40 °C, 25 W/s, tự ngắt 0,1 s mỗi 15–30 s |
 | De24 | Degeling P.C. (2024). Luận văn ThS, TU Delft (MT.23/24.017.M) | Không còn dùng (chưa tự đọc); hệ số lấy thẳng từ [7], [8] |
 | Wa19 | Wang, Moura, Advani, Prasad (2019). *IJHE* 44:8479. doi:10.1016/j.ijhydene.2019.02.003 | EoL 10%, định nghĩa công suất cao |
 | Hu20 | Hu X. et al. (2020). *IEEE TPEL* 35(1):382. doi:10.1109/TPEL.2019.2915675 | Ngưỡng tải 0,2 / 0,8 (theo công suất định mức); 0,04185 µV/kW |
@@ -243,7 +245,7 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 
 **Các nghiên cứu gần nhất đã làm tới đâu** *(làm lại 24/12/2026: người viết chính đọc lại từng bài, rồi so với một lượt đọc độc lập)*
 
-✓: có; (✓): một phần, tức chỉ cho một trong hai nguồn hoặc chỉ ở dạng đơn giản; –: không. Hai lượt đọc trùng nhau ở 93 trên 95 ô (19 bài × 5 tiêu chí); hai ô lệch (cột 2 của Wa19 và cột 3 của Pa26) đã xem lại bài gốc và chấm theo lượt đọc độc lập.
+✓: có; (✓): một phần, tức chỉ cho một trong hai nguồn hoặc chỉ ở dạng đơn giản; –: không. Hai lượt đọc trùng nhau ở 93 trên 95 ô (19 bài × 5 tiêu chí); hai ô lệch (cột 2 của Wa19 và cột 3 của Pa26) đã xem lại bài gốc và chấm theo lượt đọc độc lập. Ba dòng thêm ngày 29/12/2026 mới có một lượt đọc.
 
 | Bài | Đối tượng | Lão hoá cả hai nguồn | Vận hành theo mức già | Đủ sức bay khi đã già | Già khi cất kho | Khi nào thay | Căn cứ |
 |---|---|:-:|:-:|:-:|:-:|:-:|---|
@@ -253,6 +255,9 @@ Các bài dưới đây là nguồn cho **phương pháp** hoặc **giá trị t
 | G23 [1] | UAV cánh bằng 40 kg | ✓ | – | – | – | – | hao mòn nằm trong hàm thưởng (Eq. 13–16); trạng thái của bộ điều khiển không có SOH (§3.2) |
 | Ma23 [15] | UAV, chuyến 17 phút, thử HIL | (✓) | – | – | – | – | mục tiêu là tổn hao nội bộ; điện áp fuel cell sau 1000 giờ chỉ ước lượng sau (§V.B); không có hao mòn pin |
 | Ya23 [35] | UAV bốn cánh quạt 6 kg | (✓) | – | – | – | – | tuổi thọ fuel cell đặt cố định (§3.2); pin đếm chu kỳ (Eq. 18) |
+| QH24 | UAV cánh bằng VTOL 22 kg (cùng máy bay với Q25) | ✓ | – | – | (✓) | – | *(thêm 29/12/2026)* cùng mô hình hao mòn với Q25, thêm MPC có chi phí hao mòn (§10.5), mỗi chuyến bắt đầu với SOH đầy (Table 11.1); có đo đường đặc tính của stack sau hơn 6 tháng để không và sau khi hồi lại (Fig. 8.7) nhưng không đưa vào mô hình |
+| Z21 | UAV cánh bằng 1,5 kg | – | – | – | – | – | *(thêm 29/12/2026)* điện trở và dung lượng pin là hằng số; mục tiêu là bay lâu nhất |
+| P23 | UAV cánh bằng 25 kg, có siêu tụ | – | – | – | – | – | *(thêm 29/12/2026)* chỉ dùng độ dao động dòng fuel cell làm dấu hiệu, tác giả nêu rõ chưa có mô hình lão hoá đủ chính xác (§3.1) |
 | Q25 | UAV cánh bằng VTOL 22 kg | ✓ | – | – | – | – | chỉ dùng để đánh giá (§2.5–2.6); bộ mờ chỉ nhận tải và SOC (§2.7); Table 6 ước lượng tuổi thọ còn lại, không tính lúc thay; có nhắc số đo sau 5 tháng để không nhưng không nêu kết quả (§2.5) |
 | Ya25 [16] | UAV sáu cánh quạt 10 kg | (✓) | – | – | – | – | chỉ fuel cell, tính sau khi bay (Eq. 12–14) |
 | De26 [5] | UAV bốn cánh quạt, có siêu tụ | (✓) | – | – | – | – | chỉ số ứng suất của fuel cell, tác giả nói rõ không phải mô hình lão hoá (§2.4); mỗi chuyến tính lại từ 0 |

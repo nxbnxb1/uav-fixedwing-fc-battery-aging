@@ -1,0 +1,11 @@
+  chuyến    0: FC sụt   0.0 mV/cell, Q 32.00 Ah, R 12.0 mΩ, SoA tụ 0.0%, U_FC thấp nhất 27.37 V, đạt
+  chuyến  150: FC sụt  10.8 mV/cell, Q 30.84 Ah, R 15.3 mΩ, SoA tụ 1.7%, U_FC thấp nhất 26.74 V, đạt
+  chuyến  300: FC sụt  21.7 mV/cell, Q 30.32 Ah, R 16.8 mΩ, SoA tụ 3.5%, U_FC thấp nhất 26.14 V, đạt
+  chuyến  450: FC sụt  32.5 mV/cell, Q 29.91 Ah, R 17.9 mΩ, SoA tụ 5.2%, U_FC thấp nhất 25.51 V, đạt
+  chuyến  600: FC sụt  43.4 mV/cell, Q 29.56 Ah, R 18.9 mΩ, SoA tụ 7.0%, U_FC thấp nhất 24.85 V, đạt
+  chuyến  750: FC sụt  54.6 mV/cell, Q 29.25 Ah, R 19.8 mΩ, SoA tụ 8.7%, U_FC thấp nhất 24.14 V, đạt
+U_FC lần đầu dưới 24 V ở khoảng chuyến 781 (bước 6 chuyến): 23.98 V
+  chuyến  900: FC sụt  66.2 mV/cell, Q 28.96 Ah, R 20.6 mΩ, SoA tụ 10.4%, U_FC thấp nhất 23.35 V, đạt
+Dung lượng lần đầu dưới 28,8 Ah ở khoảng chuyến 997
+  chuyến 1050: FC sụt  78.1 mV/cell, Q 28.01 Ah, R 23.3 mΩ, SoA tụ 12.2%, U_FC thấp nhất 22.29 V, đạt
+  sau 1200 chuyến: FC sụt 90.0 mV/cell, Q 26.13 Ah, R 28.7 mΩ, SoA tụ 13.9%
