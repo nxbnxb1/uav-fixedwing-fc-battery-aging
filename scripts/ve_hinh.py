@@ -287,7 +287,7 @@ def hinh6():
     ax[1].text(15.8, 8.6, "pack mới", fontsize=7.5, ha="right", va="center")
     b = ax[2]
     b.axhspan(20, 45, color="#efefef", lw=0)
-    for g, ten, mau, net, cho in ((3.3, "3,3%", "#8c8c8c", "-", (-3.6, 27.5, "right")), (9.2, "9,2%", "black", "-", (15.4, 30.6, "right")), (13.0, "13%", "#5a5a5a", (0, (5, 1.5)), (33.4, 24.4, "center")), (23.0, "23%", "#5a5a5a", (0, (2, 1.5)), (31.6, 13.6, "center"))):
+    for g, ten, mau, net, cho in ((3.3, "3,3%", "#8c8c8c", "-", (-3.6, 27.5, "right")), (9.2, "9,2%", "black", "-", (15.4, 30.6, "right")), (13.0, "13%", "#5a5a5a", (0, (5, 1.5)), (32.4, 24.0, "center")), (23.0, "23%", "#5a5a5a", (0, (2, 1.5)), (31.6, 13.6, "center"))):
         y = QD[g]
         n = next((i for i, z in enumerate(y) if z >= 45), len(y))
         b.plot(T8[:n + 1], y[:n + 1], color=mau, ls=net, lw=1.6 if g == 9.2 else 1.1)
