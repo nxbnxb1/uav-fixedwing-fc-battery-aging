@@ -7,9 +7,12 @@ Phần (tham số dòng lệnh):
  3 = giới hạn tốc độ đổi công suất FC và hằng số lọc;
  4 = độ dài chuyến 1; 1,5; 2,5; 3 giờ;
  5 = HS nên chỉnh lại công suất FC mỗi bao lâu, có nên giữ đều cả khi cất và hạ cánh không, nếu đổi tải hại hơn nhiều so với [7]; và số lần đổi tải của từng cách.
+ 6 = như phần 1 nhưng bay 21 m/s (tốc độ của Q25): nguồn đã già thì không cách chia tải nào hoàn thành.
+Các phần khác bay 19 m/s (chung.V_BAY).
 Kết quả: ket_qua/nc1_chia_tai_<n>.txt
 """
 import sys
+import chung
 import numpy as np
 from chung import (X_THAY, GIA_FC, TT, Ghi, Params, bay_dp, can_H2, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, he, ho_so, quy_soc, run_mission)
 from uavsim.params import FC_SETS
@@ -98,9 +101,12 @@ def main():
     ra = Ghi(f"nc1_chia_tai_{phan}")
     ra("USD mỗi chuyến = H2 + FC già thêm khi chạy + pin già thêm do sạc xả + điện sạc lại, pin dùng quá mức chừa 0,35 thì cộng thêm H2 tương ứng; 15 °C, trung bình " + ("3" if phan == "4" else "6") + " chuyến gió đo thật. Trong ngoặc: đắt hơn mốc tối ưu bao nhiêu.")
     ra(f"Mức già (FC ở tải trung bình theo ngưỡng 59,5 mV; phần do cất; pin mất %): " + "; ".join(f"{k} {v}" for k, v in TT.items()) + f". FC {GIA_FC:.0f} USD, thay khi x = {X_THAY:g}.")
+    if phan == "6":
+        chung.V_BAY = 21.0                                         # đặt trước khi mở các tiến trình con
+    ra(f"Tốc độ bay {chung.V_BAY:.0f} m/s.")
     if phan == "5":
         phan5(ra); ra.luu(); return
-    if phan == "1":
+    if phan in ("1", "6"):
         nhom = [("", (), 2.0, ())]
     elif phan == "2":
         nhom = [("đổi tải gần như không hại (theo kW, đầu dưới)", (("fca.chg_mode", "kW"),), 2.0, ()), *[(f"đổi tải hại {v:g} µV mỗi chu kỳ đầy đủ ({b}), gấp {v / V0_CHG:.0f} lần danh nghĩa", (("fca.v_chg", v / K_DUNG),), 2.0, ()) for b, v in V_CAO],
@@ -111,8 +117,8 @@ def main():
         nhom = [(f"giới hạn đổi công suất FC × {k:g}", (), 2.0, (("toc_do", k / 30),)) for k in (0.1, 0.3, 3.0, 10.0)] + [(f"hằng số lọc {t:.0f} s", (), 2.0, (("tau", t),)) for t in (10.0, 30.0, 120.0, 300.0, 600.0)]
     else:
         nhom = [(f"hành trình {T:g} giờ", (), T, ()) for T in (1.0, 1.5, 2.5, 3.0)]
-    cach = CACH if phan in ("1", "4") else ("A", "A60", "B", "E", "E*v", "HS", "ECMS") + (("DP",) if phan == "2" else ())
-    tts = tuple(TT) if phan in ("1", "4") else ("mới", "già")
+    cach = CACH if phan in ("1", "4", "6") else ("A", "A60", "B", "E", "E*v", "HS", "ECMS") + (("DP",) if phan == "2" else ())
+    tts = tuple(TT) if phan in ("1", "4", "6") else ("mới", "già")
     viec = [(kw, tt, g, c, T, th) for _, kw, T, th in nhom for tt in tts for g in (GIO if phan != "4" else GIO[:3]) for c in cach]
     if phan == "2":                                               # DP chỉ đúng khi hại tuyến tính theo biên độ
         viec = [v for v in viec if not (v[3] == "DP" and dict(v[0]).get("fca.m_chg"))]

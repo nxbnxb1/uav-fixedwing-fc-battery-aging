@@ -1,7 +1,7 @@
 """NC8. Siêu tụ có cho phép mang pin nhỏ hơn không, và cái giá là gì khi nguồn già hoặc hỏng một stack.
 
 Pin Q Ah: khối lượng, giá và điện trở co theo Q (3,42 kg, 12 mΩ ở 32 Ah; 🟡 cùng loại cell, cùng năng lượng riêng), diện tích toả nhiệt theo Q^(2/3).
-Siêu tụ 10SnP kèm DC/DC 0,52 kg, giới hạn dòng tốt nhất cho từng ô, nạp đầy lại trong hành trình. Chuyến 2 giờ, 21 m/s, cách bay HS, FC và pin ở ba mức già.
+Siêu tụ 10SnP kèm DC/DC 0,52 kg, giới hạn dòng tốt nhất cho từng ô, nạp đầy lại trong hành trình. Chuyến 2 giờ, 19 m/s, cách bay HS, FC và pin ở ba mức già.
 Kết quả: ket_qua/nc8_pin_nho_sieu_tu.txt
 """
 import sys

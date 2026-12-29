@@ -4,6 +4,11 @@ name: Tái lập toàn bộ kết quả
 # Phần nào đỏ là phần có số đã đổi: tải file đính kèm, xem lại kết luận, rồi mới cập nhật ket_qua/ và mo_hinh.md §8.
 on:
   workflow_dispatch:
+    inputs:
+      v_bay:
+        description: "Tốc độ bay (m/s) khi nghiên cứu không tự đặt; để trống = như kết quả đã lưu"
+        required: false
+        default: ""
 
 defaults:
   run:
@@ -22,6 +27,7 @@ jobs:
           - nc1_chia_tai 3
           - nc1_chia_tai 4
           - nc1_chia_tai 5
+          - nc1_chia_tai 6
           - nc2_toc_do_bay 1
           - nc2_toc_do_bay 2
           - nc2_toc_do_bay 3
@@ -63,6 +69,10 @@ jobs:
           - nc10_ha_lan_hai 300 15
           - nc10_ha_lan_hai 300 5
           - nc10_ha_lan_hai 300 -5
+          - nc11_gioi_han_ap 1
+          - nc11_gioi_han_ap 2 0
+          - nc11_gioi_han_ap 2 22
+          - nc11_gioi_han_ap 2 24
           - doi_chieu_bai_goc_pin
     steps:
       - uses: actions/checkout@v4
@@ -72,6 +82,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Chạy
+        env:
+          V_BAY: ${{ inputs.v_bay || '0' }}
         run: |
           set -- ${{ matrix.viec }}
           s=$1; shift

@@ -5,7 +5,7 @@ Chuyến khảo sát đi rồi về: hỏng ở phút t của hành trình thì 
 Kết quả: ket_qua/nc6_su_co.txt
 """
 import numpy as np
-from chung import TT, Ghi, Params, chay_song_song, dieu_khien, he, ho_so, run_mission
+from chung import V_BAY, TT, Ghi, Params, chay_song_song, dieu_khien, he, ho_so, run_mission
 
 GIO, T = (3, 11, 17), 2.0
 
@@ -42,16 +42,16 @@ def main():
     ra = Ghi("nc6_su_co")
     ra("Mỗi ô: SOC lúc bắt đầu hạ cánh / điện áp thấp nhất khi hạ (V/cell), xấu nhất trong 3 chuyến gió; x = không về được. Cột: phút hành trình lúc hỏng một stack (chuyến 2 giờ).")
     M = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75)
-    viec = [(tt, c, V, t, g) for tt in TT for c, V in (("A", None), ("HS", None), ("HS", 19.0)) for t in M for g in GIO]
+    viec = [(tt, c, V, t, g) for tt in TT for c, V in (("A", None), ("HS", None), ("HS", 21.0)) for t in M for g in GIO]
     kq = dict(zip(viec, chay_song_song(mot, viec, 3)))
     ra("                              " + "   ".join(f"{60 * t:4.0f}′     " for t in M))
     for tt in TT:
-        for c, V in (("A", None), ("HS", None), ("HS", 19.0)):
+        for c, V in (("A", None), ("HS", None), ("HS", 21.0)):
             o = []
             for t in M:
                 q = [kq[(tt, c, V, t, g)] for g in GIO]
                 o.append(f"{min(x[0] for x in q):5.2f}/{min(x[1] for x in q):.2f}{' ' if all(x[2] for x in q) else 'x'}")
-            ra(f"  {tt:8s} {c:3s} {f'{V:.0f} m/s' if V else '21 m/s'}      " + "  ".join(o))
+            ra(f"  {tt:8s} {c:3s} {V or V_BAY:.0f} m/s      " + "  ".join(o))
     ra.luu()
 
 

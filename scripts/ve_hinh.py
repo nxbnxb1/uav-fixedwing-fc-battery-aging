@@ -117,7 +117,7 @@ def hinh1():
     ax.text(30.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5); mt(31.5, 79, 38, 79, net=(0, (4, 2)))
     # (b) quy trình mỗi chuyến bay
     ax.text(0, 30.5, "(b)", fontsize=9)
-    hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất lớn nhất\ncủa fuel cell", co=7.5)
+    hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất dùng được\ncủa fuel cell", co=7.5)
     hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nphải chừa bao nhiêu pin,\nmức fuel cell giữ,\nđiện áp lúc cất, hạ cánh", co=7.2)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
     hop(76, 19, 23, 12.5, "Bay: fuel cell chạy đều,\nchỉnh lại mỗi 30 phút.\nGần hết H₂: tắt fuel cell,\nbay nốt bằng pin", co=7.5)
@@ -210,8 +210,8 @@ def hinh4():
     if not all(q[2] for v in kq.values() for q in v if q[0] <= 22):
         ax[0].plot([], [], "x", color=DO, ms=6, mew=1.2, ls="", label="Có chuyến không đạt")
     ax[0].set(xlabel="Tốc độ bay (m/s)", ylabel="Chi phí chuyến 2 giờ (USD)", xlim=(16.6, 22.4), ylim=(2, 7), xticks=range(17, 23), yticks=range(2, 8))
-    ax[1].set(xlabel="Tốc độ bay (m/s)", ylabel="Hành trình dài nhất (giờ)", xlim=(17.7, 21.3), ylim=(1.8, 3.8), xticks=(18, 19, 20, 21), yticks=(2.0, 2.5, 3.0, 3.5))
-    ax[1].set_yticklabels(["2,0", "2,5", "3,0", "3,5"])
+    ax[1].set(xlabel="Tốc độ bay (m/s)", ylabel="Hành trình dài nhất (giờ)", xlim=(17.7, 21.3), ylim=(1.5, 3.9), xticks=(18, 19, 20, 21), yticks=(1.5, 2.0, 2.5, 3.0, 3.5))
+    ax[1].set_yticklabels(["1,5", "2,0", "2,5", "3,0", "3,5"])
     ax[0].set_title("(a)", fontsize=9, pad=4); ax[1].set_title("(b)", fontsize=9, pad=4)
     fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.1), handletextpad=0.4, columnspacing=1.2, fontsize=7.5)
     luu(fig, "hinh_4_toc_do_bay.png")
@@ -264,9 +264,9 @@ def hinh6():
     T6, T8, R = (-10, -5, 0, 5, 10, 15), (-10, -5, 0, 5, 10, 15, 25, 35), {}
     t5 = doc("nc4_cat_ha_canh_5.txt")
     qt, cb = t5[t5.index("Giới hạn của quy tắc"):], t5[t5.index("(ngưỡng cho bay)"):]
-    for tt, f in (("mới", "6"), ("già", "7")):
+    for tt, f in (("mới", "8_moi"), ("già", "8_gia")):              # phần 8: mọi biện pháp dò cùng các mức chừa 35–85%
         t = doc(f"nc4_cat_ha_canh_{f}.txt")
-        for k, dau in (("không", "không siêu tụ:"), ("tụ mới", "2P, mới:"), ("tụ già", "2P, già hết mức:")):
+        for k, dau in (("không", "không sấy, không siêu tụ         tốt nhất :"), ("tụ mới", "siêu tụ 2 nhánh, mới             tốt nhất :"), ("tụ già", "siêu tụ 2 nhánh, cuối tuổi thọ   tốt nhất :")):
             R[tt, k] = [float(x) for x in re.findall(r"([\d.]+) \(\d+%\)", re.search(re.escape(dau) + r"\s+(.*)", t)[1])]
         R[tt, "sấy"] = [float(x) for x in re.findall(r"(\d+) \(\d+%\)", re.search(rf"\n\s+FC {tt}, sấy tới 25 °C\s+(.*)", qt)[1])]
         R[tt, "lần hai"] = [float(x) for x in re.search(rf"hạ lần hai, FC {tt}, chừa 75%\s+(.*)", cb)[1].split()]
@@ -287,7 +287,7 @@ def hinh6():
     ax[1].text(15.8, 8.6, "pack mới", fontsize=7.5, ha="right", va="center")
     b = ax[2]
     b.axhspan(20, 45, color="#efefef", lw=0)
-    for g, ten, mau, net, cho in ((3.3, "3,3%", "#8c8c8c", "-", (-3.6, 27.5, "right")), (9.2, "9,2%", "black", "-", (15.4, 30.6, "right")), (13.0, "13%", "#5a5a5a", (0, (5, 1.5)), (32.6, 27.0, "center")), (23.0, "23%", "#5a5a5a", (0, (2, 1.5)), (31.6, 13.6, "center"))):
+    for g, ten, mau, net, cho in ((3.3, "3,3%", "#8c8c8c", "-", (-3.6, 27.5, "right")), (9.2, "9,2%", "black", "-", (15.4, 30.6, "right")), (13.0, "13%", "#5a5a5a", (0, (5, 1.5)), (32.4, 24.0, "center")), (23.0, "23%", "#5a5a5a", (0, (2, 1.5)), (31.6, 13.6, "center"))):
         y = QD[g]
         n = next((i for i, z in enumerate(y) if z >= 45), len(y))
         b.plot(T8[:n + 1], y[:n + 1], color=mau, ls=net, lw=1.6 if g == 9.2 else 1.1)

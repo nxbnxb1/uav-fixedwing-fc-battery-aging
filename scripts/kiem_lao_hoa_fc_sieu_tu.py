@@ -64,7 +64,7 @@ ra("  Công suất cực đại mất đi sau 1660 ngày cất (đo [Zh14]: vừ
 for ten, bo in (("vừa lấy ra", "vua_ra_kho"), ("sau phục hồi", "chuan")):
     kq = []
     for co_g in (True, False):
-        p = Params().with_(**{**FC_SETS[bo], "fc.P_aux": 0.0, **({} if co_g else {"fca.g_kho": ()})})
+        p = Params().with_(**{**FC_SETS[bo], "fc.P_aux": 0.0, "fc.V_min": 0.0, **({} if co_g else {"fca.g_kho": ()})})
         s_ = FuelCellStack(p); P0_ = s_.build_table()
         s_.dV_cell_uV = s_.dV_kho_uV = 1660 * p.fca.v_ngay
         kq.append(100 * (1 - s_.build_table() / P0_))

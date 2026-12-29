@@ -8,6 +8,8 @@ import inspect
 import sys
 from dataclasses import replace
 import numpy as np
+import os
+os.environ.setdefault("V_BAY", "21")                      # báo cáo bay 21 m/s khi không ghi tốc độ
 from chung import Ghi, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, P_max_fc  # đặt đầu tiên: chung.py thêm thư mục gốc vào đường dẫn
 import uavsim.sim as S
 import uavsim.fuelcell as F
@@ -60,7 +62,7 @@ def dat_24V(bat):
 
 
 def cau_hinh(tu=True, C_lim=4.0):
-    p = Params()
+    p = Params().with_(**{"fc.V_min": 0.0})             # giới hạn 24 V bật tắt riêng bằng dat_24V
     return replace(p, sc=replace(p.sc, on=tu, n_p=2, C_cell=350.0 / 0.95, I_max_cell=45.0, eta_dcdc=ETA, m_dcdc=0.0, C_lim=C_lim))
 
 

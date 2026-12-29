@@ -43,9 +43,23 @@ class FuelCellStack:
         f = self.p
         return f.k_amb * (self.V(I, p_amb) * I - f.P_aux)
 
+    def _I_cho_phep(self, p_amb, n):
+        """Dòng lớn nhất mà điện áp còn ≥ V_min và công suất ≤ P_rated (🟢 [Pro300] §3.3). Stack càng già, dòng này càng nhỏ."""
+        f = self.p
+        if f.V_min <= 0:
+            return f.I_max
+        I = np.linspace(0.0, f.I_max, n)
+        U = self.V(I, p_amb)
+        du = np.minimum((U - f.V_min) / f.V_min, 1 - U * I / f.P_rated)
+        if du.min() >= 0:
+            return f.I_max
+        k = int(np.argmax(du < 0))
+        I_gh = I[k - 1] + (I[k] - I[k - 1]) * du[k - 1] / (du[k - 1] - du[k]) if k else 0.0
+        return max(I_gh, 1.05 * f.P_aux / U[0])                # quá già: chỉ còn đủ nuôi quạt và bộ điều khiển, công suất net gần 0
+
     def build_table(self, p_amb=P0, n=600):
-        """Bảng nghịch P_net → I trên nhánh tăng của đường công suất. Dựng lại khi lão hoá hoặc độ cao đổi."""
-        I = np.linspace(0.0, self.p.I_max, n)
+        """Bảng nghịch P_net → I trên nhánh tăng của đường công suất, cắt ở giới hạn của hãng. Dựng lại khi lão hoá hoặc độ cao đổi."""
+        I = np.linspace(0.0, self._I_cho_phep(p_amb, n), n)
         P = self.P_net(I, p_amb)
         k = int(np.argmax(P))
         self._table = (P[: k + 1], I[: k + 1], p_amb)

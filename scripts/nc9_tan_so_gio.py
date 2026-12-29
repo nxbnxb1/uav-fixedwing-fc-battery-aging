@@ -10,7 +10,7 @@ Kết quả: ket_qua/nc9_tan_so_gio.txt
 import functools
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
-from chung import TT, Ghi, Params, Scenario, build_profile, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, gio_ngau_nhien, he, ho_so, quy_soc, run_mission
+from chung import TT, V_BAY, Ghi, Params, Scenario, build_profile, chay_song_song, chi_phi_chuyen, dat_nhiem_vu, dieu_khien, gio_ngau_nhien, he, ho_so, quy_soc, run_mission
 
 GIO = (3, 4, 8, 11, 17, 23)                                        # như nc1
 LOC = (("giữ hết gió đo được (như các kết quả khác)", 0.0), ("chỉ giữ bước sóng từ 17 m (60 c̄)", 17.4), ("chỉ giữ bước sóng từ 150 m (120 l_T)", 150.0))
@@ -24,7 +24,7 @@ def ho_so_loc(p, g, lam):
     if lam > 0:
         s = butter(4, 4.2 / lam, output="sos")                     # mẫu mỗi 2,1 m nên bước sóng ngắn nhất là 4,2 m
         u, w = sosfiltfilt(s, u), sosfiltfilt(s, w)
-    return build_profile(p, Scenario(t_cruise=7200.0, h_cruise=100.0, gio=(u, w)))
+    return build_profile(p, Scenario(t_cruise=7200.0, h_cruise=100.0, V_a=V_BAY, gio=(u, w)))
 
 
 def mot(v):
@@ -40,7 +40,7 @@ def mot(v):
 
 def main():
     ra = Ghi("nc9_tan_so_gio")
-    ra("Chuyến 2 giờ, 21 m/s, 15 °C, sáu chuyến gió đo thật; hại do đổi tải danh nghĩa. USD mỗi chuyến, trung bình sáu chuyến.")
+    ra(f"Chuyến 2 giờ, {V_BAY:.0f} m/s, 15 °C, sáu chuyến gió đo thật; hại do đổi tải danh nghĩa. USD mỗi chuyến, trung bình sáu chuyến.")
     viec = [(tt, g, lam, c) for _, lam in LOC for tt in TT for c, _ in CACH for g in GIO]
     kq = dict(zip(viec, chay_song_song(mot, viec, 3)))
     for ten, lam in LOC:

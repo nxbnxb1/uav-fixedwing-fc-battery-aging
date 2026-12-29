@@ -45,7 +45,7 @@ def test_turn_needs_more_power():
 
 
 def test_polarization_and_h2():
-    fc = FuelCellStack(P.with_(**{"fc.P_aux": 0.0}))
+    fc = FuelCellStack(P.with_(**{"fc.P_aux": 0.0, "fc.V_min": 0.0}))
     assert abs(fc.build_table() - 289) < 1.5                            # §5.1: P_max ≈ 289 W
     I = fc.current_for(237)
     assert abs(I - 9.03) < 0.05 and abs(float(fc.V(I)) - 26.25) < 0.05  # §8.1
@@ -344,7 +344,7 @@ def test_bay_ngang_dryden_is_bounded():
 def test_fc_cat_kho_sut_theo_dong():
     """[Zh14] Table 1 và Fig. 4: mức sụt theo dòng sau 39840 h; công suất cực đại đo được mất 42% (vừa lấy ra) và 29% (sau phục hồi)."""
     for ten, tb, do in (("vua_ra_kho", (98, 126, 198, 198, 228, 296, 459, 871), 0.42), ("chuan", (68, 48, 110, 123, 168, 193, 228, 419), 0.29)):
-        p = P.with_(**{**FC_SETS[ten], "fc.P_aux": 0.0})
+        p = P.with_(**{**FC_SETS[ten], "fc.P_aux": 0.0, "fc.V_min": 0.0})
         s = FuelCellStack(p)
         I = np.arange(8) / 7 * P.fc.I_max
         v0, P0_ = s.V(I) / P.fc.n_cell, s.build_table()
@@ -391,8 +391,8 @@ def test_do_muc_gia():
 def test_cong_thuc_nang_luong_khop_mo_phong():
     """Bay êm, biết đúng mức già, biên 0: SOC lúc bắt đầu hạ cánh rơi đúng 0,30 (cả E lẫn E*, nguồn mới và nguồn già)."""
     from uavsim.do_muc_gia import P_pin_theo_chuyen, P_max_fc, du_tru
-    h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0))
-    for x, s in ((0.0, 0.0), (1.2, 10.0)):
+    for x, s, Va in ((0.0, 0.0, 21.0), (1.2, 10.0, 19.0)):                          # stack già không đủ công suất để bay 21 m/s suốt 2 giờ (§5.1)
+        h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, V_a=Va))
         y = System(P)
         y.fc_dV = x * P.fca.dV_EoL
         y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc = 0.8 * y.fc_dV, s, 5 * s
@@ -575,7 +575,7 @@ def test_du_bao_h2_va_suy_muc_gia_fc():
     y = c.he(p, (1.0, 0.8, 5.0))
     x = c.x_tu_P_max(p, c.P_max_fc(p, y.fc_dV, y.fc_kho))
     assert abs(x - 1.0) < 0.03
-    ke = c.ho_so(p, None, 1.0)
+    ke = c.ho_so(p, None, 2.0, V=19.0)
     e, _ = c.dieu_khien("HS", p, ke, y)
     r = run_mission(y, ke, e, record=False)[1]
     Pp = c.P_pin_theo_chuyen(p, ke, y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho), R=y.bat_aging.R())[0]
@@ -628,7 +628,7 @@ def test_dien_ap_du_kien():
     from uavsim.do_muc_gia import P_max_fc, P_pin_theo_chuyen, R_cho_phep, V_du_kien
     gh = []
     for T, x, s, tang, sai in ((15.0, 0.0, 0.0, 0.0, 0.005), (15.0, 1.2, 15.0, 120.0, 0.005), (-5.0, 1.2, 10.0, 40.0, 0.01), (-10.0, 1.2, 10.0, 60.0, 0.02)):
-        h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0))
+        h = build_profile(P, Scenario(t_cruise=7200, h_cruise=100.0, dT=T - 15.0, V_a=19.0 if x else 21.0))
         y = System(P)
         y.fc_dV = x * P.fca.dV_EoL
         y.fc_kho, y.bat_aging.S_loss, y.bat_aging.R_inc = 0.8 * y.fc_dV, s, tang
@@ -747,11 +747,11 @@ def test_chua_pin_theo_dien_tro():
     y = c.he(p, "già vừa")
     Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
     lanh, mat = c.ho_so(p, None, 2.0, -20.0), c.ho_so(p, None, 2.0, 0.0)
-    b = [c.muc_chua(p, lanh, Q, Pm, R)[0] for R in (0.010, 0.015, 0.017)]
-    assert b[0] == 0.05 < b[1] < b[2] and c.muc_chua(p, mat, Q, Pm, 0.017)[0] == 0.05
-    assert c.du_ap(c.V_du_kien(p, lanh, Q, 0.017, Pm, b[2])) >= 0 > c.du_ap(c.V_du_kien(p, lanh, Q, 0.017, Pm))
+    b = [c.muc_chua(p, lanh, Q, Pm, R)[0] for R in (0.009, 0.0135, 0.015)]
+    assert b[0] == 0.05 < b[1] < b[2] and c.muc_chua(p, mat, Q, Pm, 0.015)[0] == 0.05
+    assert c.du_ap(c.V_du_kien(p, lanh, Q, 0.015, Pm, b[2])) >= 0 > c.du_ap(c.V_du_kien(p, lanh, Q, 0.015, Pm))
     assert c.muc_chua(p, lanh, Q, Pm, 0.045)[2] is False
-    y = c.he(p, "già vừa", R=0.017)
+    y = c.he(p, "già vừa", R=0.015)
     e, cho = c.dieu_khien("HS", p, lanh, y)
     r = run_mission(y, lanh, e, record=False)[1]
     assert cho and r["SOC_ha"] == pytest.approx(0.30 + b[2], abs=0.015) and r["V_ha_min"] / 6 > c.V_CHO_BAY - 0.01
@@ -788,3 +788,28 @@ def test_cat_canh_xong_thi_chi_con_xet_luc_ha():
     assert not c.muc_chua(p, lanh, Q, Pm, 0.020)[2]
     bien, _, ok = c.muc_chua(p, lanh, Q, Pm, 0.020, nguong=(c.V_CHO_BAY, 0.0))
     assert ok and bien > 0.10
+
+
+def test_gioi_han_dien_ap_stack():
+    """[Pro300] §3.3: mọi điểm trong bảng công suất có điện áp ≥ 24 V và công suất ≤ 300 W; stack càng già thì công suất dùng được càng thấp."""
+    from uavsim.do_muc_gia import P_max_fc
+    Pm = []
+    for x in np.linspace(0, 3.2, 17):
+        s = FuelCellStack(P)
+        s.dV_cell_uV, s.dV_kho_uV = x * P.fca.dV_EoL, 0.8 * x * P.fca.dV_EoL
+        s.build_table()
+        I = s._table[1]
+        U = s.V(I)
+        assert U.min() > 24.0 - 1e-3 and (U * I).max() <= 300.0 + 1e-3 and s.P_net_max >= 0
+        Pm.append(P_max_fc(P, s.dV_cell_uV, s.dV_kho_uV))
+    assert np.all(np.diff(Pm) < 0) and Pm[0] == pytest.approx(793, abs=3) and Pm[6] == pytest.approx(500, abs=5)
+    bo, thap = P.with_(**{"fc.V_min": 0.0}), P.with_(**{"fc.V_min": 22.0})
+    gia = (1.2 * P.fca.dV_EoL, 0.96 * P.fca.dV_EoL)
+    assert P_max_fc(P, *gia) < P_max_fc(thap, *gia) < P_max_fc(bo, *gia) == pytest.approx(616, abs=3)
+
+
+def test_mo_phong_khong_keo_stack_duoi_24V():
+    y = System(P); y.fc_dV, y.fc_kho = 1.2 * P.fca.dV_EoL, 0.96 * P.fca.dV_EoL
+    o, _ = run_mission(y, build_profile(P, Scenario(t_cruise=1200)), ems.LoadFollowing())
+    chay = o["I_fc"] > 0
+    assert o["V_fc"][chay].min() > 23.9
