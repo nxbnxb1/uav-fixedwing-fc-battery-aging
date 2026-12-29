@@ -117,7 +117,7 @@ def hinh1():
     ax.text(30.5, 79, "SOC, tải, mức già", ha="right", va="center", fontsize=7.5); mt(31.5, 79, 38, 79, net=(0, (4, 2)))
     # (b) quy trình mỗi chuyến bay
     ax.text(0, 30.5, "(b)", fontsize=9)
-    hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất lớn nhất\ncủa fuel cell", co=7.5)
+    hop(1, 11.5, 21, 17, "Đo trước bay:\ndung lượng pin,\nđiện trở pin,\ncông suất dùng được\ncủa fuel cell", co=7.5)
     hop(28, 11.5, 21, 17, "Tính cho chuyến này:\nphải chừa bao nhiêu pin,\nmức fuel cell giữ,\nđiện áp lúc cất, hạ cánh", co=7.2)
     hop(55, 15.5, 14, 9, "Đủ để bay?", co=7.5)
     hop(76, 19, 23, 12.5, "Bay: fuel cell chạy đều,\nchỉnh lại mỗi 30 phút.\nGần hết H₂: tắt fuel cell,\nbay nốt bằng pin", co=7.5)
@@ -210,8 +210,8 @@ def hinh4():
     if not all(q[2] for v in kq.values() for q in v if q[0] <= 22):
         ax[0].plot([], [], "x", color=DO, ms=6, mew=1.2, ls="", label="Có chuyến không đạt")
     ax[0].set(xlabel="Tốc độ bay (m/s)", ylabel="Chi phí chuyến 2 giờ (USD)", xlim=(16.6, 22.4), ylim=(2, 7), xticks=range(17, 23), yticks=range(2, 8))
-    ax[1].set(xlabel="Tốc độ bay (m/s)", ylabel="Hành trình dài nhất (giờ)", xlim=(17.7, 21.3), ylim=(1.8, 3.8), xticks=(18, 19, 20, 21), yticks=(2.0, 2.5, 3.0, 3.5))
-    ax[1].set_yticklabels(["2,0", "2,5", "3,0", "3,5"])
+    ax[1].set(xlabel="Tốc độ bay (m/s)", ylabel="Hành trình dài nhất (giờ)", xlim=(17.7, 21.3), ylim=(1.5, 3.9), xticks=(18, 19, 20, 21), yticks=(1.5, 2.0, 2.5, 3.0, 3.5))
+    ax[1].set_yticklabels(["1,5", "2,0", "2,5", "3,0", "3,5"])
     ax[0].set_title("(a)", fontsize=9, pad=4); ax[1].set_title("(b)", fontsize=9, pad=4)
     fig.legend(*ax[0].get_legend_handles_labels(), loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.1), handletextpad=0.4, columnspacing=1.2, fontsize=7.5)
     luu(fig, "hinh_4_toc_do_bay.png")
