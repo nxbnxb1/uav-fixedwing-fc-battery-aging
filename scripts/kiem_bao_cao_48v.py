@@ -8,13 +8,12 @@ import inspect
 import sys
 from dataclasses import replace
 import numpy as np
+from chung import Ghi, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, P_max_fc  # đặt đầu tiên: chung.py thêm thư mục gốc vào đường dẫn
 import uavsim.sim as S
 import uavsim.fuelcell as F
 from uavsim.battery import BatteryPack
 from uavsim.gio import bay_ngang, gio_ngau_nhien
 from uavsim.atmosphere import isa
-import chung
-from chung import Ghi, Params, chay_song_song, dat_nhiem_vu, dieu_khien, he, ho_so, P_max_fc
 
 ETA, P_PIN, I_PIN, P_TU = 0.97, 3400.0, 180.0, 1700.0
 
