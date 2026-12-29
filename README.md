@@ -34,7 +34,7 @@ Các số dưới đây tính cho chuyến 2 giờ, 19 m/s, 15 °C, trừ khi gh
 1. **Đã già thì bay thế nào:** bay chậm lại, và cho fuel cell giữ một mức công suất không đổi suốt chuyến, chỉnh lại mỗi 30 phút; pin gánh phần còn lại và cạn đều. Điện áp dự kiến lúc cất hoặc hạ cánh sát ngưỡng thì cho fuel cell phát hết sức ở các pha đó.
    - Hành trình dài nhất của nguồn đã già: 1,77 giờ ở 21 m/s, 2,88 giờ ở 19 m/s (nguồn mới: 2,92 và 3,44 giờ). Nếu hãng cho phép xuống tới mức tự ngắt 22 V thì ở 21 m/s là 2,40 giờ; ở 19 m/s không đổi.
    - Cách chạy đều ngang mốc tối ưu khi nguồn mới và già vừa, đắt hơn 10% khi già, vì phải chừa nhiều pin hơn để hạ cánh an toàn.
-   - So với bám tải thì rẻ hơn khoảng 32% khi mới, 28% khi già vừa, 11% khi già (trung vị khi đổi cùng lúc 30 hệ số). Nó không làm máy bay bay được trong nhiều trường hợp hơn bám tải.
+   - So với bám tải thì rẻ hơn khoảng 32% khi mới, 28% khi già vừa, 11% khi già (trung vị trên mọi bộ khi đổi cùng lúc 30 hệ số). Nó không làm máy bay bay được trong nhiều trường hợp hơn bám tải.
 2. **Chừa bao nhiêu pin:** 35% là đủ khi pin còn khoẻ và trời ấm. Pin già hoặc trời lạnh thì phải chừa nhiều hơn, trung bình khoảng 37% ở 15 °C, 43% ở 5 °C, 55% ở −5 °C. So với luôn chừa 35% thì an toàn như nhau mà bay được nhiều chuyến hơn hẳn (190 thay vì 114 trong 300 chuyến thử ở 5 °C). Fuel cell đã già thì chừa quá khoảng 55% không được, vì nó không giữ nổi.
 3. **Trước mỗi chuyến đo gì:** mỗi phép đo chặn một kiểu hỏng. Thử chuyến 2,5 giờ ở 5 °C với nguồn già ngẫu nhiên: không đo gì thì 40% số chuyến đạt; đo cả ba thì 171/172 chuyến được cho bay đạt, nhưng phải từ chối hơn 40% số chuyến.
    - **Điện trở pin** là phép đo quan trọng nhất: bỏ nó thì chỉ 72% đạt, vì điện áp sập lúc cất hoặc hạ cánh.

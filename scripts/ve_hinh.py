@@ -264,9 +264,9 @@ def hinh6():
     T6, T8, R = (-10, -5, 0, 5, 10, 15), (-10, -5, 0, 5, 10, 15, 25, 35), {}
     t5 = doc("nc4_cat_ha_canh_5.txt")
     qt, cb = t5[t5.index("Giới hạn của quy tắc"):], t5[t5.index("(ngưỡng cho bay)"):]
-    for tt, f in (("mới", "6"), ("già", "7")):
+    for tt, f in (("mới", "8_moi"), ("già", "8_gia")):              # phần 8: mọi biện pháp dò cùng các mức chừa 35–85%
         t = doc(f"nc4_cat_ha_canh_{f}.txt")
-        for k, dau in (("không", "không siêu tụ:"), ("tụ mới", "2P, mới:"), ("tụ già", "2P, già hết mức:")):
+        for k, dau in (("không", "không sấy, không siêu tụ         tốt nhất :"), ("tụ mới", "siêu tụ 2 nhánh, mới             tốt nhất :"), ("tụ già", "siêu tụ 2 nhánh, cuối tuổi thọ   tốt nhất :")):
             R[tt, k] = [float(x) for x in re.findall(r"([\d.]+) \(\d+%\)", re.search(re.escape(dau) + r"\s+(.*)", t)[1])]
         R[tt, "sấy"] = [float(x) for x in re.findall(r"(\d+) \(\d+%\)", re.search(rf"\n\s+FC {tt}, sấy tới 25 °C\s+(.*)", qt)[1])]
         R[tt, "lần hai"] = [float(x) for x in re.search(rf"hạ lần hai, FC {tt}, chừa 75%\s+(.*)", cb)[1].split()]
