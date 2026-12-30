@@ -742,6 +742,13 @@ Các chỗ mô hình chưa nói rõ, code phải chọn. Mỗi chỗ có lý do:
 
 *Các mục 8.4–8.10 viết lại ở v1.3. Bản v1.2 dài hơn, với số cũ, ở [_rac/2026-12-30_ket_qua_v1.2](_rac/2026-12-30_ket_qua_v1.2/GHI_CHU.md). Điện trở ghi theo pack 6S 32 Ah, nhân 4 để ra pack 12S 16 Ah.*
 
+**Định nghĩa dùng trong mọi kết quả**
+- *Không cho bay:* quy tắc trước chuyến từ chối (không đủ công suất, không đủ H₂, hoặc điện áp pin dự kiến lúc cất dưới 3,20 hay lúc hạ dưới 3,15 V/cell).
+- *Đạt:* đã cho bay, SOC lúc bắt đầu hạ cánh từ 30% trở lên, **và** điện áp pin từ 3,0 V/cell trở lên ở mọi lúc (`uavsim/sim.py`, hàm `dat_nhiem_vu`).
+- *Hỏng:* đã cho bay nhưng vi phạm một trong hai điều đó, hoặc pin không cấp nổi công suất. Nghĩa là vượt giới hạn an toàn trong mô phỏng, không phải máy bay rơi. Tỉ lệ hỏng tính trên số chuyến được cho bay.
+- *USD mỗi chuyến* = H₂ + phần đời fuel cell mất do chạy × 6.000 USD (cả đời = 101 mV mỗi cell) + phần đời pin mất do sạc xả × 638 USD + điện sạc (`uavsim/chi_phi.py`). Không gồm phần già khi cất kho, tiền dừng để thay, khung máy bay, công người.
+- *USD mỗi năm* (§8.7) gồm H₂, điện, mọi lần mua fuel cell và pin (nên đã tính cả phần già khi cất kho) và mỗi lần dừng để thay.
+
 Mức già để so: **mới**; **già vừa** (FC mất 19% công suất dùng được, pin mất 8%); **già** (37%, 15%; pack khoảng 27 mΩ, đã vượt giới hạn cho bay ở §8.6, chỉ dùng để so các cách bay).
 
 ### 8.4 Nguồn đã già thì chia tải thế nào (`scripts/nc1_chia_tai.py`)
@@ -761,6 +768,7 @@ USD mỗi chuyến 2 giờ, 19 m/s, 15 °C, trung bình 6 chuyến gió đo th�
 
 - HS rẻ hơn bám tải 50, 43 và 14%; ngang mốc tối ưu khi mới và già vừa, đắt hơn 6% khi già. Ở mức già, mốc tối ưu chỉ đạt 2/6 chuyến vì không phải giữ ngưỡng điện áp.
 - Lợi thế so với bám tải lớn hơn v1.2 khi mới và già vừa vì fuel cell nay được đổi công suất nhanh hơn, nên bám tải theo gió nhiều hơn.
+- Nguồn già: E rẻ hơn HS 2%, NT rẻ hơn chưa tới 1%. HS đạt 6/6 nhưng điện áp thấp nhất 3,04 V/cell, dưới ngưỡng cho bay 3,15.
 - **21 m/s, nguồn già: cả mười cách đều 0/6**, kể cả mốc tối ưu.
 - Bỏ gió giật ngắn (`nc9_tan_so_gio.py`): chỉ giữ bước sóng từ 150 m thì HS vẫn rẻ hơn bám tải 43, 37 và 10%.
 
@@ -768,7 +776,7 @@ USD mỗi chuyến 2 giờ, 19 m/s, 15 °C, trung bình 6 chuyến gió đo th�
 
 - Công suất khi bay êm: 617 W ở 19 m/s, 713 W ở 21 m/s; FC già chỉ cấp 500 W.
 - Hành trình dài nhất (giờ), cách HS, mới → già: 19 m/s 3,44 → 2,88; 21 m/s 2,92 → 1,74.
-- Chuyến 2 giờ, 19 so với 21 m/s: rẻ hơn 14% khi mới, 21% khi già vừa; khi già thì 21 m/s không đạt. Cùng 151 km: 4 và 12%.
+- Chuyến 2 giờ, HS, 19 so với 21 m/s: rẻ hơn 14% khi mới, 21% khi già vừa; khi già thì 21 m/s không đạt. Cùng 151 km: 4 và 12%. Với bám tải thì ngược lại khi già vừa: 19 m/s đắt hơn 3% (2 giờ) và 13% (151 km).
 - Nếu hãng cho xuống 22 V: FC già bay 21 m/s được 2,37 giờ, và 21 m/s đắt hơn 19 m/s 12% mỗi năm thay vì 34%.
 
 ### 8.6 Pin đã già thì còn cất, hạ cánh được không; chừa pin, sấy và siêu tụ (`scripts/nc4_cat_ha_canh.py`, `scripts/nc8_pin_nho_sieu_tu.py`)
@@ -796,7 +804,7 @@ USD mỗi chuyến 2 giờ, 19 m/s, 15 °C, trung bình 6 chuyến gió đo th�
 | 2 nhánh siêu tụ, cuối tuổi thọ | −58% | −15% | −1% | +12% |
 | 1 nhánh, cuối tuổi thọ | −53% | −13% | −2% | +8% |
 
-  Chưa cộng tiền mua siêu tụ, DC/DC, bộ sấy. Dưới 1 °C là ngoài khoảng hãng fuel cell cho phép [40, 2022].
+  Chưa cộng tiền mua siêu tụ, DC/DC, bộ sấy; cộng vào thì siêu tụ ở 5 °C là lỗ. Dưới 1 °C là ngoài khoảng hãng fuel cell cho phép [40, 2022].
 
 ### 8.7 Khi nào thay linh kiện nào (`scripts/nc5_thay_linh_kien.py`, `scripts/nc12_moc_thang.py`)
 
@@ -812,7 +820,8 @@ USD mỗi chuyến 2 giờ, 19 m/s, 15 °C, trung bình 6 chuyến gió đo th�
 
 - FC thay khi còn khoảng 420 W (19 m/s) hoặc 510 W (21 m/s). Phần già do cất kho chiếm 97, 85 và 58%.
 - Trời lạnh thì thay pin sớm hơn nhiều: 1,1 năm ở 5 °C, nửa năm ở 0 °C.
-- Giá không làm đổi lịch: FC luôn thay ở 47%, pin ở 11–13%.
+- Một chuyến mỗi ngày: giá không làm đổi lịch, FC luôn thay ở 47%, pin ở 11–13%. Nếu mỗi lần dừng tốn 1.000 USD thì bay mỗi tuần một chuyến hoặc mỗi ngày bốn chuyến nên thay cả hai cùng lúc.
+- Luật "ngưỡng thông dụng" ở bảng có thêm điều kiện "hoặc khi hết bay được"; pin luôn hết bay được khi mới mất khoảng 14%. Với giá FC 1.500–8.745 USD, luật này đắt gấp 1,2–3,6 lần.
 - **Điện trở pin lúc mới quyết định gần hết.** Tháng đầu tiên phải thay linh kiện:
 
 | Pack mới (6S / 12S) | 12 / 48 mΩ | 14 / 56 | 16 / 64 | 20 / 80 |
@@ -821,7 +830,7 @@ USD mỗi chuyến 2 giờ, 19 m/s, 15 °C, trung bình 6 chuyến gió đo th�
 | 1 chuyến/ngày | 35 | 29 | 17 | 5 |
 | 4 chuyến/ngày | 19 | 17 | 10 | 3 |
 
-  Với 20 mΩ, chi phí tối ưu là 5.410 thay vì 2.880 USD mỗi năm. Danh nghĩa vẫn lấy 12 mΩ vì các pack LiPo đo thật quy về cùng cỡ cho 9,7–14 mΩ [73, 2024; 74, 2023]; 20 mΩ là tính ngược từ một bảng làm tròn trong [39, 2024].
+  Với 20 mΩ, pin thay trung bình 3–4 tháng một lần, chi phí tối ưu là 5.410 thay vì 2.880 USD mỗi năm. Danh nghĩa vẫn lấy 12 mΩ vì các pack LiPo đo thật quy về cùng cỡ cho 9,7–14 mΩ [73, 2024; 74, 2023]; 20 mΩ là tính ngược từ một bảng làm tròn trong [39, 2024].
 - Theo tháng, một chuyến mỗi ngày, chưa thay gì: FC 794 → 680 (tháng 12) → 573 (24) → 475 W (35); pin mất 0 → 6 → 8 → 12%. Không còn bay nổi 21 m/s từ tháng 30, 19 m/s từ tháng 35.
 - Luật thay trong `nc12` sửa ngày 30/12: chọn linh kiện có chi phí cho mỗi tháng bay thêm được nhỏ nhất. Luật cũ thay nhầm fuel cell khi pack có điện trở cao.
 
@@ -829,7 +838,7 @@ USD mỗi chuyến 2 giờ, 19 m/s, 15 °C, trung bình 6 chuyến gió đo th�
 
 - 5 °C, 2,5 giờ, 300 chuyến: đo cả ba cho bay 108, hỏng 1. Bỏ điện trở pin thì hỏng 46%; bỏ dung lượng hoặc công suất FC thì hỏng khoảng 2%; không đo gì hỏng 64%.
 - 15 °C, 2 giờ, pin già theo luật danh nghĩa: không đo pin thì hỏng 58%, đều do bay lố phần dự trữ.
-- Chuyến 2 giờ ở 15 / 5 / −5 °C, số chuyến được bay: chừa theo điện trở 206 / 114 / 21 (hỏng 0, 0, 1); luôn chừa 35% 178 / 70 / 0. Suy điện trở từ dung lượng thì 9 / 11 / 19% số chuyến được bay bị hỏng.
+- Chuyến 2 giờ ở 15 / 5 / −5 °C, số chuyến được bay: chừa theo điện trở 206 / 114 / 21 (hỏng 0, 0, 1); luôn chừa 35% 178 / 70 / 0. Suy điện trở từ dung lượng theo luật danh nghĩa thì 9 / 11 / 19% số chuyến được bay bị hỏng; theo luật xấu nhất thì 0 / 4 / 22%, và chỉ còn 86 / 47 / 23 chuyến được bay.
 - Cặp ngưỡng 3,15 / 3,20 V/cell kiểm lại trên bộ chuyến riêng: không chuyến nào hỏng (214, 122 và 17 chuyến ở 15, 5, −5 °C).
 - Chuyến dài thêm 10% cần biên 10 điểm %, 20% cần 15.
 - Phải hạ lần hai: kế hoạch một lần hạ thì 8, 12, 14% số chuyến được bay sẽ hỏng; tính sẵn lần hai thì 2/303, tốn thêm 9–18% H₂.
@@ -848,7 +857,7 @@ Mất một cụm rồi quay về ngay, 19 m/s, 15 °C: nguồn mới và già v
 | 19 rẻ hơn 21 m/s; trung vị | 286/287; 15% | 91/91; 20% | 15/16; 15% |
 | Số bộ còn bay được: bám tải / HS 19 / HS 21 m/s | 98 / 96 / 96% | 42 / 31 / 31% | 16 / 12 / 5% |
 
-- **Chắc:** bay chậm lại rẻ hơn; chạy đều rẻ hơn khi nguồn chưa quá già.
+- **Chắc:** với HS, bay chậm lại rẻ hơn; chạy đều rẻ hơn khi nguồn chưa quá già.
 - **Chưa chắc:** máy bay còn bay được không khi pin đã mất 8–15%. Quyết định là điện trở pack lúc mới và tốc độ tăng của nó.
 
 ### 8.11 Đính chính những điều đã viết trước đây
@@ -892,6 +901,7 @@ Mất một cụm rồi quay về ngay, 19 m/s, 15 °C: nguồn mới và già v
 | 4 chuyến/ngày, không siêu tụ | −15% | −12% | −9% | −5% | +6% | +12% | +20% |
 
 - **Đề xuất: cất ở 10–20 °C, tránh trên 30 °C, không để đóng băng.** Hãng fuel cell khuyên 25 °C, khô ráo, mỗi tháng chạy lại một giờ [40, 2022] §5.
+- Có siêu tụ mà fuel cell không phụ thuộc nhiệt độ thì cất 15 °C gần như không lợi: −1% (mỗi ngày một chuyến), +2% (mỗi tuần một chuyến).
 - **Chưa chắc:** lợi nhiều hay ít phụ thuộc gần hết vào năng lượng hoạt hoá của phần già khi cất kho của fuel cell (tương quan hạng −0,94), mà số đo dài hạn chỉ có ở 20 °C [21, 2021] và 24 °C [25, 2014]. [53, 2024] chỉ thử 24 giờ: −40 tới 30 °C không đổi, từ 50 °C trở lên thì giảm.
 - **Không cất pin đầy:** ở 25 °C, sạc đầy rồi mới cất thì pin dùng được 1,7 thay vì 3,1 năm (trung vị).
 

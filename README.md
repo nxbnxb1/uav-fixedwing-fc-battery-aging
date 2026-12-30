@@ -27,15 +27,15 @@ Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô h�
 
 ## Kết quả chính đến nay (v1.3, 30/12/2026)
 
-**Nói ngắn gọn:** nguồn đã già thì bay chậm lại (19 m/s) và cho fuel cell chạy đều; trước chuyến phải đo điện trở pin; thay linh kiện khi máy bay không còn bay nổi nhiệm vụ, không theo ngưỡng cố định; cất cả cụm nguồn ở 10–20 °C.
+**Nói ngắn gọn** (định nghĩa đạt, hỏng và cách tính tiền ở đầu [mo_hinh.md](mo_hinh.md) §8.4)**:** nguồn đã già thì bay chậm lại (19 m/s) và cho fuel cell chạy đều; trước chuyến phải đo điện trở pin; thay linh kiện khi máy bay không còn bay nổi nhiệm vụ, không theo ngưỡng cố định; cất cả cụm nguồn ở 10–20 °C.
 
 Các số tính cho chuyến 2 giờ, 19 m/s, 15 °C, cất kho 25 °C, mỗi ngày một chuyến, trừ khi ghi khác. Điện trở ghi cho **pack 12S 16 Ah**, trong ngoặc là pack 6S 32 Ah như trong mã nguồn.
 
 1. **Già dần theo tháng, chưa thay gì:** ba cụm fuel cell cấp được 794 W lúc mới, 680 W sau 12 tháng, 573 W sau 24 tháng, 475 W sau 35 tháng. Không còn bay nổi 21 m/s từ tháng 30, 19 m/s từ tháng 35.
-2. **Đã già thì bay thế nào:** fuel cell không được kéo dưới 24 V nên khi già chỉ cấp khoảng 500 W. Ở 21 m/s không cách chia tải nào bay nổi 2 giờ, ở 19 m/s thì được. Cho fuel cell chạy đều rẻ hơn bám tải 50% mỗi chuyến khi nguồn mới, 14% khi đã già; tính cả vòng đời là 16% mỗi năm.
+2. **Đã già thì bay thế nào:** fuel cell không được kéo dưới 24 V nên khi già chỉ cấp khoảng 500 W. Ở 21 m/s không cách chia tải nào bay nổi 2 giờ, ở 19 m/s thì được nhưng sát giới hạn điện áp. Cho fuel cell chạy đều rẻ hơn bám tải 50% mỗi chuyến khi nguồn mới, 14% khi đã già; tính cả vòng đời là 16% mỗi năm.
 3. **Trước chuyến đo gì:** điện trở pin là quan trọng nhất. Ở 5 °C, bỏ nó thì 46% số chuyến được cho bay bị hỏng; đo đủ thì 1 trong 108. Không suy được điện trở từ dung lượng.
 4. **Pin già còn bay được không** là do điện trở và nhiệt độ. Mức cho phép, fuel cell đã già – còn mới: **96–103 mΩ ở 15 °C (24–26), 66–75 ở 5 °C (17–19), 43–53 ở −5 °C (11–13)**; pack mới lấy 48 (12). Lặng gió, hạ cánh một lần.
-5. **Khi nào thay:** pin sau khoảng 2,7 năm, fuel cell sau khoảng 3,6 năm, khi ba cụm còn khoảng 420 W. Bay 21 m/s thì mỗi năm đắt hơn 34%. Theo các ngưỡng thông dụng thì đắt gấp 1,6–3,5 lần.
+5. **Khi nào thay:** pin sau khoảng 2,7 năm, fuel cell sau khoảng 3,6 năm, khi ba cụm còn khoảng 420 W. Bay 21 m/s thì mỗi năm đắt hơn 34%. Theo các ngưỡng thông dụng thì đắt gấp 1,6–3,5 lần (giá fuel cell 6.000 USD).
 6. **Siêu tụ (hai trường hợp có và không):** đắt hơn 11% mỗi năm ở 15 °C, hoà vốn ở 5 °C, rẻ hơn 15–19% ở 0 °C (hai nhánh). **Sấy pin trước khi bay rẻ hơn siêu tụ ở mọi nhiệt độ đã thử** (rẻ hơn không làm gì 11% ở 5 °C, 29% ở 0 °C).
 7. **Cất kho:** cất ở 15 °C rẻ hơn ở 25 °C khoảng 18% mỗi năm, hoặc chỉ 3% nếu fuel cell không già nhanh hơn khi nóng (chưa có số đo). Trên 30 °C thì đắt hơn. Không cất pin đầy.
 8. **Chỗ chưa chắc nhất: điện trở của pack mới.** Nếu là 80 mΩ (20) thay vì 48 (12) thì chỉ bay được khoảng 5 tháng trước khi phải thay pin, thay vì 35. Tất cả là mô phỏng.

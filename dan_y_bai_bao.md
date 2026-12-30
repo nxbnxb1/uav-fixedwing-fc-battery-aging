@@ -53,7 +53,7 @@ Vẽ bằng `scripts/ve_hinh.py` từ kết quả đã lưu; điện trở trong
 
 | Nói được | Chưa nói được |
 |---|---|
-| 19 m/s rẻ hơn 21 m/s ở 94–100% số bộ hệ số | Nhiệm vụ tính theo quãng đường khi ngược gió |
+| Với fuel cell chạy đều, 19 m/s rẻ hơn 21 m/s ở 94–100% số bộ hệ số | Đúng với bám tải (nguồn già vừa thì ngược lại); nhiệm vụ tính theo quãng đường khi ngược gió |
 | Chạy đều rẻ hơn bám tải ở trên 98% số bộ khi nguồn mới và già vừa | Khi đã già thì chỉ ở 24/34 bộ; không được viết "luôn rẻ hơn" |
 | Nguồn già không bay nổi 2 giờ ở 21 m/s nếu giữ từ 24 V | Cụm đã già tuyệt đối không bay được ở 21 m/s: xuống 22 V thì được 2,37 giờ |
 | Phải đo điện trở pin; không suy được từ dung lượng | Pin dùng được mấy năm: tuỳ điện trở lúc mới và tốc độ tăng của nó |
