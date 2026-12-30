@@ -73,6 +73,7 @@ jobs:
           - nc11_gioi_han_ap 2 0
           - nc11_gioi_han_ap 2 22
           - nc11_gioi_han_ap 2 24
+          - nc12_moc_thang
           - doi_chieu_bai_goc_pin
     steps:
       - uses: actions/checkout@v4

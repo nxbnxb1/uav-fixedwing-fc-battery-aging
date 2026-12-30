@@ -888,7 +888,7 @@ Giới hạn tính theo **điện trở cả pack** quy về 25 °C, dòng nhỏ
 - **Mang pin nhỏ hơn rồi dùng siêu tụ bù cũng không lợi** (pin 12–32 Ah, 0–2 nhánh). Pin 24 Ah tốn H₂ hơn 8–11% dù nhẹ hơn; và khi nguồn già thì hỏng một stack ở giữa chuyến là không về được dù ở 15 °C.
 - **Về tiền thì lắp siêu tụ suốt không lợi ở 15, 5 và 0 °C** (đắt hơn 5–15% mỗi năm, chưa kể tiền siêu tụ); ở −5 °C hai nhánh còn mới rẻ hơn không làm gì 4%, nhưng sấy pin rẻ hơn 21% (§8.7).
 
-### 8.7 Khi nào thay linh kiện nào (`scripts/nc5_thay_linh_kien.py`, `scripts/nc11_gioi_han_ap.py`)
+### 8.7 Khi nào thay linh kiện nào (`scripts/nc5_thay_linh_kien.py`, `scripts/nc11_gioi_han_ap.py`, `scripts/nc12_moc_thang.py`)
 
 **Cách tính:** trạng thái là mức già của fuel cell và pin; cứ 10 ngày chọn giữ, thay pin, thay fuel cell hoặc thay cả hai, sao cho tổng chi phí (linh kiện, H₂, mỗi lần dừng thay 100 USD, chiết khấu 5%/năm) nhỏ nhất **và chuyến 2 giờ luôn được cho bay**: chuyến dự kiến qua quy tắc cho bay ở §5.5, và ba chuyến gió đo thật đều hoàn thành. Bay 19 m/s ở 15 °C, cất ở 25 °C, trừ khi ghi khác. Giải bằng quy hoạch động. Số báo cáo là chi phí quy đều mỗi năm, gồm cả bộ đầu tiên. "Trong vùng có số đo" nghĩa là không cho fuel cell già quá x = 1,7 (mức lớn nhất [Zh14] đã đo) **hoặc chạy quá 5165 giờ** ([Vi20]), và pin không quá 20%. Tìm thời điểm thay fuel cell theo chi phí trung bình nhỏ nhất đã có ở [7] §4; phần thêm ở đây là hai linh kiện cùng lúc, ràng buộc còn bay được, và phần già khi cất kho.
 
@@ -971,6 +971,32 @@ Lịch thay tối ưu:
 - **Chưa tính:** hỏng đột ngột (thủng màng, đảo cực một cell), nguy cơ này tăng theo tuổi mà chưa có số liệu; công kiểm tra; giá trị còn lại của linh kiện cũ. Phần dư của từng điều kiện được nội suy trên lưới nên các mốc chỉ đúng tới cỡ bước lưới (0,2 theo x; 1,25–2,5% theo dung lượng).
 
 Hình: [ket_qua/hinh_7_thay_linh_kien.png](ket_qua/hinh_7_thay_linh_kien.png).
+
+**Già theo từng tháng** (`scripts/nc12_moc_thang.py`). Dùng từ lúc mọi thứ còn mới, không thay gì, mỗi bước một tháng; cùng điều kiện cho bay như trên. Mỗi ngày một chuyến:
+
+| Tháng | Fuel cell: công suất dùng được (W) | mất | Pin: mất dung lượng | điện trở (mΩ) | Chừa pin | H₂ mỗi chuyến (g) | 2 giờ ở 19 m/s | 2 giờ ở 21 m/s |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 794 | 0,0% | 0,0% | 12,0 | 35% | 48,5 | đạt | đạt |
+| 6 | 727 | 8,4% | 4,0% | 15,9 | 35% | 50,7 | đạt | đạt |
+| 12 | 680 | 14,4% | 5,8% | 17,7 | 35% | 52,3 | đạt | đạt |
+| 18 | 625 | 21,3% | 7,2% | 19,1 | 35% | 53,9 | đạt | đạt |
+| 24 | 573 | 27,8% | 8,4% | 20,3 | 35% | 55,5 | đạt | đạt |
+| 30 | 520 | 34,5% | 9,5% | 21,3 | 35% | 57,3 | đạt | **không** |
+| 36 | 467 | 41,2% | 13,4% | 25,2 | 39% | 63,0 | đạt | **không** |
+| 37 | 458 | 42,2% | 14,5% | 26,3 | 35% | 61,6 | **không** | **không** |
+
+Tháng đầu tiên không còn bay được 2 giờ, và các lần thay theo luật đơn giản (pin: mất 18% hoặc khi thay pin là đủ để bay lại; fuel cell: khi pin còn tốt mà vẫn không bay được):
+
+| Cách dùng | 21 m/s | 19 m/s | Các lần thay trong 60 tháng |
+|---|---|---|---|
+| 1 chuyến/ngày | 30 | 37 | tháng 37: pin; tháng 45: fuel cell |
+| 1 chuyến/tuần | 35 | 50 | tháng 50: fuel cell |
+| 4 chuyến/ngày | 20 | 22 | tháng 22: pin; tháng 29: fuel cell; tháng 44: pin; tháng 57: fuel cell |
+| 1 chuyến/ngày, hệ số fuel cell bi quan | 23 | 33 | tháng 33: fuel cell; tháng 40: pin |
+
+- Đây là một lần chạy từ lúc mới với luật đơn giản, không phải lời giải rẻ nhất; tuổi thọ trung bình của lời giải rẻ nhất (pin 3,2 năm, fuel cell 3,6 năm khi bay mỗi ngày một chuyến) nằm gần các mốc này.
+- Pin mất dung lượng nhanh trong tháng đầu rồi chậm lại, và nhanh trở lại sau điểm gãy khoảng 10% (tháng 33–34 khi bay mỗi ngày). Điểm gãy là siêu tham số (§6.3); số đo cất kho chỉ dài 8 tháng nên các mốc sau đó là ngoại suy.
+- Siêu tụ nếu lắp, giữ 2,52 V ở 25 °C: đã dùng 4–25% tuổi thọ sau 12 tháng, 9–50% sau 24, 13–75% sau 36.
 
 ### 8.8 Phải đo mức già nào trước chuyến, chừa bao nhiêu pin (`scripts/nc3_chua_pin.py`)
 
