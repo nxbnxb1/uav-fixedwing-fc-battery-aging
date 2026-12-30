@@ -1,0 +1,3 @@
+# EMS thích nghi của PR #2 không giảm đỉnh dòng trong ca thử cũ
+
+[Kiểm tra mô hình 50513082366](https://github.com/nxbnxb1/uav-fixedwing-fc-battery-aging/actions/runs/50513082366/job/155861486659), [mã gốc fcb6145](https://github.com/nxbnxb1/uav-fixedwing-fc-battery-aging/blob/fcb6145/tests/test_mo_hinh.py). Kiểm tra cân bằng đã qua. Điều kiện dòng đỉnh AdaptiveHealthEMS ≤ RuleBasedHESS sai với tải thử 600 s trong gió. Không nới điều kiện. Log không xác định cơ chế vật lý gây tăng dòng. Đây là phép so của bản cũ, không so với HS v1.2. Tệp trích dùng ngữ cảnh của bản gốc, không nhập vào bộ kiểm thử hiện hành.
