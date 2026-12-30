@@ -308,7 +308,7 @@ def main():
     elif phan == "5":
         T = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
         ra.ten += f"_{T:.0f}C"
-        ra(f"\nHS, 1 chuyến/ngày, {V_BAY:.0f} m/s, bay ở {T:.0f} °C, cất ở 25 °C, chỉ trong vùng có số đo. Siêu tụ 10S kèm DC/DC 0,52 kg; chưa tính tiền cell ({GIA_SC:.0f} USD cho 2 nhánh, dùng 5,8–22 năm) và tiền DC/DC. Sấy pin: điện dưới đất, không nặng thêm.")
+        ra(f"\nHS, 1 chuyến/ngày, {V_BAY:.0f} m/s, bay ở {T:.0f} °C, cất ở 25 °C, chỉ trong vùng có số đo. Siêu tụ 10S kèm DC/DC 0,325 kg; chưa tính tiền cell ({GIA_SC:.0f} USD cho 2 nhánh, dùng 5,8–22 năm) và tiền DC/DC. Sấy pin: điện dưới đất, không nặng thêm.")
         for ten, k in (("không biện pháp nào", {}), ("sấy pin tới 25 °C trước khi bay", dict(kw=(("batt.dT0", max(25.0 - T, 0.0)),))), ("siêu tụ 1 nhánh, già hết mức", dict(sc=(1, 1.0))),
                        ("siêu tụ 2 nhánh, mới", dict(sc=(2, 0.0))), ("siêu tụ 2 nhánh, già hết mức", dict(sc=(2, 1.0)))):
             ra(f"  {ten}")

@@ -233,7 +233,7 @@ def test_supercap_energy_balance_and_aging():
 def test_supercap_off_is_baseline_and_mass_costs_power():
     assert not P.sc.on and P.plat.m_extra == 0.0
     p1 = with_supercap(P, 2)
-    assert p1.plat.m_extra == pytest.approx(1.2 + 0.52)
+    assert p1.plat.m_extra == pytest.approx(1.3 + 0.325)
     assert aero.CD0_from_cruise(p1) == aero.CD0_from_cruise(P)             # thêm khối lượng không đổi C_D0
     assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.72 / 22) ** 1.5)
     assert aero.P_cruise(p1)[0] > aero.P_cruise(P)[0]
@@ -828,3 +828,13 @@ def test_tai_cat_ha_canh_theo_bang_65():
     assert cu["P_load"].max() - av == pytest.approx(3983.0, abs=1.0) and pha(cu, "ha_canh").max() == pytest.approx(2850.0, rel=1e-6)
     x = h["phase"] == "hanh_trinh"
     assert np.array_equal(h["P_load"][x], cu["P_load"][cu["phase"] == "hanh_trinh"])
+
+
+def test_sieu_tu_khong_vuot_gioi_han_dcdc():
+    """v1.3: DC/DC của siêu tụ không cấp quá 1700 W lên bus và không kéo quá 90 A từ siêu tụ."""
+    from uavsim import with_supercap
+    from uavsim.supercap import SupercapBank
+    b = SupercapBank(with_supercap(P, 2))
+    ra = [b.step(5000.0, 1.0, 288.15) for _ in range(12)]
+    assert ra[0] == pytest.approx(1700.0, rel=0.01) and max(ra) <= 1700.0 * 1.001
+    assert b.I_cell_max <= 45.0 + 1e-6
