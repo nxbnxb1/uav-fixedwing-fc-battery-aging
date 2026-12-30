@@ -35,6 +35,7 @@ class SupercapBank:
     def step(self, P_bus, dt, T_amb):
         """P_bus > 0: xả ra bus; < 0: nạp từ bus (W phía bus). Trả về công suất phía bus thực hiện được (W, trung bình)."""
         sc = self.sc
+        P_bus = max(min(P_bus, sc.P_dc_max), -sc.P_dc_max)                          # giới hạn của DC/DC [42, 2026]
         n = max(1, int(math.ceil(dt / 0.1)))
         h, E = dt / n, 0.0
         eta = sc.eta_dcdc
@@ -46,11 +47,11 @@ class SupercapBank:
                 d = self.V ** 2 - 4 * self.R * p
                 I = (self.V - math.sqrt(d)) / (2 * self.R) if d > 0 else math.inf
                 # giới hạn: điện áp cực ≥ V_min và dòng tối đa tuyệt đối của cell
-                I = max(min(I, (self.V - self.V_min) / self.R, sc.I_max_cell * sc.n_p), 0.0)
+                I = max(min(I, (self.V - self.V_min) / self.R, sc.I_max_cell * sc.n_p, sc.I_dc_max), 0.0)
             elif P_bus < 0:
                 p = P_bus * eta
                 I = (self.V - math.sqrt(self.V ** 2 - 4 * self.R * p)) / (2 * self.R)
-                I = min(max(I, (self.V - V_hold) * self.C / h), 0.0)                # không nạp quá V_hold
+                I = min(max(I, (self.V - V_hold) * self.C / h, -sc.I_dc_max), 0.0)                # không nạp quá V_hold
             P_term = (self.V - self.R * I) * I
             E += (P_term * eta if I > 0 else P_term / eta) * h
             Ic = I / sc.n_p
