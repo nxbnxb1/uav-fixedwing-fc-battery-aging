@@ -1,0 +1,29 @@
+name: Quốc Anh – Độ nhạy theo vỏ và cân bằng
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/quoc-anh-bbsp-v12]
+    paths: ['scripts/qa_vo.py', '.github/workflows/qa_vo.yml']
+permissions:
+  contents: read
+jobs:
+  vo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/qa_vo.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vo
+          path: vo/vo.csv
+          if-no-files-found: error
