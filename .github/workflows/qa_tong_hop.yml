@@ -1,0 +1,73 @@
+name: Quốc Anh – Đối chiếu ghép cặp và xuất hình
+on:
+  workflow_dispatch:
+    inputs:
+      mau:
+        description: Lượt mô phỏng bốn mức tuổi
+        required: true
+        default: '52762235405'
+      lich:
+        description: Lượt chạy theo dõi FC và lịch thay
+        required: true
+        default: '52763997966'
+      vo:
+        description: Lượt chạy khối lượng vỏ
+        required: true
+        default: '52764260632'
+  push:
+    branches: [feat/quoc-anh-bbsp-v12]
+    paths: ['scripts/qa_thong_ke.py', '.github/workflows/qa_tong_hop.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ket-qua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LUOT: ${{ inputs.mau || '52762235405' }}
+      LICH: ${{ inputs.lich || '52763997966' }}
+      VO: ${{ inputs.vo || '52764260632' }}
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.LUOT }}
+          github-token: ${{ github.token }}
+          pattern: mau-*
+          merge-multiple: true
+          path: mau
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.LICH }}
+          github-token: ${{ github.token }}
+          pattern: bo-sung-*
+          merge-multiple: true
+          path: bo_sung
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.VO }}
+          github-token: ${{ github.token }}
+          name: vo
+          path: vo
+      - name: Kiểm tra cặp và xuất phân vị, khoảng tin cậy, hình
+        run: |
+          python scripts/qa_thong_ke.py
+          echo "Theo dõi và lịch thay $LICH, vỏ $VO" >> bao_cao/nguon.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ket-qua-quoc-anh
+          if-no-files-found: error
+          path: |
+            bao_cao/
+            mau/
+            vo/
+            bo_sung/
