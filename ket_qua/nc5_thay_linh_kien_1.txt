@@ -2,86 +2,86 @@ FC 6000 USD (3 stack), pin 638 USD, H2 35.5 USD/kg, 100 USD mỗi lần dừng t
 
 1 chuyến/ngày
   HS, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 85%)
-     2843 USD/năm (7.79 USD/chuyến) | FC dùng 3.6 năm (2744 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.63, sụt 39% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.2 năm, thay khi mất 18% dung lượng, pack 29 mΩ | thay cùng lúc 0/87 lần
+     2880 USD/năm (7.89 USD/chuyến) | FC dùng 3.6 năm (2752 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.64, sụt 39% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.7 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/96 lần
   HS, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 85%)
-     2844 USD/năm (7.79 USD/chuyến) | FC dùng 3.6 năm (2741 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.63, sụt 38% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.3 năm, thay khi mất 18% dung lượng, pack 30 mΩ | thay cùng lúc 0/86 lần
+     2880 USD/năm (7.89 USD/chuyến) | FC dùng 3.6 năm (2752 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.64, sụt 39% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.7 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/96 lần
       bản đồ quyết định (· giữ, B thay pin, F thay FC, X thay cả hai); hàng: FC mất % công suất dùng được; cột: pin mất 0 2 4 6 8 10 12 14 16 18 20 24 28 %
-         0%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-         9%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-        16%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B  B
-        24%  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B  B  B
-        31%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-        39%  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B  B  B
-        45%  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B  B
-        49%  F  F  F  F  F  F  F  X  X  X  X  X  X
-        53%  F  F  F  F  F  F  F  X  X  X  X  X  X
-        57%  F  F  F  F  F  F  F  X  X  X  X  X  X
-        61%  F  F  F  F  F  F  F  X  X  X  X  X  X
-        66%  F  F  F  F  F  F  F  X  X  X  X  X  X
-        70%  F  F  F  F  F  F  F  X  X  X  X  X  X
-      không bay được vì: FC x=0.0 pin −25%: V dự kiến; FC x=0.8 pin −25%: V dự kiến, V; FC x=1.6 pin −15%: SOC dự kiến, V dự kiến, SOC; FC x=1.6 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −0%: SOC dự kiến, SOC; FC x=2.4 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −0%: SOC dự kiến, SOC, V; FC x=3.2 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −25%: SOC dự kiến, V dự kiến, SOC, V
+         0%  ·  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B
+         9%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        16%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        24%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        31%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        39%  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B  B
+        45%  ·  ·  ·  ·  ·  B  B  B  B  B  B  B  B
+        49%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        53%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        57%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        61%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        66%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        70%  F  F  F  F  F  X  X  X  X  X  X  X  X
+      không bay được vì: FC x=0.0 pin −15%: V dự kiến; FC x=0.0 pin −25%: V dự kiến, V; FC x=0.8 pin −15%: V dự kiến; FC x=0.8 pin −25%: V dự kiến, V; FC x=1.6 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=1.6 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −0%: SOC dự kiến, SOC; FC x=2.4 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −0%: SOC dự kiến, SOC, V; FC x=3.2 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −25%: SOC dự kiến, V dự kiến, SOC, V
   HS, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 80%)
-     3781 USD/năm (10.36 USD/chuyến) | FC dùng 2.5 năm (1921 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.16, sụt 27% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.5 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/118 lần
+     3846 USD/năm (10.54 USD/chuyến) | FC dùng 2.5 năm (1878 giờ chạy), thay khi mất 35% công suất dùng được (x = 1.14, sụt 26% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.5 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/120 lần
   HS, bay 21 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 80%)
-     3781 USD/năm (10.36 USD/chuyến) | FC dùng 2.5 năm (1921 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.16, sụt 27% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.5 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/118 lần
+     3846 USD/năm (10.54 USD/chuyến) | FC dùng 2.5 năm (1878 giờ chạy), thay khi mất 35% công suất dùng được (x = 1.14, sụt 26% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.5 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/120 lần
   E, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 82%)
-     2898 USD/năm (7.94 USD/chuyến) | FC dùng 3.5 năm (2694 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.64, sụt 38% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.9 năm, thay khi mất 13% dung lượng, pack 25 mΩ | thay cùng lúc 0/93 lần
-  A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 67%)
-     3299 USD/năm (9.04 USD/chuyến) | FC dùng 3.2 năm (2415 giờ chạy), thay khi mất 49% công suất dùng được (x = 1.70, sụt 35% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.1 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/94 lần
-  A, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 67%)
-     3299 USD/năm (9.04 USD/chuyến) | FC dùng 3.2 năm (2415 giờ chạy), thay khi mất 49% công suất dùng được (x = 1.70, sụt 35% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.1 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/94 lần
+     2946 USD/năm (8.07 USD/chuyến) | FC dùng 3.5 năm (2673 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.63, sụt 38% điện áp ở dòng định mức, mất 29% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.6 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/99 lần
+  A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 63%)
+     3443 USD/năm (9.43 USD/chuyến) | FC dùng 3.0 năm (2268 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.68, sụt 34% điện áp ở dòng định mức, mất 28% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.0 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/100 lần
+  A, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 63%)
+     3443 USD/năm (9.43 USD/chuyến) | FC dùng 3.0 năm (2268 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.68, sụt 34% điện áp ở dòng định mức, mất 28% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.0 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/100 lần
       bản đồ quyết định (· giữ, B thay pin, F thay FC, X thay cả hai); hàng: FC mất % công suất dùng được; cột: pin mất 0 2 4 6 8 10 12 14 16 18 20 24 28 %
-         0%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-         9%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-        15%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-        23%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-        30%  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B
-        38%  ·  ·  ·  ·  ·  ·  ·  ·  ·  B  B  B  B
-        45%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
-        50%  F  F  F  F  F  F  F  F  X  X  X  X  X
-        54%  F  F  F  F  F  F  F  F  X  X  X  X  X
-        58%  F  F  F  F  F  F  F  F  X  X  X  X  X
-        64%  F  F  F  F  F  F  F  F  X  X  X  X  X
-        69%  F  F  F  F  F  F  F  F  X  X  X  X  X
-        74%  F  F  F  F  F  F  F  F  X  X  X  X  X
-      không bay được vì: FC x=0.0 pin −25%: V dự kiến; FC x=0.8 pin −25%: V dự kiến; FC x=1.6 pin −15%: SOC dự kiến, V dự kiến, SOC; FC x=1.6 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −0%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −0%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −25%: SOC dự kiến, V dự kiến, SOC, V
-  A, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 71%)
-     4238 USD/năm (11.61 USD/chuyến) | FC dùng 2.2 năm (1675 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.17, sụt 25% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.4 năm, thay khi mất 16% dung lượng, pack 28 mΩ | thay cùng lúc 0/102 lần
+         0%  ·  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B
+         9%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        15%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        23%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        30%  ·  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B
+        38%  ·  ·  ·  ·  ·  ·  B  B  B  B  B  B  B
+        45%  ·  ·  ·  ·  ·  B  B  B  B  B  B  B  B
+        50%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        55%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        59%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        65%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        70%  F  F  F  F  F  X  X  X  X  X  X  X  X
+        74%  F  F  F  F  F  X  X  X  X  X  X  X  X
+      không bay được vì: FC x=0.0 pin −15%: V dự kiến; FC x=0.0 pin −25%: V dự kiến, V; FC x=0.8 pin −15%: V dự kiến; FC x=0.8 pin −25%: V dự kiến, V; FC x=1.6 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=1.6 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −0%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=2.4 pin −25%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −0%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −15%: SOC dự kiến, V dự kiến, SOC, V; FC x=3.2 pin −25%: SOC dự kiến, V dự kiến, SOC, V
+  A, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 68%)
+     4407 USD/năm (12.07 USD/chuyến) | FC dùng 2.1 năm (1599 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.17, sụt 24% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.5 năm, thay khi mất 11% dung lượng, pack 22 mΩ | thay cùng lúc 0/113 lần
 
 4 chuyến/ngày
   HS, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 58%)
-     7114 USD/năm (4.87 USD/chuyến) | FC dùng 1.7 năm (5152 giờ chạy), thay khi mất 33% công suất dùng được (x = 1.09, sụt 21% điện áp ở dòng định mức, mất 21% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.7 năm, thay khi mất 16% dung lượng, pack 27 mΩ | thay cùng lúc 89/89 lần
+     7102 USD/năm (4.86 USD/chuyến) | FC dùng 1.7 năm (5269 giờ chạy), thay khi mất 34% công suất dùng được (x = 1.13, sụt 22% điện áp ở dòng định mức, mất 22% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.6 năm, thay khi mất 13% dung lượng, pack 25 mΩ | thay cùng lúc 9/173 lần
   HS, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 58%)
-     6177 USD/năm (4.23 USD/chuyến) | FC dùng 2.4 năm (7240 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.64, sụt 32% điện áp ở dòng định mức, mất 28% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.6 năm, thay khi mất 13% dung lượng, pack 25 mΩ | thay cùng lúc 0/157 lần
+     6255 USD/năm (4.28 USD/chuyến) | FC dùng 2.4 năm (7174 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.63, sụt 31% điện áp ở dòng định mức, mất 27% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.5 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/164 lần
   HS, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 55%)
-     7814 USD/năm (5.35 USD/chuyến) | FC dùng 1.7 năm (5182 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.21, sụt 23% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.7 năm, thay khi mất 16% dung lượng, pack 28 mΩ | thay cùng lúc 0/176 lần
+     7946 USD/năm (5.44 USD/chuyến) | FC dùng 1.7 năm (5135 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.20, sụt 23% điện áp ở dòng định mức, mất 22% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.3 năm, thay khi mất 11% dung lượng, pack 23 mΩ | thay cùng lúc 0/199 lần
   HS, bay 21 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 55%)
-     7814 USD/năm (5.35 USD/chuyến) | FC dùng 1.7 năm (5182 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.21, sụt 23% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.7 năm, thay khi mất 16% dung lượng, pack 28 mΩ | thay cùng lúc 0/176 lần
+     7946 USD/năm (5.44 USD/chuyến) | FC dùng 1.7 năm (5135 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.20, sụt 23% điện áp ở dòng định mức, mất 22% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.3 năm, thay khi mất 11% dung lượng, pack 23 mΩ | thay cùng lúc 0/199 lần
   E, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 53%)
-     7100 USD/năm (4.86 USD/chuyến) | FC dùng 1.7 năm (5265 giờ chạy), thay khi mất 37% công suất dùng được (x = 1.23, sụt 23% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.6 năm, thay khi mất 14% dung lượng, pack 26 mΩ | thay cùng lúc 4/173 lần
-  A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 33%)
-     8154 USD/năm (5.58 USD/chuyến) | FC dùng 1.6 năm (4842 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.64, sụt 25% điện áp ở dòng định mức, mất 26% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.1 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/142 lần
-  A, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 33%)
-     8154 USD/năm (5.58 USD/chuyến) | FC dùng 1.6 năm (4842 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.64, sụt 25% điện áp ở dòng định mức, mất 26% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.1 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/142 lần
-  A, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 37%)
-     9990 USD/năm (6.84 USD/chuyến) | FC dùng 1.2 năm (3698 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.22, sụt 20% điện áp ở dòng định mức, mất 20% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.4 năm, thay khi mất 8% dung lượng, pack 20 mΩ | thay cùng lúc 0/186 lần
+     7157 USD/năm (4.90 USD/chuyến) | FC dùng 1.7 năm (5260 giờ chạy), thay khi mất 37% công suất dùng được (x = 1.23, sụt 23% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 1.5 năm, thay khi mất 11% dung lượng, pack 23 mΩ | thay cùng lúc 0/185 lần
+  A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 29%)
+     8683 USD/năm (5.95 USD/chuyến) | FC dùng 1.4 năm (4295 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.61, sụt 24% điện áp ở dòng định mức, mất 25% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.8 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/160 lần
+  A, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 29%)
+     8683 USD/năm (5.95 USD/chuyến) | FC dùng 1.4 năm (4295 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.61, sụt 24% điện áp ở dòng định mức, mất 25% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.8 năm, thay khi mất 9% dung lượng, pack 21 mΩ | thay cùng lúc 0/160 lần
+  A, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 34%)
+    10528 USD/năm (7.21 USD/chuyến) | FC dùng 1.1 năm (3364 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.22, sụt 19% điện áp ở dòng định mức, mất 20% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 2.2 năm, thay khi mất 8% dung lượng, pack 20 mΩ | thay cùng lúc 0/204 lần
 
 1 chuyến/tuần
   HS, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 97%)
-     1854 USD/năm (35.56 USD/chuyến) | FC dùng 4.3 năm (473 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 43% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.3 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/68 lần
+     1857 USD/năm (35.61 USD/chuyến) | FC dùng 4.3 năm (473 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 43% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.3 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/68 lần
   HS, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 97%)
-     1854 USD/năm (35.56 USD/chuyến) | FC dùng 4.3 năm (473 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 43% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.3 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/68 lần
+     1857 USD/năm (35.61 USD/chuyến) | FC dùng 4.3 năm (473 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 43% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.3 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/68 lần
   HS, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 96%)
-     2653 USD/năm (50.87 USD/chuyến) | FC dùng 2.8 năm (304 giờ chạy), thay khi mất 34% công suất dùng được (x = 1.08, sụt 28% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.2 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/88 lần
+     2686 USD/năm (51.52 USD/chuyến) | FC dùng 2.8 năm (301 giờ chạy), thay khi mất 34% công suất dùng được (x = 1.07, sụt 27% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.1 năm, thay khi mất 11% dung lượng, pack 23 mΩ | thay cùng lúc 0/90 lần
   HS, bay 21 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 96%)
-     2653 USD/năm (50.87 USD/chuyến) | FC dùng 2.8 năm (304 giờ chạy), thay khi mất 34% công suất dùng được (x = 1.08, sụt 28% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.2 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/88 lần
+     2686 USD/năm (51.52 USD/chuyến) | FC dùng 2.8 năm (301 giờ chạy), thay khi mất 34% công suất dùng được (x = 1.07, sụt 27% điện áp ở dòng định mức, mất 23% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.1 năm, thay khi mất 11% dung lượng, pack 23 mΩ | thay cùng lúc 0/90 lần
   E, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 97%)
-     1865 USD/năm (35.77 USD/chuyến) | FC dùng 4.3 năm (470 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 43% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.3 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/68 lần
-  A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 93%)
-     1933 USD/năm (37.07 USD/chuyến) | FC dùng 4.2 năm (459 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 42% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.2 năm, thay khi mất 15% dung lượng, pack 27 mΩ | thay cùng lúc 0/70 lần
-  A, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 93%)
-     1933 USD/năm (37.07 USD/chuyến) | FC dùng 4.2 năm (459 giờ chạy), thay khi mất 48% công suất dùng được (x = 1.67, sụt 42% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.2 năm, thay khi mất 15% dung lượng, pack 27 mΩ | thay cùng lúc 0/70 lần
-  A, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 95%)
-     2643 USD/năm (50.69 USD/chuyến) | FC dùng 2.9 năm (319 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.16, sụt 29% điện áp ở dòng định mức, mất 24% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.0 năm, thay khi mất 9% dung lượng, pack 20 mΩ | thay cùng lúc 0/101 lần
+     1892 USD/năm (36.28 USD/chuyến) | FC dùng 4.2 năm (464 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.64, sụt 42% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 4.2 năm, thay khi mất 10% dung lượng, pack 22 mΩ | thay cùng lúc 0/70 lần
+  A, bay 19 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 92%)
+     1981 USD/năm (37.99 USD/chuyến) | FC dùng 4.1 năm (447 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.64, sụt 41% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.8 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/75 lần
+  A, bay 19 m/s, ngoại suy tới khi không bay được hoặc hết bảng (x = 3,2) (phần FC già do cất kho 92%)
+     1981 USD/năm (37.99 USD/chuyến) | FC dùng 4.1 năm (447 giờ chạy), thay khi mất 47% công suất dùng được (x = 1.64, sụt 41% điện áp ở dòng định mức, mất 30% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.8 năm, thay khi mất 12% dung lượng, pack 24 mΩ | thay cùng lúc 0/75 lần
+  A, bay 21 m/s, chỉ trong vùng có số đo (phần FC già do cất kho 94%)
+     2674 USD/năm (51.29 USD/chuyến) | FC dùng 2.9 năm (316 giờ chạy), thay khi mất 36% công suất dùng được (x = 1.16, sụt 29% điện áp ở dòng định mức, mất 24% công suất lớn nhất nếu không có giới hạn 24 V) | pin dùng 3.0 năm, thay khi mất 8% dung lượng, pack 20 mΩ | thay cùng lúc 0/101 lần
 
 Siêu tụ (nếu lắp) thay theo thời gian cất, không theo số chuyến: 5,8–22 năm (§5.4), tức 10–37 USD mỗi năm tiền cell, chưa kể DC/DC và H2 cho khối lượng thêm.
