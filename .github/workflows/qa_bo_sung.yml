@@ -1,0 +1,42 @@
+name: Quốc Anh – Theo dõi FC và lịch lắp tụ
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/quoc-anh-bbsp-v12]
+    paths:
+      - 'scripts/qa_lap_tu.py'
+      - 'scripts/qa_theo_doi.py'
+      - '.github/workflows/qa_bo_sung.yml'
+permissions:
+  contents: read
+env:
+  OPENBLAS_NUM_THREADS: 1
+  OMP_NUM_THREADS: 1
+jobs:
+  theo-doi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        ca: ['do', '15', '5', '0', '-5']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Theo dõi công suất cực đại và cập nhật dự trữ
+        if: matrix.ca == 'do'
+        run: python scripts/qa_theo_doi.py
+      - name: Lịch thay với siêu tụ tháo lắp theo kỳ
+        if: matrix.ca != 'do'
+        run: python scripts/qa_lap_tu.py ${{ matrix.ca }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bo-sung-${{ matrix.ca }}
+          path: bo_sung/*.csv
+          if-no-files-found: error
