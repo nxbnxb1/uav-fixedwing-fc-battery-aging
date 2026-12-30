@@ -4,8 +4,8 @@ NC5 tìm lịch thay rẻ nhất nhưng chỉ in tuổi thọ trung bình. Ở �
  - cuối mỗi tháng lấy đúng trạng thái đang có (mức già FC, phần do cất kho, % pin mất), bay thử một chuyến êm và ba chuyến gió đo thật (như nc5), rồi cộng hao mòn của cả tháng: do bay, do cất kho;
  - "bay được" dùng cùng điều kiện cho bay của nc5 (SOC và điện áp dự kiến, và cả ba chuyến gió đều đạt);
  - bảng A: không thay gì, để thấy linh kiện già tự nhiên tới đâu; dừng ở tháng đầu tiên không bay được ở 19 m/s;
- - bảng B: có thay. Pin thay khi mất 18% (mức rẻ nhất của nc5, một chuyến mỗi ngày) hoặc khi thay pin là đủ để bay lại được; FC thay khi có pin mới vẫn không bay được. Đây là luật đơn giản, không phải lời giải tối ưu của nc5.
-Siêu tụ (phương án lắp thêm) chỉ tính phần già do giữ điện áp 2,52 V ở 25 °C, hai hệ số: [Kv15] và khớp số đo [Ko10] (kiem_lao_hoa_fc_sieu_tu.txt). SoA = 1 là hết đời (điện dung còn 80% định mức).
+ - bảng B: có thay. Pin thay khi mất 18% (mức rẻ nhất của nc5, một chuyến mỗi ngày) hoặc khi không bay được mà thay pin là đủ để bay lại; nhưng nếu pin mới mất dưới 10% mà đã không bay được thì lỗi ở FC, thay FC. Đây là luật đơn giản, không phải lời giải tối ưu của nc5.
+Siêu tụ (phương án lắp thêm) chỉ tính phần già do giữ điện áp 2,52 V ở 25 °C, hai đầu của khoảng trong kiem_lao_hoa_fc_sieu_tu.txt: 22 năm ([Kv15]) và 4,0 năm (khớp số đo [Ko10], lấy 1600 h ở phần chữ của bài cho điểm 2,5 V, 70 °C). SoA = 1 là hết đời (điện dung còn 80% định mức).
 Chạy: nc12_moc_thang.py [số tháng, mặc định 60]. Kết quả: ket_qua/nc12_moc_thang.txt
 """
 import sys
@@ -19,7 +19,7 @@ from uavsim.supercap import rate_SoA
 
 THANG = 365 / 12
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 60
-PIN_THAY = 18.0
+PIN_THAY, PIN_CON_TOT = 18.0, 10.0
 BI_QUAN = tuple(("fca." + k if "." not in k else k, v) for k, v in FC_SETS["vua_ra_kho"].items())
 CA = {"1 chuyến/ngày": dict(ngay=1.0), "1 chuyến/tuần": dict(ngay=7.0), "4 chuyến/ngày": dict(ngay=0.25),
       "1 chuyến/ngày, hệ số fuel cell bi quan": dict(ngay=1.0, kw=BI_QUAN)}
@@ -52,7 +52,7 @@ def chay(v):
         m, du = bay_thu(cb, w, x, d.S_loss)
         if thay and (du < 0 or d.S_loss >= PIN_THAY):
             m2, du2 = bay_thu(cb, w, x, 0.0)
-            if du2 >= 0:                                          # pin mới là đủ
+            if du2 >= 0 and d.S_loss >= PIN_CON_TOT:                                          # pin mới là đủ
                 lan.append((t, "pin", x, d.S_loss)); d, m, du = LCODegradation(p), m2, du2
             else:
                 lan.append((t, "FC", x, d.S_loss)); x = kho = w = 0.0
@@ -84,7 +84,7 @@ if __name__ == "__main__":
             if th:
                 ra("  các lần thay: " + ("; ".join(f"tháng {t} {c} (FC x = {x:.2f}, pin mất {s:.0f}%)" for t, c, x, s in lan) or "không có"))
     sc = Params().sc
-    v1, v2 = rate_SoA(sc, 2.52, 25.0) * 24 * THANG, 1 / (5.8 * 12)
-    ra("\nSiêu tụ (nếu lắp), giữ 2,52 V ở 25 °C: % tuổi thọ đã dùng, [Kv15] – khớp [Ko10]")
+    v1, v2 = rate_SoA(sc, 2.52, 25.0) * 24 * THANG, 1 / (4.0 * 12)
+    ra("\nSiêu tụ (nếu lắp), giữ 2,52 V ở 25 °C: % tuổi thọ đã dùng, [Kv15] – khớp [Ko10] (đầu xấu)")
     ra("  " + "; ".join(f"tháng {t}: {100 * v1 * t:.0f}–{100 * v2 * t:.0f}%" for t in range(0, N + 1, 6)))
     ra.luu()
