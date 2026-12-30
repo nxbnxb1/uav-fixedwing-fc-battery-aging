@@ -74,6 +74,12 @@ jobs:
           - nc11_gioi_han_ap 2 22
           - nc11_gioi_han_ap 2 24
           - nc12_moc_thang
+          - nc13_cat_kho 1 khong
+          - nc13_cat_kho 0.25 khong
+          - nc13_cat_kho 7 khong
+          - nc13_cat_kho 1 co
+          - nc13_cat_kho 7 co
+          - nc14_pin_12S
           - doi_chieu_bai_goc_pin
     steps:
       - uses: actions/checkout@v4

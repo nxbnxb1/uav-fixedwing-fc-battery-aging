@@ -114,7 +114,7 @@ def main():
                 ("tốc độ già chuyển dần từ tải trung bình sang tải cao (±0,1 quanh 0,8)", (("fca.be_rong", 0.1),), 2.0, ()),
                 ("phần khi chạy già nhanh hơn (k_dung 0,84)", tuple(FC_SETS["chay_gia_nhanh"].items()), 2.0, ())]
     elif phan == "3":
-        nhom = [(f"giới hạn đổi công suất FC × {k:g}", (), 2.0, (("toc_do", k / 30),)) for k in (0.1, 0.3, 3.0, 10.0)] + [(f"hằng số lọc {t:.0f} s", (), 2.0, (("tau", t),)) for t in (10.0, 30.0, 120.0, 300.0, 600.0)]
+        nhom = [(f"giới hạn đổi công suất FC × {k:g}", (), 2.0, (("toc_do", k / 12),)) for k in (0.1, 0.3, 3.0, 10.0)] + [(f"hằng số lọc {t:.0f} s", (), 2.0, (("tau", t),)) for t in (10.0, 30.0, 120.0, 300.0, 600.0)]
     else:
         nhom = [(f"hành trình {T:g} giờ", (), T, ()) for T in (1.0, 1.5, 2.5, 3.0)]
     cach = CACH if phan in ("1", "4", "6") else ("A", "A60", "B", "E", "E*v", "HS", "ECMS") + (("DP",) if phan == "2" else ())

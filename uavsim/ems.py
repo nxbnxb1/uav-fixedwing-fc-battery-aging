@@ -10,7 +10,8 @@ import math
 from dataclasses import dataclass
 import numpy as np
 
-RATE_FRAC = 1000.0 / 30000.0   # 🟡 [14] Eq. 25
+# Phần công suất định mức mỗi giây mà FC được phép tăng giảm: 🟢 hãng cho tăng tối đa 25 W/s mỗi stack 300 W [40, 2022, §3.3]. Trước v1.3 lấy 1000 W/s của hệ 30 kW trên xe ([14] Eq. 25), tức 3,33%
+RATE_FRAC = 25.0 / 300.0
 VTOL = ("khoi_dong", "cat_canh", "hover", "chuyen_tiep", "chuyen_ve", "ha_canh")
 
 

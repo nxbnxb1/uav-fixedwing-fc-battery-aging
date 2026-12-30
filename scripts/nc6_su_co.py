@@ -22,7 +22,7 @@ class KhanCap:
     def __call__(self, P_load, soc, P_prev, dt, P_rated, eta, pha=None, P_max=None):
         self.t += dt
         a = self.e(P_load, soc, P_prev, dt, P_rated, eta, pha=pha, P_max=P_max)
-        return a if self.t < self.t_hong else min(P_load / eta, P_prev + P_rated * dt / 30)
+        return a if self.t < self.t_hong else min(P_load / eta, P_prev + P_rated * dt / 12)
 
 
 def mot(v):

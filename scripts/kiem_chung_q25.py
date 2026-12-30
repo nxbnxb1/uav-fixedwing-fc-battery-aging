@@ -48,7 +48,7 @@ cases = {
 res = {}
 for name, pp in cases.items():
     prof = build_profile(pp, Scenario(ha_canh="Q25"))
-    out, s = run_mission(System(pp), prof, ems.LoadFollowing())
+    out, s = run_mission(System(pp), prof, ems.LoadFollowing(toc_do=1 / 30))
     res[name] = out
     he = s["t_h2_empty_s"]
     print(f"  {name}: H₂ {s['H2_g']:.1f} g, hết H₂ lúc {'—' if he is None else f'{he / 60:.0f} phút'}, "
