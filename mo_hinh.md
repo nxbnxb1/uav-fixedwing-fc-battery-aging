@@ -240,7 +240,8 @@ I_eff = I·(p₀/p_amb)^γ,   V_st = V_st,0(I_eff),   γ ∈ [1; 2], danh nghĩa
 | Tham số | Giá trị | Nguồn |
 |---|---|---|
 | Điện áp danh định / dung lượng / năng lượng | 22,8 V / 32 Ah / 729,6 Wh | 🟢 Q25 §2.6 |
-| Pack cụ thể | Tattu 6S1P HV 32000 mAh 22,8 V 10C | 🟡 Q25 không nêu hãng. Đây là pack duy nhất tìm được khớp đúng cả bốn số 6S / 22,8 V / 32 Ah / 729,6 Wh ([Tat]) |
+| Pack cụ thể | Tattu 6S1P HV 32000 mAh 22,8 V 10C | 🟢 Luận văn của tác giả đầu [39, 2024, Bảng 6.2 và Hình 6.2b] ghi và chụp đúng pack này; Q25 chỉ ghi 6S1P, 22,8 V, 32 Ah |
+| **Cấu hình đề xuất từ 30/12/2026** | **12S1P 16 Ah, 45,6 V, 729,6 Wh; 4,65 kg** (Tattu Pro [48, 2026]) | Động cơ đẩy AT7215 KV200 cần 10–12S [46, 2026]; máy bay gốc dùng hai pack 6S [38, 2025, §2.6] và luận văn ghi 46–50 V khi bay [39, 2024, Bảng 6.5]. Cùng loại cell, cùng năng lượng nên mọi kết quả tính cho 6S 32 Ah giữ nguyên, lệch 0,0000% (`nc14_pin_12S`). Mọi điện trở pack trong tài liệu này vẫn quy về 6S 32 Ah; nhân 4 để ra 12S 16 Ah |
 | Khối lượng / kích thước | 3420 g; 218 × 121 × 63 mm | 🟢 [Tat]. Một trang bán lẻ ghi 3575 g, nhưng trang đó không mở được nên không dùng |
 | Điện áp sạc tối đa | 4,35 V/cell (LiHV), tức 26,1 V | 🟢 [Tat] (dòng Tattu HV) |
 | C-rate liên tục | 10C | 🟢 [Tat]. Nhà sản xuất không công bố điện trở trong và giới hạn nhiệt độ |
@@ -1146,10 +1147,12 @@ Trong ngoặc: phân vị 5 và 95%. Không bộ nào phải tắt fuel cell s�
 | 8 | Công suất quạt theo độ cao: ρ/ρ₀ hay (ρ₀/ρ)² | Ảnh hưởng khi bay cao, trời nóng | Nguồn đo quạt fuel cell ở áp suất thấp |
 | 9 | Đường lực cản thật của EV-350, tốc độ thất tốc khi mang tải | Lợi ích của việc bay chậm lại (§8.5) | Dữ liệu bay thật ở vài tốc độ |
 | 10 | Vị trí đặt pin trên máy bay (hệ số toả nhiệt h) | Pin nguội nhanh hay chậm khi bay lạnh (§8.6) | Tham số kịch bản; h quét 8–18 W/(m²·K) |
-| 11 | DC/DC hai chiều có ghi khối lượng, khung và mạch cân bằng siêu tụ | Chỉ làm siêu tụ bất lợi thêm, không đổi kết luận (§8.6) | Datasheet |
+| 11 | Khung và mạch cân bằng siêu tụ; DC/DC hai chiều đã có: BrightLoop BB SP, 1.700 W, 0,325 kg [42, 2026] | Mô hình đang lấy 0,52 kg và 1.400 W; đổi sang số mới thì siêu tụ bớt bất lợi một chút | Cập nhật `sc.m_dcdc`, chạy lại §8.6 |
 | 12 | Cất và hạ cánh khi có gió; công suất treo thật của máy bay | Mọi pha thẳng đứng tính lặng gió. Công suất treo cao hơn 5–10% là điện trở pin cho phép giảm rõ (§8.6) | Đọc công suất và dòng lúc cất, hạ cánh trong log bay ở vài mức gió |
 | 13 | Phải bỏ lần hạ đầu, hạ lần hai | Các giới hạn điện trở tính cho một lần hạ cánh, không chờ, không bay lại; đã thử đưa lần hạ thứ hai vào quy tắc (§8.8e), nhưng quy tắc mặc định vẫn tính một lần | Quyết định của người vận hành: có tính sẵn lần hạ thứ hai hay không |
 | 14 | Fuel cell dưới 0 °C: khởi động lạnh, đóng băng | Mô hình coi stack chạy như ngày ấm; số đo môi trường của stack hở catốt chỉ có từ 0 °C ([12]), và [Pa21] thấy stack qua chu kỳ đóng băng già nhanh hơn | Số đo khởi động lạnh của stack hở catốt |
-| 15 | Ngưỡng 3,0 V/cell và lực của động cơ nâng khi pack còn 18 V | Quyết định mọi giới hạn hạ cánh (§5.2, §8.6) | Hỏi hãng pin; datasheet động cơ và bộ điều tốc |
+| 15 | Ngưỡng 3,0 V/cell và lực của động cơ nâng khi pack 12S còn 36 V | Quyết định mọi giới hạn hạ cánh (§5.2, §8.6). Hãng pin khuyên không xả dưới 3,35 V/cell [48, 2026] | Datasheet động cơ MS8014 (chưa tìm được); thử ngưỡng 3,35 V |
 | 16 | Gió nền | Lợi ích của bay chậm tính cho nhiệm vụ theo thời gian; nhiệm vụ theo quãng đường mà ngược gió thì khác (§8.5) | Thử tốc độ bay theo gió ngược |
 | 17 | Stack đã già có được chạy giữa 22 và 24 V không | Hướng dẫn cấm kéo dưới 24 V và tự ngắt ở 22 V, nhưng không nói riêng cho stack đã già. Nếu được phép xuống 22 V thì nguồn già vẫn bay được 2 giờ ở 21 m/s (dài nhất 2,40 giờ); từ 19 m/s trở xuống kết quả không đổi (§8.5) | Hỏi Spectronik |
+| 18 | Điện trở pack có thể cao hơn 12 mΩ | Tính ngược từ điện áp trong [39, 2024, Bảng 6.5] được khoảng 20 mΩ (14–27, quy về 6S 32 Ah, gồm cả dây; điện áp trong bảng làm tròn 1 V). Với 20 mΩ thì nguồn đã già tụt còn 2,8 V/cell lúc cất và hạ cánh (`nc14_pin_12S`), tức các giới hạn ở §8.6–8.7 đang lạc quan | Đo trên pack thật, hoặc chạy lại §8.6–8.7 với 20 mΩ |
+| 19 | Công suất cất, hạ cánh và chuyển tiếp | [39, 2024, Bảng 6.5]: tối đa 4.230 W khi cất cánh, 5.264 W khi chuyển sang bay bằng, 3.450 W khi hạ cánh. Mô hình lấy khoảng 4.000 W, không có đỉnh khi chuyển tiếp, 2.900 W | Sửa hồ sơ tải rồi chạy lại |

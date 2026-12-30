@@ -1,0 +1,17 @@
+Chuyến 2 giờ, 19 m/s, 15 °C, cách bay HS. Mỗi dòng: trung bình bốn chuyến (êm và ba chuyến gió đo thật); điện áp là mức thấp nhất trong bốn chuyến.
+cấu hình                                                   nguồn    | H2 g | FC già µV | SOC lúc hạ % | V/cell cất | V/cell hạ | số lần xoay vòng | chừa % | cho bay
+6S 32 Ah, 12 mΩ (đang dùng)                                mới      | 48.8 |    11.09  |     35.3     |    3.792   |   3.432   |      0.710       |    35  | có
+6S 32 Ah, 12 mΩ (đang dùng)                                già vừa  | 54.2 |    11.06  |     35.5     |    3.546   |   3.253   |      0.665       |    35  | có
+6S 32 Ah, 12 mΩ (đang dùng)                                già      | 66.6 |    18.13  |     47.2     |    3.352   |   3.160   |      0.541       |    46  | có
+12S 16 Ah, 48 mΩ (cùng cell)                               mới      | 48.8 |    11.09  |     35.3     |    3.792   |   3.432   |      0.710       |    35  | có
+12S 16 Ah, 48 mΩ (cùng cell)                               già vừa  | 54.2 |    11.06  |     35.5     |    3.546   |   3.253   |      0.665       |    35  | có
+12S 16 Ah, 48 mΩ (cùng cell)                               già      | 66.6 |    18.13  |     47.2     |    3.352   |   3.160   |      0.541       |    46  | có
+12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   mới      | 49.0 |    11.09  |     35.3     |    3.541   |   3.254   |      0.712       |    35  | có
+12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   già vừa  | 67.2 |    12.97  |     61.6     |    3.215   |   3.169   |      0.458       |    61  | có
+12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   già      | 61.3 |    17.85  |     35.6     |    2.792   |   2.773   |      0.629       |    35  | có
+Lệch lớn nhất giữa hai cấu hình cùng cell, mọi đại lượng: 0.0000%
+
+Điện trở suy từ [39] Bảng 6.5, mΩ của 12S 32 Ah → quy về 6S 32 Ah (chia 2); khoảng: mỗi điện áp sai tới 0,5 V
+  hành trình – cất cánh: 41 (27–55) → 21 (14–27)
+  bay lên – cất cánh: 38 (19–58) → 19 (10–29)
+  hành trình – bay lên: 48 (0–95) → 24 (0–48)
