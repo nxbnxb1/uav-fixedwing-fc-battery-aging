@@ -61,6 +61,16 @@ class Aero:
     P_cruise_ref: float = 690.0  # W, công suất đẩy hành trình đọc từ Q25 Fig. 5 (🟡), dùng để suy ra C_D0
     P_hover: float = 2850.0     # W, 🟡 Q25 Fig. 5
     T_transition: float = 60.0  # s, 🟢 Q25 §2.4
+    # Công suất các pha thẳng đứng, theo bội số của P_hover (nên vẫn đổi theo khối lượng và mật độ không khí), v1.3.
+    # "QH24": bảng 6.5 của luận văn [39, 2024]: cất cánh 80–90 A ở 47 V (tối đa 4230 W; Q25 Fig. 5 đọc được 4240 W), chuyển tiếp tối đa 5264 W, hạ cánh 65–75 A ở 46 V (trung bình 3036, tối đa 3450 W).
+    # "Q25": P_hover·(T/W)^1,5 như trước v1.3 (cất cánh 3983 W, không có đỉnh chuyển tiếp, hạ cánh 2850 W); dùng để tái tạo Q25 và để so
+    tai: str = "QH24"
+    k_cat: float = 4230.0 / 2850.0    # 🟢 [38, 2025, Hình 5], [39, 2024, Bảng 6.5]
+    k_tiep: float = 5264.0 / 2850.0   # 🟢 [39, 2024, Bảng 6.5]
+    t_tiep: float = 5.0               # s, 🔵 0–10, ⚪ luận văn không ghi đỉnh kéo dài bao lâu
+    k_ha: float = 3036.0 / 2850.0     # 🟢 trung bình khi hạ cánh, 66 A × 46 V, [39, 2024, Bảng 6.5]
+    k_ha_dinh: float = 3450.0 / 2850.0  # 🟢 đỉnh khi hạ cánh, [39, 2024, Bảng 6.5]
+    t_ha_dinh: float = 5.0            # s, 🔵 0–25, ⚪; đặt ở cuối lúc hạ, khi pin cạn nhất (thiên về an toàn)
     P_avionics: float = 25.0    # W, 🔵 15–45, [Da18] + datasheet Jetson Orin NX
     P_payload: float = 0.0      # W, tham số kịch bản 1–3 W, [Da18]
 
@@ -200,14 +210,16 @@ class Supercap:
     n_p: int = 2                # 🔵 1–4, siêu tham số thiết kế; danh nghĩa 2 (mo_hinh §5.4, §8.6)
     C_cell: float = 350.0       # F, 🟢 [DS]
     ESR_cell: float = 3.2e-3    # Ω, 🟢 [DS] (giá trị tối đa ban đầu)
-    m_cell: float = 0.060       # kg, 🟢 [DS]
+    m_cell: float = 0.065       # kg, 🟢 BCAP0350 P270 S18 [43, 2019]; bản E270 T11 trước đây ghi 0,060
     I_max_cell: float = 170.0   # A, 🟢 [DS] dòng tối đa tuyệt đối
     R_ca: float = 10.9          # K/W, 🟢 [DS]
     C_th: float = 60.0          # J/K, 🟢 [DS]
     V_hold: float = 2.52        # V/cell, 🔵 điện áp giữ khi chờ và khi hành trình; tối đa 2,70 [DS]
     V_min_cell: float = 1.26    # V/cell, 🟡 xả tới một nửa V_hold (75% năng lượng)
-    eta_dcdc: float = 0.95      # 🔵 0,90–0,985; đầu trên [Vic]: bộ DC/DC 24 V, 1400 W, hiệu suất tối đa 98,5%
-    m_dcdc: float = 0.52        # kg, 🔵 0–1; [Vic]: 0,520 kg cho bộ 1400 W có vỏ IP65 (bộ này chỉ chạy một chiều, bộ hai chiều cùng cỡ chưa có datasheet ghi khối lượng)
+    eta_dcdc: float = 0.95      # 🔵 0,90–0,985; hãng ghi trên 97% [42, 2026], lấy thấp hơn vì tải thay đổi
+    m_dcdc: float = 0.325       # kg, 🟢 BrightLoop BB SP, hai chiều [42, 2026]; trước v1.3 lấy 0,52 của [Vic]
+    P_dc_max: float = 1700.0    # W phía bus, 🟢 [42, 2026]
+    I_dc_max: float = 90.0      # A phía siêu tụ, 🟢 [42, 2026]
     P_chg: float = 50.0         # W phía bus, tham số điều khiển: công suất nạp lại từ FC
     C_lim: float = 4.0          # C (theo Q0), tham số điều khiển: siêu tụ đỡ phần dòng pin vượt mức này
     C_lim_ha: float = None      # C, như C_lim nhưng cho lúc hạ cánh; None: dùng C_lim cho cả chuyến
@@ -274,7 +286,7 @@ FC_SETS = {
     "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0, "fca.vung": "P_dm"},
 }
 # Cấu hình để tái tạo Q25 (dùng cùng Scenario(ha_canh="Q25")): pin đẳng nhiệt 25 °C, OCV LiPo, điện trở hằng, lão hoá như v0.3
-Q25_SET = {"fc.H2_giu": 0.0, "fc.V_min": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
+Q25_SET = {"aero.tai": "Q25", "fc.H2_giu": 0.0, "fc.V_min": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
 # Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 µV mỗi lần bật/tắt,
 # tính từ [Yo24] Fig. 1: 82 và 123 (tải không đổi), 96 (tải đổi kiểu drone); xem ket_qua/kiem_lao_hoa_fc_sieu_tu.txt
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)

@@ -45,15 +45,16 @@ def build_profile(p, sc: Scenario):
             PH.append(name)
 
     zg = sc.z_ground
+    moi, P_h = p.aero.tai == "QH24", aero.P_vtol(p, 1.0, rho_g)
     for name, TW, dur in (("khoi_dong", 0.75, 30), ("cat_canh", 1.25, 10), ("hover", 1.0, 10)):
-        Pv = aero.P_vtol(p, TW, rho_g)
+        Pv = P_h * p.aero.k_cat if moi and name == "cat_canh" else aero.P_vtol(p, TW, rho_g)
         add(int(dur / dt), lambda k, Pv=Pv: Pv, lambda k: zg, name)
 
     # Chuyển tiếp: giảm tuyến tính từ P_hover về P hành trình (🟡 đơn giản hoá hình dạng Q25 Fig. 5b)
-    P_h = aero.P_vtol(p, 1.0, rho_g)
     P_c0 = aero.P_cruise(p, V, rho_g)[0]
     n_tr = int(p.aero.T_transition / dt)
-    add(n_tr, lambda k: P_h + (P_c0 - P_h) * (k + 1) / n_tr, lambda k: zg, "chuyen_tiep")
+    n_dinh = int(round(p.aero.t_tiep / dt)) if moi else 0      # vài giây đầu: động cơ nâng còn đỡ gần hết trọng lượng trong khi động cơ đẩy tăng tốc hết sức
+    add(n_tr, lambda k: P_h * p.aero.k_tiep if k < n_dinh else P_h + (P_c0 - P_h) * (k + 1) / n_tr, lambda k: zg, "chuyen_tiep")
 
     g = math.radians(sc.gamma_climb_deg)
     if sc.h_cruise > 0:
@@ -100,12 +101,16 @@ def build_profile(p, sc: Scenario):
         # hạ 1,5 m/s tới 10 m, giảm dần còn 0,7 m/s ở 5 m rồi giữ tới đất (🟢 [PX4] MPC_Z_V_AUTO_DN, MPC_LAND_ALT1/2, MPC_LAND_SPEED)
         t_ha = max(sc.h_ha - 10.0, 0.0) / 1.5 + 5.0 / (1.5 - 0.7) * math.log(1.5 / 0.7) + 5.0 / 0.7
         Pl = aero.P_vtol(p, sc.T_W_ha, rho_g)
-        add(int(round(t_ha / dt)), lambda k: Pl, lambda k: zg, "ha_canh")
+        n_ha = int(round(t_ha / dt))
+        n_d = min(int(round(p.aero.t_ha_dinh / dt)), n_ha) if moi else 0
+        P_nen = Pl * (p.aero.k_ha * n_ha - p.aero.k_ha_dinh * n_d) / (n_ha - n_d) if moi and n_ha > n_d else Pl      # để trung bình cả pha đúng bằng k_ha
+        ha = lambda k: Pl * p.aero.k_ha_dinh if k >= n_ha - n_d else P_nen
+        add(n_ha, ha, lambda k: zg, "ha_canh")
         if sc.ha_canh == "lai":
             for TW, dur in ((1.25, 10), (1.0, 10)):
-                Pv = aero.P_vtol(p, TW, rho_g)
+                Pv = P_h * p.aero.k_cat if moi and TW > 1 else aero.P_vtol(p, TW, rho_g)
                 add(int(dur / dt), lambda k, Pv=Pv: Pv, lambda k: zg, "ha_canh")
-            add(int(round(t_ha / dt)), lambda k: Pl, lambda k: zg, "ha_canh")
+            add(n_ha, ha, lambda k: zg, "ha_canh")
 
     n = len(P)
     return {"t": np.arange(n) * dt, "P_load": np.array(P), "z_msl": np.array(Z), "phase": np.array(PH),

@@ -867,3 +867,12 @@ Người viết chính đọc lại từng bài trong bảng ở [tong_quan_tai_
 - **Không được kéo điện áp dưới 24 V hoặc lấy quá 300 W** (§3.3). Tăng tải không quá 25 W/s khi điều khiển công suất, 1 A/s khi điều khiển dòng.
 - Cứ 15–30 s stack tự ngắt khoảng 100 ms để giữ ẩm màng; nguồn đệm phải gánh được toàn bộ tải trong lúc đó (§3.3).
 - Không dùng thì nên chạy lại mỗi tháng một giờ ở 24 V (§5.1).
+
+### 53 [Zh24b] Zhao, Wang, Wu 2024, *Renew. Sustain. Energy Rev.* 197:114408 — đọc trọn (27 trang, 30/12/2026)
+- Phần đầu là thống kê 407 bài về fuel cell hở catốt làm mát bằng không khí; phần sau (mục 6) là **thí nghiệm cất kho** của chính nhóm tác giả trên một cell 50 cm² và một stack 6 cell.
+- Cách thử: đưa buồng tới nhiệt độ cần thử, giữ **24 giờ** không chạy (độ ẩm 26%), về 25 °C rồi đo. Một số phép thử ẩm nóng kéo dài 5 ngày.
+- Một cell, ở 0,8 A/cm² (§6.3, Hình 22a): cất ở −40, 0 và 30 °C thì điện áp gần như không đổi (dưới 0,01 V); 50 °C giảm 0,05 V; 60 °C giảm 0,06 V; 75 °C giảm 0,19 V.
+- Chạy lại thì hồi: sau khi cất 50, 60, 75 °C cần 30 phút, 1 giờ, 3 giờ. Tác giả giải thích là màng mất nước rồi được nước sinh ra bù lại.
+- Stack 6 cell cất 75 °C: chạy lại 5 giờ vẫn thấp hơn ban đầu 0,5 V; cất −40 °C gần như không đổi. Cất ở độ ẩm 0% thì giảm rõ, chạy ngắn là hồi.
+- **Dùng được gì:** chỉ cho biết 24 giờ ở 30 °C không gây hại tức thời và từ 50 °C trở lên thì có. **Không cho tốc độ già sau nhiều tháng**, nên không đủ để lấy hệ số nhiệt độ cho v_ngày (§6.1). Số đo dài hạn vẫn chỉ có ở 20 °C [21, 2021] và 24 °C [25, 2014].
+- Mâu thuẫn cần lưu ý: Bảng 6 ghi độ ẩm 2% cho phép thử 75 °C, trong khi các mức khác là 26%; có thể là lỗi in. Chú thích Hình 22 ghi stack năm cell, phần chữ ghi sáu cell.

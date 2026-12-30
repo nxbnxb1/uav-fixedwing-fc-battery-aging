@@ -11,7 +11,7 @@ from chung import KHOANG_R, KHOANG_TREO, KHOANG_V, TT, Ghi, Params, can_H2, chay
 from uavsim.chi_phi import GIA_DIEN
 
 K = {"aero.e": (0.60, 0.77), "aero.eta_cr": (0.60, 0.70), "aero.P_avionics": (15.0, 45.0), "fc.P_aux": (10.0, 30.0), "fc.k_purge": (0.0, 0.056), "fc.gamma_alt": (1.0, 2.0),
-     "fc.k_amb": (0.97, 1.02), "fc.V_min": (22.0, 24.0), **KHOANG_TREO, **KHOANG_R, **KHOANG_V,
+     "fc.k_amb": (0.97, 1.02), "fc.V_min": (22.0, 24.0), **KHOANG_TREO, "aero.t_tiep": (0.0, 10.0), "aero.t_ha_dinh": (0.0, 24.0), **KHOANG_R, **KHOANG_V,
      "batt.h": (8.0, 18.0), "bata.he_so_r": (1.0, 7.0), "bata.n_dod": (1.0, 3.0),
      "bata.q_knee": (8.0, 20.0), "bata.m_knee": (4.0, 17.0), "fca.v_mid": (1.0, 6.0), "fca.k_env": (1.0, 1.72), "fca.be_rong": (0.0, 0.15),
      "log:doi_tai": (-3.0, 1.14), "log:toc_do": (-1.0, 1.0), "log:gia_H2": (1.0, 2.3), "gia_FC": (1500.0, 8745.0), "gia_PIN": (400.0, 1000.0)}

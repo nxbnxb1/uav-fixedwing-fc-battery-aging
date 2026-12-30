@@ -233,16 +233,20 @@ def test_supercap_energy_balance_and_aging():
 def test_supercap_off_is_baseline_and_mass_costs_power():
     assert not P.sc.on and P.plat.m_extra == 0.0
     p1 = with_supercap(P, 2)
-    assert p1.plat.m_extra == pytest.approx(1.2 + 0.52)
+    assert p1.plat.m_extra == pytest.approx(1.3 + 0.325)
     assert aero.CD0_from_cruise(p1) == aero.CD0_from_cruise(P)             # thêm khối lượng không đổi C_D0
-    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.72 / 22) ** 1.5)
+    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.625 / 22) ** 1.5)
     assert aero.P_cruise(p1)[0] > aero.P_cruise(P)[0]
 
 
 def test_supercap_limits_battery_current():
-    prof = build_profile(P, Scenario(t_cruise=1800))
+    # đỉnh 5.264 W khi chuyển tiếp vượt sức của DC/DC 1.700 W nên không giữ nổi 3,5C; vẫn phải đỡ bớt cho pin
+    moi = build_profile(P, Scenario(t_cruise=1800)); p = with_supercap(P, 2, add_mass=False, C_lim=3.5)
+    a, b = (run_mission(System(x), moi, ems.LoadFollowing())[1] for x in (P, p))
+    assert 3.5 < b["I_bat_peak_C"] < a["I_bat_peak_C"] - 0.5
+    # với hồ sơ cũ (đỉnh 3.983 W) thì giữ được đúng giới hạn
+    prof = build_profile(P.with_(**{"aero.tai": "Q25"}), Scenario(t_cruise=1800))
     _, s0 = run_mission(System(P), prof, ems.LoadFollowing())
-    p = with_supercap(P, 2, add_mass=False, C_lim=3.5)
     out, s = run_mission(System(p), prof, ems.LoadFollowing())
     assert s0["I_bat_peak_C"] > 4.0 and s["I_bat_peak_C"] == pytest.approx(3.5, abs=0.02)
     assert s["V_bat_min"] > s0["V_bat_min"] and s["t_sc_short_s"] == 0
@@ -486,7 +490,7 @@ def test_ha_canh_thuc():
     """Hạ cánh thật: 10 s chuyển về treo rồi khoảng 25 s ở công suất treo; bản Q25 giữ nguyên 0,6W trong 20 s."""
     h, q = build_profile(P, Scenario(t_cruise=60)), build_profile(P, Scenario(t_cruise=60, ha_canh="Q25"))
     assert (h["phase"] == "chuyen_ve").sum() == 10 and (h["phase"] == "ha_canh").sum() == 25
-    assert h["P_load"][-1] == pytest.approx(P.aero.P_hover + P.aero.P_avionics, rel=1e-6)
+    assert h["P_load"][-1] == pytest.approx(3450.0 + P.aero.P_avionics, rel=1e-6)
     assert (q["phase"] == "ha_canh").sum() == 20 and q["P_load"][-1] < 1400
 
 
@@ -743,7 +747,7 @@ def test_ha_canh_lan_hai():
 def test_chua_pin_theo_dien_tro():
     """Pin càng già hoặc trời càng lạnh thì chừa càng nhiều pin; đủ điện áp thì giữ mức tối thiểu; quá già thì báo không bay được. HS hạ cánh đúng mức đã chọn."""
     import chung as c
-    p = c.Params()
+    p = c.Params().with_(**{"aero.tai": "Q25"})                          # thử đúng phần chọn mức chừa; với đỉnh chuyển tiếp 5.264 W thì ở −5 °C chỗ hỏng là lúc cất cánh, chừa thêm pin không giúp được
     y = c.he(p, "già vừa")
     Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
     lanh, mat = c.ho_so(p, None, 2.0, -20.0), c.ho_so(p, None, 2.0, 0.0)
@@ -813,3 +817,28 @@ def test_mo_phong_khong_keo_stack_duoi_24V():
     o, _ = run_mission(y, build_profile(P, Scenario(t_cruise=1200)), ems.LoadFollowing())
     chay = o["I_fc"] > 0
     assert o["V_fc"][chay].min() > 23.9
+
+
+def test_tai_cat_ha_canh_theo_bang_65():
+    """v1.3: công suất cất, chuyển tiếp, hạ cánh theo [39, 2024, Bảng 6.5]; "Q25" giữ hồ sơ cũ."""
+    h = build_profile(P, Scenario(t_cruise=600.0, h_cruise=100.0, V_a=19.0)); av = P.aero.P_avionics
+    pha = lambda h, x: h["P_load"][h["phase"] == x] - av
+    assert pha(h, "cat_canh").max() == pytest.approx(4230.0, rel=1e-6)
+    t = pha(h, "chuyen_tiep")
+    assert t[:5] == pytest.approx(5264.0, rel=1e-6) and t[5:].max() < 2850.0
+    ha = pha(h, "ha_canh")
+    assert ha.mean() == pytest.approx(3036.0, rel=1e-6) and ha.max() == pytest.approx(3450.0, rel=1e-6) and ha.min() > 2850.0
+    cu = build_profile(P.with_(**{"aero.tai": "Q25"}), Scenario(t_cruise=600.0, h_cruise=100.0, V_a=19.0))
+    assert cu["P_load"].max() - av == pytest.approx(3983.0, abs=1.0) and pha(cu, "ha_canh").max() == pytest.approx(2850.0, rel=1e-6)
+    x = h["phase"] == "hanh_trinh"
+    assert np.array_equal(h["P_load"][x], cu["P_load"][cu["phase"] == "hanh_trinh"])
+
+
+def test_sieu_tu_khong_vuot_gioi_han_dcdc():
+    """v1.3: DC/DC của siêu tụ không cấp quá 1700 W lên bus và không kéo quá 90 A từ siêu tụ."""
+    from uavsim import with_supercap
+    from uavsim.supercap import SupercapBank
+    b = SupercapBank(with_supercap(P, 2))
+    ra = [b.step(5000.0, 1.0, 288.15) for _ in range(12)]
+    assert ra[0] == pytest.approx(1700.0, rel=0.01) and max(ra) <= 1700.0 * 1.001
+    assert b.I_cell_max <= 45.0 + 1e-6

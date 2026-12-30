@@ -1,14 +1,14 @@
 Chuyến 2 giờ, 19 m/s, 15 °C, cách bay HS. Mỗi dòng: trung bình bốn chuyến (êm và ba chuyến gió đo thật); điện áp là mức thấp nhất trong bốn chuyến.
 cấu hình                                                   nguồn    | H2 g | FC già µV | SOC lúc hạ % | V/cell cất | V/cell hạ | số lần xoay vòng | chừa % | cho bay
-6S 32 Ah, 12 mΩ (đang dùng)                                mới      | 48.8 |    11.09  |     35.3     |    3.792   |   3.432   |      0.710       |    35  | có
-6S 32 Ah, 12 mΩ (đang dùng)                                già vừa  | 54.2 |    11.06  |     35.5     |    3.546   |   3.253   |      0.665       |    35  | có
-6S 32 Ah, 12 mΩ (đang dùng)                                già      | 66.6 |    18.13  |     47.2     |    3.352   |   3.160   |      0.541       |    46  | có
-12S 16 Ah, 48 mΩ (cùng cell)                               mới      | 48.8 |    11.09  |     35.3     |    3.792   |   3.432   |      0.710       |    35  | có
-12S 16 Ah, 48 mΩ (cùng cell)                               già vừa  | 54.2 |    11.06  |     35.5     |    3.546   |   3.253   |      0.665       |    35  | có
-12S 16 Ah, 48 mΩ (cùng cell)                               già      | 66.6 |    18.13  |     47.2     |    3.352   |   3.160   |      0.541       |    46  | có
-12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   mới      | 49.0 |    11.09  |     35.3     |    3.541   |   3.254   |      0.712       |    35  | có
-12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   già vừa  | 67.2 |    12.97  |     61.6     |    3.215   |   3.169   |      0.458       |    61  | có
-12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   già      | 61.3 |    17.85  |     35.6     |    2.792   |   2.773   |      0.629       |    35  | có
+6S 32 Ah, 12 mΩ (đang dùng)                                mới      | 49.1 |    11.07  |     35.3     |    3.645   |   3.373   |      0.713       |    35  | có
+6S 32 Ah, 12 mΩ (đang dùng)                                già vừa  | 54.6 |    11.05  |     35.5     |    3.349   |   3.180   |      0.668       |    35  | có
+6S 32 Ah, 12 mΩ (đang dùng)                                già      | 61.2 |    17.85  |     35.6     |    3.109   |   3.035   |      0.628       |    35  | có
+12S 16 Ah, 48 mΩ (cùng cell)                               mới      | 49.1 |    11.07  |     35.3     |    3.645   |   3.373   |      0.713       |    35  | có
+12S 16 Ah, 48 mΩ (cùng cell)                               già vừa  | 54.6 |    11.05  |     35.5     |    3.349   |   3.180   |      0.668       |    35  | có
+12S 16 Ah, 48 mΩ (cùng cell)                               già      | 61.2 |    17.85  |     35.6     |    3.109   |   3.035   |      0.628       |    35  | có
+12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   mới      | 49.4 |    11.06  |     35.4     |    3.343   |   3.180   |      0.715       |    35  | có
+12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   già vừa  | 55.2 |    11.26  |     35.5     |    2.893   |   2.937   |      0.667       |    35  | có
+12S 16 Ah, 80 mΩ (theo [39], ứng với 20 mΩ của 6S 32 Ah)   già      | 62.0 |    17.85  |     35.6     |    2.221   |   2.661   |      0.633       |    35  | có
 Lệch lớn nhất giữa hai cấu hình cùng cell, mọi đại lượng: 0.0000%
 
 Điện trở suy từ [39] Bảng 6.5, mΩ của 12S 32 Ah → quy về 6S 32 Ah (chia 2); khoảng: mỗi điện áp sai tới 0,5 V

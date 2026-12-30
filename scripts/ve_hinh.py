@@ -106,7 +106,7 @@ def hinh1():
     # (a) hệ nguồn
     ax.text(0, 80, "(a)", fontsize=9)
     hop(1, 64, 11, 9, "Bình H₂\n104 g"); hop(18, 64, 22, 9, "3 stack PEMFC\n300 W, hở catốt"); hop(46, 64, 13, 9, "DC/DC")
-    hop(18, 51.5, 22, 9, "Pin LiHV 6S\n32 Ah"); hop(18, 39, 22, 9, "Siêu tụ 10S\n(phương án so sánh)", net=(0, (4, 2)), co=7.5); hop(46, 39, 13, 9, "DC/DC\nhai chiều", net=(0, (4, 2)))
+    hop(18, 51.5, 22, 9, "Pin LiHV\n12S 16 Ah"); hop(18, 39, 22, 9, "Siêu tụ 10S\n(phương án so sánh)", net=(0, (4, 2)), co=7.5); hop(46, 39, 13, 9, "DC/DC\nhai chiều", net=(0, (4, 2)))
     ax.plot([66, 66], [37, 75], color="black", lw=2.2, solid_capstyle="butt"); ax.text(66, 76.5, "Bus DC", ha="center", fontsize=8)
     hop(73, 64, 26, 9, "Động cơ đẩy\n(hành trình)"); hop(73, 51.5, 26, 9, "4 động cơ nâng\n(cất, hạ cánh)"); hop(73, 39, 26, 9, "Điện tử, tải trọng")
     mt(12, 68.5, 18, 68.5); mt(40, 68.5, 46, 68.5); mt(59, 68.5, 66, 68.5)
@@ -141,8 +141,8 @@ def hinh2():
         o, r = run_mission(he(p, "già"), h, dieu_khien(c, p, ke, y)[0])
         t = o["t"] / 60
         ax[k].plot(t, p.fc.eta_dc * o["P_fc"], color=mau, lw=0.5)
-        ax[k].set(ylim=(0, 700), yticks=(0, 200, 400, 600))
-        ax[k].text(0.05, 0.09, f"({'abc'[k]}) {ten}", transform=ax[k].transAxes)
+        ax[k].set(ylim=(0, 800), yticks=(0, 200, 400, 600))
+        ax[k].text(0.02, 0.80, f"({'abc'[k]}) {ten}", transform=ax[k].transAxes)
         ax[3].plot(t, 100 * o["soc"], color=mau, ls=net, label=ten[0].upper() + ten[1:])
         print("   ", c, {q: round(float(r[q]), 2) for q in ("H2_g", "SOC_ha", "V_bat_min", "fc_dV_uV")})
     ha = float(h["t"][np.argmax(h["phase"] == "chuyen_ve")]) / 60
@@ -178,7 +178,7 @@ def hinh3():
     for i in range(len(CB) - 1):
         ax.axhline(i + 0.5, color="#d0d0d0", lw=0.4)
     ax.axvline(0, color="#7f7f7f", lw=0.6, ls=":", zorder=0)
-    ax.set(xlim=(-3, 100), ylim=(-0.5, len(CB) - 0.5), xticks=range(0, 101, 20), xlabel="Chi phí mỗi chuyến vượt mốc tối ưu (%)")
+    ax.set(xlim=(-3, 110), ylim=(-0.5, len(CB) - 0.5), xticks=range(0, 101, 20), xlabel="Chi phí mỗi chuyến vượt mốc tối ưu (%)")
     ax.legend(loc="lower right", handletextpad=0.3, frameon=True, framealpha=1, edgecolor="none", fancybox=False)
     luu(fig, "hinh_3_so_voi_toi_uu.png")
 
@@ -287,7 +287,7 @@ def hinh6():
     ax[1].text(15.8, 8.6, "pack mới", fontsize=7.5, ha="right", va="center")
     b = ax[2]
     b.axhspan(20, 45, color="#efefef", lw=0)
-    for g, ten, mau, net, cho in ((3.3, "3,3%", "#8c8c8c", "-", (-3.6, 27.5, "right")), (9.2, "9,2%", "black", "-", (15.4, 30.6, "right")), (13.0, "13%", "#5a5a5a", (0, (5, 1.5)), (32.4, 24.0, "center")), (23.0, "23%", "#5a5a5a", (0, (2, 1.5)), (31.6, 13.6, "center"))):
+    for g, ten, mau, net, cho in ((3.3, "3,3%", "#8c8c8c", "-", (0.6, 25.0, "right")), (9.2, "9,2%", "black", "-", (22.6, 28.6, "right")), (13.0, "13%", "#5a5a5a", (0, (5, 1.5)), (30.0, 18.3, "center")), (23.0, "23%", "#5a5a5a", (0, (2, 1.5)), (30.0, 9.0, "center"))):
         y = QD[g]
         n = next((i for i, z in enumerate(y) if z >= 45), len(y))
         b.plot(T8[:n + 1], y[:n + 1], color=mau, ls=net, lw=1.6 if g == 9.2 else 1.1)
@@ -346,7 +346,7 @@ def hinh7():
         ax[1].barh(len(DN) - 1 - i, max(v) - min(v), left=min(v), height=0.55, color="#a9c1d9", edgecolor="black")
     ax[1].axvline(goc, color="black", lw=0.8)
     ax[1].set_yticks(range(len(DN)), [t for t, _ in DN][::-1], fontsize=7.5); ax[1].tick_params(axis="y", length=0)
-    ax[1].set(xlabel="Chi phí mỗi năm (nghìn USD)", xlim=(1, 8), ylim=(-0.6, len(DN) - 0.4))
+    ax[1].set(xlabel="Chi phí mỗi năm (nghìn USD)", xlim=(1, 13.5), ylim=(-0.6, len(DN) - 0.4))
     ax[1].set_title("(b)", fontsize=9, pad=4)
     print("   ", K, N)
     luu(fig, "hinh_7_thay_linh_kien.png")

@@ -19,37 +19,26 @@ Câu hỏi cụ thể:
 Lão hoá thêm do chính cách vận hành gây ra vẫn được tính (mô hình lão hoá cộng dồn qua nhiều chuyến), nhưng đó là hệ quả cần theo dõi, không phải mục tiêu tối ưu chính.
 
 **Phạm vi:**
-- Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell hở catốt 300 W, pin LiPo cao áp (LiHV) 6S 32 Ah.
+- Máy bay Mugin EV-350 theo Quintana 2025: 22 kg, cất hạ cánh thẳng đứng, 3 stack fuel cell hở catốt 300 W, pin LiPo cao áp (LiHV) 730 Wh. Quintana dùng pack 6S 32 Ah; đề tài đề xuất pack 12S 16 Ah cùng năng lượng vì động cơ đẩy cần 10–12S.
 - **Siêu tụ** Maxwell BCAP0350, chuỗi 10 cell qua DC/DC, là phương án so sánh: máy bay gốc không có. Phần cất, hạ cánh so cả hai cấu hình có và không có siêu tụ, tính cả khối lượng thêm; các phần khác chạy không có siêu tụ ([mo_hinh.md](mo_hinh.md) §5.4, §8.6).
 - Lão hoá phải đúng loại linh kiện (toán, thực nghiệm, kết quả thực nghiệm); giá linh kiện có nguồn ([mo_hinh.md](mo_hinh.md) §6, §8.3).
 - Chỉ làm mô phỏng.
 - Mọi lựa chọn và tham số phải có lý do và nguồn ([HUONG_DAN.md](HUONG_DAN.md)).
 
-## Kết quả chính đến nay (v1.2, 29/12/2026)
+## Kết quả chính đến nay (v1.3, 30/12/2026)
 
-**Nói ngắn gọn:** fuel cell già thì không được kéo dưới 24 V (giới hạn của hãng), nên công suất dùng được giảm nhanh theo tuổi. **Nguồn đã già phải bay chậm lại, khoảng 19 m/s; ở 21 m/s thì không cách chia tải nào bay nổi 2 giờ.** Cho fuel cell chạy đều một mức, để pin gánh gió giật. Trước khi bay phải đo điện trở và dung lượng pin; pin càng già, trời càng lạnh thì chừa càng nhiều pin, chừa hết mức mà điện áp dự kiến vẫn thấp thì không bay. Thay fuel cell khi công suất dùng được còn khoảng 420 W, thay pin theo điện trở chứ không theo dung lượng.
+**Nói ngắn gọn** (định nghĩa đạt, hỏng và cách tính tiền ở đầu [mo_hinh.md](mo_hinh.md) §8.4)**:** nguồn đã già thì bay chậm lại (19 m/s) và cho fuel cell chạy đều; trước chuyến phải đo điện trở pin; thay linh kiện khi máy bay không còn bay nổi nhiệm vụ, không theo ngưỡng cố định; cất cả cụm nguồn ở 10–20 °C.
 
-Các số dưới đây tính cho chuyến 2 giờ, 19 m/s, 15 °C, trừ khi ghi khác. "Đã già" là fuel cell mất 37% công suất dùng được, pin mất 15% dung lượng.
+Các số tính cho chuyến 2 giờ, 19 m/s, 15 °C, cất kho 25 °C, mỗi ngày một chuyến, trừ khi ghi khác. Điện trở ghi cho **pack 12S 16 Ah**, trong ngoặc là pack 6S 32 Ah như trong mã nguồn.
 
-1. **Đã già thì bay thế nào:** bay chậm lại, và cho fuel cell giữ một mức công suất không đổi suốt chuyến, chỉnh lại mỗi 30 phút; pin gánh phần còn lại và cạn đều. Điện áp dự kiến lúc cất hoặc hạ cánh sát ngưỡng thì cho fuel cell phát hết sức ở các pha đó.
-   - Hành trình dài nhất của nguồn đã già: 1,77 giờ ở 21 m/s, 2,88 giờ ở 19 m/s (nguồn mới: 2,92 và 3,44 giờ). Nếu hãng cho phép xuống tới mức tự ngắt 22 V thì ở 21 m/s là 2,40 giờ; ở 19 m/s không đổi.
-   - Cách chạy đều ngang mốc tối ưu khi nguồn mới và già vừa, đắt hơn 10% khi già, vì phải chừa nhiều pin hơn để hạ cánh an toàn.
-   - So với bám tải thì rẻ hơn khoảng 32% khi mới, 28% khi già vừa, 11% khi già (trung vị trên mọi bộ khi đổi cùng lúc 30 hệ số). Nó không làm máy bay bay được trong nhiều trường hợp hơn bám tải.
-2. **Chừa bao nhiêu pin:** 35% là đủ khi pin còn khoẻ và trời ấm. Pin già hoặc trời lạnh thì phải chừa nhiều hơn, trung bình khoảng 37% ở 15 °C, 43% ở 5 °C, 55% ở −5 °C. So với luôn chừa 35% thì an toàn như nhau mà bay được nhiều chuyến hơn hẳn (190 thay vì 114 trong 300 chuyến thử ở 5 °C). Fuel cell đã già thì chừa quá khoảng 55% không được, vì nó không giữ nổi.
-3. **Trước mỗi chuyến đo gì:** mỗi phép đo chặn một kiểu hỏng. Thử chuyến 2,5 giờ ở 5 °C với nguồn già ngẫu nhiên: không đo gì thì 40% số chuyến đạt; đo cả ba thì 171/172 chuyến được cho bay đạt, nhưng phải từ chối hơn 40% số chuyến.
-   - **Điện trở pin** là phép đo quan trọng nhất: bỏ nó thì chỉ 72% đạt, vì điện áp sập lúc cất hoặc hạ cánh.
-   - **Dung lượng pin:** bỏ thì 90% đạt; hoặc coi pin như mới nhưng chừa thêm 15% (chuyến 2 giờ, 15 °C).
-   - **Công suất dùng được của fuel cell:** bỏ thì 98% vẫn đạt, nhưng phải đo định kỳ để biết khi nào thay.
-4. **Pin già còn bay được không là do điện trở và nhiệt độ, không do dung lượng.** Quy tắc cho bay cho phép điện trở pack tới khoảng **29–35 mΩ ở 15 °C, 20–26 mΩ ở 5 °C, 12–18 mΩ ở −5 °C** (fuel cell đã già – còn mới; đo ở 25 °C bằng xung khoảng 30 s; pack mới khoảng 12), **lặng gió khi cất và hạ cánh, chỉ hạ một lần**. Muốn chắc hạ được cả lần hai thì chỉ còn khoảng 20–28 / 14–20 / 9–14 mΩ. **Dưới 0 °C chỉ nên bay khi đã đo đúng pack.**
-5. **Khi nào thay:**
-   - **Fuel cell: khi công suất dùng được còn khoảng 420 W** trên bus (mất 47%) nếu bay 19 m/s, 510 W (mất 36%) nếu bay 21 m/s, đo sau khi chạy phục hồi; hoặc sau khoảng 5.000 giờ chạy, là giới hạn của số đo hiện có. Với một chuyến mỗi ngày là khoảng 3,6 và 2,5 năm.
-   - **Bay 19 thay cho 21 m/s rẻ hơn 25% mỗi năm** (một chuyến mỗi ngày), chủ yếu vì fuel cell dùng được lâu hơn.
-   - Pin: muộn nhất là khi điện trở chạm mức ở mục 4 cho ngày lạnh nhất sẽ bay; ở 15 °C thường là 28–31 mΩ.
-   - Ngưỡng thông dụng "fuel cell sụt 10% điện áp" tốn gấp 1,6–3,5 lần (giá 6.000 USD mỗi bộ fuel cell). Thay hai thứ lệch nhau rẻ hơn thay cùng lúc 0–8%.
-   - **Trời lạnh thì sấy pin tới 25 °C trước khi bay:** rẻ hơn 10% mỗi năm ở 0 °C, 21% ở −5 °C.
-6. **Siêu tụ chỉ có ích khi fuel cell còn khoẻ mà pin đã già.** Khi đó hai nhánh (nặng thêm 1,7 kg, tốn thêm 11–13% H₂) nâng điện trở pin cho phép thêm 4–15 mΩ. Từ 10 °C trở xuống thì sấy pin trước khi bay được hơn mà không nặng thêm. **Fuel cell đã già thì siêu tụ không giúp gì.** Tính cả vòng đời thì lắp siêu tụ đắt hơn 5–15% mỗi năm ở 15 tới 0 °C, chưa kể tiền siêu tụ; ở −5 °C thì gần như ngang không lắp, và kém xa sấy pin.
-7. **Hỏng một stack giữa chuyến:** nguồn đã già bay 19 m/s thì còn về được, bay 21 m/s mà hỏng từ phút 60 trở đi thì không.
-8. **Chỗ chưa chắc:** tất cả là mô phỏng. Điện trở và dạng sụt áp của đúng pack đang dùng chưa đo; đổi các hệ số chưa chắc trong khoảng của chúng thì nguồn già chỉ còn bay được chuyến 2 giờ ở khoảng 20% số bộ hệ số. Hãng không nói riêng stack đã già có được chạy giữa 22 và 24 V không. Hại do đổi tải chênh nhau hơn 100 lần giữa các loại stack; trên stack hở catốt mới có một phép đo, 1,4–3 µV. Chưa tính nguy cơ stack già hỏng đột ngột, và fuel cell khởi động dưới 0 °C.
+1. **Già dần theo tháng, chưa thay gì:** ba cụm fuel cell cấp được 794 W lúc mới, 680 W sau 12 tháng, 573 W sau 24 tháng, 475 W sau 35 tháng. Không còn bay nổi 21 m/s từ tháng 30, 19 m/s từ tháng 35.
+2. **Đã già thì bay thế nào:** fuel cell không được kéo dưới 24 V nên khi già chỉ cấp khoảng 500 W. Ở 21 m/s không cách chia tải nào bay nổi 2 giờ, ở 19 m/s thì được nhưng sát giới hạn điện áp. Cho fuel cell chạy đều rẻ hơn bám tải 50% mỗi chuyến khi nguồn mới, 14% khi đã già; tính cả vòng đời là 16% mỗi năm.
+3. **Trước chuyến đo gì:** điện trở pin là quan trọng nhất. Ở 5 °C, bỏ nó thì 46% số chuyến được cho bay bị hỏng; đo đủ thì 1 trong 108. Không suy được điện trở từ dung lượng.
+4. **Pin già còn bay được không** là do điện trở và nhiệt độ. Mức cho phép, fuel cell đã già – còn mới: **96–103 mΩ ở 15 °C (24–26), 66–75 ở 5 °C (17–19), 43–53 ở −5 °C (11–13)**; pack mới lấy 48 (12). Lặng gió, hạ cánh một lần.
+5. **Khi nào thay:** pin sau khoảng 2,7 năm, fuel cell sau khoảng 3,6 năm, khi ba cụm còn khoảng 420 W. Bay 21 m/s thì mỗi năm đắt hơn 34%. Theo các ngưỡng thông dụng thì đắt gấp 1,6–3,5 lần (giá fuel cell 6.000 USD).
+6. **Siêu tụ (hai trường hợp có và không):** đắt hơn 11% mỗi năm ở 15 °C, hoà vốn ở 5 °C, rẻ hơn 15–19% ở 0 °C (hai nhánh). **Sấy pin trước khi bay rẻ hơn siêu tụ ở mọi nhiệt độ đã thử** (rẻ hơn không làm gì 11% ở 5 °C, 29% ở 0 °C).
+7. **Cất kho:** cất ở 15 °C rẻ hơn ở 25 °C khoảng 18% mỗi năm, hoặc chỉ 3% nếu fuel cell không già nhanh hơn khi nóng (chưa có số đo). Trên 30 °C thì đắt hơn. Không cất pin đầy.
+8. **Chỗ chưa chắc nhất: điện trở của pack mới.** Nếu là 80 mΩ (20) thay vì 48 (12) thì chỉ bay được khoảng 5 tháng trước khi phải thay pin, thay vì 35. Tất cả là mô phỏng.
 
 Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_bai_bao.md). Những điều v1.0 viết sai được liệt kê ở [mo_hinh.md](mo_hinh.md) §8.11; kết quả trước v1.0, và giới hạn hạ cánh của v1.0, có lỗi, đã chuyển vào [_rac](_rac/).
 
@@ -58,7 +47,7 @@ Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_
 - **[HUONG_DAN.md](HUONG_DAN.md): hướng dẫn làm việc, đọc trước khi đóng góp** (mọi lựa chọn và tham số đều phải có lý do và nguồn; tham số không xác định được thì dùng siêu tham số)
 - [tong_quan_tai_lieu.md](tong_quan_tai_lieu.md): tổng quan tài liệu (chỉ gồm bài đã đọc toàn văn)
 - [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md): ghi chú chi tiết từng bài
-- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường) và kết quả, v1.2
+- [mo_hinh.md](mo_hinh.md): mô hình hệ thống (động học bay 3-DOF, hệ nguồn, lão hoá, môi trường) và kết quả, v1.3
 - [dan_y_bai_bao.md](dan_y_bai_bao.md): dàn ý bài báo, điều nói được và chưa nói được
 - [y_tuong.md](y_tuong.md): các ý tưởng đang chờ thử
 - [_rac/](_rac/): giả thuyết sai và kết quả xấu, giữ lại để không thử lại lần nữa
@@ -67,7 +56,7 @@ Chi tiết ở [mo_hinh.md](mo_hinh.md) §8, hình ở [dan_y_bai_bao.md](dan_y_
 
 Từ v1.2, nghiên cứu nào không tự đặt tốc độ thì bay 19 m/s; đổi bằng biến môi trường `V_BAY`.
 
-Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.2. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 30 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
+Thư mục [uavsim/](uavsim/) cài đặt mo_hinh.md v1.3. Siêu tụ mặc định tắt, bật bằng `with_supercap`. Mỗi tham số trong [uavsim/params.py](uavsim/params.py) ghi nhãn và nguồn; 32 siêu tham số 🔵 được đổi cùng lúc trong phân tích độ nhạy nằm ở bảng `K` của [scripts/nc7_do_nhay.py](scripts/nc7_do_nhay.py).
 
 | Tệp | Nội dung |
 |---|---|

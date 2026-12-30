@@ -1,9 +1,9 @@
 5 °C, chuyến 2 giờ, cùng 300 chuyến ngẫu nhiên với nc3 phần 6; ngưỡng điện áp dự kiến 3.15 V/cell lúc hạ, 3.20 lúc cất
   kế hoạch bay            bay thật       | được cho bay | ĐẠT trong số được bay           hỏng vì | điện áp thấp nhất lúc hạ, các chuyến được bay: nhỏ nhất, phân vị 5% | mức chừa trung bình, cao nhất; H2 trung bình
-  tính cho một lần hạ     hạ được ngay   |  190/300     | 190/190 = 100.0% (98.1–100.0)          | 3.04, 3.12 | 43%, 67%; 59.3 g
-  tính cho một lần hạ     phải hạ lại    |  190/300     | 152/190 =  80.0% (73.6–85.4) V 38     | 2.86, 2.90 | 43%, 67%; 59.8 g
-  tính cả lần hạ thứ hai  hạ được ngay   |  148/300     | 148/148 = 100.0% (97.5–100.0)          | 3.19, 3.25 | 62%, 85%; 68.8 g
-  tính cả lần hạ thứ hai  phải hạ lại    |  148/300     | 148/148 = 100.0% (97.5–100.0)          | 3.02, 3.10 | 62%, 85%; 69.3 g
-  Trên 148 chuyến mà cả hai kế hoạch đều cho bay và hạ được ngay: tính cả lần hạ thứ hai tốn thêm trung bình 11.8 g H2 (21%), nhiều nhất 20.0 g
-  42 chuyến chỉ kế hoạch một lần hạ cho bay: nếu phải hạ lại thì 13 chuyến hỏng
-  Kế hoạch tính cả lần hạ thứ hai từ chối 152 chuyến; nếu cứ bay và phải hạ lại thì 21 trong số đó vẫn đạt (từ chối thừa)
+  tính cho một lần hạ     hạ được ngay   |  114/300     | 114/114 = 100.0% (96.8–100.0)          | 3.03, 3.08 | 41%, 58%; 58.0 g
+  tính cho một lần hạ     phải hạ lại    |  114/300     | 100/114 =  87.7% (80.3–93.1) V 14     | 2.86, 2.96 | 41%, 58%; 58.5 g
+  tính cả lần hạ thứ hai  hạ được ngay   |   99/300     | 99/99 = 100.0% (96.3–100.0)          | 3.16, 3.20 | 61%, 77%; 67.8 g
+  tính cả lần hạ thứ hai  phải hạ lại    |   99/300     | 98/99 =  99.0% (94.5–100.0) V 1      | 3.00, 3.09 | 61%, 77%; 68.3 g
+  Trên 99 chuyến mà cả hai kế hoạch đều cho bay và hạ được ngay: tính cả lần hạ thứ hai tốn thêm trung bình 10.5 g H2 (18%), nhiều nhất 16.9 g
+  15 chuyến chỉ kế hoạch một lần hạ cho bay: nếu phải hạ lại thì 1 chuyến hỏng
+  Kế hoạch tính cả lần hạ thứ hai từ chối 201 chuyến; nếu cứ bay và phải hạ lại thì 36 trong số đó vẫn đạt (từ chối thừa)
