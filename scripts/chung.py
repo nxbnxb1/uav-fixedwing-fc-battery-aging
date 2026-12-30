@@ -9,7 +9,8 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
-from uavsim import Params, Scenario, System, build_profile, ems, run_mission  # noqa: E402
+from uavsim import Scenario, System, build_profile, ems, run_mission  # noqa: E402
+from uavsim import Params as _Params  # noqa: E402
 from uavsim.atmosphere import isa  # noqa: E402
 from uavsim.battery import BatteryPack, v_oc_cell  # noqa: E402
 from uavsim.chi_phi import GIA_FC, GIA_H2, GIA_PIN, X_THAY, chi_phi_chuyen, pin_gia, q_tho  # noqa: E402
@@ -17,6 +18,28 @@ from uavsim.do_muc_gia import V_CHO_BAY, V_CHO_CAT, du_ap, P_max_fc, P_pin_theo_
 from uavsim.fuelcell import FuelCellStack, phan_tai_cao  # noqa: E402
 from uavsim.gio import chuoi_dryden, gio_ngau_nhien, thu_vien  # noqa: E402
 from uavsim.sim import can_H2, dat_nhiem_vu  # noqa: E402
+
+
+
+def _doc_ghi_de(chu):
+    """'bat.R0=0.02; aero.tai=Q25' → từ điển tham số."""
+    ra = {}
+    for x in filter(None, (z.strip() for z in chu.split(";"))):
+        k, v = (z.strip() for z in x.split("=", 1))
+        try:
+            ra[k] = float(v)
+        except ValueError:
+            ra[k] = v
+    return ra
+
+
+# Tham số mô hình đặt từ ngoài cho cả nghiên cứu (biến môi trường GHI_DE), để chạy lại cùng một script ở mức tham số khác mà không sửa code
+GHI_DE = _doc_ghi_de(os.environ.get("GHI_DE", ""))
+
+
+def Params():
+    return _Params().with_(**GHI_DE)
+
 
 KQ = os.path.join(os.path.dirname(__file__), "..", "ket_qua")
 KT = 0.5144

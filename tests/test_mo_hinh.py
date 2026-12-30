@@ -486,7 +486,7 @@ def test_ha_canh_thuc():
     """Hạ cánh thật: 10 s chuyển về treo rồi khoảng 25 s ở công suất treo; bản Q25 giữ nguyên 0,6W trong 20 s."""
     h, q = build_profile(P, Scenario(t_cruise=60)), build_profile(P, Scenario(t_cruise=60, ha_canh="Q25"))
     assert (h["phase"] == "chuyen_ve").sum() == 10 and (h["phase"] == "ha_canh").sum() == 25
-    assert h["P_load"][-1] == pytest.approx(P.aero.P_hover + P.aero.P_avionics, rel=1e-6)
+    assert h["P_load"][-1] == pytest.approx(3450.0 + P.aero.P_avionics, rel=1e-6)
     assert (q["phase"] == "ha_canh").sum() == 20 and q["P_load"][-1] < 1400
 
 
@@ -813,3 +813,18 @@ def test_mo_phong_khong_keo_stack_duoi_24V():
     o, _ = run_mission(y, build_profile(P, Scenario(t_cruise=1200)), ems.LoadFollowing())
     chay = o["I_fc"] > 0
     assert o["V_fc"][chay].min() > 23.9
+
+
+def test_tai_cat_ha_canh_theo_bang_65():
+    """v1.3: công suất cất, chuyển tiếp, hạ cánh theo [39, 2024, Bảng 6.5]; "Q25" giữ hồ sơ cũ."""
+    h = build_profile(P, Scenario(t_cruise=600.0, h_cruise=100.0, V_a=19.0)); av = P.aero.P_avionics
+    pha = lambda h, x: h["P_load"][h["phase"] == x] - av
+    assert pha(h, "cat_canh").max() == pytest.approx(4230.0, rel=1e-6)
+    t = pha(h, "chuyen_tiep")
+    assert t[:5] == pytest.approx(5264.0, rel=1e-6) and t[5:].max() < 2850.0
+    ha = pha(h, "ha_canh")
+    assert ha.mean() == pytest.approx(3036.0, rel=1e-6) and ha.max() == pytest.approx(3450.0, rel=1e-6) and ha.min() > 2850.0
+    cu = build_profile(P.with_(**{"aero.tai": "Q25"}), Scenario(t_cruise=600.0, h_cruise=100.0, V_a=19.0))
+    assert cu["P_load"].max() - av == pytest.approx(3983.0, abs=1.0) and pha(cu, "ha_canh").max() == pytest.approx(2850.0, rel=1e-6)
+    x = h["phase"] == "hanh_trinh"
+    assert np.array_equal(h["P_load"][x], cu["P_load"][cu["phase"] == "hanh_trinh"])

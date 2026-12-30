@@ -61,6 +61,16 @@ class Aero:
     P_cruise_ref: float = 690.0  # W, công suất đẩy hành trình đọc từ Q25 Fig. 5 (🟡), dùng để suy ra C_D0
     P_hover: float = 2850.0     # W, 🟡 Q25 Fig. 5
     T_transition: float = 60.0  # s, 🟢 Q25 §2.4
+    # Công suất các pha thẳng đứng, theo bội số của P_hover (nên vẫn đổi theo khối lượng và mật độ không khí), v1.3.
+    # "QH24": bảng 6.5 của luận văn [39, 2024]: cất cánh 80–90 A ở 47 V (tối đa 4230 W; Q25 Fig. 5 đọc được 4240 W), chuyển tiếp tối đa 5264 W, hạ cánh 65–75 A ở 46 V (trung bình 3036, tối đa 3450 W).
+    # "Q25": P_hover·(T/W)^1,5 như trước v1.3 (cất cánh 3983 W, không có đỉnh chuyển tiếp, hạ cánh 2850 W); dùng để tái tạo Q25 và để so
+    tai: str = "QH24"
+    k_cat: float = 4230.0 / 2850.0    # 🟢 [38, 2025, Hình 5], [39, 2024, Bảng 6.5]
+    k_tiep: float = 5264.0 / 2850.0   # 🟢 [39, 2024, Bảng 6.5]
+    t_tiep: float = 5.0               # s, 🔵 0–10, ⚪ luận văn không ghi đỉnh kéo dài bao lâu
+    k_ha: float = 3036.0 / 2850.0     # 🟢 trung bình khi hạ cánh, 66 A × 46 V, [39, 2024, Bảng 6.5]
+    k_ha_dinh: float = 3450.0 / 2850.0  # 🟢 đỉnh khi hạ cánh, [39, 2024, Bảng 6.5]
+    t_ha_dinh: float = 5.0            # s, 🔵 0–25, ⚪; đặt ở cuối lúc hạ, khi pin cạn nhất (thiên về an toàn)
     P_avionics: float = 25.0    # W, 🔵 15–45, [Da18] + datasheet Jetson Orin NX
     P_payload: float = 0.0      # W, tham số kịch bản 1–3 W, [Da18]
 
@@ -274,7 +284,7 @@ FC_SETS = {
     "cu": {"fca.k_dung": 1.0, "fca.v_ngay": 0.0, "fca.k_T": 0.0, "fca.vung": "P_dm"},
 }
 # Cấu hình để tái tạo Q25 (dùng cùng Scenario(ha_canh="Q25")): pin đẳng nhiệt 25 °C, OCV LiPo, điện trở hằng, lão hoá như v0.3
-Q25_SET = {"fc.H2_giu": 0.0, "fc.V_min": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
+Q25_SET = {"aero.tai": "Q25", "fc.H2_giu": 0.0, "fc.V_min": 0.0, "batt.on": False, "batt.bv": False, "bata.model": "CA15", "bat.ocv": "CR06", **FC_SETS["cu"]}
 # Tắt máy không kiểm soát (không xả điện áp, không khí vào anode) ở stack hở catốt: 🔵 µV mỗi lần bật/tắt,
 # tính từ [Yo24] Fig. 1: 82 và 123 (tải không đổi), 96 (tải đổi kiểu drone); xem ket_qua/kiem_lao_hoa_fc_sieu_tu.txt
 V_SS_KHONG_KIEM_SOAT = (82.0, 100.0, 123.0)

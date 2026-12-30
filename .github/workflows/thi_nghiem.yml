@@ -14,6 +14,10 @@ on:
         description: "Tham số dòng lệnh cho script (có thể để trống)"
         required: false
         default: ""
+      ghi_de:
+        description: "Đổi tham số mô hình, ví dụ bat.R0=0.02; aero.tai=Q25 (có thể để trống)"
+        required: false
+        default: ""
 
 # bash có pipefail: script lỗi thì bước chạy phải báo lỗi, không bị "tee" che mất
 defaults:
@@ -38,6 +42,7 @@ jobs:
         env:
           SCRIPT: ${{ inputs.script }}
           THAM_SO: ${{ inputs.tham_so }}
+          GHI_DE: ${{ inputs.ghi_de }}
         run: |
           case "$SCRIPT" in
             scripts/*.py|_rac/*.py) ;;
@@ -45,6 +50,7 @@ jobs:
           esac
           case "$SCRIPT" in *..*) echo "Đường dẫn không hợp lệ"; exit 1 ;; esac
           echo "commit $(git rev-parse --short HEAD) | $(python -V) | $(pip freeze | grep -iE '^(numpy|scipy|matplotlib)==' | tr '\n' ' ')"
+          echo "ghi đè tham số: ${GHI_DE:-không}"
           # shellcheck disable=SC2086
           python "$SCRIPT" $THAM_SO 2>&1 | tee nhat_ky_chay.txt
       - name: Gom file mới hoặc đã đổi (không trả lại file cũ như thể vừa tính)
