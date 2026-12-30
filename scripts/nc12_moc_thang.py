@@ -11,7 +11,7 @@ Chạy: nc12_moc_thang.py [số tháng, mặc định 60]. Kết quả: ket_qua/
 import copy
 import sys
 import numpy as np
-from chung import GIA_PIN, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, he, ho_so, r_Q
+from chung import GIA_FC, GIA_PIN, Ghi, P_max_fc, Params, R_pack, chay_song_song, dieu_khien, he, ho_so, r_Q
 from nc5_thay_linh_kien import GIO, CanhBay, nut
 from uavsim.battery import LCODegradation
 from uavsim.do_muc_gia import P_pin_theo_chuyen
