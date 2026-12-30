@@ -1,0 +1,38 @@
+VO BB 240 179.0 1.525
+VO Vo 240 164.0 2.425
+DAT goc BB 355 480 480 125 93 397
+DAT goc Cu 352 480 480 128 94 397
+DAT goc HS 371 480 480 109 96 412
+DAT goc Pha 381 480 480 99 168 419
+DAT ha_lai BB 55 120 120 65 8 55
+DAT ha_lai HS 42 120 120 78 0 48
+DAT ha_lai Pha 44 120 120 76 0 44
+DAT hong BB 18 120 120 102 0 28
+DAT hong HS 18 120 120 102 0 30
+DAT hong Pha 18 120 120 102 0 25
+DAT tuoi2 BB 39 120 120 81 0 81
+DAT tuoi2 Cu 37 120 120 83 0 81
+DAT tuoi2 HS 51 120 120 69 6 79
+DAT tuoi2 Pha 42 120 120 78 0 80
+LICH 15 HS 30 30 0 0 30 31
+LICH 15 LinhHoat 30 30 0 0 30 31
+LICH 5 HS 30 30 0 0 54 47
+LICH 5 LinhHoat 30 30 0 0 54 47
+LICH 0 HS 30 30 0 0 147 54
+LICH 0 LinhHoat 30 30 0 0 147 54
+LICH -5 HS 30 30 0 0 255 90
+LICH -5 LinhHoat 30 30 0 0 255 90
+LICH tat_ca HS 120 120 0 0 486 222
+LICH tat_ca LinhHoat 120 120 0 0 486 222
+DO Hall, không chỉnh 0 HS 480 369.0 0.0 36.519027266258746
+DO Hall, không chỉnh 0 chung 480 368.0 468.0 54.05368073317527
+DO Hall, không chỉnh 0 doclap 480 370.0 468.0 36.035457859784
+DO shunt HS 480 369.0 0.0 16.59955784829944
+DO shunt chung 480 369.0 459.0 21.445241951657863
+DO shunt doclap 480 370.0 459.0 18.676685882558218
+THEM {"nhom": "lichtat_ca", "ma": "LinhHoat", "moc": "HS", "bien": "dat", "tong": 120, "n": 120, "p05": 0.0, "p25": 0.0, "trung_vi": 0.0, "p75": 0.0, "p95": 0.0, "so_cum": 6, "hieu_tb": 0.0, "duoi95": 0.0, "tren95": 0.0, "p_dau": 1.0}
+THEM {"nhom": "lichtat_ca", "ma": "LinhHoat", "moc": "HS", "bien": "USD", "tong": 120, "n": 120, "p05": 0.0, "p25": 0.0, "trung_vi": 0.0, "p75": 0.0, "p95": 0.0, "so_cum": 6, "hieu_tb": 0.0, "duoi95": 0.0, "tren95": 0.0, "p_dau": 1.0}
+THEM {"nhom": "Hall, kh\u00f4ng ch\u1ec9nh 0", "ma": "chung", "moc": "HS", "bien": "dat", "tong": 480, "n": 480, "p05": 0.0, "p25": 0.0, "trung_vi": 0.0, "p75": 0.0, "p95": 0.0, "so_cum": 6, "hieu_tb": -0.0020833333333333333, "duoi95": -0.00625, "tren95": 0.0, "p_dau": 1.0}
+THEM {"nhom": "Hall, kh\u00f4ng ch\u1ec9nh 0", "ma": "doclap", "moc": "HS", "bien": "dat", "tong": 480, "n": 480, "p05": 0.0, "p25": 0.0, "trung_vi": 0.0, "p75": 0.0, "p95": 0.0, "so_cum": 6, "hieu_tb": 0.0020833333333333333, "duoi95": 0.0, "tren95": 0.00625, "p_dau": 1.0}
+THEM {"nhom": "shunt", "ma": "chung", "moc": "HS", "bien": "dat", "tong": 480, "n": 480, "p05": 0.0, "p25": 0.0, "trung_vi": 0.0, "p75": 0.0, "p95": 0.0, "so_cum": 6, "hieu_tb": 0.0, "duoi95": 0.0, "tren95": 0.0, "p_dau": 1.0}
+THEM {"nhom": "shunt", "ma": "doclap", "moc": "HS", "bien": "dat", "tong": 480, "n": 480, "p05": 0.0, "p25": 0.0, "trung_vi": 0.0, "p75": 0.0, "p95": 0.0, "so_cum": 6, "hieu_tb": 0.0020833333333333333, "duoi95": 0.0, "tren95": 0.00625, "p_dau": 1.0}
