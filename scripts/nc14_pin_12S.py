@@ -1,6 +1,6 @@
-"""NC14. Đổi pack 6S 32 Ah thành 12S 16 Ah (cùng 729,6 Wh) có làm đổi kết quả đã có không? Và điện trở pack suy từ số đo trên máy bay thì sao?
+"""NC14. Đổi pack 6S 32 Ah thành 12S 16 Ah (cùng 729,6 Wh) có làm đổi kết quả đã có không? Và nếu lấy điện trở pack tính ngược từ bảng điện áp trong luận văn thì sao?
 
-Lý do đổi: động cơ đẩy AT7215 KV200 được hãng ghi 10–12S [46], máy bay thật của Quintana Hernández chạy ở 46–50 V [39, Bảng 6.5], tức hai pack 6S nối tiếp. Một pack 6S nối thẳng không hợp với bộ động cơ này.
+Lý do đổi: động cơ đẩy AT7215 KV200 được hãng ghi 10–12S [46], luận văn của Quintana Hernández ghi máy bay này chạy ở 46–50 V [39, Bảng 6.5], tức hai pack 6S nối tiếp. Một pack 6S nối thẳng không hợp với bộ động cơ này.
 Cùng loại cell, cùng năng lượng: số cell nối tiếp gấp đôi, dung lượng một nửa thì điện trở pack gấp bốn; dòng tính theo C và điện áp mỗi cell phải giữ nguyên.
 Điện trở suy từ [39] Bảng 6.5 (12S, 32 Ah): hiệu điện áp giữa hành trình (50 V, 12 A), bay lên (49 V, 33 A) và cất cánh (47 V, 85 A). Điện áp trong bảng làm tròn 1 V nên chỉ là ước lượng.
 Kết quả: ket_qua/nc14_pin_12S.txt

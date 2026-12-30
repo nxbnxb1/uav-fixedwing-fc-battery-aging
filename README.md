@@ -106,6 +106,7 @@ python scripts/nc9_tan_so_gio.py              # bỏ gió giật ngắn thì k�
 python scripts/nc10_ha_lan_hai.py 300 5       # tính sẵn cho lần hạ cánh thứ hai (§8.8e); số cuối là nhiệt độ
 python scripts/nc11_gioi_han_ap.py 1         # giới hạn 24 V, 22 V của fuel cell đổi gì; phần 1, 2 (§8.5, §8.7)
 python scripts/nc12_moc_thang.py             # linh kiện già tới đâu theo từng tháng, mốc nào phải thay (§8.7)
+python scripts/nc14_pin_12S.py               # pack 12S 16 Ah cho cùng kết quả với 6S 32 Ah; điện trở 20 mΩ thì sao (§5.2, §9)
 python scripts/kiem_bao_cao_48v.py 1        # tính lại độc lập báo cáo EV-350: bus 48 V, bốn DC/DC, giới hạn 24 V của fuel cell; phần 1–4 (§9)
 python scripts/ve_hinh.py                     # vẽ các hình của bài báo
 python scripts/rut_du_lieu_gio.py RAAVEN      # rút lại gió đo thật: RAAVEN | BLUECAT5 (tải dữ liệu gốc, chạy trên Actions)
