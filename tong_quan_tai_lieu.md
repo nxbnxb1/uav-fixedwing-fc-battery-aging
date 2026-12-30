@@ -73,7 +73,7 @@ Các bài ở dòng thứ hai chưa đạt đúng nguyên tắc trên, nên **kh
 
 Đã nhận và đọc toàn văn: [1] Gao 2023, [2] Boukoberine 2019, [3] Boukoberine 2021, [7] Chen 2015, [8] Pei 2008, [9] Wang 2011, [5] Deng 2026, [6] Boukoberine 2022, [4] Yue 2018, [10] de Hoog 2017, [11] Götten 2021, [12] Mus 2025, [13] Pratt 2007, [14] Zhou 2021, [15] Ma 2023, [16] Yan 2025, [17] Cheng 2021, [18] Troxler 2014, [19] Maleki 1999 (ghi chú trong [ghi_chu_doc_toan_van.md](ghi_chu_doc_toan_van.md)).
 
-**Thư mục `papers/` hiện có:** 1–52, liền mạch (28 trùng với 5); người viết chính đã tự đọc trọn tất cả. Từ 30/12/2026, 38–52 là các nguồn về linh kiện: bài báo và luận văn của Quintana, hướng dẫn sử dụng, datasheet, trang sản phẩm. Danh sách gọn theo số và năm: [tai_lieu_tham_khao.md](tai_lieu_tham_khao.md). Số tiếp theo: **53**.
+**Thư mục `papers/` hiện có:** 1–53, liền mạch (28 trùng với 5); người viết chính đã tự đọc trọn tất cả. Từ 30/12/2026, 38–52 là các nguồn về linh kiện: bài báo và luận văn của Quintana, hướng dẫn sử dụng, datasheet, trang sản phẩm. Danh sách gọn theo số và năm: [tai_lieu_tham_khao.md](tai_lieu_tham_khao.md). Số tiếp theo: **54**.
 
 Đánh lại số ngày 22/12/2026 để bỏ các số trống. Số cũ (dùng trong các commit trước ngày này) → số mới: 1–3 giữ nguyên; 5–21 → 4–20; 24 → 21; 25 → 22; 26 → 23; 27 → 24.
 

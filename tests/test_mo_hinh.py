@@ -235,14 +235,18 @@ def test_supercap_off_is_baseline_and_mass_costs_power():
     p1 = with_supercap(P, 2)
     assert p1.plat.m_extra == pytest.approx(1.3 + 0.325)
     assert aero.CD0_from_cruise(p1) == aero.CD0_from_cruise(P)             # thêm khối lượng không đổi C_D0
-    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.72 / 22) ** 1.5)
+    assert aero.P_vtol(p1, 1.25) / aero.P_vtol(P, 1.25) == pytest.approx((23.625 / 22) ** 1.5)
     assert aero.P_cruise(p1)[0] > aero.P_cruise(P)[0]
 
 
 def test_supercap_limits_battery_current():
-    prof = build_profile(P, Scenario(t_cruise=1800))
+    # đỉnh 5.264 W khi chuyển tiếp vượt sức của DC/DC 1.700 W nên không giữ nổi 3,5C; vẫn phải đỡ bớt cho pin
+    moi = build_profile(P, Scenario(t_cruise=1800)); p = with_supercap(P, 2, add_mass=False, C_lim=3.5)
+    a, b = (run_mission(System(x), moi, ems.LoadFollowing())[1] for x in (P, p))
+    assert 3.5 < b["I_bat_peak_C"] < a["I_bat_peak_C"] - 0.5
+    # với hồ sơ cũ (đỉnh 3.983 W) thì giữ được đúng giới hạn
+    prof = build_profile(P.with_(**{"aero.tai": "Q25"}), Scenario(t_cruise=1800))
     _, s0 = run_mission(System(P), prof, ems.LoadFollowing())
-    p = with_supercap(P, 2, add_mass=False, C_lim=3.5)
     out, s = run_mission(System(p), prof, ems.LoadFollowing())
     assert s0["I_bat_peak_C"] > 4.0 and s["I_bat_peak_C"] == pytest.approx(3.5, abs=0.02)
     assert s["V_bat_min"] > s0["V_bat_min"] and s["t_sc_short_s"] == 0
@@ -743,7 +747,7 @@ def test_ha_canh_lan_hai():
 def test_chua_pin_theo_dien_tro():
     """Pin càng già hoặc trời càng lạnh thì chừa càng nhiều pin; đủ điện áp thì giữ mức tối thiểu; quá già thì báo không bay được. HS hạ cánh đúng mức đã chọn."""
     import chung as c
-    p = c.Params()
+    p = c.Params().with_(**{"aero.tai": "Q25"})                          # thử đúng phần chọn mức chừa; với đỉnh chuyển tiếp 5.264 W thì ở −5 °C chỗ hỏng là lúc cất cánh, chừa thêm pin không giúp được
     y = c.he(p, "già vừa")
     Q, Pm = y.bat_aging.Q(), c.P_max_fc(p, y.fc_dV, y.fc_kho)
     lanh, mat = c.ho_so(p, None, 2.0, -20.0), c.ho_so(p, None, 2.0, 0.0)

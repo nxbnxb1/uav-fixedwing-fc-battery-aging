@@ -56,5 +56,6 @@ Trích theo dạng `[số, năm; số, năm]`, ví dụ `[21, 2021; 38, 2025]`. 
 | 50 | 2026 | T-Motor. AT 115A 6–14S fixed wing ESC, trang sản phẩm, truy cập 30/12/2026. https://store.tmotor.com/goods.php?id=905 | `papers/50.pdf` |
 | 51 | 2024 | Hobbywing (2024). XRotor Pro H80A 14S BLDC user manual; năm lấy theo ngày đăng file. https://www.hobbywing.com/en/uploads/file/20240508/bd9e9fe72b9945fbfd32ca1a17c6e467.pdf | `papers/51.pdf` |
 | 52 | 2026 | LigPower. MN8014 KV100 datasheet, truy cập 30/12/2026. https://cdn.robotshop.com/media/T/Tmo/RB-Tmo-261/pdf/ligpower_mn8014_kv100_high_efficiency_multirotor_u_datasheet.pdf | `papers/52.pdf` |
+| 53 | 2024 | Zhao C., Wang F., Wu X. (2024). Analysis and review on air-cooled open cathode proton exchange membrane fuel cells: Bibliometric, environmental adaptation and prospect. *Renew. Sustain. Energy Rev.* 197:114408. https://doi.org/10.1016/j.rser.2024.114408 | `papers/53.pdf` |
 
-Số tiếp theo: **53**.
+Số tiếp theo: **54**.
